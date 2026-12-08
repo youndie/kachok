@@ -596,7 +596,9 @@ internal fun Client(
         }
     }
 
-    LaunchedEffect(preferences) { onPreferences(preferences) }
+    // The caller's latest callback, not the first composition's: the tray's closes over `hasTray`.
+    val currentOnPreferences by rememberUpdatedState(onPreferences)
+    LaunchedEffect(preferences) { currentOnPreferences(preferences) }
 
     // Written down once, so a second run does not explain the tray to somebody who has seen it.
     LaunchedEffect(explainedTray) {
@@ -644,8 +646,12 @@ internal fun Client(
     // The engine's whole lifetime is the holder's, not this composition's: a window thrown away
     // and rebuilt — which on Android is a rotation — must not take the `TorrentSet` with it
     // (B-79). Keyed on the holder so that it is started once per holder and not once per window.
+    // The callbacks through states, as the stop request is: the effect runs once per holder, and
+    // `onStopped` is called at the very end, by which time the caller may have passed another.
+    val currentAgents by rememberUpdatedState(agents)
+    val currentOnStopped by rememberUpdatedState(onStopped)
     LaunchedEffect(model, initial, directory) {
-        model.start(initial = initial, torrents = torrents, agents = agents, onStopped = onStopped)
+        model.start(initial = initial, torrents = torrents, agents = currentAgents, onStopped = { currentOnStopped() })
     }
 
     // Whoever built the holder closes it: a window that made its own takes it down with it, and one
@@ -758,7 +764,9 @@ internal fun Client(
 
     // The status bar's own figures, sent to whatever is drawn outside this composition — the tray's
     // tooltip. Keyed on the figures rather than on the tick, so a second of no change is no work.
-    LaunchedEffect(window.status.down, window.status.up, window.status.torrents) { onStatus(window.status) }
+    // Through a state: the caller swaps it for a no-op when the tray goes, and back when it comes.
+    val currentOnStatus by rememberUpdatedState(onStatus)
+    LaunchedEffect(window.status.down, window.status.up, window.status.torrents) { currentOnStatus(window.status) }
 
     MainWindow(
         window,

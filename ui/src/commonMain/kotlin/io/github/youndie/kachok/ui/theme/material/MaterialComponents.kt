@@ -74,9 +74,9 @@ internal fun MaterialToggle(
                 stateDescription = if (on) "on" else "off"
                 // **And what it is** (B-180): without a role the platform had a named box, not a
                 // switch. `toggleable` and not `clickable`, as `OldgeSwitch` has it, so the state is
-                // the platform's own on/off as well as the words.
-            }.toggleable(value = on, enabled = enabled, role = Role.Switch, onValueChange = { onToggle() })
-            .width(TOGGLE_WIDTH)
+                // the platform's own on/off as well as the words. It stands after the capsule: the
+                // target is the same 34 x 20 there, since `width` and `height` fix the size.
+            }.width(TOGGLE_WIDTH)
             .height(TOGGLE_HEIGHT)
             .background(
                 if (on) scheme.accent else scheme.raisedHighest,
@@ -85,7 +85,8 @@ internal fun MaterialToggle(
                 if (on) 0.dp else HAIRLINE,
                 if (on) scheme.accent else scheme.outline,
                 RoundedCornerShape(TOGGLE_HEIGHT / 2),
-            ).padding(horizontal = 3.dp),
+            ).toggleable(value = on, enabled = enabled, role = Role.Switch, onValueChange = { onToggle() })
+            .padding(horizontal = 3.dp),
         contentAlignment = if (on) Alignment.CenterEnd else Alignment.CenterStart,
     ) {
         Box(
