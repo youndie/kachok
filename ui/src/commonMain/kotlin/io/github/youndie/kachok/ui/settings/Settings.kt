@@ -454,6 +454,8 @@ private fun Swatches(
     ) {
         swatches.forEach { swatch ->
             val chosen = swatch.value == setting.swatch
+            // The whole square, ring included, is the radio button; the colour inside the ring is a
+            // child and not the tail of this chain, so no shape comes after `selectable` here.
             Box(
                 Modifier
                     .size(SWATCH)
@@ -467,11 +469,14 @@ private fun Swatches(
                         enabled = setting.enabled && setting.key.editable,
                         role = Role.RadioButton,
                         onClick = { if (!chosen) onPicked(swatch.value) },
-                    ).padding(4.dp)
-                    .background(swatch.color, RoundedCornerShape(2.dp)),
-                contentAlignment = Alignment.Center,
+                    ).padding(4.dp),
             ) {
-                swatch.mark?.let { Box(Modifier.size(MARK).background(it, CircleShape)) }
+                Box(
+                    Modifier.fillMaxSize().background(swatch.color, RoundedCornerShape(2.dp)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    swatch.mark?.let { Box(Modifier.size(MARK).background(it, CircleShape)) }
+                }
             }
         }
     }
