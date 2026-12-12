@@ -10,6 +10,7 @@ import io.github.youndie.kachok.engine.tracker.AnnounceRequest
 import io.github.youndie.kachok.engine.tracker.HttpTrackerClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import java.io.IOException
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.ServerSocket
@@ -130,7 +131,8 @@ private fun announceOverLoopback(): String {
         )
     ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { server ->
         thread(isDaemon = true, name = "preflight-tracker") {
-            runCatching {
+            // A tracker that fails shows up as an announce that fails below; the reason goes to stderr.
+            try {
                 server.accept().use { socket ->
                     // Read the request line and headers, then answer. Not parsed: what is being
                     // measured is that a request arrived at all.
@@ -149,6 +151,8 @@ private fun announceOverLoopback(): String {
                         flush()
                     }
                 }
+            } catch (failed: IOException) {
+                System.err.println("kachok: preflight tracker failed: ${failed.message}")
             }
         }
         val response =

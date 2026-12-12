@@ -166,7 +166,15 @@ internal class LsdSocket(
                 .getNetworkInterfaces()
                 ?.toList()
                 ?.firstOrNull { runCatching { it.isLoopback && it.supportsMulticast() }.getOrDefault(false) }
-                ?.let { runCatching { socket.joinGroup(address, it) } }
+                ?.let { loopback ->
+                    try {
+                        socket.joinGroup(address, loopback)
+                    } catch (refused: Exception) {
+                        // The last interface there is to try. Refused here too, the socket stays open and
+                        // hears nobody; said once, so an empty peer list has a reason somebody can read.
+                        System.err.println("kachok: local discovery joined no interface: ${refused.message}")
+                    }
+                }
         }
     }
 

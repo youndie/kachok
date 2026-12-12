@@ -224,7 +224,7 @@ public class PiecePicker(
                 }
 
     public fun addPeer(peer: PeerAddress) {
-        peers.getOrPut(peer) { Bitfield(metainfo.pieceCount) }
+        if (peer !in peers) peers[peer] = Bitfield(metainfo.pieceCount)
     }
 
     public fun removePeer(peer: PeerAddress) {

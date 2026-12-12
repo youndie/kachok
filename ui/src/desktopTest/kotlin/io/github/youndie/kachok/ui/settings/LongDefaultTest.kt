@@ -104,9 +104,11 @@ class LongDefaultTest {
         val layout =
             mutableListOf<TextLayoutResult>()
                 .also {
-                    label.node.config[SemanticsActions.GetTextLayoutResult]
-                        .action!!
-                        .invoke(it)
+                    check(
+                        label.node.config[SemanticsActions.GetTextLayoutResult]
+                            .action!!
+                            .invoke(it),
+                    ) { "*Save to* gave no text layout in $kit" }
                 }.single()
         val needs = ceil(layout.multiParagraph.intrinsics.maxIntrinsicWidth).toInt()
         assertEquals(1, layout.lineCount, "*Save to* broke into ${layout.lineCount} lines in $kit")
