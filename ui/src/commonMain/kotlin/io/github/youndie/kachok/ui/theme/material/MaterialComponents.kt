@@ -19,6 +19,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -283,10 +284,11 @@ internal fun MaterialFilterField(
             if (text.isEmpty()) {
                 Text(placeholder, style = ChromeText, color = scheme.textFaint, maxLines = 1)
             }
+            val field = rememberControlledText(text, onFilter)
             BasicTextField(
-                value = text,
-                onValueChange = onFilter,
-                singleLine = true,
+                state = field.state,
+                inputTransformation = field.input,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 textStyle = ChromeText.copy(color = scheme.text),
                 cursorBrush = SolidColor(scheme.accentText),
                 modifier = Modifier.fillMaxWidth().semantics { contentDescription = placeholder },
@@ -408,10 +410,11 @@ internal fun MaterialSettingField(
             ).padding(horizontal = SETTING_FIELD_PADDING),
         contentAlignment = Alignment.CenterEnd,
     ) {
+        val field = rememberControlledText(value, onValueChange)
         BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
-            singleLine = true,
+            state = field.state,
+            inputTransformation = field.input,
+            lineLimits = TextFieldLineLimits.SingleLine,
             textStyle =
                 SETTING_FIELD_TEXT.copy(
                     // A value that is absent is dimmed; a zero would not be, and that is the
