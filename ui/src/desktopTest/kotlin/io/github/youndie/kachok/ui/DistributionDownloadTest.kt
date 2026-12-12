@@ -63,7 +63,8 @@ class DistributionDownloadTest {
                 val answers =
                     mcp(configDirectoryUnder(home), window, log) { send, receive ->
                         send(1, "initialize", """{"protocolVersion":"2025-06-18","capabilities":{}}""")
-                        receive(1)
+                        val initialized = receive(1)
+                        check("\"result\"" in initialized) { "initialize was refused: $initialized" }
                         send(
                             2,
                             "tools/call",
