@@ -74,14 +74,20 @@ public object MagnetParser {
 
     private fun decodeInfoHash(text: String): InfoHash =
         when (text.length) {
-            HEX_LENGTH -> InfoHash(decodeHex(text))
+            HEX_LENGTH -> {
+                InfoHash(decodeHex(text))
+            }
 
-            BASE32_LENGTH -> InfoHash(decodeBase32(text.uppercase()))
+            BASE32_LENGTH -> {
+                InfoHash(decodeBase32(text.uppercase()))
+            }
 
-            else -> throw MetainfoException(
-                "`xt` hash is ${text.length} characters; expected $HEX_LENGTH hexadecimal or " +
-                    "$BASE32_LENGTH base32",
-            )
+            else -> {
+                throw MetainfoException(
+                    "`xt` hash is ${text.length} characters; expected $HEX_LENGTH hexadecimal or " +
+                        "$BASE32_LENGTH base32",
+                )
+            }
         }
 
     private fun decodeHex(text: String): ByteArray =
