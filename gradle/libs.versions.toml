@@ -3,7 +3,7 @@
 # shared `wip` catalog that `io.github.youndie.sborka.settings` puts beside this one.
 # The shared build conventions. One number: every sborka plugin below takes its version from here,
 # and settings.gradle.kts repeats it by hand because a settings plugin cannot read a catalog.
-sborka = "0.5.0.144"
+sborka = "0.5.0.149"
 # The compiler comes with them. `wip`, the catalog a sborka release publishes, carries `kotlin`,
 # `ksp` and `composeMultiplatform` — three versions that are one decision: KSP is built against a
 # compiler, the Compose plugin is versioned by it, and a Compose Multiplatform release is built
@@ -43,4 +43,5 @@ sborkaBase = { id = "io.github.youndie.sborka.base", version.ref = "sborka" }
 sborkaTest = { id = "io.github.youndie.sborka.test", version.ref = "sborka" }
 sborkaKmp = { id = "io.github.youndie.sborka.kmp", version.ref = "sborka" }
 sborkaLint = { id = "io.github.youndie.sborka.lint", version.ref = "sborka" }
+sborkaMutation = { id = "io.github.youndie.sborka.mutation", version.ref = "sborka" }
 viddik = { id = "io.github.youndie.viddik", version.ref = "viddik" }
