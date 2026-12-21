@@ -81,6 +81,25 @@ resolves to nothing fails `make check`. A path outside this repository is writte
 for another repository (docs-bootstrap SPEC §4.1) - and a build output is named without a path, so
 a document that names code not written yet has to say so in words rather than with a path.
 
+## Mutation testing
+
+`engine`, `wire`, `control`, `swarm` and `cli` apply sborka's `io.github.youndie.sborka.mutation`
+convention, which brings in [kaputt](https://github.com/youndie/kaputt) and pins its version. The desktop
+UI does not apply it. Nothing is instrumented until `mutationTest` is named on the command line.
+Then only the lines changed since `origin/main` get mutants, and each mutant runs only the tests
+that reach it:
+
+```bash
+./gradlew :engine:mutationTest                                    # lines changed since origin/main
+./gradlew :engine:mutationTest -Pmutation.since=<sha>~1           # replay a fix
+./gradlew :engine:mutationTest -Pmutation.tests=PiecePickerTest   # only these test classes
+```
+
+The report is `<module>/build/reports/mutation-test/`. A survivor is a test that is missing, or a
+mutant that cannot change the behaviour; the first run's survivors are listed in
+[B-193](backlog/B-193-the-fixes-edges-that-no-test-pins.md). `FileSetTest` fails on macOS with or
+without kaputt (APFS allocates the fresh file), so on a Mac leave it out with `-Pmutation.tests`.
+
 ## Coverage map
 
 The list below is **checked** against the files on disk: a document missing here, or an entry with
