@@ -5,6 +5,9 @@ plugins {
     id("io.github.youndie.sborka.base")
     id("io.github.youndie.sborka.test")
     id("io.github.youndie.sborka.lint")
+    // Mutation testing (kaputt, through sborka): nothing is instrumented until `mutationTest` is
+    // named; then the lines changed since origin/main are. docs/README.md, «Mutation testing».
+    id("io.github.youndie.sborka.mutation")
 }
 
 dependencies {
