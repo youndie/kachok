@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -71,6 +72,7 @@ import io.github.youndie.kachok.ui.session.Figures
 import io.github.youndie.kachok.ui.session.Lifecycle
 import io.github.youndie.kachok.ui.session.Preferences
 import io.github.youndie.kachok.ui.session.Rates
+import io.github.youndie.kachok.ui.session.RemoteControl
 import io.github.youndie.kachok.ui.session.Sample
 import io.github.youndie.kachok.ui.session.addFrom
 import io.github.youndie.kachok.ui.session.autostartFor
@@ -239,7 +241,15 @@ private fun run(args: Array<String>) {
         // being thrown away and rebuilt — which is the whole of B-79 and is what makes the torrents
         // something other than a property of a composition. On this desktop nothing throws the
         // window away today; on Android a rotation does, and this is the seam that will hold then.
-        val model = remember { clientModelFor(directory, preferencesFile(), directoryOverrides = given.size > 1) }
+        val model =
+            remember {
+                clientModelFor(
+                    directory,
+                    preferencesFile(),
+                    directoryOverrides = given.size > 1,
+                    remote = RemoteControl(configDirectory(), desk = { instance.remotes = it }),
+                )
+            }
         val hasTray = remember { isTraySupported }
         // *Quit* from the tray means stop for real, so the close path below must not send the
         // window back into the tray it was just quit from.
@@ -311,6 +321,11 @@ private fun run(args: Array<String>) {
             // they saw it; this runs after the focused component has had its turn, so a text field
             // that handles the press keeps it and an unfocused window gets it here.
             var shortcut by remember { mutableStateOf<Shortcut?>(null) }
+            val windowState =
+                rememberWindowState(
+                    size = DpSize(WINDOW_WIDTH, WINDOW_HEIGHT),
+                    isMinimized = AUTOSTART_FLAG in flags && !hasTray,
+                )
             AppFrame(
                 // **Close means "leave it running", when there is somewhere for it to run.** A
                 // torrent client whose close button stops every transfer is one that has to be
@@ -333,11 +348,7 @@ private fun run(args: Array<String>) {
                 // interrupted by a window nobody asked for at that moment. Minimised where there is
                 // no tray, and hidden entirely where there is — which is what B-83 wanted and could
                 // not have until this item gave the window somewhere to come back from.
-                state =
-                    rememberWindowState(
-                        size = DpSize(WINDOW_WIDTH, WINDOW_HEIGHT),
-                        isMinimized = AUTOSTART_FLAG in flags && !hasTray,
-                    ),
+                state = windowState,
                 style = KACHOK_TITLE_BAR,
                 onKeyEvent = { event ->
                     // A new object each time, so pressing the same keys twice is two requests
@@ -385,6 +396,7 @@ private fun run(args: Array<String>) {
                                 "This desktop has no tray, so the close button stops the torrents."
                             },
                         explainedTray = explainTray,
+                        isOnScreen = windowVisible && !windowState.isMinimized,
                     )
                 }
             }
@@ -514,6 +526,8 @@ internal fun Client(
      * argument; with it always on, the stored directory could never take effect.
      */
     directoryOverrides: Boolean = false,
+    /** Somebody can see this window: it is neither in the tray nor minimised. A pairing code lives by it. */
+    isOnScreen: Boolean = true,
     /**
      * Everything this window is, held where a window is not
      * ([B-79](../../../../../../../docs/backlog/B-79-the-windows-state-outlives-its-composition.md)).
@@ -663,6 +677,15 @@ internal fun Client(
     // click.
     LaunchedEffect(stopping) { model.stopping.value = stopping }
 
+    val remote = model.remote
+    val remoteSettings = remote?.settings?.collectAsState()?.value
+    if (settingsOpen && isOnScreen) {
+        DisposableEffect(remote) {
+            remote?.shown()
+            onDispose { remote?.left() }
+        }
+    }
+
     val snapshot = engine ?: return
     // Composed here rather than in the loop, so a click is a recomposition and not a wait.
     val ordered = snapshot.samples.inOrder(sort)
@@ -742,6 +765,7 @@ internal fun Client(
                     settingsOf(
                         preferences.boundTo(snapshot.listenPort),
                         autostartProblem = autostartProblem,
+                        remote = remoteSettings,
                     )
                 } else {
                     null
@@ -903,6 +927,7 @@ internal fun Client(
                     // The one toggle that reaches further than the next torrent's options: joining
                     // the DHT opens a socket, so the set is told rather than a field.
                     if (change.key == SettingKey.Dht) dhtWanted.trySend(change.on)
+                    if (change.key == SettingKey.RemoteControl) remote?.turn(change.on)
                     if (change.key == SettingKey.Autostart) {
                         // Written now, not on the way out. A setting whose file is written when the
                         // window closes is one that disagrees with the system for as long as the
@@ -918,6 +943,10 @@ internal fun Client(
                             autostartProblem = null
                         }
                     }
+                }
+
+                is SettingChange.Remote -> {
+                    remote?.act(change.action)
                 }
 
                 is SettingChange.Chose -> {

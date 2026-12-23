@@ -2,6 +2,7 @@ package io.github.youndie.kachok.ui.session
 
 import io.github.youndie.kachok.engine.session.SessionConfig
 import io.github.youndie.kachok.engine.tracker.TrackerProtocol
+import io.github.youndie.kachok.ui.settings.RemoteSettings
 import io.github.youndie.kachok.ui.settings.Setting
 import io.github.youndie.kachok.ui.settings.SettingKey
 import kotlin.test.Test
@@ -112,6 +113,31 @@ class SettingsFromTest {
         assertEquals("6884", port.value)
         assertEquals("${TrackerProtocol.PORT_RANGE.first}", port.default)
         assertTrue(port.changed, "6884 is not 6881, whoever decided it")
+    }
+
+    /** Off is the default, and a window that lets no phone in does not offer to. */
+    @Test
+    fun remoteControlIsASectionOfItsOwnAndOff() {
+        val preferences = Preferences(directory = "/tmp/x")
+        assertEquals(emptyList(), settingsOf(preferences).sections.filter { it.remote != null })
+        val remote = RemoteSettings()
+        val sections = settingsOf(preferences, remote = remote).sections
+        val section = sections.single { it.remote != null }
+        assertEquals("REMOTE CONTROL", section.title)
+        assertEquals(remote, section.remote)
+        assertEquals("INTERFACE", sections[sections.indexOf(section) + 1].title)
+        val switch = section.settings.single()
+        assertEquals(false, switch.toggle)
+        assertEquals("off", switch.default)
+        val on = settingsOf(preferences.toggled(SettingKey.RemoteControl, true), remote = remote)
+        assertEquals(
+            true,
+            on.sections
+                .single { it.remote != null }
+                .settings
+                .single()
+                .toggle,
+        )
     }
 
     /** The one setting with a paragraph, and the reason it has one. */

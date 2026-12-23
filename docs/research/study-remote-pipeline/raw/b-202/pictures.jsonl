@@ -1,0 +1,24 @@
+{"date": "2026-12-23T19:10:19+01:00", "host": "Apple M1", "os": "macOS-27.0.1", "cores": 8, "commit": "0059a758b65c6715625e6024a336f9dbb8e82516", "uncommitted": [], "fixtures": 44, "fixture": "RemoteSettings - NoNetwork", "configuration_cache": true, "viddik": "0.10.1.87", "gradle": "9.8.2"}
+{"what": "the loop's picture against the record's", "fixture": "RemoteSettings - NoNetwork", "same": true, "expected": true}
+{"what": "negative control: two records of the same sources", "fixture": "RemoteSettings - NoNetwork", "same": true, "expected": true}
+{"what": "positive control: the picture before an edit against the record after it", "fixture": "RemoteSettings - NoNetwork", "same": false, "expected": false}
+{"date": "2026-12-23T19:10:49+01:00", "host": "Apple M1", "os": "macOS-27.0.1", "cores": 8, "commit": "0059a758b65c6715625e6024a336f9dbb8e82516", "uncommitted": [], "fixtures": 44, "fixture": "RemoteSettings - PairingAnother", "configuration_cache": true, "viddik": "0.10.1.87", "gradle": "9.8.2"}
+{"what": "the loop's picture against the record's", "fixture": "RemoteSettings - PairingAnother", "same": true, "expected": true}
+{"what": "negative control: two records of the same sources", "fixture": "RemoteSettings - PairingAnother", "same": true, "expected": true}
+{"what": "positive control: the picture before an edit against the record after it", "fixture": "RemoteSettings - PairingAnother", "same": false, "expected": false}
+{"date": "2026-12-23T19:26:01+01:00", "host": "Apple M1", "os": "macOS-27.0.1", "cores": 8, "commit": "25fc688735a4cd9e19a9063419e5f560f94ca7fb", "uncommitted": ["docs/research/study-remote-pipeline/raw/b-202/rounds.jsonl"], "fixtures": 44, "fixture": "RemoteSettings - Pairing-crystal", "configuration_cache": true, "viddik": "0.10.1.87", "gradle": "9.8.2"}
+{"what": "the loop's picture against the record's", "fixture": "RemoteSettings - Pairing-crystal", "same": true, "expected": true}
+{"what": "negative control: two records of the same sources", "fixture": "RemoteSettings - Pairing-crystal", "same": true, "expected": true}
+{"what": "positive control: the picture before an edit against the record after it", "fixture": "RemoteSettings - Pairing-crystal", "same": false, "expected": false}
+{"date": "2026-12-23T19:26:29+01:00", "host": "Apple M1", "os": "macOS-27.0.1", "cores": 8, "commit": "25fc688735a4cd9e19a9063419e5f560f94ca7fb", "uncommitted": ["docs/research/study-remote-pipeline/raw/b-202/pictures.jsonl", "docs/research/study-remote-pipeline/raw/b-202/rounds.jsonl"], "fixtures": 44, "fixture": "RemoteSettings - Devices-oldge", "configuration_cache": true, "viddik": "0.10.1.87", "gradle": "9.8.2"}
+{"what": "the loop's picture against the record's", "fixture": "RemoteSettings - Devices-oldge", "same": true, "expected": true}
+{"what": "negative control: two records of the same sources", "fixture": "RemoteSettings - Devices-oldge", "same": true, "expected": true}
+{"what": "positive control: the picture before an edit against the record after it", "fixture": "RemoteSettings - Devices-oldge", "same": false, "expected": false}
+{"date": "2026-12-23T19:26:59+01:00", "host": "Apple M1", "os": "macOS-27.0.1", "cores": 8, "commit": "25fc688735a4cd9e19a9063419e5f560f94ca7fb", "uncommitted": ["docs/research/study-remote-pipeline/raw/b-202/pictures.jsonl", "docs/research/study-remote-pipeline/raw/b-202/rounds.jsonl"], "fixtures": 44, "fixture": "RemoteSettings - RevokeDialog-oldge", "configuration_cache": true, "viddik": "0.10.1.87", "gradle": "9.8.2"}
+{"what": "the loop's picture against the record's", "fixture": "RemoteSettings - RevokeDialog-oldge", "same": true, "expected": true}
+{"what": "negative control: two records of the same sources", "fixture": "RemoteSettings - RevokeDialog-oldge", "same": true, "expected": true}
+{"what": "positive control: the picture before an edit against the record after it", "fixture": "RemoteSettings - RevokeDialog-oldge", "same": false, "expected": false}
+{"date": "2026-12-23T19:27:27+01:00", "host": "Apple M1", "os": "macOS-27.0.1", "cores": 8, "commit": "25fc688735a4cd9e19a9063419e5f560f94ca7fb", "uncommitted": ["docs/research/study-remote-pipeline/raw/b-202/pictures.jsonl", "docs/research/study-remote-pipeline/raw/b-202/rounds.jsonl"], "fixtures": 44, "fixture": "RemoteSettings - BindFailed-oldge", "configuration_cache": true, "viddik": "0.10.1.87", "gradle": "9.8.2"}
+{"what": "the loop's picture against the record's", "fixture": "RemoteSettings - BindFailed-oldge", "same": true, "expected": true}
+{"what": "negative control: two records of the same sources", "fixture": "RemoteSettings - BindFailed-oldge", "same": true, "expected": true}
+{"what": "positive control: the picture before an edit against the record after it", "fixture": "RemoteSettings - BindFailed-oldge", "same": true, "expected": false}

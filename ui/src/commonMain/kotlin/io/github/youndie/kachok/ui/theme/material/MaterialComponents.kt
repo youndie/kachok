@@ -455,17 +455,28 @@ internal fun MaterialFolderField(
             Glyph(Icons.FOLDER, size = FOLDER_GLYPH, tint = scheme.textFaint)
             PathText(path, MonoSmall, scheme.text, Modifier.weight(1f), textAlign = TextAlign.Start)
         }
-        Box(
-            Modifier
-                .height(SETTING_FIELD_HEIGHT)
-                .border(HAIRLINE, scheme.outline, RoundedCornerShape(4.dp))
-                .semantics { contentDescription = "Browse" }
-                .clickable(role = Role.Button, onClick = onBrowse)
-                .padding(horizontal = 11.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text("Browse…", style = ChromeText.copy(fontSize = 12.sp), color = scheme.text, maxLines = 1)
-        }
+        MaterialSettingButton("Browse…", "Browse", onBrowse)
+    }
+}
+
+/** A settings row's outlined button, the height of the fields. */
+@Composable
+internal fun MaterialSettingButton(
+    label: String,
+    description: String,
+    onClick: () -> Unit,
+) {
+    val scheme = KachokTheme.colors
+    Box(
+        Modifier
+            .height(SETTING_FIELD_HEIGHT)
+            .border(HAIRLINE, scheme.outline, RoundedCornerShape(4.dp))
+            .semantics { contentDescription = description }
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 11.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, style = ChromeText.copy(fontSize = 12.sp), color = scheme.text, maxLines = 1)
     }
 }
 

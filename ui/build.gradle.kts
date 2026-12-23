@@ -91,6 +91,9 @@ kotlin {
                 // The same tracker and seeding peer the headless client is tested against, so
                 // "the list shows it progressing" is measured against a real download.
                 implementation(projects.swarm)
+                // A phone that shares nothing with the listener but messages, and a reader of the code it is shown.
+                implementation(wip.kotlinx.serialization.json)
+                implementation(libs.zxing.core)
                 // What a golden cannot answer: whether the text a person needs is on the screen at
                 // all, and whether it is still there a minute later.
                 @OptIn(org.jetbrains.compose.ExperimentalComposeLibrary::class)

@@ -20,9 +20,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.LayoutBoundsHolder
+import androidx.compose.ui.layout.layoutBounds
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -80,6 +83,9 @@ internal enum class SettingKey(
     Dht,
     Autostart,
     CloseToTray,
+
+    /** Whether paired phones may control this client (B-202). */
+    RemoteControl,
 
     /** Which kit draws the window (B-160). */
     Interface,
@@ -164,6 +170,8 @@ internal class Choice(
 internal class SettingsSection(
     val title: String,
     val settings: List<Setting>,
+    /** What REMOTE CONTROL has under its switch, and no other section. */
+    val remote: RemoteSettings? = null,
 )
 
 internal class SettingsState(
@@ -172,6 +180,8 @@ internal class SettingsState(
     val footnotePlanned: Boolean = true,
 ) {
     val all: List<Setting> get() = sections.flatMap { it.settings }
+
+    val remote: RemoteSettings? get() = sections.firstNotNullOfOrNull { it.remote }
 }
 
 /** What the screen reports when something on it is changed. */
@@ -201,6 +211,11 @@ internal sealed interface SettingChange {
         val key: SettingKey,
         val value: String,
     ) : SettingChange
+
+    /** Something under the *Remote control* switch, which is not a setting. */
+    class Remote(
+        val action: RemoteAction,
+    ) : SettingChange
 }
 
 /**
@@ -226,7 +241,14 @@ internal fun SettingsScreen(
         // out of reach by scrolling, which is recoverable, but clipped, which is not. It was found
         // by `everyEditableSettingLeavesTheWindow` failing and naming the *wrong* setting: the new
         // row reported its change and *Join the DHT*, last on the screen, reported nothing (B-104).
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
+        val inSight = remember { LayoutBoundsHolder() }
+        Column(
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .layoutBounds(inSight)
+                .verticalScroll(rememberScrollState()),
+        ) {
             state.sections.forEach { section ->
                 Text(
                     section.title,
@@ -235,6 +257,9 @@ internal fun SettingsScreen(
                     modifier = Modifier.padding(start = EDGE, end = EDGE, top = 16.dp, bottom = 6.dp),
                 )
                 section.settings.forEach { SettingRow(it, onChange) }
+                section.remote?.let {
+                    RemoteControlRows(it, inSight) { action -> onChange(SettingChange.Remote(action)) }
+                }
             }
         }
         Footnote(state)
@@ -517,9 +542,9 @@ private fun PlannedBadge() {
     }
 }
 
-private val EDGE = 20.dp
+internal val EDGE = 20.dp
 
-private val HAIRLINE = 1.dp
+internal val HAIRLINE = 1.dp
 
 private val FIELD_HEIGHT = 30.dp
 
@@ -564,10 +589,10 @@ private val FOOTNOTE_GLYPH = 15.sp
 
 private val SECTION_TRACKING = 0.08.em
 
-private val LABEL = ChromeText.copy(fontSize = 12.5.sp)
+internal val LABEL = ChromeText.copy(fontSize = 12.5.sp)
 
-private val NOTE = ChromeText.copy(fontSize = 10.5.sp)
+internal val NOTE = ChromeText.copy(fontSize = 10.5.sp)
 
-private val DEFAULT = MonoSmall.copy(fontSize = 10.5.sp)
+internal val DEFAULT = MonoSmall.copy(fontSize = 10.5.sp)
 
 private val BADGE = 9.5.sp

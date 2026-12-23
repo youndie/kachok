@@ -1,0 +1,92 @@
+{
+  "id": "B-202",
+  "kind": "item",
+  "feature": "feature-remote-pairing",
+  "date": "2026-12-23",
+  "commit": "7f4ad3315bab8c0a254d903bf718b9752d347267",
+  "ledger_minutes": 6,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "what 'the section leaves the screen' is: how much of the code's row, and whether of the window or of what scrolls",
+      "found_by": "implementation",
+      "where": "B-202, writing the section",
+      "ended_as": "decision",
+      "changed": "rule in docs/screens/screen-remote-settings.md"
+    },
+    {
+      "n": 2,
+      "what": "what the window shows after a code was used and its phone never said who it is",
+      "found_by": "implementation",
+      "where": "B-202, writing the section",
+      "ended_as": "decision",
+      "changed": "rule in docs/screens/screen-remote-settings.md"
+    },
+    {
+      "n": 3,
+      "what": "what a second Revoke does to a phone whose record could not be deleted",
+      "found_by": "implementation",
+      "where": "B-202, writing the section",
+      "ended_as": "decision",
+      "changed": "rule in docs/services/control.md, and RemoteDevices.undeleted"
+    },
+    {
+      "n": 4,
+      "what": "how the window learns that the computer is on another network",
+      "found_by": "implementation",
+      "where": "B-202, writing the section",
+      "ended_as": "decision",
+      "changed": "rule in docs/screens/screen-remote-settings.md"
+    },
+    {
+      "n": 5,
+      "what": "what ends 'Pair another device' when no phone comes",
+      "found_by": "implementation",
+      "where": "B-202, writing the section",
+      "ended_as": "decision",
+      "changed": "rule in docs/screens/screen-remote-settings.md"
+    },
+    {
+      "n": 6,
+      "what": "where among the settings the section stands",
+      "found_by": "implementation",
+      "where": "B-202, writing the section",
+      "ended_as": "decision",
+      "changed": "rule in docs/screens/screen-remote-settings.md"
+    },
+    {
+      "n": 7,
+      "what": "where a phone's torrent is saved when the setting has changed since the client started",
+      "found_by": "implementation",
+      "where": "B-202, writing the section",
+      "ended_as": "decision",
+      "changed": "rule in docs/services/ui.md"
+    }
+  ],
+  "shows": {
+    "rendered": 13
+  },
+  "rounds": "raw/b-202/rounds.jsonl",
+  "pictures_compared": 6,
+  "pictures_differing": 0,
+  "mutants": 9,
+  "killed": 8,
+  "timed_out": 1,
+  "survived": 0,
+  "equivalent": 0,
+  "tests_added": 0,
+  "defects_found": [],
+  "mutation_wall_seconds": 448,
+  "notes": {
+    "commit": "the commit of main the item was started from: the change's own id is not known while this is written",
+    "shows": "every one of ordinary work is in raw/b-202/shows.jsonl",
+    "rounds": "five, the first discarded; in one of the four counted the loop took 22 s against 15, and with it the interval holds zero",
+    "pictures_compared": "six fixtures; both controls behaved in each",
+    "pictures_differing": "none",
+    "mutants": "of :control, in one run: the item's lines in PairingCodes, RemoteDevices and Backend. Most of the item is in :ui, which has no mutation testing in this repository, as the study said beforehand, and :cli had one line without a mutant. An uncounted run over the logic of the window was made beside it, for the tests' sake.",
+    "survived": "none, so nothing to call equivalent",
+    "tests_added": "none because of a mutant; the item's own are RemoteControlTest, RemoteSectionTest and RemoteClientTest",
+    "defects_found": "none by a mutant",
+    "mutation_wall_seconds": "instrumentation and a baseline of 100 s included"
+  }
+}

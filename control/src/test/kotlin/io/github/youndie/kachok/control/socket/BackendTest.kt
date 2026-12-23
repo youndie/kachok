@@ -118,7 +118,7 @@ class BackendTest {
             val set = TorrentSet(dispatchers, scope)
             // A fifth of a second rather than a second: this is a test, and the tick is the only
             // thing between an assertion and waiting for it.
-            val backend = Backend(set, scope, root, tick = 200.milliseconds, keeper = keeper)
+            val backend = Backend(set, scope, { root }, tick = 200.milliseconds, keeper = keeper)
             val server = WebSocketServer(onConnection = backend::connected)
             try {
                 server.start()

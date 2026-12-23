@@ -12,8 +12,8 @@ import java.nio.file.Path
 public class RemoteAccess(
     /** This user's kachok, as `configDirectory()` names it. */
     config: Path,
+    public val codes: PairingCodes = PairingCodes(),
 ) {
-    public val codes: PairingCodes = PairingCodes()
     public val devices: RemoteDevices = devicesIn(config)
     public val identity: RemoteIdentity = RemoteIdentity.of(config.resolve("remote").resolve("instance.properties"))
 

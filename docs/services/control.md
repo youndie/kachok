@@ -37,8 +37,9 @@ and the lock lived in `:ui`, which was right while each was used by one surface.
 used by both — the window has to *answer* MCP, the headless process has to *speak* the lock's
 handshake — and `:ui` may not depend on `:cli` ([cli](cli.md) §1: the UI must be able to replace
 that module). Two copies of a handshake is how the two halves of one protocol come to disagree.
-The socket followed in [B-196](../backlog/B-196-the-socket-and-its-backend-move-to-control.md), ahead of
-its second user: only `kachok serve` opens it so far, with and without `--remote`.
+The socket followed in [B-196](../backlog/B-196-the-socket-and-its-backend-move-to-control.md), and
+[B-202](../backlog/B-202-the-window-s-section-remote-control.md) gave it its second user: `kachok serve`
+opens it, and so does the window.
 
 ## 2. API contracts
 
@@ -89,8 +90,8 @@ one coroutine wrote to all of them in turn, and one asleep held up the rest.
 ### The network listener
 
 `RemoteListener` opens a second socket, on every IPv4 address of this computer, for the phones of the home
-network. `kachok serve --remote` opens it ([B-200](../backlog/B-200-serve-remote-prints-how-to-pair.md)); the window's
-switch is [B-202](../backlog/B-202-the-window-s-section-remote-control.md)'s. `RemoteAccess` is what both use: the
+network. `kachok serve --remote` opens it ([B-200](../backlog/B-200-serve-remote-prints-how-to-pair.md)), and the window
+does while its switch *Remote control* is on ([B-202](../backlog/B-202-the-window-s-section-remote-control.md)). `RemoteAccess` is what both use: the
 devices, the identity and the code of this user's client, under one directory.
 
 | Message | Direction | Carries | Answered by |
@@ -159,7 +160,8 @@ The network listener is what asks it.
 * **Its last connection** is the last `hello` that was accepted, written then. When a connection ends the record is
   written again only if the disk had refused it.
 * **Revoked is deleted**, and a revoked device and one that never was are told the same. If the file cannot be deleted the
-  device is out until the next start, and stderr says that it will be back.
+  device is out until the next start, and stderr says that it will be back; it is in `undeleted` until then, and to
+  revoke it once more is to try the file once more.
 
 On the disk, under a directory of its own that only this user may read:
 
@@ -193,7 +195,7 @@ passes none, because two engines on one list would open the same files twice.
 
 `Backend` is handed one too and tells it the same changes, but for the tiers, which `:wire` has no request
 for ([B-215](../backlog/B-215-what-the-socket-changes-is-kept.md)). `serve --remote` passes the list's keeper since
-[B-217](../backlog/B-217-serve-remote-is-the-machine-s-one-client.md); `serve` without it passes none, because it has no list.
+[B-217](../backlog/B-217-serve-remote-is-the-machine-s-one-client.md); `serve` without it passes none, because it has no list. The window passes the one its own clicks write to.
 A new torrent is told before its files are looked at: it is in every snapshot from then on, and a pause that
 came first would be written down for a torrent the list does not have.
 

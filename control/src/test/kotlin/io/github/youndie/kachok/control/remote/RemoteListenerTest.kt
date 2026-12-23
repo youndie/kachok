@@ -52,7 +52,7 @@ class RemoteListenerTest {
     private val codes = PairingCodes()
     private val devices = RemoteDevices(root.resolve("devices"))
     private val identity = RemoteIdentity.of(root.resolve("instance.properties"))
-    private var backend: Backend? = Backend(set, scope, root, tick = 50.milliseconds).also { it.start() }
+    private var backend: Backend? = Backend(set, scope, { root }, tick = 50.milliseconds).also { it.start() }
     private val open = mutableListOf<AutoCloseable>()
 
     @AfterTest
@@ -146,7 +146,7 @@ class RemoteListenerTest {
     /** A backend that was never started has no next tick, so what arrives was not waited for. */
     @Test
     fun aPhoneIsSentTheStateAtOnceAndNotAtTheNextTick() {
-        backend = Backend(set, scope, root)
+        backend = Backend(set, scope, { root })
         listen().phone().second.expect<Reply.State>()
     }
 
@@ -706,7 +706,7 @@ class RemoteListenerTest {
     @Test
     fun aClientThatNeverReadsDoesNotHoldUpTheOthers() {
         // Fast, so that what the system holds for a client that is not reading fills up in the test.
-        backend = Backend(set, scope, root, tick = 1.milliseconds).also { it.start() }
+        backend = Backend(set, scope, { root }, tick = 1.milliseconds).also { it.start() }
         val listener = listen()
         val (_, reading) = listener.phone("Reading")
         val asleep = listener.client(receiveBuffer = 2_048).shake()

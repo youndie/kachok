@@ -16,6 +16,7 @@ import io.github.youndie.kachok.ui.remove.DELETE_DATA
 import io.github.youndie.kachok.ui.remove.RemoveState
 import io.github.youndie.kachok.ui.session.Preferences
 import io.github.youndie.kachok.ui.session.settingsOf
+import io.github.youndie.kachok.ui.settings.RemoteSettings
 import io.github.youndie.kachok.ui.settings.SettingChange
 import io.github.youndie.kachok.ui.settings.SettingKey
 import io.github.youndie.kachok.ui.theme.KachokTheme
@@ -233,13 +234,13 @@ class WiringTest {
                         MainWindowState(
                             torrents = window.torrents,
                             status = window.status,
-                            settings = settingsOf(Preferences(directory = "/tmp/x")),
+                            settings = settingsOf(Preferences(directory = "/tmp/x"), remote = RemoteSettings()),
                         ),
                         onSetting = { changes += it },
                     )
                 }
             }
-            val screen = settingsOf(Preferences(directory = "/tmp/x"))
+            val screen = settingsOf(Preferences(directory = "/tmp/x"), remote = RemoteSettings())
             val editable = screen.all.filter { it.key.editable }
             // **Scrolled to before it is touched, which is what a person does.** The screen scrolls
             // since [B-104](../../../../../../../../../docs/backlog/B-104-the-settings-screen-cannot-hold-another-row.md)
@@ -431,5 +432,6 @@ class WiringTest {
             is SettingChange.Typed -> key
             is SettingChange.Chose -> key
             is SettingChange.Swatched -> key
+            is SettingChange.Remote -> SettingKey.RemoteControl
         }
 }

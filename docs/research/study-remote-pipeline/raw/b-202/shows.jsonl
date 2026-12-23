@@ -1,0 +1,13 @@
+{"fixture": "RemoteSettings - Pairing", "ms": 10905, "status": "rendered", "own_ms": 4336}
+{"fixture": "RemoteSettings - Off", "ms": 4408, "status": "rendered", "own_ms": 4319}
+{"fixture": "RemoteSettings - Devices", "ms": 4375, "status": "rendered", "own_ms": 4285}
+{"fixture": "RemoteSettings - RevokeDialog", "ms": 4449, "status": "rendered", "own_ms": 4362}
+{"fixture": "RemoteSettings - BindFailed", "ms": 4322, "status": "rendered", "own_ms": 4236}
+{"fixture": "RemoteSettings - RevokeDialog", "ms": 8730, "status": "rendered", "own_ms": 8632}
+{"fixture": "RemoteSettings - PairingAnother", "ms": 4334, "status": "rendered", "own_ms": 4244}
+{"fixture": "RemoteSettings - NoNetwork", "ms": 4208, "status": "rendered", "own_ms": 4123}
+{"fixture": "RemoteSettings - Pairing-oldge", "ms": 4700, "status": "rendered", "own_ms": 4607}
+{"fixture": "RemoteSettings - Pairing-crystal", "ms": 4318, "status": "rendered", "own_ms": 4233}
+{"fixture": "RemoteSettings - Devices-oldge", "ms": 4284, "status": "rendered", "own_ms": 4198}
+{"fixture": "RemoteSettings - RevokeDialog-oldge", "ms": 4555, "status": "rendered", "own_ms": 4471}
+{"fixture": "RemoteSettings - BindFailed-oldge", "ms": 4239, "status": "rendered", "own_ms": 4156}

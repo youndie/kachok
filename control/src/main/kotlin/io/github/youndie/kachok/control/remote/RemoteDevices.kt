@@ -68,10 +68,18 @@ public class RemoteDevices(
     private val lock = Any()
     private val records = LinkedHashMap<String, Record>()
     private val pending = HashMap<String, Pending>()
+    private val undeletable = LinkedHashMap<String, RemoteDevice>()
     private val listed = MutableStateFlow<List<RemoteDevice>>(emptyList())
+    private val left = MutableStateFlow<List<RemoteDevice>>(emptyList())
 
     /** In the order they were paired. A device that leaves this list is not let in any more. */
     public val devices: StateFlow<List<RemoteDevice>> = listed.asStateFlow()
+
+    /**
+     * Revoked, and their files could not be deleted: out until a restart, which would let them in
+     * again. To [revoke] one once more is to try its file once more.
+     */
+    public val undeleted: StateFlow<List<RemoteDevice>> = left.asStateFlow()
 
     init {
         load()
@@ -143,7 +151,7 @@ public class RemoteDevices(
             }
         }
 
-    /** The device is not let in any more, now or after a restart. */
+    /** The device is not let in any more, now or after a restart; the second not when it is [undeleted]. */
     public fun revoke(deviceId: String): Unit =
         synchronized(lock) {
             forget(deviceId)
@@ -152,16 +160,18 @@ public class RemoteDevices(
 
     private fun forget(deviceId: String) {
         // Only an id this side made is ever a file name: what a stranger says is looked up first.
-        if (records.remove(deviceId) == null) return
+        val device = records.remove(deviceId)?.device ?: undeletable.remove(deviceId) ?: return
         try {
             Files.deleteIfExists(fileOf(deviceId))
-        } catch (undeletable: IOException) {
-            report("cannot forget a paired device, and it will be let in after a restart: ${undeletable.message}")
+        } catch (refused: IOException) {
+            undeletable[deviceId] = device
+            report("cannot forget a paired device, and it will be let in after a restart: ${refused.message}")
         }
     }
 
     private fun publish() {
         listed.value = records.values.map { it.device }
+        left.value = undeletable.values.toList()
     }
 
     private fun write(

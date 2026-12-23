@@ -281,6 +281,15 @@ internal class MaterialKit private constructor(
     }
 
     @Composable
+    override fun SettingButton(
+        label: String,
+        description: String,
+        onClick: () -> Unit,
+    ) {
+        MaterialSettingButton(label, description, onClick)
+    }
+
+    @Composable
     override fun Segmented(
         name: String,
         labels: List<String>,

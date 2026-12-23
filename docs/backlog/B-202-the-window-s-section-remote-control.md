@@ -1,7 +1,7 @@
 ---
 id: B-202
 title: "The window's settings gain Remote control"
-status: open
+status: done
 priority: P1
 size: M
 stage: remote-1-door
@@ -45,3 +45,28 @@ with light skins, so this is a section and not the page the brief had in mind.
 - Anchors: `ui/src/commonMain/kotlin/io/github/youndie/kachok/ui/settings/Settings.kt`,
   `ui/src/desktopMain/kotlin/io/github/youndie/kachok/ui/session/ClientModel.kt`,
   `ui/src/desktopMain/kotlin/io/github/youndie/kachok/ui/session/StoredPreferences.kt`
+
+## What was built — 2026-12-23
+
+The section, the question before a phone is thrown out, and one class behind them, `RemoteControl`. What each state shows
+and what each press does is [screen-remote-settings](../screens/screen-remote-settings.md), the repository's first screen
+document; its `parent_feature` is the window's until `feature-remote-pairing` is one of the documents here
+([B-205](B-205-the-walk-through-pairing.md)).
+
+- **Hidden in the tray it answers.** A client started with `--autostart` and the switch on let a connection in at this
+  computer's address on the network, with every window of it off the screen. Compose builds the content of a window that is
+  not shown, so nothing had to start the engine earlier; that was written first, tried without, and taken out.
+- **"While it can be seen" had to be said more exactly**: half of the row, inside what scrolls, in a window that is
+  neither minimised nor in the tray. Compose's own answer measures against the window, and called a row visible that the
+  scroll had cut off.
+- **A row that could not be thrown out is listed twice over**: out for this run, as B-198 decided, and still on the
+  screen with a sentence. `RemoteDevices.undeleted` is new for it, and revoking once more tries the file once more.
+- **A code that was used and whose phone never came** is followed by another after six seconds. Without that the section
+  would wait for ever with a spent code on it.
+- **The five pictures were within tolerance at the first look**: 1.0, 3.9, 2.4, 4.4 and 1.7 % of 5. The dialog's 4.4 was
+  a paragraph whose first and last lines were trimmed; kept whole, 3.1.
+- **`viddikLoop` had stopped working in `:ui`** when `:remote` became the second module with fixtures. Two copies of one
+  plugin; it is declared at the root now.
+- The glyph of a phone was not in the bundled font. `scripts/glyph_from_canvas.py` takes an outline from an artboard.
+- A phone cannot be tried yet: every promise here was asked by a program at the port. The phone is
+  [B-204](B-204-the-phone-is-paired.md), and the walk is [B-205](B-205-the-walk-through-pairing.md).

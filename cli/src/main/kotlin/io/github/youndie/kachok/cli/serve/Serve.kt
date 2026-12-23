@@ -99,7 +99,7 @@ internal object Serve {
                     onBindFailure = { err.appendLine("kachok: $it") },
                 )
             val keeper = remembered?.keeper ?: McpKeeper.NOTHING
-            val backend = Backend(set = set, scope = scope, directory = options.directory, keeper = keeper)
+            val backend = Backend(set = set, scope = scope, directory = { options.directory }, keeper = keeper)
             val server =
                 WebSocketServer(
                     port = options.port,

@@ -52,12 +52,11 @@ which is also the order of work.
 
 <!-- BEGIN INDEX -->
 
-## Open (24)
+## Open (23)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
 | [B-175](docs/backlog/B-175-a-piece-waits-on-its-slowest-peer-outside-the-endgame.md) `[~]` | An idle peer takes over a block a slow peer has sat on, before the endgame | P1 | S | B-174 |
-| [B-202](docs/backlog/B-202-the-window-s-section-remote-control.md) `[ ]` | The window's settings gain Remote control | P1 | M | B-195, B-199, B-201, B-215 |
 | [B-204](docs/backlog/B-204-the-phone-is-paired.md) `[ ]` | The phone is paired, by scanning and by typing | P1 | L | B-199, B-201, B-203 |
 | [B-205](docs/backlog/B-205-the-walk-through-pairing.md) `[ ]` | The walk through pairing, on the window, `serve` and a phone | P1 | S | B-200, B-202, B-204, B-217, B-218 |
 | [B-206](docs/backlog/B-206-references-for-the-list-and-what-hangs-off-it.md) `[ ]` | References for `Torrents_*`, `TorrentDetails_*`, `AddTorrent_*`, `RemoteClient_*` | P1 | M | B-205 |
@@ -81,7 +80,7 @@ which is also the order of work.
 | [B-41](docs/backlog/B-41-android-and-ios-targets.md) `[ ]` | Phase 3: Android and iOS targets on the engine | P3 | XL | B-39 |
 | [B-87](docs/backlog/B-87-a-server-with-a-web-face.md) `[ ]` | Phase 3: a headless server with a web face, installable on a box that is always on | P3 | XL | B-80 |
 
-## Closed (199)
+## Closed (200)
 
 **M0 — The build and its gates**
 
@@ -322,6 +321,7 @@ which is also the order of work.
 - [B-199](docs/backlog/B-199-the-listener-refuses-everything-unpaired.md) `[x]` - The network listener refuses everything unpaired
 - [B-200](docs/backlog/B-200-serve-remote-prints-how-to-pair.md) `[x]` - `kachok serve --remote` turns the listener on and prints how to pair
 - [B-201](docs/backlog/B-201-references-for-the-pairing-screens.md) `[x]` - References for `RemoteSettings_*` and `Pairing_*`
+- [B-202](docs/backlog/B-202-the-window-s-section-remote-control.md) `[x]` - The window's settings gain Remote control
 - [B-203](docs/backlog/B-203-the-module-the-phone-s-app-is.md) `[x]` - The module `remote`: targets, theme, the socket's client, a fixture
 - [B-215](docs/backlog/B-215-what-the-socket-changes-is-kept.md) `[x]` - What a socket's client changes is kept, and what it deletes is gone
 - [B-217](docs/backlog/B-217-serve-remote-is-the-machine-s-one-client.md) `[x]` - `serve --remote` is the machine's one client, and remembers

@@ -44,8 +44,11 @@ import kotlin.time.Duration.Companion.seconds
 public class Backend(
     private val set: TorrentSet,
     private val scope: CoroutineScope,
-    /** Where a torrent added over the wire is saved when the request names nowhere. */
-    private val directory: Path,
+    /**
+     * Where a torrent added over the wire is saved when the request names nowhere. Asked each time: a
+     * window's own is a setting, and may be another one by then.
+     */
+    private val directory: () -> Path,
     private val tick: Duration = 1.seconds,
     /**
      * What a client changed, told to whoever keeps the torrent list, as an agent's changes are
@@ -310,7 +313,7 @@ public class Backend(
                 refuse(connection, name, "not a usable torrent: ${malformed.message}")
                 return
             }
-        val saveTo = directory?.let { Path.of(it) } ?: this.directory
+        val saveTo = directory?.let { Path.of(it) } ?: this.directory()
         val runtime =
             try {
                 set.add(metainfo, RuntimeOptions(directory = saveTo))

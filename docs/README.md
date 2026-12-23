@@ -18,11 +18,12 @@ top to bottom.
 | Research | `research/` | *why* it is built this way; what is verified, what is a hypothesis | the JDK, the artefacts and the specifications each fact names |
 | Feature | `features/` | *what* the client does; BDD scenarios as acceptance criteria | this repository |
 | Service | `services/` | what each Gradle module owns, how it is built, its quirks | this repository |
+| Screen | `screens/` | one screen's states, what each press does, the pictures it was drawn from | this repository |
 
-There is no `screens/` layer in phase 1 — the client is a command line, and its surface is
-described in the `cli` service document and the CLI feature — and no `api/` layer, because the
-client exposes no HTTP API. Phase 2 adds `screens/` with the Compose UI. A missing directory is a
-valid answer; a renamed one is not — the checkers look for these names.
+`screens/` began with the phone remote's first one
+([B-202](backlog/B-202-the-window-s-section-remote-control.md)); the window's older screens are described in
+[feature-ui](features/feature-ui.md) and [ui](services/ui.md). There is no `api/` layer, because the client exposes no
+HTTP API. A missing directory is a valid answer; a renamed one is not — the checkers look for these names.
 
 **Backlog** — [backlog.md](../backlog.md): the index and the decisions; the items themselves are
 one file each in [`backlog/`](backlog/), cited as
@@ -150,6 +151,10 @@ Surviving:
 
 Watching it happen:
 - [x] [feature-ui](features/feature-ui.md) — the desktop window on the design's screens, built on one rule: it may not say more than the engine knows
+
+### Screens / flows (1)
+
+- [x] [screen-remote-settings](screens/screen-remote-settings.md) — the section REMOTE CONTROL of the window's settings: who may connect, the code while it can be seen, who is in and how to throw one out
 
 ### Services (5/5)
 

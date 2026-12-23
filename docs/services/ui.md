@@ -46,16 +46,23 @@ else about that surface — the tools, the frames, the refusals — is [control]
 [cli](cli.md) §2. What it means here is that a row can appear in this window because an agent was
 asked for it in a conversation, through the same `TorrentSet` a click goes through.
 
+**And, once somebody turns it on, it answers the home network**
+([B-202](../backlog/B-202-the-window-s-section-remote-control.md)). *Remote control* in the settings opens the
+listener of [control](control.md) §2 on this window's engine, for as long as the client runs and whether or not its
+window is there: one that starts with the computer, hidden in the tray, answers a paired phone at once. What the
+section shows is [screen-remote-settings](../screens/screen-remote-settings.md). While the switch is on the window
+also answers `kachok remote`. A torrent a phone adds goes to the folder the settings name at that moment.
+
 ## 2a. Code anchors
 
 | File | What is there |
 |---|---|
 | `ui/src/desktopMain/kotlin/io/github/youndie/kachok/ui/App.kt` | `main`, the window, and the platform it reaches for: the file chooser, the clipboard, the drop target, the tray |
 | `.../ui/session/ClientModel.kt` | what the window *is*, held where a window is not: its state, its channels, and the loop that samples every session and stops them cleanly |
-| `.../ui/theme/` | the kit the screens draw through — `KachokColors` (the design's roles by what they are for), `KachokType`, `Text`, and the components a kit draws itself (`Toggle`, `DialogButton`, `ProgressBar`, the toolbar's `ToolButton`, `ToolMainButton` and `FilterField`, the banner's `BannerButton`, the details `Tabs`, and since B-178 the settings' `SettingField`, `FolderField` and `Segmented`, the empty state's `InvitationButton`, and the dialogs' `DialogFrame` and `SaveToField`, and since B-183 the dialogs' `Check` and `Choices`) — `InterfaceKit`, the choice the settings store, the three bundled families and the interface scale |
+| `.../ui/theme/` | the kit the screens draw through — `KachokColors` (the design's roles by what they are for), `KachokType`, `Text`, and the components a kit draws itself (`Toggle`, `DialogButton`, `ProgressBar`, the toolbar's `ToolButton`, `ToolMainButton` and `FilterField`, the banner's `BannerButton`, the details `Tabs`, and since B-178 the settings' `SettingField`, `FolderField` and `Segmented`, the empty state's `InvitationButton`, since B-202 the settings' `SettingButton`, and the dialogs' `DialogFrame` and `SaveToField`, and since B-183 the dialogs' `Check` and `Choices`) — `InterfaceKit`, the choice the settings store, the three bundled families and the interface scale |
 | `.../ui/theme/material/` | the Material kit: the Cyrillic runs of an Archivo text drawn in its companion (`CyrillicRuns.kt`, B-165), the eight roles read off the design, the `warning` M3 does not ship, the palette beside them, the 4 dp calibration, and its drawing of the three components (`MaterialComponents.kt`, the code the screens had, moved); since B-161 `MaterialKit.of(seed, style)`, the seeds and styles offered (`MaterialColours.kt`) and the derivation of every role from MaterialKolor's scheme (`SeededDesign.kt`) — the only place `make check` lets name `com.materialkolor` |
 | `.../ui/theme/oldge/` | the oldge-ui kit (B-160): `OldgeKit.of(skin)`, one instance per `OldgeSkin` (B-162), every role from that skin's tokens, `OldgeSwitch`, `OldgeButton`, `OldgeTextField`, `OldgeSegmented` and `OldgeDialog` (B-178), the row's bar as `OldgeProgressWell` (B-182), the dialogs' checkboxes and radio buttons as `OldgeCheckbox` and `OldgeRadioGroup` with their description lines (B-183), `OldgeDensity.Pointer` and English `OldgeStrings` at its root (B-182), text through `OldgeText` in the design system's faces, and the Material scheme `AppFrame` reads; with `theme/material/`, the only place `make check` lets name `material3` |
-| `.../ui/icons/Icons.kt` | the twenty-one Material Symbols codepoints and the subset font they index into |
+| `.../ui/icons/Icons.kt` | the twenty-seven Material Symbols codepoints and the subset font they index into; `scripts/glyph_from_canvas.py` adds one that a canvas draws |
 | `.../ui/list/TorrentRow.kt` | the nine columns at the design's widths, and the row's own hairline |
 | `.../ui/list/RowColors.kt` | which colour every cell of every state is, as a function of the scheme rather than of a composition |
 | `.../ui/main/` | the toolbar, the banner, the column header, the status bar, and the window that stacks them |
@@ -65,6 +72,8 @@ asked for it in a conversation, through the same `TorrentSet` a click goes throu
 | `.../ui/session/AddFrom.kt` | a `Metainfo` or a `MagnetLink` as what the dialog is allowed to say |
 | `.../ui/settings/Settings.kt` | one screen in the window, with the measured default beside every field |
 | `.../ui/session/SettingsFrom.kt` | those defaults, read out of `SessionConfig` rather than repeated |
+| `.../ui/settings/RemoteControlSection.kt` | the section REMOTE CONTROL: the code and its picture, the paired phones, what went wrong (B-202) |
+| `ui/src/desktopMain/.../session/RemoteControl.kt` | what is behind it: one coroutine that opens the port, keeps a code while it can be seen, and says what to draw |
 | `.../ui/main/EmptyState.kt` | what a new install looks like: three ways in, all of them named |
 | `.../ui/session/Sorting.kt` | the column header's order, taken on the values and never on the cells |
 | `.../ui/theme/PathText.kt` | a directory cut from the front, measured rather than guessed |
@@ -292,6 +301,8 @@ Everything else the client remembers is in the platform's own configuration dire
 |---|---|---|
 | the settings | `settings.properties` | half a second after the last keystroke in the settings screen |
 | the client's limits | `limits.properties` — download and upload bytes a second, downloads at once, connections and connection attempts at once; shared with the CLI's engine | on every change, from the settings screen or an agent ([B-151](../backlog/B-151-one-limit-for-the-whole-client.md), [B-152](../backlog/B-152-one-cap-on-connections-for-the-whole-client.md)) |
+| the switch *Remote control* | `settings.properties`, `remoteControl` | with the other settings |
+| the paired phones, and what they know this client by | `remote/`, [control](control.md) §2 | a phone is paired, connects or is revoked |
 | the list of torrents | `torrents/<info hash>.torrent` — a **copy**, not a pointer | a torrent is added |
 | each torrent's own choices | `torrents/<info hash>.properties` — name, directory, paused, unwanted files, sequential | added, paused, resumed |
 | which pieces are verified | `resume/<info hash>.resume` — here, and not beside the data since [B-150](../backlog/B-150-resume-records-live-with-the-client.md) | the engine's own rule ([B-23](../backlog/B-23-atomic-resume-file.md)) |
@@ -326,7 +337,7 @@ it a different torrent for every `.torrent` whose keys are not sorted, and those
   systems disagree about what a number means, and the only place this compensates for it.
 * **Material Symbols reaches a glyph by ligature, and that cannot be subset.** The substitution
   table maps letters to all four thousand icons, so `Icons.kt` addresses them by codepoint and
-  `scripts/subset_icon_font.sh` cuts the font to 33 KB by the same list.
+  `scripts/subset_icon_font.sh` cuts the font to 38 KB by the same list.
 * **The two rates are the UI's own arithmetic.** `SessionState` carries cumulative counters and
   nothing per-second; the design marks *speed down / up* `planned` for that reason, and `RateMeter`
   divides two samples by the time between them, against an injected `TimeSource`.
@@ -398,6 +409,11 @@ it a different torrent for every `.torrent` whose keys are not sorted, and those
   does, so nothing before it showed the fault. oldge-ui cuts a read-only field's value the same way
   for the same reason, by its own measurement (youndie/oldge-ui#50), and the oldge kit's folder
   fields ask it to (B-183).
+* **`onVisibilityChanged` measures against the window** unless it is given bounds, so a row scrolled out of a
+  container is still "visible" while the container is smaller than the window. The code's row is given those of the
+  scroll (B-202).
+* **`viddikLoop` needs the plugin declared at the root.** Two modules apply it, and loaded by each on its own it was
+  two classes of one name: the second module's task had no build service and stopped with "Value not set" (B-202).
 * **Selection is a torrent, not a row number.** Sorting reorders the list under it, and an index
   would leave the highlight on whatever moved into that position.
 * **Sorting is on the values, not the cells.** Every column but the name is a number wearing a
