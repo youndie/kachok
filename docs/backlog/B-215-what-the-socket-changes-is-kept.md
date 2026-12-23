@@ -42,4 +42,8 @@ clicks. Agents had the same one, and [B-133](B-133-sequential-over-mcp-and-the-w
   did not have yet, which is to say lost.
 - **A move that failed is not written down.** The torrent stays where it was, in the engine and in the list.
 - The tiers have no request in `:wire`, so the keeper hears of everything else and not of those.
-MUTANTS
+- **The mutants of the changed lines: 21, of which 5 killed, 14 timed out and 2 survived at the first run.** The two were
+  the word `move` in the refusal of a move that failed half-way, which no test reached, and the order a new torrent is
+  written down with. Both have a test now, and the second run has no survivor: 17 killed, 4 timed out. Ten of the
+  fourteen turned from timed out to killed because the tests wait ten seconds now and not thirty, which is how long the
+  tool waits for a test to end (`docs/research/study-remote-pipeline/raw/b-215/`).
