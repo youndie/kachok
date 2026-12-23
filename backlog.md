@@ -57,7 +57,7 @@ which is also the order of work.
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
 | [B-175](docs/backlog/B-175-a-piece-waits-on-its-slowest-peer-outside-the-endgame.md) `[~]` | An idle peer takes over a block a slow peer has sat on, before the endgame | P1 | S | B-174 |
-| [B-197](docs/backlog/B-197-wire-pair-hello-and-why-a-refusal.md) `[ ]` | `pair`, `hello`, a protocol version, and a refusal a program can read | P1 | S | B-194 |
+| [B-197](docs/backlog/B-197-wire-pair-hello-and-why-a-refusal.md) `[~]` | `pair`, `hello`, a protocol version, and a refusal a program can read | P1 | S | B-194 |
 | [B-198](docs/backlog/B-198-the-devices-codes-tokens-and-revoking.md) `[ ]` | The devices: codes, tokens and revoking, kept on the disk | P1 | M | B-197 |
 | [B-199](docs/backlog/B-199-the-listener-refuses-everything-unpaired.md) `[ ]` | The network listener refuses everything unpaired | P1 | L | B-196, B-198 |
 | [B-201](docs/backlog/B-201-references-for-the-pairing-screens.md) `[ ]` | References for `RemoteSettings_*` and `Pairing_*` | P1 | S | - |

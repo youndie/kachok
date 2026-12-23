@@ -1,7 +1,7 @@
 ---
 id: B-197
 title: "`pair`, `hello`, a protocol version, and a refusal a program can read"
-status: open
+status: wip
 priority: P1
 size: S
 stage: remote-1-door
