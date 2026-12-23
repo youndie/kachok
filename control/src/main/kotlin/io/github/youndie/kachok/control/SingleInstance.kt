@@ -1,6 +1,7 @@
 package io.github.youndie.kachok.control
 
 import io.github.youndie.kachok.control.mcp.McpServer
+import io.github.youndie.kachok.control.remote.RemoteAccess
 import io.github.youndie.kachok.control.remote.RemoteAnswer
 import io.github.youndie.kachok.control.remote.RemoteDesk
 import io.github.youndie.kachok.control.remote.RemoteQuestion
@@ -84,7 +85,7 @@ public class SingleInstance private constructor(
     public var onYield: (() -> Unit)? = null
 
     /**
-     * Who answers `kachok remote`, or null while this client lets no remotes in
+     * Who answers `kachok remote`, or null in a client that has nothing to do with remotes
      * ([B-218](../../../../../../../../../docs/backlog/B-218-kachok-remote-lists-revokes-and-shows-a-code.md)).
      */
     @Volatile
@@ -171,7 +172,7 @@ public class SingleInstance private constructor(
         val answer =
             try {
                 val question = RemoteDesk.json.decodeFromString<RemoteQuestion>(line)
-                remotes?.answer(question) ?: RemoteAnswer.Refused(REMOTES_ARE_OFF)
+                (remotes ?: RemoteDesk(RemoteAccess.devicesIn(lock.parent))).answer(question)
             } catch (unreadable: IllegalArgumentException) {
                 RemoteAnswer.Refused(OLDER)
             }
@@ -516,9 +517,6 @@ public class SingleInstance private constructor(
 
         /** The caller asks about the remotes: a [RemoteQuestion] on the next line, answered with one line. */
         private const val REMOTE = "remote"
-        private const val REMOTES_ARE_OFF =
-            "the kachok that is running lets no remotes in: turn on Remote control in its window, " +
-                "or stop it and start kachok serve --remote"
         private const val OLDER =
             "the kachok that is running is older than this command and does not know it; start it again"
 

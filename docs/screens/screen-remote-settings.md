@@ -50,6 +50,8 @@ A fixture and its golden are `RemoteSettings_<State>`, 744×912, in the Material
 
 - [x] **Off:** the switch off, and one sentence: what turning it on allows, and that paired phones stay paired while
   it is off
+- [x] **OffWithPhones**, which no artboard has: the same, and under it a row for each phone with *Revoke*, as in *Devices*.
+  No address, no code and no *Pair another device*
 - [x] **Pairing:** the switch on; every address of this computer with the port, a line each; a QR code, the same code
   as text, how long it has left, *Show a new code*, and what to do when the phone gets no answer; "none yet", or the
   phones there already
@@ -80,7 +82,8 @@ comes into sight a code is made.
 ## 4. Interactions
 
 - **The switch on** opens the port and leads to *Pairing* when no phone is paired, to *Devices* when one is. **Off**
-  closes it, hangs up on every phone and keeps them all.
+  closes it, hangs up on every phone and keeps them all. They stay listed, so that one that was lost is thrown out
+  before anything can connect again.
 - **A code lives while it can be seen:** while the settings are open, the window is neither minimised nor in the
   tray, and at least half of the code's row is inside what scrolls. Otherwise it is cancelled, and a phone that
   presents it is told that it expired.
@@ -89,7 +92,7 @@ comes into sight a code is made.
   seconds later.
 - ***Pair another device*** leads to *Pairing* with the phones under the code. Leaving the section ends the wish.
 - ***Revoke*** asks. *Cancel* and Escape change nothing; *Revoke* removes the row and hangs up on that phone, and
-  leads to *Pairing* when it was the last.
+  leads to *Pairing* when it was the last and the switch is on.
 
 ## 5. Quirks
 

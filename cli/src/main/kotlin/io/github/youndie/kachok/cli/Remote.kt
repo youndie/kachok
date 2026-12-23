@@ -5,6 +5,7 @@ import io.github.youndie.kachok.control.SingleInstance
 import io.github.youndie.kachok.control.configDirectory
 import io.github.youndie.kachok.control.remote.RemoteAccess
 import io.github.youndie.kachok.control.remote.RemoteAnswer
+import io.github.youndie.kachok.control.remote.RemoteDesk
 import io.github.youndie.kachok.control.remote.RemoteQuestion
 import java.nio.file.Path
 import java.time.Instant
@@ -15,8 +16,8 @@ import java.time.format.DateTimeFormatter
  * `kachok remote`: the phones the running client lets in, whoever that client is
  * ([B-218](../../../../../../../docs/backlog/B-218-kachok-remote-lists-revokes-and-shows-a-code.md)).
  *
- * A second process, because `serve` runs where nobody sits at its terminal. It changes nothing by
- * itself: a record deleted from the disk would leave the phone connected.
+ * A second process, because `serve` runs where nobody sits at its terminal. While a client runs it
+ * changes nothing by itself: a record deleted from the disk would leave the phone connected.
  */
 internal object Remote {
     const val EXIT_OK: Int = 0
@@ -31,7 +32,7 @@ internal object Remote {
         zone: ZoneId = ZoneId.systemDefault(),
     ): Int {
         val dates = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(zone)
-        val answer = SingleInstance.askAboutRemotes(config, question)
+        val answer = ask(config, question)
         when (answer) {
             is RemoteAnswer.Devices -> {
                 list(answer.devices, dates, out)
@@ -53,6 +54,21 @@ internal object Remote {
             }
         }
         return EXIT_OK
+    }
+
+    private fun ask(
+        config: Path,
+        question: RemoteQuestion,
+    ): RemoteAnswer? {
+        val answer = SingleInstance.askAboutRemotes(config, question)
+        if (answer != null || question !is RemoteQuestion.Revoke) return answer
+        // Nobody runs, so no phone is connected and its record is all there is of it.
+        val here = RemoteDesk(RemoteAccess.devicesIn(config)).answer(question)
+        // Whoever started meanwhile may have read the record before it was deleted.
+        if (here is RemoteAnswer.Revoked) {
+            val _ = SingleInstance.askAboutRemotes(config, RemoteQuestion.Revoke(here.device.id))
+        }
+        return here
     }
 
     private fun onTheDisk(config: Path) =

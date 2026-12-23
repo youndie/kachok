@@ -114,8 +114,10 @@ kachok remote revoke 3f2a  kachok: Pixel 9 is not let in any more
 ```
 
 A second process ([B-218](../backlog/B-218-kachok-remote-lists-revokes-and-shows-a-code.md)), because `serve` runs where
-nobody sits at its terminal. It asks the client that is running, through the single-instance lock, and does nothing
-itself: a record deleted from the disk would leave the phone connected. Whichever client that is answers the same way.
+nobody sits at its terminal. It asks the client that is running, through the single-instance lock, and while there is one
+does nothing itself: a record deleted from the disk would leave the phone connected. Whichever client that is answers the
+same way. `revoke` needs no phone to be able to connect: it works while the window's switch is off, and with nothing
+running it deletes the record ([B-227](../backlog/B-227-a-phone-is-not-thrown-out-while-the-switch-is-off.md)).
 The owner confirmed this form on 2026-12-23.
 
 * A device is named by the beginning of its id, as much of it as names one. Eight characters are printed, or more where

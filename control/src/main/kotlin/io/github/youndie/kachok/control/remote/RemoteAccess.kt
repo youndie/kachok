@@ -13,8 +13,9 @@ public class RemoteAccess(
     /** This user's kachok, as `configDirectory()` names it. */
     config: Path,
     public val codes: PairingCodes = PairingCodes(),
+    /** [devicesIn] of this [config], from somebody who has them already: two would not see what the other revokes. */
+    public val devices: RemoteDevices = devicesIn(config),
 ) {
-    public val devices: RemoteDevices = devicesIn(config)
     public val identity: RemoteIdentity = RemoteIdentity.of(config.resolve("remote").resolve("instance.properties"))
 
     /**

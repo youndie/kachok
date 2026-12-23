@@ -52,6 +52,15 @@ internal fun RemoteSettingsPairingAnother(): Unit = Sheet(RemoteSample.pairingAn
 @Composable
 internal fun RemoteSettingsNoNetwork(): Unit = Sheet(RemoteSample.noNetwork)
 
+/** Which the canvas does not have: a phone that was lost is thrown out from here (B-227). */
+@ViddikScreenshot(name = "OffWithPhones", group = "RemoteSettings", width = 744, height = 912)
+@Composable
+internal fun RemoteSettingsOffWithPhones(): Unit = Sheet(RemoteSample.offWithPhones)
+
+@ViddikScreenshot(name = "OffWithPhones-oldge", group = "RemoteSettings", width = 744, height = 912)
+@Composable
+internal fun RemoteSettingsOffWithPhonesOldge(): Unit = Sheet(RemoteSample.offWithPhones, OldgeKit.Default)
+
 @ViddikScreenshot(name = "Off-oldge", group = "RemoteSettings", width = 744, height = 912)
 @Composable
 internal fun RemoteSettingsOffOldge(): Unit = Sheet(RemoteSample.off, OldgeKit.Default)
@@ -87,8 +96,17 @@ internal object RemoteSample {
     private val address = listOf("192.168.0.20:6890")
     private val code = RemoteCode("K7Q2-M4XD", "1 min 40 s left", modulesOf(LINK))
 
-    /** Null for a switch that is off. */
+    /** Null for a switch that is off and nobody paired. */
     val off: RemoteSettings? = null
+    val offWithPhones =
+        RemoteSettings(
+            RemoteBody.Off(
+                listOf(
+                    RemoteDeviceRow("1", "Pixel 8", paired = "2026-12-20", lastConnected = "2026-12-23 09:14"),
+                    iPhone,
+                ),
+            ),
+        )
     val pairing = RemoteSettings(RemoteBody.Pairing(address, code, emptyList()))
     val devices = RemoteSettings(RemoteBody.Devices(address, listOf(pixel, iPhone)))
     val revoking = RemoteSettings(devices.body, revoking = iPhone)
@@ -120,7 +138,8 @@ internal fun Sheet(
     remote: RemoteSettings?,
     kit: KachokKit = MaterialKit.Default,
 ) {
-    val preferences = Preferences(directory = "~/Downloads", remoteControl = remote != null)
+    val preferences =
+        Preferences(directory = "~/Downloads", remoteControl = remote != null && remote.body !is RemoteBody.Off)
     KachokTheme(kit) {
         Box(Modifier.fillMaxSize()) {
             SettingsScreen(

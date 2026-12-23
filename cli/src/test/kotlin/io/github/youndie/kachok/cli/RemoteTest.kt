@@ -124,14 +124,14 @@ class RemoteTest {
     }
 
     @Test
-    fun whileNothingRunsTheDevicesAreReadAndNotChanged() {
+    fun whileNothingRunsTheDevicesAreReadAndOneIsRevoked() {
         paired("Pixel")
         val listed = ask(RemoteQuestion.Devices)
         assertEquals(1, listed.exit)
         assertContains(listed.out, "  Pixel, paired 1970-01-01 00:00, last connected 1970-01-02 01:01\n")
         assertContains(ask(RemoteQuestion.Devices, ZoneOffset.ofHours(3)).out, "paired 1970-01-01 03:00")
         val id = listed.out.substringBefore(' ')
-        for (question in listOf(RemoteQuestion.Devices, RemoteQuestion.Code, RemoteQuestion.Revoke(id))) {
+        for (question in listOf(RemoteQuestion.Devices, RemoteQuestion.Code)) {
             val said = ask(question)
             assertEquals(1, said.exit)
             assertEquals(
@@ -140,6 +140,11 @@ class RemoteTest {
             )
         }
         assertEquals(listed.out, ask(RemoteQuestion.Devices).out)
+        val revoked = ask(RemoteQuestion.Revoke(id))
+        assertEquals("", revoked.err)
+        assertEquals("kachok: Pixel is not let in any more\n", revoked.out)
+        assertEquals(0, revoked.exit)
+        assertEquals("kachok: no device is paired with this computer\n", ask(RemoteQuestion.Devices).out)
         assertFalse(config.resolve("remote/instance.properties").exists(), "nothing is made by asking")
     }
 
@@ -165,12 +170,15 @@ class RemoteTest {
     fun aClientThatLetsNoRemotesInSaysWhereTheSwitchIs() {
         paired("Pixel")
         assertNotNull(SingleInstance.claim(config, emptyList())).use {
-            for (question in listOf(RemoteQuestion.Devices, RemoteQuestion.Code, RemoteQuestion.Revoke("0"))) {
+            for (question in listOf(RemoteQuestion.Devices, RemoteQuestion.Code)) {
                 val said = ask(question)
                 assertEquals(1, said.exit)
                 assertContains(said.err, "lets no remotes in: turn on Remote control in its window")
                 assertEquals(question is RemoteQuestion.Devices, "Pixel" in said.out)
             }
+            val id = ask(RemoteQuestion.Devices).out.substringBefore(' ')
+            assertEquals("kachok: Pixel is not let in any more\n", ask(RemoteQuestion.Revoke(id)).out)
+            assertEquals("kachok: no device is paired with this computer\n", ask(RemoteQuestion.Devices).out)
         }
     }
 

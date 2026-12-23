@@ -1,0 +1,68 @@
+{
+  "id": "B-227",
+  "kind": "item",
+  "feature": "feature-remote-pairing",
+  "date": "2026-12-23",
+  "commit": "6f85a26e4eed3d2b27e4075085212dd6436e9606",
+  "ledger_minutes": 3,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "what the window shows while the switch is off and phones are paired",
+      "found_by": "implementation",
+      "where": "B-227, before it was built",
+      "ended_as": "decision",
+      "changed": "state OffWithPhones in docs/screens/screen-remote-settings.md, by the owner"
+    },
+    {
+      "n": 2,
+      "what": "what kachok remote revoke does when no kachok runs, and when one starts at that moment",
+      "found_by": "implementation",
+      "where": "B-227, writing the command",
+      "ended_as": "decision",
+      "changed": "rule in docs/services/cli.md, and Remote.ask"
+    },
+    {
+      "n": 3,
+      "what": "what the command says when a revoked phone's record cannot be deleted",
+      "found_by": "implementation",
+      "where": "B-227, writing the desk",
+      "ended_as": "decision",
+      "changed": "RemoteDesk refuses in words"
+    },
+    {
+      "n": 4,
+      "what": "that a VPN's address stands before the one a phone can reach",
+      "found_by": "implementation",
+      "where": "ServeRemoteTest on a Mac with a VPN on",
+      "ended_as": "item",
+      "changed": "B-231"
+    }
+  ],
+  "shows": {
+    "rendered": 2
+  },
+  "rounds": "raw/b-227/rounds.jsonl",
+  "pictures_compared": 2,
+  "pictures_differing": 0,
+  "mutants": 19,
+  "killed": 17,
+  "timed_out": 0,
+  "survived": 2,
+  "equivalent": 0,
+  "tests_added": 1,
+  "defects_found": [],
+  "mutation_wall_seconds": 48,
+  "notes": {
+    "commit": "the commit of main the item was started from: the change's own id is not known while this is written",
+    "shows": "every one of ordinary work is in raw/b-227/shows.jsonl",
+    "rounds": "nine, the first discarded: the script's own number was used where the study asks for five, so the four that count by the study are rounds 1 to 4 of the file",
+    "pictures_compared": "the two fixtures the item made; both controls behaved",
+    "pictures_differing": "none",
+    "mutants": "of :control (16) and :cli (3), on the item's lines; :ui has no mutation testing",
+    "survived": "both in RemoteDesk: one is killed by the test that was added, the other went with a default argument that nobody used",
+    "tests_added": "the second half of RemoteDeskTest.aRecordThatCannotBeDeletedIsNotCalledRevoked",
+    "defects_found": "none by a mutant",
+    "mutation_wall_seconds": "40 s for :control and 8 s for :cli, baselines included"
+  }
+}

@@ -1,7 +1,9 @@
 package io.github.youndie.kachok.ui.session
 
 import io.github.youndie.kachok.control.remote.PairingCodes
+import io.github.youndie.kachok.control.remote.RemoteAnswer
 import io.github.youndie.kachok.control.remote.RemoteDesk
+import io.github.youndie.kachok.control.remote.RemoteQuestion
 import io.github.youndie.kachok.control.socket.Backend
 import io.github.youndie.kachok.engine.io.EngineDispatchers
 import io.github.youndie.kachok.engine.runtime.TorrentSet
@@ -128,6 +130,12 @@ class RemoteControlTest {
         expected: (List<RemoteDeviceRow>) -> Boolean,
     ): List<RemoteDeviceRow> = body<RemoteBody.Listening>(what) { expected(it.devices) }.devices
 
+    /** `kachok remote` has somebody to ask, who shows no code while nobody could use one. */
+    private fun assertNoCodeFromTheDesk() {
+        await("somebody answers `kachok remote`") { desk != null }
+        assertContains(assertIs<RemoteAnswer.Refused>(desk?.answer(RemoteQuestion.Code)).why, "lets no remotes in")
+    }
+
     /** A phone let in on another day, as it is found on the disk. */
     private fun remember(
         id: String,
@@ -143,7 +151,10 @@ class RemoteControlTest {
     }
 
     private fun assertNobodyAnswers() {
-        await("nothing listens") { remote.settings.value.body == RemoteBody.Nothing }
+        await("nothing listens") {
+            remote.settings.value.body
+                .let { it == RemoteBody.Nothing || it is RemoteBody.Off }
+        }
         assertFailsWith<ConnectException> { Socket().use { it.connect(InetSocketAddress("127.0.0.1", port), 2_000) } }
     }
 
@@ -155,14 +166,14 @@ class RemoteControlTest {
     @Test
     fun offUntilItIsTurnedOnAndThenItAnswersFromTheNetwork() {
         assertFailsWith<ConnectException> { Socket("127.0.0.1", port) }
-        assertNull(desk)
+        assertNoCodeFromTheDesk()
         remote.turn(true)
         body<RemoteBody.Pairing>("it listens")
         Socket(InetAddress.getLocalHost(), port).close()
-        assertNotNull(desk, "`kachok remote` has somebody to ask")
+        assertIs<RemoteAnswer.Code>(desk?.answer(RemoteQuestion.Code))
         remote.turn(false)
         assertNobodyAnswers()
-        assertNull(desk)
+        assertNoCodeFromTheDesk()
     }
 
     @Test
@@ -212,6 +223,43 @@ class RemoteControlTest {
         body<RemoteBody.Listening>("it listens again")
         assertIs<Reply.Welcome>(phone().hello(paired))
         devices("it is connected") { it.single().isConnected }
+    }
+
+    /** Whoever lost a phone turns the switch off first. It is out before anybody could be in again. */
+    @Test
+    fun aPhoneIsRevokedWhileTheSwitchIsOff() {
+        val code = codeOnTheScreen()
+        val lost = phone().pair(code.text)
+        remote.turn(false)
+        val off = body<RemoteBody.Off>("the phone is still shown").devices.single()
+        assertEquals("Pixel 8", off.name)
+        assertFalse(off.isConnected)
+        remote.act(RemoteAction.AskToRevoke(lost.deviceId))
+        await("the question") {
+            remote.settings.value.revoking
+                ?.id == lost.deviceId
+        }
+        remote.act(RemoteAction.Revoke(lost.deviceId))
+        await("nobody is left") { remote.settings.value.body == RemoteBody.Nothing }
+        assertNobodyAnswers()
+        remote.turn(true)
+        body<RemoteBody.Pairing>("it listens")
+        assertEquals(Refusal.NOT_PAIRED, assertIs<Reply.Refused>(phone().hello(lost)).reason)
+    }
+
+    /** From before this start, thrown out by `kachok remote revoke`: the row goes by itself. */
+    @Test
+    fun theCommandRevokesWhileTheSwitchHasNeverBeenOn() {
+        runBlocking { running.cancelAndJoin() }
+        val paired = Instant.parse("2026-12-20T12:00:00Z")
+        remember("a1", "Pixel 8", paired)
+        remember("b1", "iPad", paired)
+        restart()
+        body<RemoteBody.Off>("both are shown") { it.devices.size == 2 }
+        assertIs<RemoteAnswer.Revoked>(desk?.answer(RemoteQuestion.Revoke("a1")))
+        assertEquals("iPad", body<RemoteBody.Off>("one is left") { it.devices.size == 1 }.devices.single().name)
+        remote.turn(true)
+        assertEquals("iPad", body<RemoteBody.Devices>("and it is what the open port knows").devices.single().name)
     }
 
     @Test
@@ -293,6 +341,7 @@ class RemoteControlTest {
     /** One model, one day, both here: the row and the question are all a person has to go by. */
     @Test
     fun twoPhonesOfOneNameNeverHaveTheSameWords() {
+        runBlocking { running.cancelAndJoin() }
         val noon = Instant.parse("2026-12-23T12:00:00Z")
         remember("a1", "Pixel 8", noon)
         remember("a2", "Pixel 8", noon.plusSeconds(60))
@@ -300,6 +349,7 @@ class RemoteControlTest {
         remember("c1", "Pixel 8", noon.plus(1, ChronoUnit.DAYS))
         remember("d1", "iPhone 15", noon)
         remember("d2", "iPhone 15", noon.plusSeconds(59))
+        restart()
         remote.turn(true)
         remote.shown()
         val rows = devices("everybody is listed") { it.size == 6 }.associate { it.id.take(2) to it.paired }
@@ -407,7 +457,7 @@ class RemoteControlTest {
         val failed = body<RemoteBody.BindFailed>("it says so")
         assertEquals(port, failed.port)
         assertEquals(assertFailsWith<java.io.IOException> { ServerSocket(port) }.message, failed.why)
-        assertNull(desk)
+        assertNoCodeFromTheDesk()
         remote.turn(false)
         await("the sentence goes with the switch") { remote.settings.value.body == RemoteBody.Nothing }
         remote.turn(true)

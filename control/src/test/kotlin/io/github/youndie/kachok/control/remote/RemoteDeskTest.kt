@@ -8,9 +8,13 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import java.nio.file.Files
 import kotlin.io.path.copyTo
+import kotlin.io.path.createDirectories
+import kotlin.io.path.deleteExisting
 import kotlin.io.path.exists
+import kotlin.io.path.writeText
 import kotlin.test.AfterTest
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
@@ -88,6 +92,39 @@ class RemoteDeskTest {
         assertEquals(2, desk.names().size)
         assertIs<RemoteAnswer.Revoked>(desk.answer(RemoteQuestion.Revoke(twin)))
         assertEquals(1, desk.names().size)
+    }
+
+    /** The switch is off, or no client runs: a record is all there is to delete. */
+    @Test
+    fun whileNobodyMayConnectAPhoneIsRevokedAndNothingElseIsAnswered() {
+        val phone = paired("Pixel")
+        paired("iPad")
+        val devices = RemoteAccess.devicesIn(root)
+        val desk = RemoteDesk(devices)
+        for (question in listOf(RemoteQuestion.Devices, RemoteQuestion.Code)) {
+            assertContains(assertIs<RemoteAnswer.Refused>(desk.answer(question)).why, "lets no remotes in")
+        }
+        val revoked = assertIs<RemoteAnswer.Revoked>(desk.answer(RemoteQuestion.Revoke(phone.take(8)))).device
+        assertEquals("Pixel", revoked.name)
+        assertEquals(false, revoked.isConnected)
+        assertEquals(listOf("iPad"), devices.devices.value.map { it.name })
+        assertEquals(false, kept.resolve("$phone.properties").exists())
+    }
+
+    @Test
+    fun aRecordThatCannotBeDeletedIsNotCalledRevoked() {
+        val phone = paired("Pixel")
+        val other = paired("iPad")
+        val desk = RemoteDesk(RemoteAccess.devicesIn(root))
+        val record = kept.resolve("$phone.properties")
+        record.deleteExisting()
+        // A directory that is not empty is what no system deletes.
+        record.createDirectories().resolve("inside").writeText("")
+        assertEquals(
+            "the record of Pixel could not be deleted, so the next kachok that starts lets it in again",
+            assertIs<RemoteAnswer.Refused>(desk.answer(RemoteQuestion.Revoke(phone))).why,
+        )
+        assertEquals("iPad", assertIs<RemoteAnswer.Revoked>(desk.answer(RemoteQuestion.Revoke(other))).device.name)
     }
 
     @Test

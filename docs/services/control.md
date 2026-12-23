@@ -138,8 +138,11 @@ A `refused` carries a `reason` beside its sentence: `codeExpired`, `codeUsed`, `
 `notForRemote`, or `other`. A word a client does not know, or none at all, reads as `other`. The loopback socket
 sends no other one, and refuses `pair` and `hello` in words.
 
-`SingleInstance.remotes` is the slot a surface fills once its listener is on, as it fills `agents`; while it is empty
-`kachok remote` is told where the switch is ([B-218](../backlog/B-218-kachok-remote-lists-revokes-and-shows-a-code.md)).
+`SingleInstance.remotes` is the slot a surface that keeps the devices fills, as it fills `agents`, with a `RemoteDesk` of
+its listener, or of the devices alone while nothing listens. That one revokes, and says where the switch is to everything
+else ([B-218](../backlog/B-218-kachok-remote-lists-revokes-and-shows-a-code.md),
+[B-227](../backlog/B-227-a-phone-is-not-thrown-out-while-the-switch-is-off.md)). While the slot is empty the answer is the
+same, from what is on the disk.
 
 ### Who was let in: a code, a token, a device
 
