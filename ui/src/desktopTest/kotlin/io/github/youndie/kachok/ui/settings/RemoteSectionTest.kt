@@ -2,7 +2,6 @@ package io.github.youndie.kachok.ui.settings
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -23,6 +22,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import com.google.zxing.BinaryBitmap
@@ -124,21 +124,19 @@ class RemoteSectionTest {
     @Test
     fun whatTheSwitchBringsIsInSightAndTheSwitchStaysUnderThePointer() {
         for (brought in listOf(RemoteSample.pairing, RemoteSample.devices)) {
-            runComposeUiTest {
+            runDesktopComposeUiTest(width = 1200, height = 860) {
                 var remote by mutableStateOf(RemoteSettings())
                 var isOn by mutableStateOf(false)
                 setContent {
                     KachokTheme {
-                        Box(Modifier.requiredSize(1200.dp, 860.dp)) {
-                            MainWindow(
-                                MainWindowState(
-                                    torrents = emptyList(),
-                                    status = designStatus,
-                                    settings = settingsOf(preferences.copy(remoteControl = isOn), remote = remote),
-                                ),
-                                onSetting = { if (it is SettingChange.Toggled) isOn = it.on },
-                            )
-                        }
+                        MainWindow(
+                            MainWindowState(
+                                torrents = emptyList(),
+                                status = designStatus,
+                                settings = settingsOf(preferences.copy(remoteControl = isOn), remote = remote),
+                            ),
+                            onSetting = { if (it is SettingChange.Toggled) isOn = it.on },
+                        )
                     }
                 }
                 val switch = onNodeWithContentDescription("Allow phones to control this client")
