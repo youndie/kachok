@@ -1,7 +1,7 @@
 ---
 id: B-204
 title: "The phone is paired, by scanning and by typing"
-status: open
+status: wip
 priority: P1
 size: L
 stage: remote-1-door
