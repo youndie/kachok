@@ -452,12 +452,7 @@ class BackendTest {
 
     @Test
     fun aMoveThatFailedIsRefusedInWordsAndNotWrittenDown(): Unit =
-        serving(keeper = StoredTorrentsKeeper(store), files = twoFiles) {
-            local,
-            _,
-            listening,
-            socket,
-            ->
+        serving(keeper = StoredTorrentsKeeper(store), files = twoFiles) { local, _, listening, socket ->
             val hash = add(local, listening, socket) { it.isComplete }
             // A file where the torrent's folder has to be made, which nothing sees before it is made.
             val elsewhere = Files.createDirectories(root.resolve("elsewhere"))
