@@ -76,32 +76,36 @@ public class WebSocketServer internal constructor(
     private val connections = ConcurrentHashMap.newKeySet<Connection>()
     private val strangers = ArrayDeque<Connection>()
 
+    @Volatile
+    private var accepting: Thread? = null
+
     public fun start() {
-        thread(isDaemon = true, name = "kachok-ws-accept") {
-            while (!server.isClosed) {
-                val socket =
-                    try {
-                        server.accept()
-                    } catch (closed: IOException) {
-                        return@thread
-                    }
-                val connection = Connection(socket)
-                connections += connection
-                // Closed between the accept and the line above: nobody would close this one.
-                if (server.isClosed) connection.close()
-                if (guard != null) admit(connection, guard)
-                thread(isDaemon = true, name = "kachok-ws-${socket.port}") {
-                    try {
-                        serve(connection, socket)
-                    } finally {
-                        connection.close()
-                        connections -= connection
-                        proved(connection)
-                        connection.onClose()
+        accepting =
+            thread(isDaemon = true, name = "kachok-ws-accept") {
+                while (!server.isClosed) {
+                    val socket =
+                        try {
+                            server.accept()
+                        } catch (closed: IOException) {
+                            return@thread
+                        }
+                    val connection = Connection(socket)
+                    connections += connection
+                    // Closed between the accept and the line above: nobody would close this one.
+                    if (server.isClosed) connection.close()
+                    if (guard != null) admit(connection, guard)
+                    thread(isDaemon = true, name = "kachok-ws-${socket.port}") {
+                        try {
+                            serve(connection, socket)
+                        } finally {
+                            connection.close()
+                            connections -= connection
+                            proved(connection)
+                            connection.onClose()
+                        }
                     }
                 }
             }
-        }
     }
 
     private fun admit(
@@ -292,7 +296,11 @@ public class WebSocketServer internal constructor(
         }
     }
 
-    /** Nobody new, and everybody who is here is told goodbye. */
+    /**
+     * Nobody new, and everybody who is here is told goodbye. The port is free when this returns: Linux
+     * keeps the socket for as long as the thread that accepts is inside `accept`, and closing it wakes
+     * that thread and does not wait for it (B-224).
+     */
     override fun close() {
         try {
             server.close()
@@ -300,6 +308,11 @@ public class WebSocketServer internal constructor(
             // Closing a socket that is already shut is not news.
         }
         connections.forEach { it.finish(GOING_AWAY) }
+        try {
+            accepting?.join(LET_GO.toJavaDuration())
+        } catch (interrupted: InterruptedException) {
+            Thread.currentThread().interrupt()
+        }
     }
 
     /**
@@ -454,5 +467,8 @@ public class WebSocketServer internal constructor(
         const val MESSAGE_TOO_BIG = 1009
         val PATIENCE = 5.seconds
         val GOODBYE = 1.seconds
+
+        /** How long [close] waits for the port: a busy computer took up to 20 ms. */
+        val LET_GO = 1.seconds
     }
 }

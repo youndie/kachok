@@ -17,6 +17,7 @@ import java.net.ServerSocket
 import java.nio.charset.Charset
 import java.nio.file.Files
 import kotlin.concurrent.thread
+import kotlin.random.Random
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertContains
@@ -51,7 +52,11 @@ class ServeRemoteTest {
         Files.writeString(file, "instanceId=${"0f".repeat(16)}\nport=$port\n")
     }
 
-    private fun freePort(): Int = ServerSocket(0).use { it.localPort }
+    /** Below what the systems hand out themselves: one of theirs may be somebody else's when it is opened again. */
+    private fun freePort(): Int =
+        generateSequence { Random.nextInt(20_000, 32_000) }.first { port ->
+            runCatching { ServerSocket(port).close() }.isSuccess
+        }
 
     /** `serve` until [body] is done with what it printed once [last] was on the terminal. */
     private fun <T> serving(

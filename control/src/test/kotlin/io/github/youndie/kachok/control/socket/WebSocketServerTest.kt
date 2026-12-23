@@ -10,8 +10,10 @@ import java.net.http.HttpClient
 import java.net.http.WebSocket
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionStage
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertContains
@@ -21,6 +23,8 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.measureTime
 
 /**
  * The frame codec, checked against an implementation that is not this one.
@@ -257,6 +261,71 @@ class WebSocketServerTest {
             assertEquals(state, listening.next())
             Thread.sleep(300)
         }
+    }
+
+    /** A thread that takes its time to leave `accept`, which on Linux is what the port waits for. */
+    private class SlowToLeave(
+        private val leaves: CountDownLatch,
+    ) : ServerSocket(0, 1, InetAddress.getLoopbackAddress()) {
+        val accepting = CountDownLatch(1)
+
+        @Volatile
+        var hasLeft = false
+
+        override fun accept(): Socket {
+            accepting.countDown()
+            try {
+                return super.accept()
+            } finally {
+                leaves.await(10, TimeUnit.SECONDS)
+                hasLeft = true
+            }
+        }
+    }
+
+    private fun accepting(slow: SlowToLeave): WebSocketServer {
+        val started = WebSocketServer(slow, allowedOrigins = emptySet(), guard = null, onConnection = {})
+        started.start()
+        assertTrue(slow.accepting.await(10, TimeUnit.SECONDS))
+        return started
+    }
+
+    @Test
+    fun whenItIsClosedNobodyIsInsideAcceptAnyMore() {
+        val leaves = CountDownLatch(1)
+        val slow = SlowToLeave(leaves)
+        val closing = accepting(slow)
+        thread {
+            Thread.sleep(100)
+            leaves.countDown()
+        }
+        closing.close()
+        assertTrue(slow.hasLeft)
+    }
+
+    @Test
+    fun oneThatDoesNotLeaveHoldsTheCloseUpForASecondAndNotLonger() {
+        val leaves = CountDownLatch(1)
+        val slow = SlowToLeave(leaves)
+        val closing = accepting(slow)
+        val took = measureTime { closing.close() }
+        assertFalse(slow.hasLeft)
+        assertTrue(took in 900.milliseconds..5.seconds, "$took")
+        leaves.countDown()
+    }
+
+    /** Whoever interrupts the thread that closes it still sees that it was interrupted. */
+    @Test
+    fun anInterruptedThreadClosesItAndStaysInterrupted() {
+        val leaves = CountDownLatch(1)
+        val slow = SlowToLeave(leaves)
+        val closing = accepting(slow)
+        Thread.currentThread().interrupt()
+        val took = measureTime { closing.close() }
+        assertTrue(Thread.interrupted())
+        assertTrue(slow.isClosed)
+        assertTrue(took < 900.milliseconds, "$took")
+        leaves.countDown()
     }
 
     // ---- the security decision
