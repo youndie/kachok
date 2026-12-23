@@ -357,9 +357,9 @@ class BackendTest {
         what: String,
         until: () -> Boolean,
     ) {
-        val deadline = System.nanoTime() + 30_000_000_000
+        val deadline = System.nanoTime() + 10_000_000_000
         while (!until()) {
-            assertTrue(System.nanoTime() < deadline, "not within thirty seconds: $what")
+            assertTrue(System.nanoTime() < deadline, "not within ten seconds: $what")
             Thread.sleep(20)
         }
     }
@@ -407,6 +407,7 @@ class BackendTest {
             await("the torrent is in the list") { remembered() != null }
             assertEquals(root.toString(), remembered()?.directory)
             assertEquals(false, remembered()?.paused)
+            assertEquals(false, remembered()?.sequential)
 
             socket.send(Request.Pause(hash))
             await("the pause is in the list") { remembered()?.paused == true }
@@ -448,6 +449,28 @@ class BackendTest {
             }
         }
     }
+
+    @Test
+    fun aMoveThatFailedIsRefusedInWordsAndNotWrittenDown(): Unit =
+        serving(keeper = StoredTorrentsKeeper(store), files = twoFiles) {
+            local,
+            _,
+            listening,
+            socket,
+            ->
+            val hash = add(local, listening, socket) { it.isComplete }
+            // A file where the torrent's folder has to be made, which nothing sees before it is made.
+            val elsewhere = Files.createDirectories(root.resolve("elsewhere"))
+            Files.writeString(elsewhere.resolve("bundle"), "")
+
+            socket.send(Request.Move(hash, elsewhere.toString()))
+
+            val refused = listening.awaitRefusal()
+            assertEquals("move", refused.request)
+            assertTrue(refused.why.isNotBlank())
+            assertEquals(root.toString(), remembered()?.directory)
+            assertTrue(Files.exists(root.resolve("bundle/one.bin")), "the file is where it was")
+        }
 
     @Test
     fun whatAClientRemovedIsNotThereAfterARestart(): Unit =
