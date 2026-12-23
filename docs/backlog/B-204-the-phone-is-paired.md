@@ -52,3 +52,38 @@ belonged to the other feature.
 - AC: `screen-pairing` has the `design:` block that names its five pictures ([B-201](B-201-references-for-the-pairing-screens.md)).
 - AC, for the study: `b-204.json` is in the ledger before this merges, with every field of the frozen table; `shows`, `rounds` and the picture counts are filled.
 - Anchors: `wire/src/commonMain/kotlin/io/github/youndie/kachok/wire/Protocol.kt`; the module itself is [B-203](B-203-the-module-the-phone-s-app-is.md)'s
+
+## What was built — 2026-12-23
+
+The five states, the page after them, one class behind them, `RemoteModel`, and in `:remote`'s client the question `pair`.
+What each state shows and what each press does is [screen-pairing](../screens/screen-pairing.md); what the phone keeps and
+where is [remote](../services/remote.md) §5.
+
+**The stand.** A debug APK in an emulator, Android 16, on a second Mac, and the real window on this one, listening at its
+address in the home network. The emulator itself did not get through to that network, though the Mac it runs on does; why
+was not found. So its connections to the window's address were carried: a redirect inside the emulator, an ssh tunnel
+between the Macs. The app was given, showed and dialled the window's own address, and the window answered; what did
+not happen is a packet of a phone's own on the home network.
+
+What was asked of it there:
+
+| Asked | Seen |
+|---|---|
+| typed with the dash, without it, in lower case; the address with a port and without | the computer's page 0.8 s after *Pair*, and the window lists the device |
+| the app killed and started | connected by itself, 0.6 s after it began to ask |
+| the window stopped and started | "no answer, still trying"; connected 4.5 s after the port was there again |
+| put away and taken out | the window says "last connected", then "connected now" |
+| revoked | *Welcome* with "this device is no longer paired", and no file |
+| a mistyped, a replaced and a used code | the computer's sentence for each; *Try again* has the address still |
+| an address where nobody is | *Unreachable* within five seconds; *Cancel* leaves no connection of the app's |
+| *Forget this client* | asks, deletes the file, *Welcome*; the window lists the phone still |
+| the computer at another address | *Pair again* after half a minute; afterwards one row in the window |
+
+- **A scanner is fetched, and at the first press it may not be there.** The emulator's Play services said "waiting for the
+  Barcode UI module to be downloaded", and the app called that a phone without a scanner. It now asks for it when it is
+  opened, and says "still fetching" when it is that.
+- **The serif was too wide by a line's worth.** The design's headline is drawn with the face's optical size 14 whatever
+  its height; a face that follows its height was 6.1 % off in *Welcome*, and 4.4 % with 14.
+- **Within tolerance**, 5 %: Welcome 4.4, Manual 2.8, Connecting 1.8, Refused 1.8, Unreachable 3.6.
+- **The default port moved to `:wire`** (`PairingLink.USUAL_PORT`), because the phone fills it in and `:control` listens on
+  it.
