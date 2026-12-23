@@ -52,13 +52,12 @@ which is also the order of work.
 
 <!-- BEGIN INDEX -->
 
-## Open (34)
+## Open (33)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
 | [B-175](docs/backlog/B-175-a-piece-waits-on-its-slowest-peer-outside-the-endgame.md) `[~]` | An idle peer takes over a block a slow peer has sat on, before the endgame | P1 | S | B-174 |
 | [B-194](docs/backlog/B-194-the-pipeline-study-is-in-the-gate-and-its-ledger-can-fail.md) `[ ]` | The pipeline study's freeze is in the gate, and its ledger can fail | P1 | S | - |
-| [B-195](docs/backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) `[ ]` | docs-bootstrap v0.5.0 and viddik 0.10.0, with the edit loop's rulers | P1 | S | - |
 | [B-196](docs/backlog/B-196-the-socket-and-its-backend-move-to-control.md) `[ ]` | The socket and its backend move from `:cli` to `:control` | P1 | M | B-194 |
 | [B-197](docs/backlog/B-197-wire-pair-hello-and-why-a-refusal.md) `[ ]` | `pair`, `hello`, a protocol version, and a refusal a program can read | P1 | S | B-194 |
 | [B-198](docs/backlog/B-198-the-devices-codes-tokens-and-revoking.md) `[ ]` | The devices: codes, tokens and revoking, kept on the disk | P1 | M | B-197 |
@@ -91,7 +90,7 @@ which is also the order of work.
 | [B-41](docs/backlog/B-41-android-and-ios-targets.md) `[ ]` | Phase 3: Android and iOS targets on the engine | P3 | XL | B-39 |
 | [B-87](docs/backlog/B-87-a-server-with-a-web-face.md) `[ ]` | Phase 3: a headless server with a web face, installable on a box that is always on | P3 | XL | B-80 |
 
-## Closed (186)
+## Closed (187)
 
 **M0 — The build and its gates**
 
@@ -317,6 +316,10 @@ which is also the order of work.
 - [B-141](docs/backlog/B-141-the-dht-table-fills-and-a-resume-looks-at-once.md) `[x]` - The DHT table fills near its own id, a resumed torrent looks at once, and a lookup ends at the closest eight
 - [B-142](docs/backlog/B-142-the-dht-answers.md) `[x]` - The DHT answers the queries other nodes send it
 - [B-143](docs/backlog/B-143-the-dht-port-is-the-listeners-and-forwarded.md) `[x]` - The DHT listens on the listener's port, and the router is asked to forward it for UDP
+
+**Remote 0 — The ground**
+
+- [B-195](docs/backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) `[x]` - docs-bootstrap v0.5.0 and viddik 0.10.0, with the edit loop's rulers
 
 <!-- END INDEX -->
 

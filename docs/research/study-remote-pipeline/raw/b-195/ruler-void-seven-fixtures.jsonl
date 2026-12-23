@@ -1,0 +1,38 @@
+{"run": "ruler", "date": "2026-12-23T12:19:09+01:00", "host": "Apple M1", "os": "macOS-27.0.1", "cores": 8, "commit": "00e4c2c3624b83d7dfe2edf52e61614833d8a9da", "uncommitted": ["gradle/libs.versions.toml", "ui/src/desktopTest/snapshots/main_empty.png", "ui/src/desktopTest/snapshots/main_narrow.png", "ui/src/desktopTest/snapshots/main_window-cyrillic.png", "ui/src/desktopTest/snapshots/main_window-orange.png", "ui/src/desktopTest/snapshots/main_window-violet.png", "ui/src/desktopTest/snapshots/main_window.png"], "fixtures": 31, "fixture": "main - window", "configuration_cache": true, "viddik": "0.10.0", "gradle": "9.8.2", "edit": "ui/src/commonMain/kotlin/io/github/youndie/kachok/ui/main/Toolbar.kt: Arrangement.spacedBy((8 + 0.{}).dp)", "load": [9.31982421875, 6.06396484375, 13.17529296875], "busy": ["java 292%", "Claude Helper (Renderer) 48%", "xcodebuild 45%", "siriinferenced 32%", "Python 21%", "mutagen 20%"]}
+{"pair": "show / show", "round": 0, "counted": false, "side": 0, "order": 0, "arm": "show", "ms": 38932, "status": "rendered", "own_ms": 38658}
+{"pair": "show / show", "round": 0, "counted": false, "side": 1, "order": 1, "arm": "show", "ms": 28973, "status": "rendered", "own_ms": 28661}
+{"pair": "show / show", "round": 1, "counted": true, "side": 1, "order": 0, "arm": "show", "ms": 28636, "status": "rendered", "own_ms": 28430}
+{"pair": "show / show", "round": 1, "counted": true, "side": 0, "order": 1, "arm": "show", "ms": 20436, "status": "rendered", "own_ms": 20262}
+{"pair": "show / show", "round": 2, "counted": true, "side": 0, "order": 0, "arm": "show", "ms": 23283, "status": "rendered", "own_ms": 22941}
+{"pair": "show / show", "round": 2, "counted": true, "side": 1, "order": 1, "arm": "show", "ms": 13337, "status": "rendered", "own_ms": 13153}
+{"pair": "show / show", "round": 3, "counted": true, "side": 1, "order": 0, "arm": "show", "ms": 14407, "status": "rendered", "own_ms": 14276}
+{"pair": "show / show", "round": 3, "counted": true, "side": 0, "order": 1, "arm": "show", "ms": 14921, "status": "rendered", "own_ms": 14614}
+{"pair": "show / show", "round": 4, "counted": true, "side": 0, "order": 0, "arm": "show", "ms": 10651, "status": "rendered", "own_ms": 10537}
+{"pair": "show / show", "round": 4, "counted": true, "side": 1, "order": 1, "arm": "show", "ms": 12328, "status": "rendered", "own_ms": 12192}
+{"pair": "show / show", "round": 5, "counted": true, "side": 1, "order": 0, "arm": "show", "ms": 16879, "status": "rendered", "own_ms": 16696}
+{"pair": "show / show", "round": 5, "counted": true, "side": 0, "order": 1, "arm": "show", "ms": 12311, "status": "rendered", "own_ms": 12170}
+{"pair": "show / show", "round": 6, "counted": true, "side": 0, "order": 0, "arm": "show", "ms": 11382, "status": "rendered", "own_ms": 11257}
+{"pair": "show / show", "round": 6, "counted": true, "side": 1, "order": 1, "arm": "show", "ms": 10542, "status": "rendered", "own_ms": 10427}
+{"pair": "show / show", "round": 7, "counted": true, "side": 1, "order": 0, "arm": "show", "ms": 10809, "status": "rendered", "own_ms": 10689}
+{"pair": "show / show", "round": 7, "counted": true, "side": 0, "order": 1, "arm": "show", "ms": 14008, "status": "rendered", "own_ms": 13882}
+{"pair": "show / show", "round": 8, "counted": true, "side": 0, "order": 0, "arm": "show", "ms": 17466, "status": "rendered", "own_ms": 17314}
+{"pair": "show / show", "round": 8, "counted": true, "side": 1, "order": 1, "arm": "show", "ms": 12467, "status": "rendered", "own_ms": 12272}
+{"pair": "record / record", "round": 0, "counted": false, "side": 0, "order": 0, "arm": "record", "ms": 12368, "status": "recorded"}
+{"pair": "record / record", "round": 0, "counted": false, "side": 1, "order": 1, "arm": "record", "ms": 15885, "status": "recorded"}
+{"pair": "record / record", "round": 1, "counted": true, "side": 1, "order": 0, "arm": "record", "ms": 10932, "status": "recorded"}
+{"pair": "record / record", "round": 1, "counted": true, "side": 0, "order": 1, "arm": "record", "ms": 10844, "status": "recorded"}
+{"pair": "record / record", "round": 2, "counted": true, "side": 0, "order": 0, "arm": "record", "ms": 10441, "status": "recorded"}
+{"pair": "record / record", "round": 2, "counted": true, "side": 1, "order": 1, "arm": "record", "ms": 10894, "status": "recorded"}
+{"pair": "record / record", "round": 3, "counted": true, "side": 1, "order": 0, "arm": "record", "ms": 10467, "status": "recorded"}
+{"pair": "record / record", "round": 3, "counted": true, "side": 0, "order": 1, "arm": "record", "ms": 10878, "status": "recorded"}
+{"pair": "record / record", "round": 4, "counted": true, "side": 0, "order": 0, "arm": "record", "ms": 10797, "status": "recorded"}
+{"pair": "record / record", "round": 4, "counted": true, "side": 1, "order": 1, "arm": "record", "ms": 11657, "status": "recorded"}
+{"pair": "record / record", "round": 5, "counted": true, "side": 1, "order": 0, "arm": "record", "ms": 11001, "status": "recorded"}
+{"pair": "record / record", "round": 5, "counted": true, "side": 0, "order": 1, "arm": "record", "ms": 10523, "status": "recorded"}
+{"pair": "record / record", "round": 6, "counted": true, "side": 0, "order": 0, "arm": "record", "ms": 10618, "status": "recorded"}
+{"pair": "record / record", "round": 6, "counted": true, "side": 1, "order": 1, "arm": "record", "ms": 10718, "status": "recorded"}
+{"pair": "record / record", "round": 7, "counted": true, "side": 1, "order": 0, "arm": "record", "ms": 10842, "status": "recorded"}
+{"pair": "record / record", "round": 7, "counted": true, "side": 0, "order": 1, "arm": "record", "ms": 13000, "status": "recorded"}
+{"pair": "record / record", "round": 8, "counted": true, "side": 0, "order": 0, "arm": "record", "ms": 13195, "status": "recorded"}
+{"pair": "record / record", "round": 8, "counted": true, "side": 1, "order": 1, "arm": "record", "ms": 11863, "status": "recorded"}
+{"end": "2026-12-23T12:27:48+01:00", "load": [8.16796875, 11.5390625, 14.232421875], "busy": ["java 100%", "WindowServer 16%"]}
