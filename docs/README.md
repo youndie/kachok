@@ -138,7 +138,7 @@ person — the machine only guards the membership.
 - [x] [study-remote-pipeline](research/study-remote-pipeline.md) — a pre-registration, frozen: what an analysis sheet, a feature's walk, viddik's edit loop and surviving mutants are worth on the phone remote
 - [x] [study-remote-pipeline-record](research/study-remote-pipeline-record.md) — that study's freeze record, what it changed against its draft, its pins and its amendments
 
-### Features (4)
+### Features (5)
 
 Getting a torrent in:
 - [x] [feature-metainfo](features/feature-metainfo.md) — bencode, `.torrent` and magnet parsing, the info hash over the original bytes; one scenario still target, in M8
@@ -151,6 +151,7 @@ Surviving:
 
 Watching it happen:
 - [x] [feature-ui](features/feature-ui.md) — the desktop window on the design's screens, built on one rule: it may not say more than the engine knows
+- [x] [feature-remote-pairing](features/feature-remote-pairing.md) — how a phone is let in by a code and shut out again, in the window and in `serve --remote`; what is left to a walk is named in its scenarios
 
 ### Screens / flows (2)
 
