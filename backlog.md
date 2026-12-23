@@ -52,12 +52,11 @@ which is also the order of work.
 
 <!-- BEGIN INDEX -->
 
-## Open (32)
+## Open (31)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
 | [B-175](docs/backlog/B-175-a-piece-waits-on-its-slowest-peer-outside-the-endgame.md) `[~]` | An idle peer takes over a block a slow peer has sat on, before the endgame | P1 | S | B-174 |
-| [B-197](docs/backlog/B-197-wire-pair-hello-and-why-a-refusal.md) `[~]` | `pair`, `hello`, a protocol version, and a refusal a program can read | P1 | S | B-194 |
 | [B-198](docs/backlog/B-198-the-devices-codes-tokens-and-revoking.md) `[ ]` | The devices: codes, tokens and revoking, kept on the disk | P1 | M | B-197 |
 | [B-199](docs/backlog/B-199-the-listener-refuses-everything-unpaired.md) `[ ]` | The network listener refuses everything unpaired | P1 | L | B-196, B-198 |
 | [B-201](docs/backlog/B-201-references-for-the-pairing-screens.md) `[ ]` | References for `RemoteSettings_*` and `Pairing_*` | P1 | S | - |
@@ -89,7 +88,7 @@ which is also the order of work.
 | [B-41](docs/backlog/B-41-android-and-ios-targets.md) `[ ]` | Phase 3: Android and iOS targets on the engine | P3 | XL | B-39 |
 | [B-87](docs/backlog/B-87-a-server-with-a-web-face.md) `[ ]` | Phase 3: a headless server with a web face, installable on a box that is always on | P3 | XL | B-80 |
 
-## Closed (189)
+## Closed (190)
 
 **M0 — The build and its gates**
 
@@ -324,6 +323,7 @@ which is also the order of work.
 **Remote 1 — The door**
 
 - [B-196](docs/backlog/B-196-the-socket-and-its-backend-move-to-control.md) `[x]` - The socket and its backend move from `:cli` to `:control`
+- [B-197](docs/backlog/B-197-wire-pair-hello-and-why-a-refusal.md) `[x]` - `pair`, `hello`, a protocol version, and a refusal a program can read
 
 <!-- END INDEX -->
 

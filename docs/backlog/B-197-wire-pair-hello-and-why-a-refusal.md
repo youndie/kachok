@@ -1,7 +1,7 @@
 ---
 id: B-197
 title: "`pair`, `hello`, a protocol version, and a refusal a program can read"
-status: wip
+status: done
 priority: P1
 size: S
 stage: remote-1-door
@@ -47,3 +47,5 @@ to pairing for one of them and stay where it is for another.
   "this socket is for programs on this computer and pairs with nobody". Whoever reached it is already the person.
 - A reason that is not known reads as `other` only because of a serializer of its own; the generated one refuses the
   whole reply, and the sentence with it.
+- The mutants: 15 in `:wire` and 4 in `Backend.kt`, all killed at the first run. With one assertion taken out, the one mutant it
+  held survived, which is `:wire`'s positive control (`docs/research/study-remote-pipeline/raw/b-197/`).
