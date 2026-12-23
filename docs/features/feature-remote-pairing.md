@@ -102,8 +102,8 @@ do, which is why revocation is part of the feature (research D19).
 * When the backend has not answered for half a minute it offers to pair again; the old pairing stays
   until the new one is made.
 
-The numbers are defaults nobody has confirmed: the brief's (research D18) and those of this feature's analysis
-of 2026-12-23.
+The owner confirmed the port, 6890, on 2026-12-23. The other numbers are defaults nobody has confirmed: the brief's
+(research D18) and those of this feature's analysis of the same day.
 
 ## 3. Flow
 

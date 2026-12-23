@@ -11,22 +11,23 @@
   "pictures_compared": null,
   "pictures_differing": null,
   "mutants": 19,
-  "killed": 17,
-  "timed_out": 0,
-  "survived": 2,
-  "equivalent": 0,
+  "killed": 13,
+  "timed_out": 2,
+  "survived": 4,
+  "equivalent": 2,
   "tests_added": 2,
   "defects_found": [],
-  "mutation_wall_seconds": 213,
+  "mutation_wall_seconds": 373,
   "notes": {
     "commit": "the commit of main the item was started from: the change's own id is not known while this is written",
     "shows": "the item draws no screen",
     "rounds": "the item draws no screen",
     "pictures_compared": "the item draws no screen",
     "pictures_differing": "the item draws no screen",
-    "mutants": "the first mutationTest of :engine, on the lines of LsdSocket the item changed and against LsdSocketTest, as the study is frozen. It is false: six runs of the tests shared a fixed port and failed each other, which the module's positive control showed. The first run that can be believed: 19 mutants, 13 killed, 2 timed out, 4 survived; two of the survivors and both that timed out cannot change the behaviour (raw/b-222). The item is not of the remote; it was taken into the loop because it reddened a run of B-215",
+    "mutants": "of :engine, on the lines of LsdSocket the item changed and against LsdSocketTest. The first run that can be believed, as amendment 1 of 2026-12-23 reads RQ5 (raw/b-222/mutation-with-a-port-of-its-own.txt). The first of all, which stood here until then, is false: 19 mutants, 17 killed, 2 survived, 213 s. Six runs of the tests shared a fixed port and failed each other, which the module's positive control showed. The item is not of the remote; it was taken into the loop because it reddened a run of B-215",
     "tests_added": "an assertion in the item's own test, for both survivors of the first run, and a test for a survivor of the first believable one",
     "survived": "after the tests: 19 mutants, 15 killed, 4 survived, and none of the four changes the behaviour (raw/b-222/mutation-after-the-tests.txt)",
-    "mutation_wall_seconds": "instrumentation and baseline included"
+    "mutation_wall_seconds": "instrumentation and baseline included",
+    "equivalent": "of the four survivors; the two that timed out cannot change the behaviour either (raw/b-222)"
   }
 }

@@ -2064,14 +2064,16 @@ suspends; the reader suspends on pool acquisition, so a binding would not surviv
 the engine uses `ScopedValue`, and [B-42](../backlog/B-42-scopedvalue-in-the-reader-loop.md) is
 dropped rather than done.
 
-**Open questions 6 to 8 are the owner's**, and nothing is assumed for them:
+**Open questions 6 and 8 are the owner's**, and nothing is assumed for them; 7 was, and is answered:
 
 **Open question 6.** Where does a person get the phone's app, and what signs it? Until it is
 answered, [B-212](../backlog/B-212-an-apk-a-person-can-install.md) has no acceptance anybody can meet.
 
-**Open question 7.** Which port does the listener take by default, and may the person change it? The
-brief's `6890` is sample data. It is one above the range peers are listened for on (6881–6889);
-whether that is a reason to avoid it was not checked.
+**Open question 7 — settled 2026-12-23.** Which port does the listener take by default, and may the person
+change it? The owner's answer: **6890 stays**, the brief's number. A person changes it in
+`<config>/remote/instance.properties` and nowhere in the window. The phones remember the port, so a change
+means pairing them again. It is one above the range peers are listened for on (6881–6889); whether that is a
+reason to avoid it was not checked.
 
 **Open question 8.** Does a `magnet:` link or a `.torrent` opened on the phone start the app at its
 add screen in the first version? It is the gesture a phone makes natural, and it is a manifest entry
