@@ -1,0 +1,11 @@
+Incremental mode: 5 of 113 mutants are on lines changed since 'origin/main'.
+Running 5 mutants for :wire against jvm (baseline 2582ms, timeout 38s)
+  jvm: 0 of 5 mutants are never executed by the tests and survive without being run; the rest are verified by 1 test classes on average.
+[1/5] KILLED PairingLink.kt:27 replaced '65535' with '65534'
+[2/5] KILLED PairingLink.kt:27 replaced '1' with '2'
+[3/5] KILLED PairingLink.kt:27 replaced '..' with 'until'
+[4/5] KILLED PairingLink.kt:27 replaced '65535' with '65536'
+[5/5] KILLED PairingLink.kt:27 replaced '1' with '0'
+  5 mutants: 5 killed, 0 timed out, 0 survived, 0 ignored (baseline), 0 errors
+BUILD SUCCESSFUL in 24s
+DONE exit 0 seconds 25

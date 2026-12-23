@@ -1,0 +1,142 @@
+Incremental mode: 136 of 176 mutants are on lines changed since 'origin/main'.
+Running 136 mutants for :remote against desktop (baseline 12460ms, timeout 186s)
+  desktop: 4 of 136 mutants are never executed by the tests and survive without being run; the rest are verified by 7 test classes on average.
+[1/136] KILLED RemoteModel.kt:147 replaced '0' with '-1'
+[2/136] KILLED RemoteModel.kt:147 replaced '>' with '>='
+[3/136] KILLED RemoteModel.kt:147 negated '>'
+[4/136] KILLED RemoteModel.kt:147 replaced " and " with ""
+[5/136] KILLED RemoteModel.kt:147 replaced " more" with ""
+[6/136] KILLED RemoteModel.kt:151 replaced '?.' with '!!'
+[7/136] KILLED RemoteModel.kt:157 removed call to '<set-pairing>'
+[8/136] KILLED RemoteModel.kt:158 removed call to 'write'
+[9/136] KILLED RemoteModel.kt:167 negated '=='
+[10/136] KILLED RemoteModel.kt:171 negated '=='
+[11/136] KILLED RemoteModel.kt:172 replaced 'false' with 'true'
+[12/136] KILLED RemoteModel.kt:148 removed call to '<set-back>'
+[13/136] KILLED RemoteModel.kt:149 removed call to 'show'
+[14/136] KILLED RemoteModel.kt:150 removed call to 'instead'
+[15/136] KILLED RemoteModel.kt:182 negated '=='
+[16/136] KILLED RemoteModel.kt:183 removed call to 'show'
+[17/136] KILLED RemoteModel.kt:184 removed call to 'instead'
+[18/136] KILLED RemoteModel.kt:194 replaced '?.' with '!!'
+[19/136] KILLED RemoteModel.kt:196 negated '=='
+[20/136] KILLED RemoteModel.kt:200 replaced 'true' with 'false'
+[21/136] KILLED RemoteModel.kt:199 removed call to 'delay'
+[22/136] KILLED RemoteModel.kt:200 removed call to 'client'
+[23/136] KILLED RemoteModel.kt:203 removed call to 'tell'
+[24/136] KILLED RemoteModel.kt:192 removed call to 'collect'
+[25/136] KILLED RemoteModel.kt:214 replaced '?.' with '!!'
+[26/136] SURVIVED RemoteModel.kt:87 replaced '?.' with '!!'
+[27/136] SURVIVED RemoteModel.kt:106 replaced '?.' with '!!'
+[28/136] SURVIVED RemoteModel.kt:263 replaced '?.' with '!!'
+[29/136] KILLED RemoteModel.kt:101 removed call to 'show'
+[30/136] KILLED RemoteModel.kt:106 replaced 'true' with 'false'
+[31/136] KILLED RemoteModel.kt:106 negated '=='
+[32/136] KILLED RemoteModel.kt:111 negated '=='
+[33/136] KILLED RemoteModel.kt:111 replaced "That code is not kachok's. " with ""
+[34/136] KILLED RemoteModel.kt:111 replaced "Type in what the computer shows." with ""
+[35/136] KILLED RemoteModel.kt:114 negated '=='
+[36/136] KILLED RemoteModel.kt:118 negated '=='
+[37/136] KILLED RemoteModel.kt:119 replaced "This phone has no scanner for such codes" with ""
+[38/136] KILLED RemoteModel.kt:119 replaced "Type in what the computer shows." with ""
+[39/136] KILLED RemoteModel.kt:122 negated '=='
+[40/136] KILLED RemoteModel.kt:123 replaced "The phone is still fetching its scanner." with ""
+[41/136] KILLED RemoteModel.kt:123 replaced "Type in what the computer shows." with ""
+[42/136] KILLED RemoteModel.kt:123 replaced " Or go back and scan in a minute." with ""
+[43/136] KILLED RemoteModel.kt:126 negated '=='
+[44/136] KILLED RemoteModel.kt:127 replaced "The scanner may not use the camera. " with ""
+[45/136] KILLED RemoteModel.kt:127 replaced "Type in what the computer shows." with ""
+[46/136] KILLED RemoteModel.kt:107 removed call to 'instead'
+[47/136] KILLED RemoteModel.kt:136 negated '=='
+[48/136] KILLED RemoteModel.kt:136 replaced "This is not an address. It looks like 19" with ""
+[49/136] KILLED RemoteModel.kt:137 replaced "The code is missing. The computer shows " with ""
+[50/136] KILLED RemoteModel.kt:146 replaced '1' with '2'
+[51/136] KILLED RemoteModel.kt:146 replaced '1' with '0'
+[52/136] KILLED RemoteModel.kt:146 replaced '-' with '+'
+[53/136] KILLED RemoteModel.kt:147 replaced '0' with '1'
+[54/136] KILLED RemoteModel.kt:43 replaced '30' with '31'
+[55/136] KILLED RemoteModel.kt:43 replaced '30' with '29'
+[56/136] KILLED RemoteModel.kt:48 replaced 'false' with 'true'
+[57/136] KILLED RemoteModel.kt:58 negated '=='
+[58/136] KILLED RemoteModel.kt:57 removed call to '<set-pairing>'
+[59/136] KILLED RemoteModel.kt:56 removed call to 'instead'
+[60/136] KILLED RemoteModel.kt:64 removed call to '<set-value>'
+[61/136] KILLED RemoteModel.kt:69 negated '=='
+[62/136] KILLED RemoteModel.kt:70 negated '=='
+[63/136] KILLED RemoteModel.kt:72 negated '=='
+[64/136] KILLED RemoteModel.kt:73 negated '=='
+[65/136] KILLED RemoteModel.kt:74 negated '=='
+[66/136] KILLED RemoteModel.kt:74 replaced 'true' with 'false'
+[67/136] KILLED RemoteModel.kt:75 negated '=='
+[68/136] KILLED RemoteModel.kt:75 replaced 'false' with 'true'
+[69/136] KILLED RemoteModel.kt:76 negated '=='
+[70/136] KILLED RemoteModel.kt:77 negated '=='
+[71/136] KILLED RemoteModel.kt:82 replaced '?.' with '!!'
+[72/136] KILLED RemoteModel.kt:83 removed call to '<set-doing>'
+[73/136] KILLED RemoteModel.kt:88 removed call to '<set-value>'
+[74/136] KILLED RemoteModel.kt:92 negated '=='
+[75/136] KILLED RemoteModel.kt:92 removed '!'
+[76/136] KILLED RemoteModel.kt:93 removed call to '<set-back>'
+[77/136] KILLED RemoteModel.kt:94 removed call to 'show'
+[78/136] KILLED RemoteModel.kt:100 removed call to '<set-back>'
+[79/136] KILLED RemoteModel.kt:214 replaced '?.' with '!!'
+[80/136] KILLED RemoteModel.kt:214 negated '=='
+[81/136] KILLED RemoteModel.kt:220 negated '=='
+[82/136] KILLED RemoteModel.kt:224 negated '=='
+[83/136] KILLED RemoteModel.kt:228 negated '=='
+[84/136] KILLED RemoteModel.kt:234 negated '=='
+[85/136] KILLED RemoteModel.kt:238 negated '=='
+[86/136] KILLED RemoteModel.kt:254 removed call to '<set-pairing>'
+[87/136] KILLED RemoteModel.kt:255 removed call to 'forget'
+[88/136] KILLED RemoteModel.kt:253 removed call to 'withContext'
+[89/136] KILLED RemoteModel.kt:257 removed call to 'welcome'
+[90/136] KILLED RemoteModel.kt:252 removed call to 'instead'
+[91/136] KILLED RemoteModel.kt:263 removed call to '<set-value>'
+[92/136] KILLED RemoteState.kt:6 replaced 'true' with 'false'
+[93/136] KILLED RemoteState.kt:10 replaced 'false' with 'true'
+[94/136] KILLED RemoteState.kt:55 replaced 'false' with 'true'
+[95/136] KILLED Address.kt:10 replaced ":" with ""
+[96/136] KILLED Address.kt:10 replaced return value with ""
+[97/136] KILLED Address.kt:15 replaced return value with false
+[98/136] KILLED Address.kt:15 replaced return value with true
+[99/136] KILLED Address.kt:17 replaced '1' with '2'
+[100/136] KILLED Address.kt:17 replaced '1' with '0'
+[101/136] KILLED Address.kt:17 negated '=='
+[102/136] KILLED Address.kt:17 replaced '6890' with '6891'
+[103/136] KILLED Address.kt:17 replaced '6890' with '6889'
+[104/136] KILLED RemoteState.kt:37 replaced 'true' with 'false'
+[105/136] SURVIVED BackendClient.kt:87 replaced '?.' with '!!'
+[106/136] KILLED RemoteState.kt:52 replaced 'false' with 'true'
+[107/136] SURVIVED RemoteState.kt:17 replaced 'false' with 'true'
+[108/136] KILLED RemoteState.kt:53 replaced 'false' with 'true'
+[109/136] KILLED Address.kt:17 replaced '1' with '2'
+[110/136] KILLED Address.kt:17 replaced '1' with '0'
+[111/136] KILLED Address.kt:18 replaced '2' with '3'
+[112/136] KILLED Address.kt:18 replaced '2' with '1'
+[113/136] KILLED Address.kt:18 replaced '>' with '>='
+[114/136] KILLED Address.kt:18 negated '>'
+[115/136] KILLED Address.kt:18 replaced '||' with '&&'
+[116/136] KILLED Address.kt:18 negated '=='
+[117/136] KILLED Address.kt:18 replaced '||' with '&&'
+[118/136] KILLED Address.kt:18 removed '!'
+[119/136] KILLED Address.kt:18 replaced '||' with '&&'
+[120/136] KILLED PairingStore.kt:22 removed call to '<set-pairing>'
+[121/136] KILLED PairingStore.kt:26 removed call to '<set-pairing>'
+[122/136] KILLED BackendClient.kt:83 removed '!'
+[123/136] KILLED BackendClient.kt:86 negated '=='
+[124/136] SURVIVED BackendClient.kt:93 replaced '?.' with '!!'
+[125/136] KILLED BackendClient.kt:98 replaced '1' with '2'
+[126/136] KILLED BackendClient.kt:98 replaced '1' with '0'
+[127/136] KILLED BackendClient.kt:100 replaced return value with false
+[128/136] KILLED BackendClient.kt:100 replaced return value with true
+[129/136] KILLED BackendClient.kt:119 replaced '?.' with '!!'
+[130/136] KILLED BackendClient.kt:145 replaced '1' with '2'
+[131/136] KILLED BackendClient.kt:145 replaced '1' with '0'
+[132/136] KILLED BackendClient.kt:145 replaced return value with false
+[133/136] KILLED BackendClient.kt:145 replaced return value with true
+[134/136] KILLED BackendClient.kt:152 removed call to 'send'
+[135/136] KILLED BackendClient.kt:152 negated '=='
+[136/136] KILLED BackendClient.kt:155 replaced '||' with '&&'
+  136 mutants: 130 killed, 0 timed out, 6 survived, 0 ignored (baseline), 0 errors
+BUILD SUCCESSFUL in 7m 35s
+DONE exit 0 seconds 457

@@ -389,6 +389,13 @@ class BackendClientTest {
 
     /** The computer does not list a phone that never said `hello`, so what the phone has is worth nothing. */
     @Test
+    fun pairingWithNobodyIsUnanswered(): Unit =
+        test {
+            val gone = Computer { }.use { it.request("127.0.0.1") }
+            assertEquals(PairingAnswer.Unanswered, client.pair(gone))
+        }
+
+    @Test
     fun aComputerThatIsGoneBeforeItsWelcomeIsUnanswered(): Unit =
         test {
             computer({

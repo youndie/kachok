@@ -85,6 +85,7 @@ And of the Pixel, at the window's address with nothing between them:
 | typed, in capitals with the dash | connected 1.3 s after *Pair*; the window lists "Pixel 6a", and the connection comes from the phone's own address |
 | the local network refused in Android's question | the page that says so, at once; the button leads to the app's page in the settings, and back leads back |
 | refused twice, so that Android asks no more | the same page, at once |
+| a QR code of something else scanned | the typing page, with "That code is not kachok's" |
 
 - **The phone's connection came from another machine's address.** Its Wi-Fi has a proxy set, and OkHttp had taken it, token
   and all. The client now goes past it, and `BackendClientTest` has a proxy that nobody answers at.

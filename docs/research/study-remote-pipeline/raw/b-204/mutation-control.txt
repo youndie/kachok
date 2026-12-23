@@ -1,0 +1,11 @@
+Incremental mode: 5 of 33 mutants are on lines changed since 'origin/main'.
+Running 5 mutants for :control against jvm (baseline 728ms, timeout 30s)
+  jvm: 0 of 5 mutants are never executed by the tests and survive without being run; the rest are verified by 2 test classes on average.
+[1/5] KILLED RemoteIdentity.kt:46 replaced "port" with ""
+[2/5] KILLED RemoteIdentity.kt:46 replaced '?.' with '!!'
+[3/5] KILLED RemoteIdentity.kt:46 replaced return value with false
+[4/5] KILLED RemoteIdentity.kt:46 replaced return value with true
+[5/5] KILLED RemoteIdentity.kt:46 replaced '?.' with '!!'
+  5 mutants: 5 killed, 0 timed out, 0 survived, 0 ignored (baseline), 0 errors
+BUILD SUCCESSFUL in 35s
+DONE exit 0 seconds 35
