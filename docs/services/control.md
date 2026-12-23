@@ -79,8 +79,8 @@ One WebSocket, `:wire`'s JSON, and a tier: who the connection has proved to be.
 
 | Message | Direction | Tier | Carries | Answer | Refused when | State |
 |---|---|---|---|---|---|---|
-| `pair` | remote → backend | anyone who can reach the port | code, device name | `paired`: device id, token, backend name | the code expired or was used; accepting remotes is off | new |
-| `hello` | remote → backend | anyone who can reach the port | device id, token, protocol version | `welcome`: backend name, protocol version; then snapshots | not paired; revoked; a version this backend cannot speak | new |
+| `pair` | remote → backend | anyone who can reach the port | code, device name, protocol version, the device id it had | `paired`: device id, token, backend name and instance id | the code expired, was used or is not the one shown; a version this backend cannot speak, before the code is spent | new |
+| `hello` | remote → backend | anyone who can reach the port | device id, token, protocol version | `welcome`: backend name, protocol version; then snapshots | no longer paired, which is also what a device that never was is told; a version this backend cannot speak | new |
 | `snapshot` | backend → remote | paired device; loopback, with an allowed origin for a page | `Snapshot`, once a second and once on welcome | — | — | exists |
 | `pause`, `resume` | remote → backend | paired device; loopback | info hash | the next snapshot | unknown torrent | exists |
 | `remove`, `removeWithData` | remote → backend | paired device; loopback | info hash | the next snapshot | unknown torrent | exists |
@@ -89,11 +89,19 @@ One WebSocket, `:wire`'s JSON, and a tier: who the connection has proved to be.
 | `setLimits` | remote → backend | paired device; loopback | the limits; null leaves one as it is | the next snapshot | a negative value | exists |
 | `recheck`, `announce`, `sequential`, `move` | remote → backend | loopback only | as today | as today | from a paired device: "not available to a remote" | exists, newly restricted |
 
-* A refusal is `Reply.Refused`: the request's name and a sentence. Never silence.
+* A refusal is `Reply.Refused`: the request's name, a sentence for the person, and a reason a program
+  can branch on. Never silence.
 * A connection that has said neither `pair` nor `hello` within five seconds is closed.
-* A connection from loopback is what it is today: `--origin` for a page, no token.
-* The devices, one record each, and the instance id are kept in a directory of their own under the
-  configuration directory, readable by the user alone. A pairing code is kept nowhere but in memory.
+* **Two listeners, and the one a connection arrived at is its tier.** The network one asks everybody
+  for a token or a code. The loopback one is `serve`'s, as it is today: `--origin` for a page, no
+  token. The window has no loopback one.
+* The network listener's port is kept beside the instance id and is the same at every start. It is
+  never handed to the port mapper.
+* The devices, one record each with the SHA-256 of a token and not the token, the instance id and the
+  port are kept in a directory of their own under the configuration directory, readable by the user
+  alone. A pairing code is kept nowhere but in memory.
+* The backend's name is the first label of the host name; when that is missing, `localhost` or an
+  address, it is "kachok at" and the address shown.
 
 ### The MCP server
 

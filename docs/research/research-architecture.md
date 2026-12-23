@@ -1884,6 +1884,18 @@ against what was built.
 measured: a code lives two minutes and there is one at a time; a connection has five seconds to say
 who it is; a token is 256 bits from `SecureRandom`.
 
+**Which listener a connection arrived at is who it is**, not the address it came from. The brief let a
+connection from loopback in without a token wherever it arrived. It cannot: a reverse proxy, a tunnel
+or an emulator on the computer makes every stranger a caller from loopback. So the network listener
+asks everybody, and `serve`'s loopback socket stays a separate one. *(Taken by the feature's analysis,
+2026-12-23; the owner was not asked.)*
+
+**The computer keeps a hash of the token.** The configuration directory is copied by backups, and a
+copy of it should not open the client. The token is long and random, so a plain SHA-256 is enough.
+
+**The port is chosen once and kept.** `serve` asks the system for a free port today and prints it,
+which is right for a page opened a minute later and wrong for a phone that remembers.
+
 **The port a remote connects to is never mapped on the router.** The client asks the router to
 forward its peer port (B-103), and the same code pointed at this one would put a cleartext door on
 the internet.
@@ -1997,7 +2009,8 @@ that never reads beside one that does.
 **Risk 10. The walk goes in by the wrong door.** Mechanism: an emulator's usual address for its host
 is loopback, where no token is needed (§1.7), so a walk would pass over a listener that checks
 nothing. Mitigation: every acceptance that names a phone uses the computer's address on the network,
-and says which address it used.
+and says which address it used; and since the network listener asks everybody for a token (D18), the
+wrong way in is refused rather than waved through.
 
 **Open question 1. Does the seeding path need mmap at all?** Hypothesis: no — D5's `transferTo`
 saturates a home uplink with five unchoked peers. Settled in M7 by measuring upload throughput and

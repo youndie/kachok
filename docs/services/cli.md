@@ -65,7 +65,15 @@ a program as this user can drive this socket, and that is the decision, not an o
 *Drafted 2026-12-23 for the phone remote.* The option turns the network listener on. The command then
 prints the address, the pairing code, and the same content as a QR code drawn in the terminal; a
 paired phone needs none of it again. Without the option `serve` is what is described above, loopback
-and `--origin` included. The socket's code leaves this module for [control](control.md) §2, and
+and `--origin` included; with it the network listener is a second socket beside that one, on a port
+that is the same at every start. A port that is taken ends the command with exit code 1 and the
+system's sentence.
+
+With `--remote` the command is this machine's one client, as `kachok mcp` has been since B-136: it
+takes the single-instance lock, opens the torrent list and the limits, and gives way to a window. It
+refuses in words to start beside a client that is already running. And because it has no window, a
+second command does what the window's section does — `kachok remote` lists the devices, revokes one,
+and asks for a new code, from another terminal and through that lock. The socket's code leaves this module for [control](control.md) §2, and
 nothing about the contract above changes with it.
 
 ### `kachok mcp`: the engine on stdin/stdout, for an agent

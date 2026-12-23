@@ -39,6 +39,16 @@ The artboard, the reference picture and the viddik fixture of a state are all
 - [ ] **RevokeDialog:** the devices behind a dialog naming the device, with what revoking does, Revoke and Cancel
 - [ ] **BindFailed:** the switch on, the system's own error for the port verbatim, no code
 
+What the analysis added to them, without a new state:
+
+- `Off` says that the paired devices stay paired.
+- `Pairing` shows every address on its line, says to allow kachok through the computer's firewall if
+  the phone gets no answer, and keeps the devices there already are under the code. On no network it
+  says so in place of the code.
+- `Devices` says "connected now" instead of a date while a device is.
+- `BindFailed` says that turning the switch off and on tries again.
+- The QR code is dark on light with its quiet zone in every kit and skin.
+
 ## 2. What it says to the backend
 
 None. It reads and changes the backend it is part of, in the same process.
@@ -49,6 +59,8 @@ None. It reads and changes the backend it is part of, in the same process.
 - "Show a new code" ──▶ `Pairing` with a fresh code
 - revoke ──▶ `RevokeDialog` ──▶ `Devices`, or `Pairing` when it was the last
 - "Pair another device" ──▶ `Pairing`
+- a code that was used ──▶ `Devices`, by itself
+- the section leaves the screen ──▶ the code is cancelled
 
 ## 4. Sample data
 
