@@ -35,3 +35,14 @@ field reads like a full one.
   into a survivor.
 - Anchors: `Makefile`, `.github/workflows/check.yaml`, `docs/research/study-remote-pipeline-record.md`,
   `docs/templates/backlog-item.md`
+
+## Iteration 1 — 2026-12-23
+
+Done, on the branch: `scripts/brief_freeze.py`, the skill's script byte for byte;
+`scripts/study_ledger.py`, the reader, whose `--control` refuses each of the three bad records and
+which then prints the first feature's counts; and the mutation control in `:control`. With
+`assertEquals("no limit", Rates.describe(0))` taken out of `RatesTest`, four mutants of `Rates.kt:44`
+that were killed survive, and no other verdict moves (`docs/research/study-remote-pipeline/raw/b-194/`).
+
+Not done: the lines in the `Makefile`, `fetch-depth: 0` in the workflow, the template and the record
+document. The edit of the gate waits for the owner's permission.

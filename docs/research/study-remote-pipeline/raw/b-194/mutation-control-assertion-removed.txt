@@ -1,0 +1,232 @@
+RQ5's positive control for :control, 2026-12-23.
+Host: the Linux build machine (WSL2, Ubuntu 24.04, 20 cores), JDK 25, Gradle 9.8.2, sborka 0.5.0.162, kaputt 0.1.0.25; both runs at the same time, in two clones of 419e46d.
+./gradlew :control:mutationTest -Pmutation.since=4b825dc642cb6eb9a060e54bf8d69288fbee4904 -Pmutation.target='*Rates*' -Pmutation.tests=RatesTest
+Sources: as committed but for one line of RatesTest, removed on purpose: assertEquals("no limit", Rates.describe(0))
+
+Incremental mode: 193 of 193 mutants are on lines changed since '4b825dc642cb6eb9a060e54bf8d69288fbee4904'.
+Running 193 mutants for :control against jvm (baseline 1981ms, timeout 30s)
+  jvm: 36 of 193 mutants are never executed by the tests and survive without being run; the rest are verified by 1 test classes on average.
+[1/193] SURVIVED Rates.kt:36 replaced '0' with '1'
+[2/193] SURVIVED Rates.kt:51 replaced '1.0E9' with '1.000000001E9'
+[3/193] SURVIVED Rates.kt:44 replaced "no limit" with ""
+[4/193] SURVIVED Rates.kt:36 replaced '0' with '-1'
+[5/193] SURVIVED Rates.kt:51 replaced '/' with '*'
+[6/193] SURVIVED Rates.kt:44 replaced return value with ""
+[7/193] SURVIVED Rates.kt:51 replaced " Gbit/s" with ""
+[8/193] SURVIVED Rates.kt:60 replaced '1.073741824E9' with '1.073741825E9'
+[9/193] SURVIVED Rates.kt:60 replaced '1.073741824E9' with '1.073741823E9'
+[10/193] SURVIVED Rates.kt:60 replaced '/' with '*'
+[11/193] SURVIVED Rates.kt:60 replaced " GiB/s" with ""
+[12/193] SURVIVED Rates.kt:63 replaced " B/s" with ""
+[13/193] SURVIVED Rates.kt:87 replaced '4' with '5'
+[14/193] SURVIVED Rates.kt:51 replaced '1.0E9' with '9.99999999E8'
+[15/193] SURVIVED Rates.kt:87 replaced '4' with '3'
+[16/193] SURVIVED Rates.kt:87 replaced 'true' with 'false'
+[17/193] SURVIVED Rates.kt:91 replaced '5' with '6'
+[18/193] SURVIVED Rates.kt:91 replaced '5' with '4'
+[19/193] SURVIVED Rates.kt:91 replaced 'false' with 'true'
+[20/193] SURVIVED Rates.kt:93 replaced '4' with '5'
+[21/193] SURVIVED Rates.kt:93 replaced '4' with '3'
+[22/193] SURVIVED Rates.kt:93 replaced 'false' with 'true'
+[23/193] SURVIVED Rates.kt:100 replaced "б" with ""
+[24/193] SURVIVED Rates.kt:100 replaced '1' with '2'
+[25/193] SURVIVED Rates.kt:100 replaced 'false' with 'true'
+[26/193] SURVIVED Rates.kt:102 replaced """ with ""
+[27/193] SURVIVED Rates.kt:102 replaced "": say whether that is bits (Mbit/s) or " with ""
+[28/193] SURVIVED Rates.kt:106 replaced '1.0' with '2.0'
+[29/193] SURVIVED Rates.kt:100 replaced '1' with '0'
+[30/193] SURVIVED Rates.kt:107 replaced '1000.0' with '1001.0'
+[31/193] SURVIVED Rates.kt:107 replaced '1000.0' with '999.0'
+[32/193] SURVIVED Rates.kt:109 replaced '1.0E9' with '1.000000001E9'
+[33/193] SURVIVED Rates.kt:106 replaced '1.0' with '0.0'
+[34/193] SURVIVED Rates.kt:109 replaced '1.0E9' with '9.99999999E8'
+[35/193] SURVIVED Rates.kt:112 replaced '1.073741824E9' with '1.073741825E9'
+[36/193] SURVIVED Rates.kt:112 replaced '1.073741824E9' with '1.073741823E9'
+[37/193] KILLED Rates.kt:118 replaced "no limit" with ""
+[38/193] KILLED Rates.kt:119 replaced "([0-9]+(?:[.,][0-9]+)?)\s*(\S*)" with ""
+[39/193] KILLED Rates.kt:118 replaced "нет" with ""
+[40/193] KILLED Rates.kt:118 replaced "off" with ""
+[41/193] SURVIVED Rates.kt:118 replaced "none" with ""
+[42/193] KILLED Rates.kt:24 replaced '0' with '1'
+[43/193] KILLED Rates.kt:24 replaced '0' with '-1'
+[44/193] KILLED Rates.kt:26 negated '=='
+[45/193] SURVIVED Rates.kt:27 replaced """ with ""
+[46/193] KILLED Rates.kt:27 replaced "" is not a rate; write it like 10 Mbit/s" with ""
+[47/193] KILLED Rates.kt:28 replaced '1' with '2'
+[48/193] KILLED Rates.kt:28 replaced '1' with '0'
+[49/193] KILLED Rates.kt:30 replaced '2' with '3'
+[50/193] KILLED Rates.kt:30 replaced '2' with '1'
+[51/193] KILLED Rates.kt:31 replaced "/s" with ""
+[52/193] KILLED Rates.kt:32 replaced "/с" with ""
+[53/193] SURVIVED Rates.kt:33 replaced "ps" with ""
+[54/193] SURVIVED Rates.kt:36 replaced '0.0' with '1.0'
+[55/193] SURVIVED Rates.kt:36 replaced '0.0' with '-1.0'
+[56/193] KILLED Rates.kt:36 negated '=='
+[57/193] SURVIVED Rates.kt:37 replaced """ with ""
+[58/193] KILLED Rates.kt:37 replaced "" has no unit; say Mbit/s, MB/s, KiB/s o" with ""
+[59/193] KILLED Rates.kt:39 replaced '*' with '/'
+[60/193] KILLED Rates.kt:39 replaced return value with 0
+[61/193] SURVIVED Rates.kt:44 replaced '0' with '1'
+[62/193] SURVIVED Rates.kt:44 replaced '0' with '-1'
+[63/193] SURVIVED Rates.kt:44 replaced '<=' with '<'
+[64/193] KILLED Rates.kt:44 negated '<='
+[65/193] KILLED Rates.kt:45 replaced " (" with ""
+[66/193] KILLED Rates.kt:45 replaced ")" with ""
+[67/193] SURVIVED Rates.kt:118 replaced "0" with ""
+[68/193] KILLED Rates.kt:45 replaced return value with ""
+[69/193] KILLED Rates.kt:49 replaced '8' with '9'
+[70/193] KILLED Rates.kt:49 replaced '8' with '7'
+[71/193] KILLED Rates.kt:49 replaced '*' with '/'
+[72/193] SURVIVED Rates.kt:51 replaced '1.0E9' with '1.000000001E9'
+[73/193] SURVIVED Rates.kt:51 replaced '1.0E9' with '9.99999999E8'
+[74/193] SURVIVED Rates.kt:51 replaced '>=' with '>'
+[75/193] KILLED Rates.kt:51 negated '>='
+[76/193] SURVIVED Rates.kt:52 replaced '1000000.0' with '1000001.0'
+[77/193] SURVIVED Rates.kt:52 replaced '1000000.0' with '999999.0'
+[78/193] SURVIVED Rates.kt:52 replaced '>=' with '>'
+[79/193] KILLED Rates.kt:52 negated '>='
+[80/193] SURVIVED Rates.kt:52 replaced '1000000.0' with '1000001.0'
+[81/193] SURVIVED Rates.kt:52 replaced '1000000.0' with '999999.0'
+[82/193] KILLED Rates.kt:52 replaced '/' with '*'
+[83/193] KILLED Rates.kt:52 replaced " Mbit/s" with ""
+[84/193] KILLED Rates.kt:53 replaced '1000.0' with '1001.0'
+[85/193] KILLED Rates.kt:53 replaced '1000.0' with '999.0'
+[86/193] KILLED Rates.kt:53 replaced '/' with '*'
+[87/193] KILLED Rates.kt:53 replaced " kbit/s" with ""
+[88/193] KILLED Rates.kt:50 replaced return value with ""
+[89/193] SURVIVED Rates.kt:60 replaced '1.073741824E9' with '1.073741825E9'
+[90/193] SURVIVED Rates.kt:60 replaced '1.073741824E9' with '1.073741823E9'
+[91/193] SURVIVED Rates.kt:60 replaced '>=' with '>'
+[92/193] KILLED Rates.kt:60 negated '>='
+[93/193] SURVIVED Rates.kt:72 replaced '>=' with '>'
+[94/193] KILLED Rates.kt:72 negated '>='
+[95/193] KILLED Rates.kt:72 replaced '1' with '2'
+[96/193] KILLED Rates.kt:72 replaced '1' with '0'
+[97/193] KILLED Rates.kt:73 replaced '2' with '3'
+[98/193] KILLED Rates.kt:73 replaced '2' with '1'
+[99/193] KILLED Rates.kt:76 replaced "%." with ""
+[100/193] KILLED Rates.kt:76 replaced "f" with ""
+[101/193] KILLED Rates.kt:77 replaced return value with ""
+[102/193] KILLED Rates.kt:77 replaced return value with ""
+[103/193] KILLED Rates.kt:87 replaced "bits" with ""
+[104/193] KILLED Rates.kt:89 replaced "bit" with ""
+[105/193] KILLED Rates.kt:89 replaced "бит" with ""
+[106/193] KILLED Rates.kt:89 replaced '||' with '&&'
+[107/193] KILLED Rates.kt:89 replaced '3' with '4'
+[108/193] KILLED Rates.kt:89 replaced '3' with '2'
+[109/193] KILLED Rates.kt:89 replaced 'true' with 'false'
+[110/193] KILLED Rates.kt:91 replaced "bytes" with ""
+[111/193] KILLED Rates.kt:93 replaced "byte" with ""
+[112/193] KILLED Rates.kt:93 replaced "байт" with ""
+[113/193] SURVIVED Rates.kt:93 replaced '||' with '&&'
+[114/193] KILLED Rates.kt:95 replaced "b" with ""
+[115/193] KILLED Rates.kt:95 replaced '1' with '2'
+[116/193] KILLED Rates.kt:95 replaced '1' with '0'
+[117/193] KILLED Rates.kt:95 replaced 'true' with 'false'
+[118/193] SURVIVED Rates.kt:118 replaced "без ограничений" with ""
+[119/193] KILLED Rates.kt:118 replaced "unlimited" with ""
+[120/193] SURVIVED Rates.kt:118 replaced "no" with ""
+[121/193] SURVIVED Rates.kt:61 replaced '1048576.0' with '1048577.0'
+[122/193] SURVIVED Rates.kt:61 replaced '1048576.0' with '1048575.0'
+[123/193] SURVIVED Rates.kt:61 replaced '>=' with '>'
+[124/193] KILLED Rates.kt:61 negated '>='
+[125/193] SURVIVED Rates.kt:61 replaced '1048576.0' with '1048577.0'
+[126/193] SURVIVED Rates.kt:61 replaced '1048576.0' with '1048575.0'
+[127/193] KILLED Rates.kt:61 replaced '/' with '*'
+[128/193] KILLED Rates.kt:61 replaced " MiB/s" with ""
+[129/193] SURVIVED Rates.kt:62 replaced '1024.0' with '1025.0'
+[130/193] SURVIVED Rates.kt:62 replaced '1024.0' with '1023.0'
+[131/193] SURVIVED Rates.kt:62 replaced '>=' with '>'
+[132/193] KILLED Rates.kt:62 negated '>='
+[133/193] KILLED Rates.kt:62 replaced '1024.0' with '1025.0'
+[134/193] KILLED Rates.kt:62 replaced '1024.0' with '1023.0'
+[135/193] KILLED Rates.kt:62 replaced '/' with '*'
+[136/193] KILLED Rates.kt:62 replaced " KiB/s" with ""
+[137/193] KILLED Rates.kt:59 replaced return value with ""
+[138/193] SURVIVED Rates.kt:71 replaced '100.0' with '101.0'
+[139/193] SURVIVED Rates.kt:71 replaced '100.0' with '99.0'
+[140/193] SURVIVED Rates.kt:71 replaced '>=' with '>'
+[141/193] KILLED Rates.kt:71 negated '>='
+[142/193] SURVIVED Rates.kt:71 replaced '0' with '1'
+[143/193] KILLED Rates.kt:71 replaced '0' with '-1'
+[144/193] SURVIVED Rates.kt:72 replaced '10.0' with '11.0'
+[145/193] SURVIVED Rates.kt:72 replaced '10.0' with '9.0'
+[146/193] KILLED Rates.kt:110 negated '=='
+[147/193] KILLED Rates.kt:110 replaced '||' with '&&'
+[148/193] KILLED Rates.kt:110 replaced '1024.0' with '1025.0'
+[149/193] KILLED Rates.kt:110 replaced '1024.0' with '1023.0'
+[150/193] KILLED Rates.kt:111 replaced "mi" with ""
+[151/193] KILLED Rates.kt:111 negated '=='
+[152/193] SURVIVED Rates.kt:111 replaced "ми" with ""
+[153/193] KILLED Rates.kt:111 negated '=='
+[154/193] KILLED Rates.kt:111 replaced '||' with '&&'
+[155/193] KILLED Rates.kt:111 replaced '1048576.0' with '1048577.0'
+[156/193] KILLED Rates.kt:111 replaced '1048576.0' with '1048575.0'
+[157/193] SURVIVED Rates.kt:112 replaced "gi" with ""
+[158/193] KILLED Rates.kt:112 negated '=='
+[159/193] SURVIVED Rates.kt:112 replaced "ги" with ""
+[160/193] KILLED Rates.kt:112 negated '=='
+[161/193] SURVIVED Rates.kt:112 replaced '||' with '&&'
+[162/193] SURVIVED Rates.kt:113 replaced """ with ""
+[163/193] SURVIVED Rates.kt:113 replaced "": the unit "" with ""
+[164/193] KILLED Rates.kt:113 replaced "" is not one this client knows" with ""
+[165/193] KILLED Rates.kt:115 replaced '8' with '9'
+[166/193] KILLED Rates.kt:115 replaced '8' with '7'
+[167/193] KILLED Rates.kt:115 replaced '/' with '*'
+[168/193] KILLED Rates.kt:115 replaced return value with 0
+[169/193] SURVIVED Rates.kt:97 replaced "B" with ""
+[170/193] KILLED Rates.kt:97 replaced '1' with '2'
+[171/193] KILLED Rates.kt:97 replaced '1' with '0'
+[172/193] KILLED Rates.kt:97 replaced 'false' with 'true'
+[173/193] KILLED Rates.kt:106 negated '=='
+[174/193] SURVIVED Rates.kt:107 replaced "k" with ""
+[175/193] KILLED Rates.kt:107 negated '=='
+[176/193] SURVIVED Rates.kt:107 replaced "к" with ""
+[177/193] KILLED Rates.kt:107 negated '=='
+[178/193] SURVIVED Rates.kt:107 replaced '||' with '&&'
+[179/193] KILLED Rates.kt:108 replaced "m" with ""
+[180/193] KILLED Rates.kt:108 negated '=='
+[181/193] KILLED Rates.kt:108 replaced "м" with ""
+[182/193] KILLED Rates.kt:108 negated '=='
+[183/193] KILLED Rates.kt:108 replaced '||' with '&&'
+[184/193] KILLED Rates.kt:108 replaced '1000000.0' with '1000001.0'
+[185/193] KILLED Rates.kt:108 replaced '1000000.0' with '999999.0'
+[186/193] SURVIVED Rates.kt:109 replaced "g" with ""
+[187/193] KILLED Rates.kt:109 negated '=='
+[188/193] SURVIVED Rates.kt:109 replaced "г" with ""
+[189/193] KILLED Rates.kt:109 negated '=='
+[190/193] SURVIVED Rates.kt:109 replaced '||' with '&&'
+[191/193] KILLED Rates.kt:110 replaced "ki" with ""
+[192/193] KILLED Rates.kt:110 negated '=='
+[193/193] SURVIVED Rates.kt:110 replaced "ки" with ""
+Mutation testing summary for :control
+  15 untested behaviors, 66 other survivors
+  193 mutants: 104 killed, 0 timed out, 89 survived, 0 ignored (baseline), 0 errors
+  Mutation score: 53.9%
+  By mutation kind (weakest first):
+    conditional-boundary     0.0%  8 of 8 survived
+    number-literal          40.8%  45 of 76 survived
+    boolean-literal         42.9%  4 of 7 survived
+    logical-operator        50.0%  4 of 8 survived
+    string-literal          53.7%  25 of 54 survived
+    math                    77.8%  2 of 9 survived
+    empty-return            87.5%  1 of 8 survived
+    negate-conditional     100.0%  0 of 23 survived
+  Worst files:
+    Rates.kt: 15
+  Untested behavior, most actionable first:
+    - Rates.kt:44: replaced '<=' with '<'
+    - Rates.kt:51: replaced '>=' with '>'
+    - Rates.kt:52: replaced '>=' with '>'
+    - Rates.kt:60: replaced '>=' with '>'
+    - Rates.kt:61: replaced '>=' with '>'
+    - Rates.kt:62: replaced '>=' with '>'
+    - Rates.kt:71: replaced '>=' with '>'
+    - Rates.kt:72: replaced '>=' with '>'
+    - Rates.kt:93: replaced '||' with '&&'
+    - Rates.kt:107: replaced '||' with '&&'
+    - Rates.kt:109: replaced '||' with '&&'
+    - Rates.kt:112: replaced '||' with '&&'
+    - Rates.kt:51: replaced '/' with '*'
+    - Rates.kt:60: replaced '/' with '*'
+    - Rates.kt:44: replaced return value with ""
