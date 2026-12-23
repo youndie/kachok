@@ -71,7 +71,7 @@ thresholds — 40 % and 20 % for RQ1, half the median for RQ3 — are kept. What
 |---|---|---|
 | the loop's picture is byte-identical to the record's on this machine | [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) | **No.** Three fixtures of three differ, and two records of the same sources do not. [Below](#the-loops-picture-is-not-the-records) |
 | `viddikLoop` works in `:ui` as built here | [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) | It starts, sees every edit and answers `rendered`; what it draws lacks this application's fonts |
-| `mutationTest` runs in every module named | [B-196](../backlog/B-196-the-socket-and-its-backend-move-to-control.md), the first to change one | — |
+| `mutationTest` runs in every module named | [B-196](../backlog/B-196-the-socket-and-its-backend-move-to-control.md), the first to change one | **not as it is named**: in `:control` the plain task instruments `:engine` too and its baseline fails, on two files kaputt 0.1.0.25 gives one coverage table. With `-Pmutation.target` naming the module's own files it runs, and the counts are of those files. Not answered yet for `:cli` and `:engine` |
 
 ## The loop's picture is not the record's
 

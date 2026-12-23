@@ -1,4 +1,4 @@
-package io.github.youndie.kachok.cli.serve
+package io.github.youndie.kachok.control.socket
 
 import io.github.youndie.kachok.engine.io.EngineDispatchers
 import io.github.youndie.kachok.engine.runtime.TorrentSet
@@ -99,7 +99,7 @@ class BackendTest {
 
     private fun <T> serving(
         blockMillis: Long = 20,
-        body: (LocalSwarm, Backend, Listening, WebSocket) -> T,
+        body: (LocalSwarm, WebSocketServer, Listening, WebSocket) -> T,
     ): T =
         runBlocking {
             val local = LocalSwarm.start(delayPerBlockMillis = blockMillis).also { swarm = it }
@@ -110,17 +110,19 @@ class BackendTest {
             // A fifth of a second rather than a second: this is a test, and the tick is the only
             // thing between an assertion and waiting for it.
             val backend = Backend(set, scope, root, tick = 200.milliseconds)
+            val server = WebSocketServer(onConnection = backend::connected)
             try {
+                server.start()
                 backend.start()
                 val listening = Listening()
                 val socket =
                     http
                         .newWebSocketBuilder()
-                        .buildAsync(URI.create("ws://127.0.0.1:${backend.port}"), listening)
+                        .buildAsync(URI.create("ws://127.0.0.1:${server.port}"), listening)
                         .get(10, TimeUnit.SECONDS)
-                body(local, backend, listening, socket)
+                body(local, server, listening, socket)
             } finally {
-                backend.close()
+                server.close()
                 set.close()
                 job.cancelAndJoin()
                 dispatchers.close()
@@ -154,11 +156,11 @@ class BackendTest {
     /** The first thing a client gets, so a fresh window is not blank for a tick. */
     @Test
     fun aClientIsSentTheStateBeforeItAsksForAnything(): Unit =
-        serving { _, backend, listening, _ ->
+        serving { _, server, listening, _ ->
             val first = listening.awaitSnapshot { true }
             assertTrue(first.listenPort > 0, "the snapshot did not say which port the peers use")
             assertEquals(null, first.dhtNodes, "a DHT that was never asked for counted nodes")
-            assertNotNull(backend.port)
+            assertNotNull(server.port)
         }
 
     /** A command from a client reaches the engine, which is the other half of the wire. */

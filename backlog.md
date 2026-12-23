@@ -57,7 +57,6 @@ which is also the order of work.
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
 | [B-175](docs/backlog/B-175-a-piece-waits-on-its-slowest-peer-outside-the-endgame.md) `[~]` | An idle peer takes over a block a slow peer has sat on, before the endgame | P1 | S | B-174 |
-| [B-196](docs/backlog/B-196-the-socket-and-its-backend-move-to-control.md) `[ ]` | The socket and its backend move from `:cli` to `:control` | P1 | M | B-194 |
 | [B-197](docs/backlog/B-197-wire-pair-hello-and-why-a-refusal.md) `[ ]` | `pair`, `hello`, a protocol version, and a refusal a program can read | P1 | S | B-194 |
 | [B-198](docs/backlog/B-198-the-devices-codes-tokens-and-revoking.md) `[ ]` | The devices: codes, tokens and revoking, kept on the disk | P1 | M | B-197 |
 | [B-199](docs/backlog/B-199-the-listener-refuses-everything-unpaired.md) `[ ]` | The network listener refuses everything unpaired | P1 | L | B-196, B-198 |
@@ -84,12 +83,13 @@ which is also the order of work.
 | [B-80](docs/backlog/B-80-the-ui-moves-to-commonmain.md) `[~]` | The UI moves to commonMain | P2 | L | B-79 |
 | [B-193](docs/backlog/B-193-the-fixes-edges-that-no-test-pins.md) `[ ]` | The edges of four recent fixes that no test pins down | P3 | M | - |
 | [B-214](docs/backlog/B-214-the-app-on-ios.md) `[ ]` | iOS: targets for `:wire` and `remote`, the app on a simulator, a walk | P3 | L | B-211 |
+| [B-221](docs/backlog/B-221-serve-on-a-taken-port-prints-a-stack-trace.md) `[ ]` | `serve` on a taken `--ws-port` prints a stack trace | P3 | S | - |
 | [B-37](docs/backlog/B-37-v2-and-hybrid-torrents.md) `[?]` | v2 and hybrid torrents (BEP 52): SHA-256 piece layers | P3 | L | B-04 |
 | [B-40](docs/backlog/B-40-wasmjs-ui-is-a-client-of-the-headless-engine.md) `[ ]` | The browser build of the UI is a client of the headless engine | P3 | L | B-80 |
 | [B-41](docs/backlog/B-41-android-and-ios-targets.md) `[ ]` | Phase 3: Android and iOS targets on the engine | P3 | XL | B-39 |
 | [B-87](docs/backlog/B-87-a-server-with-a-web-face.md) `[ ]` | Phase 3: a headless server with a web face, installable on a box that is always on | P3 | XL | B-80 |
 
-## Closed (188)
+## Closed (189)
 
 **M0 — The build and its gates**
 
@@ -320,6 +320,10 @@ which is also the order of work.
 
 - [B-194](docs/backlog/B-194-the-pipeline-study-is-in-the-gate-and-its-ledger-can-fail.md) `[x]` - The pipeline study's freeze is in the gate, and its ledger can fail
 - [B-195](docs/backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) `[x]` - docs-bootstrap v0.5.0 and viddik 0.10.0, with the edit loop's rulers
+
+**Remote 1 — The door**
+
+- [B-196](docs/backlog/B-196-the-socket-and-its-backend-move-to-control.md) `[x]` - The socket and its backend move from `:cli` to `:control`
 
 <!-- END INDEX -->
 

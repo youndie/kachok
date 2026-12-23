@@ -1200,16 +1200,17 @@ share only `CompactPeers`, which is the six bytes and nothing above them.
 
 *Read on 2026-12-23 at `f118a2e`, for the phone remote ([D17](#d17-a-phone-is-a-client-of-wire-and-the-socket-moves-to-control)
 to D20). Nothing in this section is built; it is what the code does today and what that means for a
-client that is not on this machine.*
+client that is not on this machine. The socket was `:cli`'s when this was read and is `:control`'s since
+[B-196](../backlog/B-196-the-socket-and-its-backend-move-to-control.md), which moved it and changed nothing below.*
 
 | Fact | Where verified |
 |---|---|
-| The only socket that speaks `:wire` is `kachok serve`'s. The window opens none | `cli/src/main/kotlin/io/github/youndie/kachok/cli/serve/`; no reference to it from `ui/` or `control/` |
-| It is bound to the loopback address in the constructor, with a queue of 8 | `cli/src/main/kotlin/io/github/youndie/kachok/cli/serve/WebSocketServer.kt` |
-| A connection is sent the whole state the moment it is accepted, before it has said anything | `Backend`'s `server`, `cli/src/main/kotlin/io/github/youndie/kachok/cli/serve/Backend.kt` |
+| The only socket that speaks `:wire` is `kachok serve`'s. The window opens none | `cli/src/main/kotlin/io/github/youndie/kachok/cli/serve/`; no reference to it from `ui/` |
+| It is bound to the loopback address in the constructor, with a queue of 8 | `control/src/main/kotlin/io/github/youndie/kachok/control/socket/WebSocketServer.kt` |
+| A connection is sent the whole state the moment it is accepted, before it has said anything | `Backend.connected`, `control/src/main/kotlin/io/github/youndie/kachok/control/socket/Backend.kt` |
 | One coroutine sends every client its snapshot in turn, with a blocking write each | `Backend.start`, the same file |
-| A connection has a thread of its own, no read timeout, no ping, no limit on how many there are, and no limit on the sum of a fragmented message | `cli/src/main/kotlin/io/github/youndie/kachok/cli/serve/WebSocketServer.kt` |
-| A frame may claim up to 16 MiB, and the array is allocated on the claim | `cli/src/main/kotlin/io/github/youndie/kachok/cli/serve/WebSocket.kt` |
+| A connection has a thread of its own, no read timeout, no ping, no limit on how many there are, and no limit on the sum of a fragmented message | `control/src/main/kotlin/io/github/youndie/kachok/control/socket/WebSocketServer.kt` |
+| A frame may claim up to 16 MiB, and the array is allocated on the claim | `control/src/main/kotlin/io/github/youndie/kachok/control/socket/WebSocket.kt` |
 | `addMagnet` is in the contract and the backend refuses it always: fetching one "does not do that yet" | `Backend`, the same file; `Request.AddMagnet` in `wire/src/commonMain/kotlin/io/github/youndie/kachok/wire/Protocol.kt` |
 | The MCP server does fetch a magnet, with the engine's `fetchMetainfo` | `control/src/main/kotlin/io/github/youndie/kachok/control/mcp/McpServer.kt` |
 | A magnet the window is fetching is the window's own row and not in the `TorrentSet`, so no snapshot has it | `ui/src/desktopMain/kotlin/io/github/youndie/kachok/ui/session/ClientModel.kt` |
@@ -1843,7 +1844,8 @@ handshake-timeout of µTP before it does.
 
 ### D17. A phone is a client of `:wire`, and the socket moves to `:control`
 
-*D17 to D20 were taken on 2026-12-23 for the phone remote. None of it is built. Where a line is the
+*D17 to D20 were taken on 2026-12-23 for the phone remote. Of it only the move to `:control` is made
+([B-196](../backlog/B-196-the-socket-and-its-backend-move-to-control.md)). Where a line is the
 owner's answer it says so; where it is a default nobody confirmed it is called a hypothesis.*
 
 **Decision.** The phone's app speaks `:wire` to a client running on a computer. It has no engine and

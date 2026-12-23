@@ -16,14 +16,16 @@ publishes:
 
 ## 1. Responsibility
 
-How something outside this process reaches the client running inside it. Two things, and from a
+How something outside this process reaches the client running inside it. Three things, and from a
 distance they are one thing:
 
 * **the single-instance lock** — a loopback socket and a secret in the user's configuration
   directory, which is how a second launch hands its `.torrent` to the client that is already
   running rather than becoming a second one;
 * **the MCP server** — the Model Context Protocol surface an agent drives, over the same eleven
-  task-shaped tools whichever process is holding the engine.
+  task-shaped tools whichever process is holding the engine;
+* **the `:wire` socket** — the WebSocket `kachok serve` opens, and the backend that sends its clients
+  the state and carries out what they ask.
 
 It owns no engine and starts nothing. Every entry point here is handed a `TorrentSet` that some
 surface already built, which is what lets the same code answer an agent from inside the window and
@@ -35,6 +37,8 @@ and the lock lived in `:ui`, which was right while each was used by one surface.
 used by both — the window has to *answer* MCP, the headless process has to *speak* the lock's
 handshake — and `:ui` may not depend on `:cli` ([cli](cli.md) §1: the UI must be able to replace
 that module). Two copies of a handshake is how the two halves of one protocol come to disagree.
+The socket followed in [B-196](../backlog/B-196-the-socket-and-its-backend-move-to-control.md), ahead of
+its second user: only `kachok serve` opens it so far.
 
 ## 2. API contracts
 
@@ -67,6 +71,13 @@ the same sentence [cli](cli.md) §2 carries for the WebSocket, with the secret n
 **A socket and not a lock file**, because a file cannot tell a running process from a crashed one,
 and every scheme for noticing that — a pid, a heartbeat — is a new way to be wrong. A bound port
 disappears when the process does.
+
+### The `:wire` socket
+
+The messages and who may connect are [cli](cli.md) §2: they are the contract of `kachok serve`, the one
+thing that opens it. What belongs here is the cut. `WebSocketServer` binds the loopback address, checks
+`Origin` and speaks RFC 6455; `Backend` owns no socket and is handed each connection through
+`Backend.connected`, so a second listener needs no second backend.
 
 ### The MCP server
 
@@ -126,6 +137,10 @@ started before `D:` answered opened none of ten torrents.
 | `control/src/main/kotlin/io/github/youndie/kachok/control/store/Reopen.kt` | `reopenStored`, the one loop both the window and `kachok mcp` reopen the list with: a failure is that torrent's, and an unreachable one is tried again (B-138) |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/store/StoredTorrents.kt` | the torrent list on the disk, and `StoredTorrentsKeeper`, which writes an agent's changes into it |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/mcp/McpServer.kt` | JSON-RPC 2.0, the twelve tools, the one resource |
+| `control/src/main/kotlin/io/github/youndie/kachok/control/socket/WebSocketServer.kt` | the listener: loopback, `Origin`, one thread a connection |
+| `control/src/main/kotlin/io/github/youndie/kachok/control/socket/WebSocket.kt` | the frame codec, RFC 6455's server half |
+| `control/src/main/kotlin/io/github/youndie/kachok/control/socket/Backend.kt` | what a connection is sent, and what it may ask of the `TorrentSet` |
+| `control/src/test/kotlin/io/github/youndie/kachok/control/socket/` | both against the JDK's own client, the backend over a real download on `:swarm` |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/Rates.kt` | a rate as a person writes it — `10 Mbit/s`, `1.5 MB/s`, `off` — and said back in bits and in bytes (B-151) |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/store/StoredLimits.kt` | the client's limits in `limits.properties` beside the torrent list, read by whichever process owns the engine and written on every change (B-151) |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/mcp/McpKeeper.kt` | what an agent changed, for a host that keeps a torrent list; the list's is `store/StoredTorrents.kt`'s `StoredTorrentsKeeper` |

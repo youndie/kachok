@@ -100,6 +100,15 @@ mutant that cannot change the behaviour; the first run's survivors are listed in
 [B-193](backlog/B-193-the-fixes-edges-that-no-test-pins.md). `FileSetTest` fails on macOS with or
 without kaputt (APFS allocates the fresh file), so on a Mac leave it out with `-Pmutation.tests`.
 
+**Name the files in a module whose tests run the engine** (kaputt 0.1.0.25). Naming `mutationTest`
+instruments `:engine` too, and its coverage tables are named after a file up to its first dot:
+`Crypto.kt` and `Crypto.jvm.kt` share one, `Crypto_jvmKt` fails to load, and every test that dials a peer
+fails the baseline. `-Pmutation.target` with globs keeps the engine out:
+
+```bash
+./gradlew :control:mutationTest '-Pmutation.target=*Backend*,*WebSocket*'
+```
+
 ## The edit loop, timed
 
 `scripts/edit_loop.py` is the harness of the [pipeline study](research/study-remote-pipeline.md)'s third
