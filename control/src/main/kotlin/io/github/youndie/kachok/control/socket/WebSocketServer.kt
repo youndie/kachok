@@ -80,32 +80,31 @@ public class WebSocketServer internal constructor(
     private var accepting: Thread? = null
 
     public fun start() {
-        accepting =
-            thread(isDaemon = true, name = "kachok-ws-accept") {
-                while (!server.isClosed) {
-                    val socket =
-                        try {
-                            server.accept()
-                        } catch (closed: IOException) {
-                            return@thread
-                        }
-                    val connection = Connection(socket)
-                    connections += connection
-                    // Closed between the accept and the line above: nobody would close this one.
-                    if (server.isClosed) connection.close()
-                    if (guard != null) admit(connection, guard)
-                    thread(isDaemon = true, name = "kachok-ws-${socket.port}") {
-                        try {
-                            serve(connection, socket)
-                        } finally {
-                            connection.close()
-                            connections -= connection
-                            proved(connection)
-                            connection.onClose()
-                        }
+        thread(isDaemon = true, name = "kachok-ws-accept") {
+            while (!server.isClosed) {
+                val socket =
+                    try {
+                        server.accept()
+                    } catch (closed: IOException) {
+                        return@thread
+                    }
+                val connection = Connection(socket)
+                connections += connection
+                // Closed between the accept and the line above: nobody would close this one.
+                if (server.isClosed) connection.close()
+                if (guard != null) admit(connection, guard)
+                thread(isDaemon = true, name = "kachok-ws-${socket.port}") {
+                    try {
+                        serve(connection, socket)
+                    } finally {
+                        connection.close()
+                        connections -= connection
+                        proved(connection)
+                        connection.onClose()
                     }
                 }
             }
+        }.also { accepting = it }
     }
 
     private fun admit(
