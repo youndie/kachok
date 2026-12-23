@@ -1,7 +1,7 @@
 ---
 id: B-204
 title: "The phone is paired, by scanning and by typing"
-status: wip
+status: done
 priority: P1
 size: L
 stage: remote-1-door
@@ -82,19 +82,34 @@ And of the Pixel, at the window's address with nothing between them:
 
 | Asked | Seen |
 |---|---|
-| typed, in capitals with the dash | connected 1.3 s after *Pair*; the window lists "Pixel 6a", and the connection comes from the phone's own address |
+| the window's QR code scanned | the computer's page as the scanner closes; the window lists "Pixel 6a", and the connection comes from the phone's own address |
+| typed, in lower case without the dash | paired 0.2 s after *Pair*, and the next snapshot is on the page |
 | the local network refused in Android's question | the page that says so, at once; the button leads to the app's page in the settings, and back leads back |
 | refused twice, so that Android asks no more | the same page, at once |
+| the window running with its switch off | *Unreachable* within five seconds |
 | a QR code of something else scanned | the typing page, with "That code is not kachok's" |
 
+**An hour of snapshots**, on the emulator, with three torrents of two hundred files each: 3596 of them in 3612 seconds,
+the longest wait for one 1.09 s, and the connection was never made anew. The numbers run from 11 to 3613, so seven were
+never seen by the phone, and no wait grew longer for it. The log is
+`docs/research/study-remote-pipeline/raw/b-204/hour-of-snapshots.txt`.
+
+**Not asked on a device:** the camera refused, because Android's scanner has the camera and not this app; a phone with no
+scanner; an *expired* code, which is asked of the computer in
+[B-198](B-198-the-devices-codes-tokens-and-revoking.md)'s tests and looks to the phone like the replaced one; a version refused.
+`RemoteModelTest` and `BackendClientTest` have them.
+
 - **The phone's connection came from another machine's address.** Its Wi-Fi has a proxy set, and OkHttp had taken it, token
-  and all. The client now goes past it, and `BackendClientTest` has a proxy that nobody answers at.
+  and all. The client now goes past it, and `BackendClientTest` has a proxy that nobody answers at. The two
+  pairings in the table are from after that.
 - **Back from the settings led to somebody else's page of them.** They were opened as a task of their own, and joined the
   one the person had open. They are opened in the app's now.
 - **Android's question does not say "network".** It asks to "find nearby devices", so the app's sentence names that too.
 - **A scanner is fetched, and at the first press it may not be there.** The emulator's Play services said "waiting for the
   Barcode UI module to be downloaded", and the app called that a phone without a scanner. It now asks for it when it is
   opened, and says "still fetching" when it is that. On the Pixel it opened.
+- **An equivalent mutant was none.** `?.` made `!!` where nobody answers survived, and was put down as harmless; nothing had
+  asked what pairing with an address says where nobody listens. `BackendClientTest` does now.
 - **The serif was too wide by a line's worth.** The design's headline is drawn with the face's optical size 14 whatever
   its height; a face that follows its height was 6.1 % off in *Welcome*, and 4.4 % with 14.
 - **Within tolerance**, 5 %: Welcome 4.4, Manual 2.8, Connecting 1.8, Refused 1.8, Unreachable 3.6.

@@ -1,0 +1,133 @@
+{
+  "id": "B-204",
+  "kind": "item",
+  "feature": "feature-remote-pairing",
+  "date": "2026-12-23",
+  "commit": "7f4ad3315bab8c0a254d903bf718b9752d347267",
+  "ledger_minutes": 7,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "where the sentence stands that says why the person is at Welcome or at the typing page, which no artboard has",
+      "found_by": "implementation",
+      "where": "B-204, writing the phone's screens",
+      "ended_as": "decision",
+      "changed": "rule in docs/screens/screen-pairing.md"
+    },
+    {
+      "n": 2,
+      "what": "what Connecting shows as the address when the code named several",
+      "found_by": "implementation",
+      "where": "B-204, writing the phone's screens",
+      "ended_as": "decision",
+      "changed": "rule in docs/screens/screen-pairing.md"
+    },
+    {
+      "n": 3,
+      "what": "when a new pairing takes the old one's place: at the answer to `pair`, or at the first welcome",
+      "found_by": "implementation",
+      "where": "B-204, writing the phone's screens",
+      "ended_as": "decision",
+      "changed": "rule in docs/services/remote.md"
+    },
+    {
+      "n": 4,
+      "what": "whether the app keeps its connection while nobody sees it",
+      "found_by": "implementation",
+      "where": "B-204, writing the phone's screens",
+      "ended_as": "decision",
+      "changed": "row in docs/research/research-architecture.md, D20"
+    },
+    {
+      "n": 5,
+      "what": "the way back from 'Pair again' for a phone that has a pairing still",
+      "found_by": "implementation",
+      "where": "B-204, writing the phone's screens",
+      "ended_as": "decision",
+      "changed": "rule in docs/screens/screen-pairing.md"
+    },
+    {
+      "n": 6,
+      "what": "what the half minute before 'Pair again' is counted from",
+      "found_by": "implementation",
+      "where": "B-204, writing the phone's screens",
+      "ended_as": "decision",
+      "changed": "rule in docs/screens/screen-pairing.md"
+    },
+    {
+      "n": 7,
+      "what": "which page the app opens at when the system ended it in the middle of pairing",
+      "found_by": "implementation",
+      "where": "B-204, writing the phone's screens",
+      "ended_as": "decision",
+      "changed": "rule in docs/screens/screen-pairing.md"
+    },
+    {
+      "n": 8,
+      "what": "which of the serif's optical sizes the headline is drawn with",
+      "found_by": "implementation",
+      "where": "B-204, writing the phone's screens",
+      "ended_as": "decision",
+      "changed": "the finding in B-204 and the theme of :remote"
+    },
+    {
+      "n": 9,
+      "what": "what a scanner is that the phone has but has not fetched yet",
+      "found_by": "implementation",
+      "where": "B-204, on a phone",
+      "ended_as": "decision",
+      "changed": "rule in docs/screens/screen-pairing.md"
+    },
+    {
+      "n": 10,
+      "what": "where back leads from the system's settings",
+      "found_by": "implementation",
+      "where": "B-204, on a phone",
+      "ended_as": "line",
+      "changed": "AndroidLocalNetwork opens them in the app's task"
+    },
+    {
+      "n": 11,
+      "what": "what Android calls the local network, in its question and in its settings",
+      "found_by": "implementation",
+      "where": "B-204, on a phone",
+      "ended_as": "decision",
+      "changed": "the sentence of NotPermitted, and rule in docs/services/remote.md"
+    },
+    {
+      "n": 12,
+      "what": "whether the app may go through the phone's proxy",
+      "found_by": "implementation",
+      "where": "B-204, on a phone",
+      "ended_as": "decision",
+      "changed": "rule in docs/services/remote.md"
+    }
+  ],
+  "shows": {
+    "rendered": 7
+  },
+  "rounds": null,
+  "pictures_compared": 4,
+  "pictures_differing": 0,
+  "mutants": 232,
+  "killed": 138,
+  "timed_out": 0,
+  "survived": 94,
+  "equivalent": 3,
+  "tests_added": 3,
+  "defects_found": [],
+  "mutation_wall_seconds": 807,
+  "notes": {
+    "commit": "the commit of main the item was started from: the change's own id is not known while this is written",
+    "shows": "seven, made in one go after the screens were drawn: while they were being drawn the pictures were looked at through viddikDesignParity, so these say what the loop answers and not how often it was used",
+    "rounds": "none here: the pairs RQ4 asks for were measured in other items",
+    "pictures_compared": "four fixtures; both controls behaved in each",
+    "pictures_differing": "none",
+    "mutants": "the first run of each module: :remote 222, :wire 5, :control 5. The first run of :control had no baseline on this machine (B-220) and gave no verdicts; the figure is of the run with the tests narrowed to RemoteIdentity's, as docs/README.md says to",
+    "survived": "all in :remote. 83 are numbers, colours, texts and glyphs of the theme, the parts and the pages: the goldens hold those, and mutationTest does not run them. Of the other 11 eight were holes, or defaults the tests always passed themselves; a second run after the tests is in raw/b-204/mutation-remote-after-tests.txt",
+    "equivalent": "RemoteModel 87, 106 and 263: a null that cannot be there. A fourth, BackendClient 87, was called equivalent at first and was not: nobody had paired with an address where nobody listens",
+    "tests_added": "three new; two more were made sharper",
+    "defects_found": "none by a mutant. The proxy, the way back from the settings and a scanner never fetched were found on a phone",
+    "mutation_wall_seconds": "the first runs of :remote and :wire and the narrowed one of :control; the 1211 s that ended without a baseline are not in it"
+  }
+}

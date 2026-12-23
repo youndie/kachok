@@ -58,7 +58,7 @@ A fixture and its golden are `Pairing_<State>`, 390×844. The app is dark only, 
 - [x] **Refused:** the computer's sentence word for word, *Try again*
 - [x] **Unreachable:** the address that did not answer; the network, the switch and the firewall, a line each; *Try
   again*. When it is the phone that does not let the app ask, it says that instead and *Open the phone's settings*
-  leads there
+  leads there. Android's own word for it is *Nearby devices*, so the sentence has that too
 
 The page after them has no artboard: the computer's name, how the connection stands, how many torrents there are,
 *Forget this client*. Its fixtures are `Client_<State>`.
@@ -71,6 +71,8 @@ what the client does about addresses, waiting and trying again is [remote](../se
 ## 3. Initialisation
 
 The kept pairing is read. With one the app goes to its computer, without one to *Welcome*. Nothing is drawn meanwhile.
+Turned, or put away and taken out, it is where it was. Ended by the system in the middle of pairing it begins here
+again, and what was typed is gone: a code is good for minutes.
 
 ## 4. Interactions
 

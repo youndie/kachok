@@ -1951,12 +1951,12 @@ target without an implementation behind it.
 | Claim it rests on | State |
 |---|---|
 | Kotlin 2.5.0, Compose Multiplatform 1.13.0, AGP 9.5.3 | verified: [B-203](../backlog/B-203-the-module-the-phone-s-app-is.md) built with them, once `pluginManagement` named Google's repository |
-| Ktor's WebSocket client, on OkHttp or CIO for Android and Darwin for iOS | the engines are read (§1.7); that one carries a snapshot a second for an hour is a *hypothesis* for [B-204](../backlog/B-204-the-phone-is-paired.md) |
+| Ktor's WebSocket client, on OkHttp or CIO for Android and Darwin for iOS | the engines are read (§1.7); OkHttp carried a snapshot a second for an hour in [B-204](../backlog/B-204-the-phone-is-paired.md), 3596 of them and no wait over 1.1 s. Darwin's is a *hypothesis* for [B-214](../backlog/B-214-the-app-on-ios.md) |
 | cleartext needs a permission in the network security configuration | read (§1.7). An address typed by a person cannot be named in advance, so it is the `base-config` that has to allow it |
 | `ACCESS_LOCAL_NETWORK` is asked for at run time | read (§1.7). The app targets 37, so it has to be asked for |
 | iOS asks for the local network and restricts cleartext | *hypothesis*, for [B-214](../backlog/B-214-the-app-on-ios.md) |
 | a QR code can be drawn in the window and the terminal without a new dependency in the run-time image | in the terminal, done in [B-200](../backlog/B-200-serve-remote-prints-how-to-pair.md): under four hundred lines of `:control`, no module and no library added, read back by ZXing in the tests. In the window, done in [B-202](../backlog/B-202-the-window-s-section-remote-control.md) with the same code, read back by ZXing from the picture of the whole window in three skins |
-| the phone scans through a platform scanner behind one `expect` | *hypothesis*; typing is always there, so the scanner is a convenience |
+| the phone scans through a platform scanner | done in [B-204](../backlog/B-204-the-phone-is-paired.md) on Android, behind an interface and not an `expect`: a Pixel 6a read the window's code. On iOS a *hypothesis*, for [B-214](../backlog/B-214-the-app-on-ios.md) |
 | the phone is dark only, in the design's own seed | the design is dark (`docs/design/design-tokens.md` §1). The *window* is not dark only since B-161 and B-162, so its section has to stand in both kits |
 | the calibration's heights do not apply to the phone | `docs/design/design-tokens.md` §3 calls them desktop numbers |
 

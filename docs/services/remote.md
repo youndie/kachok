@@ -74,8 +74,8 @@ seconds, or `NotPermitted`.
 
 - **Connected while the app can be seen, and not after.** A phone in a pocket holds none of the computer's connections.
 - **Only `notPaired` deletes the pairing.** `version`, silence and every other refusal keep it.
-- **Thirty seconds without an answer** and it offers to pair again: a home router gives addresses out anew, and the
-  phone cannot tell that from a computer that is off.
+- **Thirty seconds without an answer**, from when the last connection ended or the app was opened, and it offers to pair
+  again: a home router gives addresses out anew, and the phone cannot tell that from a computer that is off.
 
 ## 2a. Code anchors
 
