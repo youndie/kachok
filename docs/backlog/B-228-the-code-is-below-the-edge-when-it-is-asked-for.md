@@ -1,7 +1,7 @@
 ---
 id: B-228
 title: "The switch is turned on and the code is below the edge of the window"
-status: open
+status: done
 priority: P2
 size: S
 stage: remote-1-door
@@ -28,3 +28,16 @@ below it:
   scrolling, and the switch where it was.
 - Anchors: `ui/src/commonMain/kotlin/io/github/youndie/kachok/ui/settings/RemoteControlSection.kt`,
   `ui/src/commonMain/kotlin/io/github/youndie/kachok/ui/settings/Settings.kt`
+
+## What was done
+
+`PlaceOfTheSwitch`, beside the scrolling settings. **On:** when what the switch brings has arrived, the section is
+scrolled into sight from its switch down, once. **Off:** the settings do not get shorter until somebody scrolls up; the
+empty room under the last row is given back as they do.
+
+**The first press does move the switch, when it was at the edge.** What it brings is 325 dp high and there is no room for
+it under a switch at the edge, so "the switch where it was" holds for the presses after it: off, and on again.
+
+The test is the whole window at 1200 × 860, `RemoteSectionTest.whatTheSwitchBringsIsInSightAndTheSwitchStaysUnderThePointer`,
+with the code and with two phones. It was seen failing without the scrolling, on the code, and without the kept room, on
+the switch 152 dp lower. `:ui` has no mutation testing.

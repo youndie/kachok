@@ -84,6 +84,8 @@ comes into sight a code is made.
 - **The switch on** opens the port and leads to *Pairing* when no phone is paired, to *Devices* when one is. **Off**
   closes it, hangs up on every phone and keeps them all. They stay listed, so that one that was lost is thrown out
   before anything can connect again.
+- **What the switch brings is scrolled into sight**, once, the section from its switch down. Turned off, the settings keep
+  their length until somebody scrolls up, so off and on again are two presses at one place.
 - **A code lives while it can be seen:** while the settings are open, the window is neither minimised nor in the
   tray, and at least half of the code's row is inside what scrolls. Otherwise it is cancelled, and a phone that
   presents it is told that it expired.

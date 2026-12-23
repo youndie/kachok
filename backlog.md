@@ -52,7 +52,7 @@ which is also the order of work.
 
 <!-- BEGIN INDEX -->
 
-## Open (25)
+## Open (24)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -68,7 +68,6 @@ which is also the order of work.
 | [B-210](docs/backlog/B-210-this-client-its-limits-and-forgetting-it.md) `[ ]` | This client, on the phone: its limits, and forgetting it | P2 | M | B-207 |
 | [B-212](docs/backlog/B-212-an-apk-a-person-can-install.md) `[ ]` | An APK a person can install | P2 | M | B-211 |
 | [B-220](docs/backlog/B-220-a-silent-tracker-holds-up-a-stop.md) `[ ]` | A tracker that never answers holds a stop back, and the record waits behind it | P2 | S | - |
-| [B-228](docs/backlog/B-228-the-code-is-below-the-edge-when-it-is-asked-for.md) `[ ]` | The switch is turned on and the code is below the edge of the window | P2 | S | - |
 | [B-230](docs/backlog/B-230-without-a-window-nobody-says-how-to-get-another-code.md) `[ ]` | Without a window neither side says how to get another code | P2 | S | - |
 | [B-231](docs/backlog/B-231-a-vpn-s-address-stands-before-the-home-s.md) `[ ]` | The address of a VPN stands before the one a phone can reach | P2 | S | - |
 | [B-80](docs/backlog/B-80-the-ui-moves-to-commonmain.md) `[~]` | The UI moves to commonMain | P2 | L | B-79 |
@@ -82,7 +81,7 @@ which is also the order of work.
 | [B-41](docs/backlog/B-41-android-and-ios-targets.md) `[ ]` | Phase 3: Android and iOS targets on the engine | P3 | XL | B-39 |
 | [B-87](docs/backlog/B-87-a-server-with-a-web-face.md) `[ ]` | Phase 3: a headless server with a web face, installable on a box that is always on | P3 | XL | B-80 |
 
-## Closed (206)
+## Closed (207)
 
 **M0 — The build and its gates**
 
@@ -334,6 +333,7 @@ which is also the order of work.
 - [B-225](docs/backlog/B-225-the-phone-says-in-a-minute-for-an-hour.md) `[x]` - A scanner that does not arrive is "still being fetched" at every press
 - [B-226](docs/backlog/B-226-two-phones-of-one-name-are-one-name-in-the-list.md) `[x]` - Which of two phones with one name is thrown out cannot be told
 - [B-227](docs/backlog/B-227-a-phone-is-not-thrown-out-while-the-switch-is-off.md) `[x]` - A phone cannot be thrown out while the switch is off
+- [B-228](docs/backlog/B-228-the-code-is-below-the-edge-when-it-is-asked-for.md) `[x]` - The switch is turned on and the code is below the edge of the window
 
 <!-- END INDEX -->
 
