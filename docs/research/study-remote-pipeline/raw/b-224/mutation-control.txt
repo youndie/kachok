@@ -1,0 +1,10 @@
+Running 4 mutants for :control against jvm (baseline 4638ms, timeout 69s)
+  jvm: 0 of 4 mutants are never executed by the tests and survive without being run; the rest are verified by 5 test classes on average.
+[1/4] KILLED WebSocketServer.kt:471 replaced '1' with '0'
+[2/4] KILLED WebSocketServer.kt:471 replaced '1' with '2'
+[3/4] KILLED WebSocketServer.kt:107 removed call to '<set-accepting>'
+[4/4] KILLED WebSocketServer.kt:311 replaced '?.' with '!!'
+Mutation testing summary for :control
+  Mutation score: 100.0%
+[Incubating] Problems report is available at: file:///home/youndie/kachok-mutation/build/reports/problems/problems-report.html
+BUILD SUCCESSFUL in 20s

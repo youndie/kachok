@@ -80,7 +80,7 @@ which is also the order of work.
 | [B-41](docs/backlog/B-41-android-and-ios-targets.md) `[ ]` | Phase 3: Android and iOS targets on the engine | P3 | XL | B-39 |
 | [B-87](docs/backlog/B-87-a-server-with-a-web-face.md) `[ ]` | Phase 3: a headless server with a web face, installable on a box that is always on | P3 | XL | B-80 |
 
-## Closed (200)
+## Closed (201)
 
 **M0 — The build and its gates**
 
@@ -326,6 +326,7 @@ which is also the order of work.
 - [B-215](docs/backlog/B-215-what-the-socket-changes-is-kept.md) `[x]` - What a socket's client changes is kept, and what it deletes is gone
 - [B-217](docs/backlog/B-217-serve-remote-is-the-machine-s-one-client.md) `[x]` - `serve --remote` is the machine's one client, and remembers
 - [B-218](docs/backlog/B-218-kachok-remote-lists-revokes-and-shows-a-code.md) `[x]` - `kachok remote` lists the devices, revokes one and shows a new code
+- [B-224](docs/backlog/B-224-a-closed-port-is-taken-a-moment-longer.md) `[x]` - A port the client has just closed is taken for a moment longer, and off and on again says so
 
 <!-- END INDEX -->
 

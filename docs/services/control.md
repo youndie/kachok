@@ -115,6 +115,9 @@ devices, the identity and the code of this user's client, under one directory.
 * **No page may connect**, of any site: a request with an `Origin` is answered 403.
 * **The port is the caller's and never another one.** A taken one is the system's exception. It is not told to
   `PortMapper`, which maps the peers' port and has no way to hear of this one.
+* **`close` returns when the port is free**, or after a second. Linux keeps a socket for as long as a thread is inside
+  `accept`, so without waiting for that thread off and on again found its own port taken
+  ([B-224](../backlog/B-224-a-closed-port-is-taken-a-moment-longer.md)).
 * **IPv4 only.** The phone is given IPv4 addresses, and an IPv6 address of this computer may be one the internet
   reaches.
 * **The addresses to show** are the private IPv4 ones of the interfaces that are up. **The name** is the first label
