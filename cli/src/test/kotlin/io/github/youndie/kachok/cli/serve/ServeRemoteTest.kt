@@ -9,20 +9,13 @@ import io.github.youndie.kachok.wire.PairingLink
 import io.github.youndie.kachok.wire.Reply
 import io.github.youndie.kachok.wire.Request
 import io.github.youndie.kachok.wire.Version
-import kotlinx.serialization.json.Json
 import java.io.BufferedOutputStream
 import java.io.ByteArrayOutputStream
 import java.io.PrintStream
 import java.net.InetAddress
 import java.net.ServerSocket
-import java.net.URI
-import java.net.http.HttpClient
-import java.net.http.WebSocket
 import java.nio.charset.Charset
 import java.nio.file.Files
-import java.util.concurrent.CompletionStage
-import java.util.concurrent.LinkedBlockingQueue
-import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -40,15 +33,12 @@ import kotlin.test.assertTrue
 class ServeRemoteTest {
     private val root = Files.createTempDirectory("kachok-serve-remote")
     private val config = root.resolve("config")
-    private val json = Json { ignoreUnknownKeys = true }
-    private val http = HttpClient.newHttpClient()
 
     /** Where a phone would find this computer; a machine with no network still has itself. */
     private val addresses = HomeNetwork.addresses().take(1).ifEmpty { listOf("127.0.0.1") }
 
     @AfterTest
     fun clean() {
-        http.shutdownNow()
         root.toFile().deleteRecursively()
     }
 
@@ -62,22 +52,6 @@ class ServeRemoteTest {
     }
 
     private fun freePort(): Int = ServerSocket(0).use { it.localPort }
-
-    private class Text : Appendable {
-        private val written = StringBuffer()
-
-        override fun append(text: CharSequence?): Appendable = apply { written.append(text) }
-
-        override fun append(
-            text: CharSequence?,
-            start: Int,
-            end: Int,
-        ): Appendable = apply { written.append(text, start, end) }
-
-        override fun append(char: Char): Appendable = apply { written.append(char) }
-
-        override fun toString(): String = written.toString()
-    }
 
     /** `serve` until [body] is done with what it printed once [last] was on the terminal. */
     private fun <T> serving(
@@ -145,40 +119,6 @@ class ServeRemoteTest {
         return assertNotNull(PairingLink.parse(Decoder().decode(matrix).text))
     }
 
-    private inner class Phone(
-        link: PairingLink,
-    ) : WebSocket.Listener,
-        AutoCloseable {
-        private val told = LinkedBlockingQueue<String>()
-        private val text = StringBuilder()
-        private val socket =
-            http
-                .newWebSocketBuilder()
-                .buildAsync(URI.create("ws://${link.hosts.first()}:${link.port}"), this)
-                .get(10, TimeUnit.SECONDS)
-
-        override fun onText(
-            socket: WebSocket,
-            data: CharSequence,
-            last: Boolean,
-        ): CompletionStage<*>? {
-            text.append(data)
-            if (last) {
-                told += text.toString()
-                text.clear()
-            }
-            socket.request(1)
-            return null
-        }
-
-        fun ask(request: Request): Reply {
-            socket.sendText(json.encodeToString<Request>(request), true).get(10, TimeUnit.SECONDS)
-            return json.decodeFromString<Reply>(assertNotNull(told.poll(10, TimeUnit.SECONDS), "no answer to $request"))
-        }
-
-        override fun close() = socket.abort()
-    }
-
     @Test
     fun aPhoneIsLetInWithWhatWasPrintedAndAgainAfterARestart() {
         atPort(freePort())
@@ -189,7 +129,7 @@ class ServeRemoteTest {
                 assertContains(printed, "kachok: remotes may connect to ${addresses.single()}:${link.port}\n")
                 assertContains(printed, "the code ${link.code.take(4)}-${link.code.drop(4)}\n")
                 assertContains(printed, Regex("works once and for 1[12][0-9] seconds"))
-                Phone(link).use { phone ->
+                Phone(link.hosts.first(), link.port).use { phone ->
                     val paired = assertIs<Reply.Paired>(phone.ask(Request.Pair(link.code, "Pixel", Version.CURRENT)))
                     assertIs<Reply.Welcome>(phone.ask(Request.Hello(paired.deviceId, paired.token, Version.CURRENT)))
                     link to paired
@@ -199,7 +139,7 @@ class ServeRemoteTest {
             val again = scanned(printed)
             assertEquals(link.port, again.port, "the phone knows no other")
             assertTrue(link.code != again.code)
-            Phone(link).use { phone ->
+            Phone(link.hosts.first(), link.port).use { phone ->
                 assertIs<Reply.Welcome>(phone.ask(Request.Hello(paired.deviceId, paired.token, Version.CURRENT)))
             }
         }

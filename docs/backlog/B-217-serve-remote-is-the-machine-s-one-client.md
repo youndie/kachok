@@ -1,7 +1,7 @@
 ---
 id: B-217
 title: "`serve --remote` is the machine's one client, and remembers"
-status: open
+status: done
 priority: P2
 size: M
 stage: remote-1-door
@@ -36,3 +36,22 @@ second client over the same directory of devices and the same port.
 - AC, for the study: `b-217.json` is in the ledger before this merges, with every field of the frozen table; the mutants' fields are filled.
 - Anchors: `cli/src/main/kotlin/io/github/youndie/kachok/cli/serve/Serve.kt`, `cli/src/main/kotlin/io/github/youndie/kachok/cli/mcp/Mcp.kt`,
   `control/src/main/kotlin/io/github/youndie/kachok/control/SingleInstance.kt`, `control/src/main/kotlin/io/github/youndie/kachok/control/store/Reopen.kt`
+
+## What was built — 2026-12-23
+
+`Remembered` is what `kachok mcp` did, moved out of it, so that both commands open one list the same way. With `--remote`
+the command claims the lock before it builds anything.
+
+- **An agent attaches to it too.** `SingleInstance` offers what its holder answers, and a holder that answers no agent would
+  leave `kachok mcp` with an engine-less client. Nobody had asked for it; leaving it out would have been a third kind of client.
+- **A signal stops the torrents first.** `serve` had nothing to write down before, so its end was the process's. Now a
+  restart that did not wait would check every file again.
+- **The first run's limits.** `mcp` starts with them when nothing was kept, and `serve` started with none. With `--remote` it
+  does what `mcp` does.
+- **Where the switch is**: the sentence names *Remote control*, the section
+  [B-202](B-202-the-window-s-section-remote-control.md) draws. Until then a window has no such switch, and the sentence says "or stop it
+  first" as well.
+- **A sentence that can be wrong.** `SingleInstance.claim` answers null for a running client and for a configuration directory
+  nobody can write to, and the command says the first of both. `mcp` has had the same since B-136.
+- **The mutants of the first run**: 71 in `:cli`, 17 survivors. Seven were one hole, that a torrent of the list which cannot
+  be opened again is named; a test holds it now. The pull request says why each of the ten left may stay.

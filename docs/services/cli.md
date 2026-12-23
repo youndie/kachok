@@ -51,7 +51,8 @@ in-process ([B-40](../backlog/B-40-wasmjs-ui-is-a-client-of-the-headless-engine.
   a program can branch on ([control](control.md) §2). Remove with data takes the files the torrent wrote and
   the folders of its own they leave empty, as the window does (B-191). A file that cannot be deleted is named
   in a `Refused`, and the torrent is off the list all the same.
-* **Nothing is remembered.** What a client adds or changes lasts as long as `serve` does.
+* **Nothing is remembered** without `--remote`. What a client adds or changes lasts as long as `serve` does,
+  and it may run beside a window, as an engine of its own.
 * **Cadence:** the whole state once a second, plus one immediately on connect. Not a delta — a
   delta protocol's failure mode is a client whose numbers drift instead of one briefly behind.
 * **Ordering:** `Snapshot.sequence` counts, and is not a timestamp; two machines' clocks need not
@@ -89,6 +90,20 @@ kachok: the code works once and for 120 seconds
 * **On no network** it says so, shows no code and serves on: the loopback socket has its clients still.
 * **Exit code 1** when the port is taken, with the port and the system's sentence on stderr. It never takes another one,
   because the phones know this one.
+
+**With `--remote` it is this machine's one client, and it remembers**
+([B-217](../backlog/B-217-serve-remote-is-the-machine-s-one-client.md)), as a `kachok mcp` that found nobody running
+does: a phone is still paired after a restart, so its torrents and its limits have to be there too.
+
+* It takes the single-instance lock, opens the torrent list and the limits the window has, and writes what a client
+  changes into them. Progress is recorded under `<config>/resume`, not in the download folder.
+* **Beside a running client** it ends with exit code 1 and a sentence that says where that client's switch is. Nothing
+  of the other one is touched, and it is not asked to give way.
+* **A window that is opened takes over.** This command stops its torrents, prints a line and ends with exit code 0; the
+  window has the same list. The devices, the instance id and the port are the machine's, so a phone finds the window
+  where it left `serve`, once the window's own switch is on. Neither turns the other's on.
+* **An agent** that starts `kachok mcp` meanwhile is attached to it, and both see one list.
+* **`SIGINT` and `SIGTERM`** stop the torrents first, for up to ten seconds, so each writes how far it had got.
 
 ### `kachok mcp`: the engine on stdin/stdout, for an agent
 
@@ -206,6 +221,8 @@ that are actually encrypted, which is the connection's own answer and not the se
 | `cli/src/test/kotlin/io/github/youndie/kachok/cli/SwarmHost.kt` | the swarm that script points the container at |
 | `cli/src/main/kotlin/io/github/youndie/kachok/cli/Main.kt` | the entry point and the exit codes; takes its streams so a test can read them |
 | `.../cli/Arguments.kt` | the hand-written parser and the usage text |
+| `cli/src/main/kotlin/io/github/youndie/kachok/cli/Remembered.kt` | what `kachok mcp` and `serve --remote` read at the start and write as they go: the list, the limits, the progress (B-217) |
+| `cli/src/test/kotlin/io/github/youndie/kachok/cli/serve/ServeRemembersTest.kt` | `serve --remote` restarted, refused beside a client, taken over by a window, and stopped by a signal |
 | `.../cli/serve/Serve.kt` | `serve`: builds the set, opens the socket and prints where. The socket and what it answers are [control](control.md)'s |
 | `cli/src/main/kotlin/io/github/youndie/kachok/cli/serve/PairingPrint.kt` | how to pair a phone, as a terminal shows it, the QR code included |
 | `cli/src/test/kotlin/io/github/youndie/kachok/cli/serve/ServeRemoteTest.kt` | `serve --remote` by what it prints: the picture is read by another decoder and a client pairs with what it said |
