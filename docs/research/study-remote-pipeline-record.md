@@ -59,7 +59,7 @@ thresholds — 40 % and 20 % for RQ1, half the median for RQ3 — are kept. What
 |---|---|---|
 | docs-bootstrap, the sheet's text | `v0.5.0`, commit `6f8b941500dd7cfd92651169c77b7d3bbd841fda` | `git rev-list -n 1 v0.5.0` in a clone, 2026-12-23 |
 | docs-bootstrap, the checks | `v0.5.0` since 2026-12-23 (youndie/kachok#175); `v0.4.2` before | `.github/workflows/check.yaml` |
-| viddik | `0.10.1.87`, a snapshot of commit `c7eb0f6b9b7c30629f171bc5063762b1f4fb6d0d`, since 2026-12-23 and before any item drew a screen: `v0.10.0` with [the fonts found](#the-loops-picture-is-not-the-records). `v0.10.0`, commit `7f14e22f612af0db407ae6cf32231dcae65fc012`, in [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) and its rulers; `0.9.1.81` before | the same way; `gradle/libs.versions.toml` |
+| viddik | `0.10.1.87`, a snapshot of commit `c7eb0f6b9b7c30629f171bc5063762b1f4fb6d0d`, since 2026-12-23 and after [B-203](../backlog/B-203-the-module-the-phone-s-app-is.md), whose rounds and comparison are 0.10.0's: `v0.10.0` with [the fonts found](#the-loops-picture-is-not-the-records). `v0.10.0`, commit `7f14e22f612af0db407ae6cf32231dcae65fc012`, in [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) and its rulers; `0.9.1.81` before | the same way; `gradle/libs.versions.toml` |
 | kaputt | `0.1.0.25`, what sborka `0.5.0.162` pins | the plugin's own line in the run of [B-194](../backlog/B-194-the-pipeline-study-is-in-the-gate-and-its-ledger-can-fail.md)'s control in `:control` |
 | Host of RQ3 and RQ4 | Apple M1, 8 cores, 16 GB, macOS 27.0.1, Gradle 9.8.2 with the configuration cache on; the owner's working machine, never idle | probed by `scripts/edit_loop.py`, [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) |
 | Fixture and composable of the ruler | `list - seven-states`; `TorrentRow`, the gap between its columns | [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md). Not `main - window`: `--component` is a substring and would record seven fixtures against the loop's one |
@@ -71,7 +71,7 @@ thresholds — 40 % and 20 % for RQ1, half the median for RQ3 — are kept. What
 |---|---|---|
 | the loop's picture is byte-identical to the record's on this machine | [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) | **No** with viddik 0.10.0: three fixtures of three differ, and two records of the same sources do not. **Yes** with 0.10.1.87, the same three. [Below](#the-loops-picture-is-not-the-records) |
 | `viddikLoop` works in `:ui` as built here | [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) | It starts, sees every edit and answers `rendered`; with 0.10.0 what it draws lacks this application's fonts, with 0.10.1.87 it does not |
-| `mutationTest` runs in every module named | [B-196](../backlog/B-196-the-socket-and-its-backend-move-to-control.md), the first to change one | — |
+| `mutationTest` runs in every module named | [B-196](../backlog/B-196-the-socket-and-its-backend-move-to-control.md), the first to change one | **not as it is named**: in `:control` the plain task instruments `:engine` too and its baseline fails, on two files kaputt 0.1.0.25 gives one coverage table. With `-Pmutation.target` naming the module's own files it runs, and the counts are of those files. Not answered yet for `:cli` and `:engine` |
 
 ## The loop's picture is not the record's
 
@@ -98,14 +98,17 @@ are the last in `raw/b-195/pictures.jsonl`; the pairs beside it are 0.10.0's.
 the first item that draws a screen makes the fourth question red without one old picture having been seen,
 unless viddik is fixed before it or the owner amends the text ([proposal 1](#proposed-and-not-applied)). No comparison of an
 item that drew a screen exists yet, so nothing is counted. The third question times edit to picture and is
-untouched, though what the loop's time buys here is a layout and not the golden. *This held for 0.10.0. viddik was fixed
-before the first such item, so a difference from here on is a finding, and the loop's time buys the golden.*
+untouched, though what the loop's time buys here is a layout and not the golden. *This held for `:ui` under 0.10.0.
+The one item that drew a screen before the fix, [B-203](../backlog/B-203-the-module-the-phone-s-app-is.md), drew it in
+`:remote`, whose font the loop found already: no difference. From 0.10.1.87 on a difference in either module is a
+finding, and the loop's time buys the golden.*
 
 ## The mutants' positive control
 
 | Module | Assertion removed | Before | After | Verdict |
 |---|---|---|---|---|
 | `:control` | `assertEquals("no limit", Rates.describe(0))` in `RatesTest` | 108 killed, 85 survived of 193 | 104 and 89 | the four mutants of `Rates.kt:44` flipped and no other: the run can be believed ([B-194](../backlog/B-194-the-pipeline-study-is-in-the-gate-and-its-ledger-can-fail.md)) |
+| `:wire` | `assertContains(refused.why, "update the client")` in `PairingMessagesTest` | 15 killed of 15 | 14 and 1 | the mutant of `Version.kt:39` flipped and no other: the run can be believed ([B-197](../backlog/B-197-wire-pair-hello-and-why-a-refusal.md)) |
 
 ## The rulers
 

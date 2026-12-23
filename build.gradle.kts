@@ -4,6 +4,8 @@ plugins {
     // same jar: "plugin is already on the classpath with an unknown version".
     alias(wip.plugins.kotlinMultiplatform) apply false
     alias(wip.plugins.kotlinJvm) apply false
+    alias(wip.plugins.androidKotlinMultiplatformLibrary) apply false
+    alias(wip.plugins.androidApplication) apply false
     alias(libs.plugins.sborkaBase) apply false
     alias(libs.plugins.sborkaTest) apply false
     alias(libs.plugins.sborkaKmp) apply false

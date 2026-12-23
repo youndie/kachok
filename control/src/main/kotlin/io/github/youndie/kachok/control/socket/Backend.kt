@@ -1,4 +1,4 @@
-package io.github.youndie.kachok.cli.serve
+package io.github.youndie.kachok.control.socket
 
 import io.github.youndie.kachok.control.snapshot
 import io.github.youndie.kachok.engine.hex
@@ -30,16 +30,18 @@ import kotlin.time.Duration.Companion.seconds
  * **The whole state and not a delta.** A snapshot of sixteen torrents is a few kilobytes of JSON
  * once a second on loopback; a delta protocol is a second thing that can be wrong, and its failure
  * mode is a client whose numbers drift instead of one that is briefly behind.
+ *
+ * **It opens no socket.** Whoever has one hands each connection to [connected], so where connections
+ * come from — and there can be more than one place — is not decided here
+ * ([B-196](../../../../../../../../../../docs/backlog/B-196-the-socket-and-its-backend-move-to-control.md)).
  */
-internal class Backend(
+public class Backend(
     private val set: TorrentSet,
     private val scope: CoroutineScope,
     /** Where a torrent added over the wire is saved when the request names nowhere. */
     private val directory: Path,
     private val tick: Duration = 1.seconds,
-    port: Int = DEFAULT_PORT,
-    allowedOrigins: Set<String> = emptySet(),
-) : AutoCloseable {
+) {
     /**
      * **`encodeDefaults`, and it is not a preference.**
      *
@@ -65,20 +67,18 @@ internal class Backend(
         java.util.concurrent.atomic
             .AtomicLong()
 
-    private val server =
-        WebSocketServer(port = port, allowedOrigins = allowedOrigins) { connection ->
-            connection.onMessage = { text -> handle(connection, text) }
-            connection.onClose = { clients.remove(connection) }
-            clients += connection
-            // Straight away, rather than up to a tick later: a client that has just connected and
-            // sees an empty window for a second cannot tell that from a backend with nothing in it.
-            connection.sendText(json.encodeToString<Reply>(Reply.State(snapshot())))
-        }
+    /** A client that has just connected; called on the thread that will read it. */
+    public fun connected(connection: WebSocketServer.Connection) {
+        connection.onMessage = { text -> handle(connection, text) }
+        connection.onClose = { clients.remove(connection) }
+        clients += connection
+        // Straight away, rather than up to a tick later: a client that has just connected and
+        // sees an empty window for a second cannot tell that from a backend with nothing in it.
+        connection.sendText(json.encodeToString<Reply>(Reply.State(snapshot())))
+    }
 
-    val port: Int get() = server.port
-
-    fun start() {
-        server.start()
+    /** Sends every client the state once a [tick], for as long as [scope] lives. */
+    public fun start() {
         scope.launch {
             while (scope.isActive) {
                 delay(tick)
@@ -208,6 +208,16 @@ internal class Backend(
                         "backend does not do that yet",
                 )
             }
+
+            // Nobody has to say who they are here: this socket is on loopback, and whoever reached it
+            // is already the person. The listener that asks is B-199's.
+            is Request.Pair -> {
+                refuse(connection, "pair", NOTHING_TO_PAIR)
+            }
+
+            is Request.Hello -> {
+                refuse(connection, "hello", NOTHING_TO_PAIR)
+            }
         }
     }
 
@@ -267,12 +277,7 @@ internal class Backend(
 
     private fun snapshot(): Snapshot = set.snapshot(sampled.incrementAndGet())
 
-    override fun close() {
-        server.close()
-    }
-
-    internal companion object {
-        /** Zero by default in tests; a fixed port is a decision the command line takes. */
-        const val DEFAULT_PORT: Int = 0
+    private companion object {
+        const val NOTHING_TO_PAIR = "this socket is for programs on this computer and pairs with nobody"
     }
 }

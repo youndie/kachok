@@ -1200,16 +1200,17 @@ share only `CompactPeers`, which is the six bytes and nothing above them.
 
 *Read on 2026-12-23 at `f118a2e`, for the phone remote ([D17](#d17-a-phone-is-a-client-of-wire-and-the-socket-moves-to-control)
 to D20). Nothing in this section is built; it is what the code does today and what that means for a
-client that is not on this machine.*
+client that is not on this machine. The socket was `:cli`'s when this was read and is `:control`'s since
+[B-196](../backlog/B-196-the-socket-and-its-backend-move-to-control.md), which moved it and changed nothing below.*
 
 | Fact | Where verified |
 |---|---|
-| The only socket that speaks `:wire` is `kachok serve`'s. The window opens none | `cli/src/main/kotlin/io/github/youndie/kachok/cli/serve/`; no reference to it from `ui/` or `control/` |
-| It is bound to the loopback address in the constructor, with a queue of 8 | `cli/src/main/kotlin/io/github/youndie/kachok/cli/serve/WebSocketServer.kt` |
-| A connection is sent the whole state the moment it is accepted, before it has said anything | `Backend`'s `server`, `cli/src/main/kotlin/io/github/youndie/kachok/cli/serve/Backend.kt` |
+| The only socket that speaks `:wire` is `kachok serve`'s. The window opens none | `cli/src/main/kotlin/io/github/youndie/kachok/cli/serve/`; no reference to it from `ui/` |
+| It is bound to the loopback address in the constructor, with a queue of 8 | `control/src/main/kotlin/io/github/youndie/kachok/control/socket/WebSocketServer.kt` |
+| A connection is sent the whole state the moment it is accepted, before it has said anything | `Backend.connected`, `control/src/main/kotlin/io/github/youndie/kachok/control/socket/Backend.kt` |
 | One coroutine sends every client its snapshot in turn, with a blocking write each | `Backend.start`, the same file |
-| A connection has a thread of its own, no read timeout, no ping, no limit on how many there are, and no limit on the sum of a fragmented message | `cli/src/main/kotlin/io/github/youndie/kachok/cli/serve/WebSocketServer.kt` |
-| A frame may claim up to 16 MiB, and the array is allocated on the claim | `cli/src/main/kotlin/io/github/youndie/kachok/cli/serve/WebSocket.kt` |
+| A connection has a thread of its own, no read timeout, no ping, no limit on how many there are, and no limit on the sum of a fragmented message | `control/src/main/kotlin/io/github/youndie/kachok/control/socket/WebSocketServer.kt` |
+| A frame may claim up to 16 MiB, and the array is allocated on the claim | `control/src/main/kotlin/io/github/youndie/kachok/control/socket/WebSocket.kt` |
 | `addMagnet` is in the contract and the backend refuses it always: fetching one "does not do that yet" | `Backend`, the same file; `Request.AddMagnet` in `wire/src/commonMain/kotlin/io/github/youndie/kachok/wire/Protocol.kt` |
 | The MCP server does fetch a magnet, with the engine's `fetchMetainfo` | `control/src/main/kotlin/io/github/youndie/kachok/control/mcp/McpServer.kt` |
 | A magnet the window is fetching is the window's own row and not in the `TorrentSet`, so no snapshot has it | `ui/src/desktopMain/kotlin/io/github/youndie/kachok/ui/session/ClientModel.kt` |
@@ -1217,7 +1218,7 @@ client that is not on this machine.*
 | The socket's remove-with-data deletes the files and leaves the folders; the window and MCP remove the folders too (B-191) | `Backend`; [B-191](../backlog/B-191-remove-with-data-leaves-the-torrents-empty-folder.md) |
 | `serve` does not take the single-instance lock, does not open the torrent list and does not read `limits.properties` | `cli/src/main/kotlin/io/github/youndie/kachok/cli/serve/Serve.kt` |
 | `Snapshot.sequence` starts from one with each `Backend`, and grows on a connect as well as on a tick | `Backend` |
-| A refusal is a request's name and a sentence; there is no reason a program can branch on | `Reply.Refused`, `Protocol.kt` |
+| A refusal is a request's name and a sentence; there is no reason a program can branch on. *There is since [B-197](../backlog/B-197-wire-pair-hello-and-why-a-refusal.md)* | `Reply.Refused`, `Protocol.kt` |
 | The set's own words for a duplicate are `this set already has <name>` | `engine/src/jvmMain/kotlin/io/github/youndie/kachok/engine/runtime/TorrentSet.kt` |
 | The settings are one scrolling screen of sections, not pages, drawn through whichever kit is chosen — two of them, one with light skins | `ui/src/commonMain/kotlin/io/github/youndie/kachok/ui/settings/Settings.kt`, `ui/src/commonMain/kotlin/io/github/youndie/kachok/ui/theme/Kit.kt` |
 | `ui`'s `theme` package imports nothing of the engine; it does import oldge-ui and MaterialKolor | `ui/src/commonMain/kotlin/io/github/youndie/kachok/ui/theme/` |
@@ -1843,7 +1844,8 @@ handshake-timeout of µTP before it does.
 
 ### D17. A phone is a client of `:wire`, and the socket moves to `:control`
 
-*D17 to D20 were taken on 2026-12-23 for the phone remote. None of it is built. Where a line is the
+*D17 to D20 were taken on 2026-12-23 for the phone remote. Of it only the move to `:control` is made
+([B-196](../backlog/B-196-the-socket-and-its-backend-move-to-control.md)). Where a line is the
 owner's answer it says so; where it is a default nobody confirmed it is called a hypothesis.*
 
 **Decision.** The phone's app speaks `:wire` to a client running on a computer. It has no engine and
@@ -1926,12 +1928,24 @@ and the app can be run on a desk. It depends on `:wire` and on nothing else here
 **`:wire` gains an `android` target when `remote` exists and `ios` at its stage**, by D7's rule: no
 target without an implementation behind it.
 
+**What [B-203](../backlog/B-203-the-module-the-phone-s-app-is.md) decided** (2026-12-23), when the module was made:
+
+| What | Decided | Why |
+|---|---|---|
+| modules | two: `remote`, and `remote-android` with the activity and the manifest | AGP 9's application plugin refuses a multiplatform module |
+| the oldest Android | 8.0, API 26 | Compose 1.13 asks for 24 (read in `ui-android` 1.13.1's manifest). The design's faces are variable fonts, and Android applies their variations from 26 on |
+| the target | API 37 | it is what the artefacts are compiled against, and what a shop will ask for. The price is the permission above, asked for at run time |
+| Ktor's engine | OkHttp, on the desk too | what the tests talk through is then what a phone does; the Android engine has no WebSockets |
+| the theme | its own, thirty lines | sharing means taking `ui`'s Material half apart from oldge-ui, MaterialKolor and the seeded scheme for eight colours, a radius and a face. A test compares the colours with the design's document |
+
+The scanner is not chosen yet, so what it asks of Android is not known; if it is more than 26, this row moves.
+
 | Claim it rests on | State |
 |---|---|
-| Kotlin 2.5.0, Compose Multiplatform 1.13.0, AGP 9.5.3 | read in sborka's catalog at `c04ba8c`; that this build receives that catalog is a *hypothesis* for [B-203](../backlog/B-203-the-module-the-phone-s-app-is.md) |
+| Kotlin 2.5.0, Compose Multiplatform 1.13.0, AGP 9.5.3 | verified: [B-203](../backlog/B-203-the-module-the-phone-s-app-is.md) built with them, once `pluginManagement` named Google's repository |
 | Ktor's WebSocket client, on OkHttp or CIO for Android and Darwin for iOS | the engines are read (§1.7); that one carries a snapshot a second for an hour is a *hypothesis* for [B-204](../backlog/B-204-the-phone-is-paired.md) |
 | cleartext needs a permission in the network security configuration | read (§1.7). An address typed by a person cannot be named in advance, so it is the `base-config` that has to allow it |
-| `ACCESS_LOCAL_NETWORK` is asked for at run time | read (§1.7), and it depends on the API level the app targets, [B-203](../backlog/B-203-the-module-the-phone-s-app-is.md) decides which |
+| `ACCESS_LOCAL_NETWORK` is asked for at run time | read (§1.7). The app targets 37, so it has to be asked for |
 | iOS asks for the local network and restricts cleartext | *hypothesis*, for [B-214](../backlog/B-214-the-app-on-ios.md) |
 | a QR code can be drawn in the window and the terminal without a new dependency in the run-time image | *hypothesis*, for [B-200](../backlog/B-200-serve-remote-prints-how-to-pair.md) and [B-202](../backlog/B-202-the-window-s-section-remote-control.md) |
 | the phone scans through a platform scanner behind one `expect` | *hypothesis*; typing is always there, so the scanner is a convenience |
@@ -2060,7 +2074,7 @@ the wire? `TorrentState` has no field for it, and it is worse than the brief tho
 fetches are not in the `TorrentSet` at all, so they are not in a snapshot under any description
 (§1.7). Settled by [B-216](../backlog/B-216-the-backend-fetches-a-magnet.md).
 
-**Open question 10 — the implementer's.** Is the phone's theme `ui`'s `theme` package moved to a
+**Open question 10 — settled 2026-12-23: its own (D20).** Is the phone's theme `ui`'s `theme` package moved to a
 module both can depend on, or its own? The brief made it depend on whether that package imports the
 engine. It does not (§1.7). It does import a desktop UI kit and a palette library, so sharing means
 taking the Material half apart from them. Settled by [B-203](../backlog/B-203-the-module-the-phone-s-app-is.md),

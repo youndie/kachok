@@ -1,5 +1,7 @@
 package io.github.youndie.kachok.cli.serve
 
+import io.github.youndie.kachok.control.socket.Backend
+import io.github.youndie.kachok.control.socket.WebSocketServer
 import io.github.youndie.kachok.engine.io.EngineDispatchers
 import io.github.youndie.kachok.engine.runtime.SetOptions
 import io.github.youndie.kachok.engine.runtime.TorrentSet
@@ -40,17 +42,17 @@ internal object Serve {
                     options = SetOptions(port = options.peerPort, dht = options.dht),
                     onBindFailure = { err.appendLine("kachok: $it") },
                 )
-            val backend =
-                Backend(
-                    set = set,
-                    scope = scope,
-                    directory = options.directory,
+            val backend = Backend(set = set, scope = scope, directory = options.directory)
+            val server =
+                WebSocketServer(
                     port = options.port,
                     allowedOrigins = options.allowedOrigins,
+                    onConnection = backend::connected,
                 )
             try {
+                server.start()
                 backend.start()
-                out.appendLine("kachok: serving ws://127.0.0.1:${backend.port}")
+                out.appendLine("kachok: serving ws://127.0.0.1:${server.port}")
                 out.appendLine("kachok: peers on port ${set.listenPort}, saving to ${options.directory}")
                 if (options.allowedOrigins.isEmpty()) {
                     out.appendLine(
@@ -67,7 +69,7 @@ internal object Serve {
                 err.appendLine("kachok: cannot serve: ${failed.message}")
                 EXIT_FAILED
             } finally {
-                backend.close()
+                server.close()
                 set.close()
                 scope.cancel()
                 dispatchers.close()

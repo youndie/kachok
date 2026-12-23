@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Unencrypted to every address, because the one it needs is typed by a person and cannot be named
+     here. The app opens nothing but the socket of the computer it is paired with, and that is not
+     encrypted at home (research D18). -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

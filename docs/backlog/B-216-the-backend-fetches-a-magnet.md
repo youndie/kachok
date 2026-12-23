@@ -27,5 +27,5 @@ would see nothing for minutes and then a torrent, or nothing and then nothing.
 - AC: while it is being fetched every client sees it, the ones the window started included.
 - AC: refused: a link that is not a magnet, a duplicate, and a swarm that did not answer are each a
   sentence, the last when it happens and not when the link was sent.
-- Anchors: `cli/src/main/kotlin/io/github/youndie/kachok/cli/serve/Backend.kt`, `control/src/main/kotlin/io/github/youndie/kachok/control/mcp/McpServer.kt`,
+- Anchors: `control/src/main/kotlin/io/github/youndie/kachok/control/socket/Backend.kt`, `control/src/main/kotlin/io/github/youndie/kachok/control/mcp/McpServer.kt`,
   `ui/src/desktopMain/kotlin/io/github/youndie/kachok/ui/session/ClientModel.kt`

@@ -57,5 +57,5 @@ The window's heap is 64 MB. Sized L and not the brief's M for that reason.
   code.
 - AC: `:control:mutationTest` leaves no survivor in what decides who is let in.
 - AC, for the study: `b-199.json` is in the ledger before this merges, with every field of the frozen table; the mutants' fields are filled.
-- Anchors: `cli/src/main/kotlin/io/github/youndie/kachok/cli/serve/WebSocketServer.kt`, `cli/src/main/kotlin/io/github/youndie/kachok/cli/serve/WebSocket.kt`, `cli/src/main/kotlin/io/github/youndie/kachok/cli/serve/Backend.kt`,
+- Anchors: `control/src/main/kotlin/io/github/youndie/kachok/control/socket/WebSocketServer.kt`, `control/src/main/kotlin/io/github/youndie/kachok/control/socket/WebSocket.kt`, `control/src/main/kotlin/io/github/youndie/kachok/control/socket/Backend.kt`,
   `engine/src/jvmMain/kotlin/io/github/youndie/kachok/engine/nat/PortMapper.kt`

@@ -1,4 +1,4 @@
-package io.github.youndie.kachok.cli.serve
+package io.github.youndie.kachok.control.socket
 
 import java.io.EOFException
 import java.io.InputStream

@@ -47,7 +47,8 @@ in-process ([B-40](../backlog/B-40-wasmjs-ui-is-a-client-of-the-headless-engine.
 * **Requests:** pause, resume, recheck, announce, `sequential` (on or off, and `TorrentState.sequential`
   says which a torrent is — [B-133](../backlog/B-133-sequential-over-mcp-and-the-wire.md)), `move`
   to another directory ([B-134](../backlog/B-134-move-a-torrent-s-data.md)), remove,
-  remove with data, add a `.torrent`. A refused one is answered with `Refused` and a sentence.
+  remove with data, add a `.torrent`. A refused one is answered with `Refused`: a sentence, and a `reason`
+  a program can branch on ([control](control.md) §2).
 * **Cadence:** the whole state once a second, plus one immediately on connect. Not a delta — a
   delta protocol's failure mode is a client whose numbers drift instead of one briefly behind.
 * **Ordering:** `Snapshot.sequence` counts, and is not a timestamp; two machines' clocks need not
@@ -59,6 +60,9 @@ subject to the same-origin rule, so without it a page on any site somebody visit
 `ws://127.0.0.1:<port>` and remove their torrents with their data. Origins are opt-in and there is
 no default; a client that sends no `Origin` at all is not a page and is allowed. Anyone who can run
 a program as this user can drive this socket, and that is the decision, not an oversight.
+
+The socket and its backend are [control](control.md)'s code since
+[B-196](../backlog/B-196-the-socket-and-its-backend-move-to-control.md); this module opens it and prints where.
 
 ### `kachok mcp`: the engine on stdin/stdout, for an agent
 
@@ -176,6 +180,7 @@ that are actually encrypted, which is the connection's own answer and not the se
 | `cli/src/test/kotlin/io/github/youndie/kachok/cli/SwarmHost.kt` | the swarm that script points the container at |
 | `cli/src/main/kotlin/io/github/youndie/kachok/cli/Main.kt` | the entry point and the exit codes; takes its streams so a test can read them |
 | `.../cli/Arguments.kt` | the hand-written parser and the usage text |
+| `.../cli/serve/Serve.kt` | `serve`: builds the set, opens the socket and prints where. The socket and what it answers are [control](control.md)'s |
 | `.../cli/mcp/Mcp.kt` | which engine `mcp` ends up on: the running client's, or one built here |
 | `cli/src/test/kotlin/io/github/youndie/kachok/cli/mcp/AttachTest.kt` | a window and an agent as two real things, and the torrent list they share |
 | `.../cli/Download.kt` | what makes this a command: the rendering, the exit codes, the shutdown hook. The wiring itself is the engine's `runtime/TorrentRuntime.kt`, which the desktop window builds too |

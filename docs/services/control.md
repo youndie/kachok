@@ -16,14 +16,16 @@ publishes:
 
 ## 1. Responsibility
 
-How something outside this process reaches the client running inside it. Two things, and from a
+How something outside this process reaches the client running inside it. Three things, and from a
 distance they are one thing:
 
 * **the single-instance lock** — a loopback socket and a secret in the user's configuration
   directory, which is how a second launch hands its `.torrent` to the client that is already
   running rather than becoming a second one;
 * **the MCP server** — the Model Context Protocol surface an agent drives, over the same eleven
-  task-shaped tools whichever process is holding the engine.
+  task-shaped tools whichever process is holding the engine;
+* **the `:wire` socket** — the WebSocket `kachok serve` opens, and the backend that sends its clients
+  the state and carries out what they ask.
 
 It owns no engine and starts nothing. Every entry point here is handed a `TorrentSet` that some
 surface already built, which is what lets the same code answer an agent from inside the window and
@@ -35,6 +37,8 @@ and the lock lived in `:ui`, which was right while each was used by one surface.
 used by both — the window has to *answer* MCP, the headless process has to *speak* the lock's
 handshake — and `:ui` may not depend on `:cli` ([cli](cli.md) §1: the UI must be able to replace
 that module). Two copies of a handshake is how the two halves of one protocol come to disagree.
+The socket followed in [B-196](../backlog/B-196-the-socket-and-its-backend-move-to-control.md), ahead of
+its second user: only `kachok serve` opens it so far.
 
 ## 2. API contracts
 
@@ -67,6 +71,66 @@ the same sentence [cli](cli.md) §2 carries for the WebSocket, with the secret n
 **A socket and not a lock file**, because a file cannot tell a running process from a crashed one,
 and every scheme for noticing that — a pid, a heartbeat — is a new way to be wrong. A bound port
 disappears when the process does.
+
+### The `:wire` socket
+
+The messages and who may connect are [cli](cli.md) §2: they are the contract of `kachok serve`, the one
+thing that opens it. What belongs here is the cut. `WebSocketServer` binds the loopback address, checks
+`Origin` and speaks RFC 6455; `Backend` owns no socket and is handed each connection through
+`Backend.connected`, so a second listener needs no second backend.
+
+**`:wire` has the words for a caller that is not on this machine, and nothing here says them yet**
+([B-197](../backlog/B-197-wire-pair-hello-and-why-a-refusal.md)). The loopback socket refuses both requests in
+words; the listener that answers them is [B-199](../backlog/B-199-the-listener-refuses-everything-unpaired.md)'s.
+
+| Message | Direction | Carries | Answered by |
+|---|---|---|---|
+| `pair` | remote → backend | code, device name, version, the device id it had, if any | `paired`: device id, token, backend name, instance id |
+| `hello` | remote → backend | device id, token, version | `welcome`: backend name, version |
+
+`version` is `:wire`'s `Version.CURRENT`, 1. It goes up when an older side can no longer be spoken to, not when a field is
+added; a version outside `OLDEST..CURRENT` is refused with which of the two has to be updated.
+
+A `refused` carries a `reason` beside its sentence: `codeExpired`, `codeUsed`, `codeWrong`, `notPaired`, `version`,
+`notForRemote`, or `other`. A word a client does not know, or none at all, reads as `other`. Every refusal the
+backend sends today is `other`.
+
+### Who was let in: a code, a token, a device
+
+`remote/` keeps what a listener has to know, and opens no socket itself ([B-198](../backlog/B-198-the-devices-codes-tokens-and-revoking.md)).
+Nothing uses it yet.
+
+* **A code** is eight characters of an alphabet without look-alikes; case, spaces and dashes are ignored. One at a
+  time, for two minutes by the monotonic clock, used once: checking and spending it are one step under one lock. It is
+  in memory and nowhere else.
+* **A refused code says which it was.** `codeExpired` for one that ran out, was replaced or was cancelled because nobody
+  could see it any more; `codeUsed`; `codeWrong` for one that was not on the screen lately. The last sixteen are
+  remembered for this, and presenting one of them is not counted as a guess.
+* **Five wrong ones cancel the code that is shown.** It then says that too many were tried, with the reason
+  `codeExpired`, because what the phone does about it is the same. Anybody on the network can do this to a code.
+* **A token** is 256 random bits, said once. The disk has its SHA-256, compared in constant time.
+* **A phone is a device from its first `hello`**, which has five seconds from the answer to `pair`. A device it says it
+  was is replaced then and not before, so a phone that never got the answer still has its old pairing. The id it names
+  is not proved: whoever holds a good code and knows another device's id can take that device's place in the list.
+* **Its name** is a stranger's text: 64 characters, without control characters, line breaks and marks that turn the text
+  around; "a phone" when nothing is left.
+* **Its last connection** is the last `hello` that was accepted, written then. When a connection ends the record is
+  written again only if the disk had refused it.
+* **Revoked is deleted**, and a revoked device and one that never was are told the same. If the file cannot be deleted the
+  device is out until the next start, and stderr says that it will be back.
+
+On the disk, under a directory of its own that only this user may read:
+
+| File | What is in it |
+|---|---|
+| `devices/<id>.properties` | name, when it was paired, its last connection, the SHA-256 of its token |
+| `instance.properties` | the id phones know this client by, and its port; made once |
+
+One that cannot be read is said once on stderr. A device's costs that device its pairing and nobody else's; the
+instance's makes this client a new one to phones that pair from then on.
+
+On Windows there are no permissions to give: the files have those of the directory they are in, and a test reads that they name neither
+`Everyone` nor `Users`.
 
 ### The MCP server
 
@@ -126,9 +190,16 @@ started before `D:` answered opened none of ten torrents.
 | `control/src/main/kotlin/io/github/youndie/kachok/control/store/Reopen.kt` | `reopenStored`, the one loop both the window and `kachok mcp` reopen the list with: a failure is that torrent's, and an unreachable one is tried again (B-138) |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/store/StoredTorrents.kt` | the torrent list on the disk, and `StoredTorrentsKeeper`, which writes an agent's changes into it |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/mcp/McpServer.kt` | JSON-RPC 2.0, the twelve tools, the one resource |
+| `control/src/main/kotlin/io/github/youndie/kachok/control/socket/WebSocketServer.kt` | the listener: loopback, `Origin`, one thread a connection |
+| `control/src/main/kotlin/io/github/youndie/kachok/control/socket/WebSocket.kt` | the frame codec, RFC 6455's server half |
+| `control/src/main/kotlin/io/github/youndie/kachok/control/socket/Backend.kt` | what a connection is sent, and what it may ask of the `TorrentSet` |
+| `control/src/test/kotlin/io/github/youndie/kachok/control/socket/` | both against the JDK's own client, the backend over a real download on `:swarm` |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/Rates.kt` | a rate as a person writes it — `10 Mbit/s`, `1.5 MB/s`, `off` — and said back in bits and in bytes (B-151) |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/store/StoredLimits.kt` | the client's limits in `limits.properties` beside the torrent list, read by whichever process owns the engine and written on every change (B-151) |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/mcp/McpKeeper.kt` | what an agent changed, for a host that keeps a torrent list; the list's is `store/StoredTorrents.kt`'s `StoredTorrentsKeeper` |
+| `control/src/main/kotlin/io/github/youndie/kachok/control/remote/PairingCodes.kt` | the code on the screen, and what is said about one that is not (B-198) |
+| `control/src/main/kotlin/io/github/youndie/kachok/control/remote/RemoteDevices.kt` | the paired devices: issuing a token, the first `hello`, revoking, one file each |
+| `control/src/main/kotlin/io/github/youndie/kachok/control/remote/RemoteIdentity.kt` | the instance id and the port, made once |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/Snapshot.kt` | the engine's state as `:wire`'s, shared by the socket and the MCP resource so the two cannot drift |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/ConfigDirectory.kt` | where this user's kachok keeps things, on each platform |
 | `control/src/test/kotlin/io/github/youndie/kachok/control/SingleInstanceTest.kt` | a stale file, a stranger on the port, a wrong secret, a holder that yields, a reader holding the file during a takeover |
