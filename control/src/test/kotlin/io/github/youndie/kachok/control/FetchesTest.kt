@@ -1,5 +1,6 @@
 package io.github.youndie.kachok.control
 
+import io.github.youndie.kachok.engine.hex
 import io.github.youndie.kachok.engine.metainfo.MagnetLink
 import io.github.youndie.kachok.engine.metainfo.MagnetParser
 import io.github.youndie.kachok.engine.metainfo.Metainfo
@@ -15,6 +16,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -28,7 +30,7 @@ class FetchesTest {
 
     private fun Fetches.shown() = states.map { Triple(it.infoHash.take(2), it.name, it.failure) }
 
-    private fun TestScope.fetches(fetch: suspend (MagnetLink) -> Metainfo) = Fetches(backgroundScope, fetch)
+    private fun TestScope.fetches(fetch: suspend (MagnetLink) -> Metainfo) = Fetches(backgroundScope, fetch = fetch)
 
     @Test
     fun aMagnetIsOnTheListUntilItsTorrentIsOpen() =
@@ -37,21 +39,22 @@ class FetchesTest {
             val opened = CompletableDeferred<Unit>()
             val got = mutableListOf<Metainfo>()
             val fetches = fetches { came.await() }
-            assertTrue(
+            val outcome =
                 fetches.start(link) {
                     got += it
                     opened.await()
-                },
-            )
+                }
             assertEquals(listOf(Triple("ab", "arch.iso", null)), fetches.shown())
 
             came.complete(metainfo)
             runCurrent()
             assertEquals(listOf(metainfo), got)
             assertEquals(1, fetches.states.size, "it is being opened, and is in no other list yet")
+            assertFalse(outcome.isCompleted)
             opened.complete(Unit)
             runCurrent()
             assertEquals(emptyList(), fetches.states)
+            assertEquals(null, outcome.await())
         }
 
     @Test
@@ -69,17 +72,19 @@ class FetchesTest {
             val answers = mutableListOf(CompletableDeferred<Metainfo>(), CompletableDeferred())
             var asked = 0
             val fetches = fetches { answers[asked++].await() }
-            assertTrue(fetches.start(link) {})
+            val first = fetches.start(link) {}
             runCurrent()
-            assertFalse(fetches.start(link) {})
+            val again = assertFailsWith<IllegalArgumentException> { fetches.start(link) {} }
+            assertEquals("this magnet is being fetched already", again.message)
             runCurrent()
             assertEquals(1, asked)
 
             answers[0].completeExceptionally(MetainfoException("no peer answered"))
             runCurrent()
             assertEquals(listOf(Triple("ab", "arch.iso", "no peer answered")), fetches.shown())
+            assertEquals("no peer answered", first.await(), "whoever asked is told as well")
 
-            assertTrue(fetches.start(link) {})
+            fetches.start(link) {}
             assertEquals(
                 listOf(Triple("ab", "arch.iso", null)),
                 fetches.shown(),
@@ -121,13 +126,14 @@ class FetchesTest {
                         ended++
                     }
                 }
-            fetches.start(link) {}
+            val outcome = fetches.start(link) {}
             runCurrent()
             assertTrue(fetches.remove(hash))
+            assertTrue(outcome.isCancelled)
             assertEquals(1, ended)
             assertEquals(emptyList(), fetches.states)
             assertFalse(fetches.remove(hash))
-            assertTrue(fetches.start(link) {})
+            fetches.start(link) {}
             assertEquals(null, fetches.states.single().failure)
         }
 
@@ -147,6 +153,32 @@ class FetchesTest {
             runCurrent()
             assertTrue(fetches.remove(hash))
             assertEquals(emptyList(), fetches.states)
+        }
+
+    /** From a file, while the swarm was asked or after it had nothing: one hash is one row, and it is the torrent's. */
+    @Test
+    fun aTorrentThatCameAnotherWayIsNotListedAsAMagnetToo() =
+        runTest {
+            val names = mutableMapOf<String, String>()
+            val fetches =
+                Fetches(backgroundScope, here = names::get) {
+                    if (it === link) awaitCancellation() else throw MetainfoException("no peer answered")
+                }
+            fetches.start(link) {}
+            fetches.start(other) {}
+            runCurrent()
+            assertEquals(listOf("ab", "cd"), fetches.shown().map { it.first })
+            names[hash] = "arch.iso"
+            assertEquals(listOf("cd"), fetches.shown().map { it.first })
+            names[other.infoHash.hex()] = "another"
+            assertEquals(emptyList(), fetches.states)
+
+            val here = assertFailsWith<IllegalArgumentException> { fetches.start(link) {} }
+            assertEquals("this set already has arch.iso", here.message)
+
+            // Taken off the list, they leave what is not over yet and nothing of what is.
+            names.clear()
+            assertEquals(listOf("ab"), fetches.shown().map { it.first })
         }
 
     @Test

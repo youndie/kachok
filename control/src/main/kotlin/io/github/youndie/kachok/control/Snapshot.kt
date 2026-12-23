@@ -23,9 +23,11 @@ import io.github.youndie.kachok.wire.TrackerState
 public fun TorrentSet.snapshot(
     sequence: Long,
     fetching: List<FetchState> = emptyList(),
-): Snapshot =
-    Snapshot(
-        torrents = torrents.map { it.state.value.onTheWire() },
+): Snapshot {
+    // Read after [fetching] was: a magnet that has become a torrent in between is in both, and one row is enough.
+    val torrents = torrents.map { it.state.value.onTheWire() }
+    return Snapshot(
+        torrents = torrents,
         listenPort = listenPort,
         // The set's own routing table, not one torrent's last report of it. It used to be the first
         // torrent's: a session publishes the count only from its DHT loop, and only while it is not
@@ -42,8 +44,9 @@ public fun TorrentSet.snapshot(
         connections = connectionStatus.connections,
         dialling = connectionStatus.dialling,
         sequence = sequence,
-        fetching = fetching,
+        fetching = fetching.filter { magnet -> torrents.none { it.infoHash == magnet.infoHash } },
     )
+}
 
 /**
  * The engine's state as the wire's.

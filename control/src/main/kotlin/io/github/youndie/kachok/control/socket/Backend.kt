@@ -397,22 +397,19 @@ public class Backend(
                 refuse(connection, "addMagnet", "not a usable magnet link: ${malformed.message}")
                 return
             }
-        val hash = link.infoHash.hex()
-        val here = set.torrents.firstOrNull { it.metainfo.infoHash.hex() == hash }
-        val isStarted =
-            here == null &&
-                fetches.start(link) { metainfo ->
-                    // Handed to a set that is closing, it would be a torrent nobody runs.
-                    if (!stopping) {
-                        val runtime = open(metainfo, request.directory)
-                        scope.launch { set.begin(runtime, scope) }
-                    }
+        try {
+            fetches.start(link) { metainfo ->
+                // Handed to a set that is closing, it would be a torrent nobody runs.
+                if (!stopping) {
+                    val runtime = open(metainfo, request.directory)
+                    scope.launch { set.begin(runtime, scope) }
                 }
-        when {
-            here != null -> refuse(connection, "addMagnet", "this set already has ${here.metainfo.name}")
-            isStarted -> connection.sendText(json.encodeToString<Reply>(Reply.Added(hash)))
-            else -> refuse(connection, "addMagnet", "this magnet is being fetched already")
+            }
+        } catch (refused: IllegalArgumentException) {
+            refuse(connection, "addMagnet", refused.message.orEmpty())
+            return
         }
+        connection.sendText(json.encodeToString<Reply>(Reply.Added(link.infoHash.hex())))
     }
 
     /** Whether that was a magnet and nothing more. One that has just become a torrent is removed as one. */

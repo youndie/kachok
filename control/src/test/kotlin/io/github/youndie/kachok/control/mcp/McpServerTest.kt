@@ -1,5 +1,7 @@
 package io.github.youndie.kachok.control.mcp
 
+import io.github.youndie.kachok.control.Fetches
+import io.github.youndie.kachok.engine.hex
 import io.github.youndie.kachok.engine.io.EngineDispatchers
 import io.github.youndie.kachok.engine.runtime.TorrentSet
 import io.github.youndie.kachok.swarm.LocalSwarm
@@ -14,6 +16,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import java.net.URLEncoder
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.LinkedBlockingQueue
@@ -76,6 +79,7 @@ class McpServerTest {
     private class Driver(
         val server: McpServer,
         val frames: Frames,
+        val fetches: Fetches,
     ) {
         private var next = 0
 
@@ -110,18 +114,20 @@ class McpServerTest {
 
     private fun <T> serving(
         keeper: McpKeeper = McpKeeper.NOTHING,
+        serveMetadata: Boolean = false,
         body: (LocalSwarm, Driver) -> T,
     ): T =
         runBlocking {
-            val local = LocalSwarm.start(delayPerBlockMillis = 20).also { swarm = it }
+            val local = LocalSwarm.start(delayPerBlockMillis = 20, serveMetadata = serveMetadata).also { swarm = it }
             val dispatchers = EngineDispatchers()
             val job = SupervisorJob()
             val scope = CoroutineScope(coroutineContext + dispatchers.io + job)
             val set = TorrentSet(dispatchers, scope)
             val frames = Frames()
-            val server = McpServer(set, scope, root, dispatchers, keeper) { frames.lines += it }
+            val fetches = Fetches.of(set, scope, dispatchers)
+            val server = McpServer(set, scope, root, fetches, keeper) { frames.lines += it }
             try {
-                body(local, Driver(server, frames))
+                body(local, Driver(server, frames, fetches))
             } finally {
                 set.close()
                 job.cancelAndJoin()
@@ -517,5 +523,92 @@ class McpServerTest {
             val line = driver.frames.lines.poll(10, TimeUnit.SECONDS)
             assertNotNull(line, "a bad line was met with silence")
             assertContains(line, "-32700")
+        }
+
+    // ---- a magnet, in the list every client of this engine reads (B-234)
+
+    private fun LocalSwarm.addMagnet(): String {
+        val tracker = URLEncoder.encode(trackerUrl, Charsets.UTF_8)
+        return """{"source":"magnet:?xt=urn:btih:${metainfo.infoHash.hex()}&dn=from-the-link&tr=$tracker"}"""
+    }
+
+    private fun await(
+        what: String,
+        until: () -> Boolean,
+    ) {
+        val deadline = System.nanoTime() + 10_000_000_000
+        while (!until()) {
+            assertTrue(System.nanoTime() < deadline, "not within ten seconds: $what")
+            Thread.sleep(10)
+        }
+    }
+
+    @Test
+    fun aMagnetIsAnsweredWhenItIsATorrentAndIsKept() {
+        val keeper = RecordingKeeper()
+        serving(keeper, serveMetadata = true) { local, driver ->
+            val (added, isRefused) = driver.call("add_torrent", local.addMagnet())
+            assertFalse(isRefused, added)
+            assertContains(added, "Added payload.bin")
+            assertEquals(listOf("added payload.bin sequential=false"), keeper.calls)
+            assertEquals(emptyList(), driver.fetches.states)
+            assertContains(driver.call("list_torrents").first, "payload.bin")
+
+            val (again, isRefusedAgain) = driver.call("add_torrent", local.addMagnet())
+            assertTrue(isRefusedAgain)
+            assertEquals("this set already has payload.bin", again)
+        }
+    }
+
+    /** The seed serves no metadata, so the fetch goes on until somebody ends it. */
+    @Test
+    fun aMagnetAnAgentAskedForIsInTheListUntilSomebodyTakesItOff(): Unit =
+        serving { local, driver ->
+            val hash = local.metainfo.infoHash.hex()
+            val asked = driver.request("tools/call", """{"name":"add_torrent","arguments":${local.addMagnet()}}""")
+            await("it is in the list") { driver.fetches.states.isNotEmpty() }
+            assertEquals(
+                hash to "from-the-link",
+                driver.fetches.states
+                    .single()
+                    .let { it.infoHash to it.name },
+            )
+            assertEquals(
+                "$hash  from-the-link  a magnet, asking the swarm for its torrent",
+                driver.call("list_torrents").first,
+            )
+            assertEquals("this magnet is being fetched already", driver.call("add_torrent", local.addMagnet()).first)
+            val read = driver.frames.reply(driver.request("resources/read", """{"uri":"kachok://snapshot"}"""))
+            val text =
+                read["result"]!!
+                    .jsonObject["contents"]!!
+                    .jsonArray
+                    .single()
+                    .jsonObject["text"]!!
+            assertEquals(
+                listOf(hash),
+                json.decodeFromString<Snapshot>(text.jsonPrimitive.content).fetching.map { it.infoHash },
+            )
+
+            val (removed, isRefused) = driver.call("remove_torrent", """{"info_hash":"${hash.uppercase()}"}""")
+            assertFalse(isRefused)
+            assertEquals("Took the magnet off the list; there was no torrent of it yet.", removed)
+            val answer = driver.frames.reply(asked).toString()
+            assertContains(answer, "the magnet was taken off the list before its torrent came")
+            assertContains(answer, "\"isError\":true")
+            assertEquals("No torrents. add_torrent adds one.", driver.call("list_torrents").first)
+        }
+
+    @Test
+    fun aMagnetNobodyAnswersForIsRefusedAndStaysWithItsSentence(): Unit =
+        serving { _, driver ->
+            val nowhere = """{"source":"magnet:?xt=urn:btih:${"ab".repeat(20)}"}"""
+            val (why, isRefused) = driver.call("add_torrent", nowhere)
+            assertTrue(isRefused)
+            assertContains(why, "that magnet did not become a torrent: ")
+            assertContains(why, "no peers to ask for the metadata")
+            val listed = driver.call("list_torrents").first
+            assertContains(listed, "${"ab".repeat(20)}  a magnet without a name  no torrent: ")
+            assertContains(listed, "no peers to ask for the metadata")
         }
 }

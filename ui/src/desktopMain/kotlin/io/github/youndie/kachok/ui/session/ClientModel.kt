@@ -1,5 +1,6 @@
 package io.github.youndie.kachok.ui.session
 
+import io.github.youndie.kachok.control.begin
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import io.github.youndie.kachok.control.Fetches
@@ -21,6 +22,7 @@ import io.github.youndie.kachok.control.store.rememberTorrent
 import io.github.youndie.kachok.control.store.reopenStored
 import io.github.youndie.kachok.engine.hex
 import io.github.youndie.kachok.engine.io.EngineDispatchers
+import io.github.youndie.kachok.engine.metainfo.Metainfo
 import io.github.youndie.kachok.engine.metainfo.MetainfoParser
 import io.github.youndie.kachok.engine.runtime.RuntimeOptions
 import io.github.youndie.kachok.engine.runtime.SetLimits
@@ -29,11 +31,11 @@ import io.github.youndie.kachok.engine.runtime.TorrentSet
 import io.github.youndie.kachok.engine.runtime.fetchMetainfo
 import io.github.youndie.kachok.engine.session.FilePriority
 import io.github.youndie.kachok.ui.EngineSnapshot
-import io.github.youndie.kachok.ui.Fetching
 import io.github.youndie.kachok.ui.Pending
 import io.github.youndie.kachok.ui.STOP_TICKS
 import io.github.youndie.kachok.ui.TICK
 import io.github.youndie.kachok.ui.TorrentCommand
+import io.github.youndie.kachok.ui.add.AddTorrentState
 import io.github.youndie.kachok.ui.allStopped
 import io.github.youndie.kachok.ui.deleteQuietly
 import io.github.youndie.kachok.ui.details.DetailsTab
@@ -256,6 +258,8 @@ internal class ClientModel(
                                 ?: preferences.value.setLimits(),
                     ),
             )
+        // One list for the window, its agents and its phones: a magnet any of them asks for is in it (B-234).
+        val fetches = Fetches.of(set, scope, dispatchers)
         scope.keepLimits(set, limitsFile(torrents)) { System.err.println("kachok: $it") }
         // And the screen follows the set, so a limit an agent sets is the one the settings show.
         scope.launch { set.limits.collect { limits -> preferences.value = preferences.value.withLimits(limits) } }
@@ -269,7 +273,7 @@ internal class ClientModel(
                     set,
                     scope,
                     Path.of(preferences.value.directory),
-                    dispatchers,
+                    fetches,
                     keeper = StoredTorrentsKeeper(torrents),
                     write = write,
                 )
@@ -282,7 +286,7 @@ internal class ClientModel(
                     Backend(
                         set,
                         scope,
-                        Fetches.of(set, scope, dispatchers),
+                        fetches,
                         directory = { Path.of(preferences.value.directory) },
                         keeper = StoredTorrentsKeeper(torrents),
                     )
@@ -357,6 +361,12 @@ internal class ClientModel(
             }
             scope.launch {
                 for (command in commanded) {
+                    // A magnet has no torrent to do anything to. One that has just got it is removed as a torrent.
+                    if (command.kind == TorrentCommand.Kind.Remove ||
+                        command.kind == TorrentCommand.Kind.RemoveWithData
+                    ) {
+                        fetches.remove(command.infoHash)
+                    }
                     val runtime =
                         set.torrents.firstOrNull { it.metainfo.infoHash.hex() == command.infoHash }
                             ?: continue
@@ -445,7 +455,6 @@ internal class ClientModel(
                     }
                 }
             }
-            val fetching = mutableListOf<Fetching>()
             var asked = false
             var stopTicks = 0
             while (true) {
@@ -477,31 +486,16 @@ internal class ClientModel(
                         // alone: browsing elsewhere once is not a person changing their default.
                         saved.trySend(next.shown.saveTo)
                     }
-                    next.magnet?.let { fetching += Fetching(it) }
-                }
-                // A fetch runs on the engine's scope and puts its torrent through the same door a
-                // file goes through, so there is one place a session is opened and not two.
-                fetching.filter { !it.started }.forEach { waiting ->
-                    fetching[fetching.indexOf(waiting)] = Fetching(waiting.link, started = true)
-                    scope.launch {
-                        val metainfo =
-                            try {
-                                fetchMetainfo(waiting.link, scope, dispatchers, set.listenPort, dht = set.dhtForLookups)
-                            } catch (unavailable: IllegalArgumentException) {
-                                // The swarm had nothing to say. The row goes; a magnet nobody can
-                                // answer is not a torrent, and there is no session to mark broken.
-                                System.err.println("kachok: ${unavailable.message}")
-                                null
+                    next.magnet?.let { link ->
+                        saved.trySend(next.shown.saveTo)
+                        try {
+                            fetches.start(link) { metainfo ->
+                                if (!stopping.value) fetched(set, metainfo, next.shown, scope, torrents)
                             }
-                        fetching.removeAll { it.link === waiting.link }
-                        metainfo?.let {
-                            accepted.trySend(
-                                Pending(
-                                    it,
-                                    null,
-                                    addFrom(waiting.link, preferences.value.directory, preferences.value.directory),
-                                ),
-                            )
+                        } catch (refused: IllegalArgumentException) {
+                            // It is here, or on its way. The row that says so is the answer.
+                            System.err.println("kachok: ${refused.message}")
+                            selected.value = link.infoHash.hex()
                         }
                     }
                 }
@@ -509,6 +503,8 @@ internal class ClientModel(
                     asked = true
                     set.torrents.forEach { it.stop() }
                 }
+                // Before the torrents: one that is opened in between is in both and is drawn once, and not in neither.
+                val asking = fetches.states
                 val running = set.torrents
                 // **Built off the composition's thread.** This runs in a `LaunchedEffect`, which is
                 // the UI thread, and everything below reads a state flow per torrent and walks
@@ -528,7 +524,10 @@ internal class ClientModel(
                                     val state = runtime.state.value
                                     Sample(state, ratesOf(state))
                                 },
-                            fetching = fetching.map { it.link },
+                            fetching =
+                                asking.filter { magnet ->
+                                    running.none { it.metainfo.infoHash.hex() == magnet.infoHash }
+                                },
                             pieceLengths =
                                 running.associate {
                                     it.metainfo.infoHash.hex() to it.metainfo.pieceLength.toLong()
@@ -580,6 +579,23 @@ internal class ClientModel(
             dispatchers.close()
             onStopped()
         }
+    }
+
+    /**
+     * The torrent of a magnet, into the folder and the order its dialog said. It is in the list before its files are
+     * looked at: that can take minutes, and nobody could take it off while it did.
+     */
+    private fun fetched(
+        set: TorrentSet,
+        metainfo: Metainfo,
+        shown: AddTorrentState,
+        scope: CoroutineScope,
+        torrents: Path,
+    ) {
+        val options = preferences.value.withDirectory(shown.saveTo).runtimeOptions(sequential = shown.sequential)
+        val runtime = set.add(metainfo, options)
+        rememberTorrent(torrents, metainfo, saveTo = shown.saveTo, sequential = shown.sequential)
+        scope.launch { set.begin(runtime, scope) }
     }
 }
 

@@ -10,10 +10,10 @@ import io.github.youndie.kachok.wire.FetchState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
@@ -27,67 +27,82 @@ import kotlinx.coroutines.withContext
  */
 public class Fetches(
     private val scope: CoroutineScope,
+    /** What the torrent of this hash is called, when there is one already. */
+    private val here: (String) -> String? = { null },
     private val fetch: suspend (MagnetLink) -> Metainfo,
 ) {
     private class Fetch(
         val link: MagnetLink,
-        val job: Job,
+        val job: Deferred<String?>,
         val failure: String? = null,
     )
 
     private val lock = Any()
     private val byInfoHash = LinkedHashMap<String, Fetch>()
 
-    /** In the order they were asked for. */
+    /**
+     * In the order they were asked for, without those whose torrent is here: it is in the other list then, and one
+     * hash is one row. A failed one goes for good when its torrent comes another way, from a file say.
+     */
     public val states: List<FetchState>
         get() =
             synchronized(lock) {
-                byInfoHash.map { (hash, fetch) -> FetchState(hash, fetch.link.displayName, fetch.failure) }
+                byInfoHash.entries.removeAll { (hash, fetch) -> fetch.failure != null && here(hash) != null }
+                byInfoHash
+                    .filterKeys { here(it) == null }
+                    .map { (hash, fetch) -> FetchState(hash, fetch.link.displayName, fetch.failure) }
             }
 
     /**
-     * Starts fetching [link], or says no when it is being fetched already.
+     * Starts fetching [link]. What it returns ends with null when the torrent is open and with the sentence when
+     * there will be none; it is cancelled when somebody takes the magnet off the list.
      *
      * [open] makes the torrent of what came. The magnet is on this list until [open] is through, so there
      * is no moment at which neither list has it. What it throws is the fetch's failure.
+     *
+     * @throws IllegalArgumentException with a sentence for the person, when there is nothing to fetch: its torrent is
+     * here, or it is being fetched already, whoever asked for that.
      */
     public fun start(
         link: MagnetLink,
         open: suspend (Metainfo) -> Unit,
-    ): Boolean {
+    ): Deferred<String?> {
         val hash = link.infoHash.hex()
-        val job = scope.launch(start = CoroutineStart.LAZY) { run(hash, link, open) }
+        here(hash)?.let { throw IllegalArgumentException("this set already has $it") }
+        val job = scope.async(start = CoroutineStart.LAZY) { run(hash, link, open) }
         synchronized(lock) {
             val before = byInfoHash[hash]
             if (before != null && before.failure == null) {
                 job.cancel()
-                return false
+                throw IllegalArgumentException("this magnet is being fetched already")
             }
             byInfoHash[hash] = Fetch(link, job)
         }
         job.start()
-        return true
+        return job
     }
 
     private suspend fun run(
         hash: String,
         link: MagnetLink,
         open: suspend (Metainfo) -> Unit,
-    ) {
+    ): String? =
         try {
             val metainfo = fetch(link)
             // Not half of it: somebody who removes the magnet now finds a torrent or finds nothing.
             withContext(NonCancellable) { open(metainfo) }
             synchronized(lock) { byInfoHash.remove(hash) }
+            null
         } catch (removed: CancellationException) {
             throw removed
         } catch (failed: Exception) {
             // Broad on purpose: one that ended without a word would be "being fetched" for ever.
+            val sentence = failed.message ?: failed.toString()
             synchronized(lock) {
-                byInfoHash[hash]?.let { byInfoHash[hash] = Fetch(link, it.job, failed.message ?: failed.toString()) }
+                byInfoHash[hash]?.let { byInfoHash[hash] = Fetch(link, it.job, sentence) }
             }
+            sentence
         }
-    }
 
     /** Takes it off the list, and ends the fetch. Whatever it was opening is open when this returns. */
     public suspend fun remove(infoHash: String): Boolean {
@@ -102,9 +117,19 @@ public class Fetches(
             set: TorrentSet,
             scope: CoroutineScope,
             dispatchers: EngineDispatchers,
+            /** Asked as well, for every magnet; none unless the host names some (B-135). */
+            extraTrackers: List<String> = emptyList(),
         ): Fetches =
-            Fetches(scope) { link ->
-                fetchMetainfo(link, scope, dispatchers, set.listenPort, dht = set.dhtForLookups)
+            Fetches(
+                scope,
+                here = { hash ->
+                    set.torrents
+                        .firstOrNull { it.metainfo.infoHash.hex() == hash }
+                        ?.metainfo
+                        ?.name
+                },
+            ) { link ->
+                fetchMetainfo(link, scope, dispatchers, set.listenPort, set.dhtForLookups, extraTrackers)
             }
     }
 }

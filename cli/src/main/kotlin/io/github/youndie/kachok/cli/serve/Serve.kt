@@ -100,11 +100,12 @@ internal object Serve {
                     onBindFailure = { err.appendLine("kachok: $it") },
                 )
             val keeper = remembered?.keeper ?: McpKeeper.NOTHING
+            val fetches = Fetches.of(set, scope, dispatchers)
             val backend =
                 Backend(
                     set = set,
                     scope = scope,
-                    fetches = Fetches.of(set, scope, dispatchers),
+                    fetches = fetches,
                     directory = { options.directory },
                     keeper = keeper,
                 )
@@ -125,7 +126,7 @@ internal object Serve {
             }
             remotes?.instance?.agents =
                 SingleInstance.McpSessions { write ->
-                    McpServer(set, scope, options.directory, dispatchers, keeper = keeper, write = write)
+                    McpServer(set, scope, options.directory, fetches, keeper = keeper, write = write)
                 }
             try {
                 // The port is taken here, and it may be somebody else's.

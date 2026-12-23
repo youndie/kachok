@@ -83,6 +83,7 @@ import io.github.youndie.kachok.ui.session.clientModelFor
 import io.github.youndie.kachok.ui.session.detailsOf
 import io.github.youndie.kachok.ui.session.inOrder
 import io.github.youndie.kachok.ui.session.loadPreferences
+import io.github.youndie.kachok.ui.session.magnetName
 import io.github.youndie.kachok.ui.session.magnetRow
 import io.github.youndie.kachok.ui.session.matches
 import io.github.youndie.kachok.ui.session.openFile
@@ -99,6 +100,7 @@ import io.github.youndie.kachok.ui.session.windowOf
 import io.github.youndie.kachok.ui.settings.SettingChange
 import io.github.youndie.kachok.ui.settings.SettingKey
 import io.github.youndie.kachok.ui.theme.KachokTheme
+import io.github.youndie.kachok.wire.FetchState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
@@ -441,18 +443,6 @@ internal class Pending(
 }
 
 /**
- * A magnet between the yes and the torrent.
- *
- * It is a row on the screen the whole time — the design's *Metadata* state, showing the info hash
- * where the name will be — because a magnet's fetch takes as long as the swarm takes and a window
- * that showed nothing for a minute would look broken rather than busy.
- */
-internal class Fetching(
-    val link: MagnetLink,
-    val started: Boolean = false,
-)
-
-/**
  * Every torrent this window is running, for as long as the window is.
  *
  * The engine's scope is a child of the effect's, so a composition that goes away takes the
@@ -696,11 +686,11 @@ internal fun Client(
     // somebody clicked a column head for reasons having nothing to do with it.
     val everyRow =
         broken.map { brokenRow(it.name) } +
-            snapshot.fetching.map { magnetRow(it) } +
+            snapshot.fetching.map { magnetRow(it.name, it.infoHash, hasFailed = it.failure != null) } +
             ordered.map { rowOf(it.state, it.rates, snapshot.lifecycle) }
     val everyKey =
         broken.map { it.infoHash } +
-            snapshot.fetching.map { it.infoHash.hex() } +
+            snapshot.fetching.map { it.infoHash } +
             ordered.map { it.state.infoHash.hex() }
     val kept = everyRow.indices.filter { everyRow[it].matches(filter) }
     val rowKeys = kept.map { everyKey[it] }
@@ -712,6 +702,10 @@ internal fun Client(
     // The banner names a session, so *Show it* has to know which — the first one complaining, which
     // is also the row the list tints.
     val degraded = ordered.firstOrNull { it.state.sessionError != null }
+    // The one that is selected, so that each of them can say why.
+    val failedMagnets = snapshot.fetching.filter { it.failure != null }
+    val failedMagnet =
+        failedMagnets.firstOrNull { it.infoHash == rowKeys.getOrNull(index) } ?: failedMagnets.firstOrNull()
     val window =
         windowOf(
             rows = kept.mapIndexed { at, source -> everyRow[source].copy(selected = at == index) },
@@ -737,6 +731,7 @@ internal fun Client(
             // that is tinted.
             sessionError = degraded?.state?.sessionError,
             unopenable = broken.firstOrNull()?.let { it.name to it.problem.orEmpty() },
+            unfetched = failedMagnet?.let { magnetName(it.name, it.infoHash) to it.failure.orEmpty() },
             details =
                 chosenSample?.takeIf { panelOpen }?.let { sample ->
                     detailsOf(
@@ -859,6 +854,10 @@ internal fun Client(
                 }
 
                 ToolbarCommand.Remove -> {
+                    // Nothing is on the disk and nothing was downloaded, so there is nothing to ask.
+                    rowKeys.getOrNull(index)?.takeIf { key -> snapshot.fetching.any { it.infoHash == key } }?.let {
+                        commanded.trySend(TorrentCommand(it, TorrentCommand.Kind.Remove))
+                    }
                     // Built from the row that is highlighted, so the dialog names the torrent the
                     // person is looking at rather than one it went and found.
                     chosenSample?.let { sample ->
@@ -1008,10 +1007,13 @@ internal fun Client(
             }
         },
         onShowDegraded = {
-            degraded?.let { sample ->
-                selected = sample.state.infoHash.hex()
+            if (degraded != null) {
+                selected = degraded.state.infoHash.hex()
                 panelOpen = true
                 tab = DetailsTab.Overview
+            } else {
+                // Not for one that could not be opened: `broken` comes before it in the banner.
+                failedMagnet?.takeIf { broken.isEmpty() }?.let { selected = it.infoHash }
             }
         },
         onCancelRemove = { removing = null },
@@ -1144,7 +1146,7 @@ internal class TorrentCommand(
  */
 internal class EngineSnapshot(
     val samples: List<Sample>,
-    val fetching: List<MagnetLink>,
+    val fetching: List<FetchState>,
     val pieceLengths: Map<String, Long>,
     /** Path to the name of the torrent that owns it. Two torrents may not write to one file. */
     val occupied: Map<String, String>,

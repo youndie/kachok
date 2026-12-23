@@ -97,7 +97,9 @@ that list.
 * **`remove` and `removeWithData` take it off** and end the fetch. One that has become a torrent meanwhile is removed as one.
 * **Refused at once:** what is no magnet, a torrent that is here, a magnet that is being fetched.
 * **It is not kept.** A client that closes forgets it.
-* **The window's own fetches and an agent's are not in it yet** ([B-234](../backlog/B-234-every-fetch-is-in-one-list.md)).
+* **It is one list for one engine** ([B-234](../backlog/B-234-every-fetch-is-in-one-list.md)). A magnet the window, a phone or an agent
+  asks for is seen by the other two, any of them takes it off, and the same one twice is one fetch.
+* **One hash is one row.** A torrent that came from a file meanwhile hides its magnet, and ends the row of one that was given up.
 
 `added`, with the hash, answers `addTorrent` once the torrent is in the list, and `addMagnet` once the fetch has begun. Only
 the client that asked gets it. A removal whose files could not be deleted is one `refused`: the first file, and how many more.

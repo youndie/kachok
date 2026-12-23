@@ -1,7 +1,5 @@
 package io.github.youndie.kachok.ui.session
 
-import io.github.youndie.kachok.engine.InfoHash
-import io.github.youndie.kachok.engine.metainfo.MagnetLink
 import io.github.youndie.kachok.engine.session.SessionState
 import io.github.youndie.kachok.ui.list.TorrentRowModel
 import io.github.youndie.kachok.ui.list.TorrentState
@@ -98,14 +96,16 @@ internal fun stateOf(
  * Not a `SessionState` with the fields blanked: there is no session, and inventing one to blank it
  * would be the row claiming a torrent the engine has not opened. The design's *Metadata* state is
  * exactly this — the info hash where the name will be, an indeterminate bar, and no size, ratio or
- * ETA to have an opinion about.
+ * ETA to have an opinion about. One the swarm gave no torrent for stays, as an error (B-234).
  */
 internal fun magnetRow(
-    link: MagnetLink,
+    name: String?,
+    infoHash: String,
+    hasFailed: Boolean = false,
     selected: Boolean = false,
 ): TorrentRowModel =
     TorrentRowModel(
-        name = link.displayName ?: shortHash(link.infoHash),
+        name = magnetName(name, infoHash),
         size = Figures.DASH,
         progress = null,
         percent = Figures.DASH,
@@ -116,9 +116,16 @@ internal fun magnetRow(
         outstanding = 0,
         ratio = Figures.DASH,
         eta = Figures.DASH,
-        state = TorrentState.Metadata,
+        state = if (hasFailed) TorrentState.Error else TorrentState.Metadata,
         selected = selected,
+        isTorrent = false,
     )
+
+/** What the link calls it, or the two ends of the hash. */
+internal fun magnetName(
+    name: String?,
+    infoHash: String,
+): String = name ?: "${infoHash.take(ENDS)}…${infoHash.takeLast(ENDS)}"
 
 /**
  * A torrent this client remembers and cannot open, as one row.
@@ -148,15 +155,9 @@ internal fun brokenRow(
         eta = Figures.DASH,
         state = TorrentState.Error,
         selected = selected,
+        isTorrent = false,
     )
 
-private fun shortHash(infoHash: InfoHash): String =
-    infoHash.bytes
-        .joinToString("") { (it.toInt() and BYTE).toString(HEX).padStart(2, '0') }
-        .let { "${it.take(ENDS)}…${it.takeLast(ENDS)}" }
-
-private const val BYTE = 0xFF
-private const val HEX = 16
 private const val ENDS = 4
 
 /** One `SessionState` as one row of the list. */

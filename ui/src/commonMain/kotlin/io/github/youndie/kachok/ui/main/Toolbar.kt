@@ -125,15 +125,30 @@ internal class ToolbarState(
      * resumed — and neither can be done to nothing. Each case says which it is, because "greyed"
      * with no reason is the state that had a person clicking four dead buttons.
      */
-    fun forSelection(selected: TorrentState?): ToolbarState =
+    fun forSelection(
+        selected: TorrentState?,
+        isTorrent: Boolean = true,
+    ): ToolbarState =
         ToolbarState(
             addTorrent = addTorrent,
             pasteMagnet = pasteMagnet,
             pause =
-                when (selected) {
-                    null -> ToolbarAction(Icons.PAUSE, "Pause", disabledBecause = NOTHING_SELECTED)
-                    TorrentState.Paused -> ToolbarAction(Icons.PAUSE, "Pause", disabledBecause = ALREADY_PAUSED)
-                    else -> ToolbarAction(Icons.PAUSE, "Pause", ToolbarCommand.Pause)
+                when {
+                    selected == null -> {
+                        ToolbarAction(Icons.PAUSE, "Pause", disabledBecause = NOTHING_SELECTED)
+                    }
+
+                    !isTorrent -> {
+                        ToolbarAction(Icons.PAUSE, "Pause", disabledBecause = NO_TORRENT_TO_PAUSE)
+                    }
+
+                    selected == TorrentState.Paused -> {
+                        ToolbarAction(Icons.PAUSE, "Pause", disabledBecause = ALREADY_PAUSED)
+                    }
+
+                    else -> {
+                        ToolbarAction(Icons.PAUSE, "Pause", ToolbarCommand.Pause)
+                    }
                 },
             resume =
                 when (selected) {
@@ -150,18 +165,18 @@ internal class ToolbarState(
                     ToolbarAction(Icons.DELETE, "Remove…", ToolbarCommand.Remove)
                 },
             recheck =
-                when (selected) {
-                    null -> {
+                when {
+                    selected == null -> {
                         ToolbarAction(Icons.RESTART_ALT, "Force re-check", disabledBecause = NOTHING_SELECTED)
                     }
 
                     // Not for a magnet: there is no torrent yet, so there is nothing to check the
                     // disk against.
-                    TorrentState.Metadata -> {
+                    !isTorrent || selected == TorrentState.Metadata -> {
                         ToolbarAction(Icons.RESTART_ALT, "Force re-check", disabledBecause = NO_METAINFO_YET)
                     }
 
-                    TorrentState.Checking -> {
+                    selected == TorrentState.Checking -> {
                         ToolbarAction(Icons.RESTART_ALT, "Force re-check", disabledBecause = ALREADY_CHECKING)
                     }
 
@@ -181,6 +196,8 @@ internal class ToolbarState(
             "This torrent is already paused."
         const val NOT_PAUSED =
             "This torrent is running; there is nothing to resume."
+        const val NO_TORRENT_TO_PAUSE =
+            "There is no torrent here, so there is nothing to pause."
         const val NO_METAINFO_YET =
             "There is no torrent yet, so there is nothing to check the disk against."
         const val ALREADY_CHECKING =

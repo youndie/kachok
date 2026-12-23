@@ -424,8 +424,9 @@ it a different torrent for every `.torrent` whose keys are not sorted, and those
   different things.
 * **A magnet is a row before it is a torrent.** It is added as the design's *Metadata* state —
   the info hash where the name will be, an indeterminate bar, no size — and becomes a real one when
-  `fetchMetainfo` returns. A fetch nobody can answer removes the row rather than marking a session
-  broken; there is no session to mark.
+  `fetchMetainfo` returns, in the folder and the order its dialog said. A fetch nobody can answer stays as a row in
+  the *Error* state with the reason in the banner, until *Remove…* takes it off, which asks nothing
+  ([B-234](../backlog/B-234-every-fetch-is-in-one-list.md)). A phone's magnet and an agent's are rows here too.
 * **Three of the four details tabs have nothing to show.** *Files*, *Peers* and *Trackers* need
   engine changes that do not exist — per-file progress, peer identities, a status per tracker — so
   each says which one it is waiting for rather than drawing an empty table.

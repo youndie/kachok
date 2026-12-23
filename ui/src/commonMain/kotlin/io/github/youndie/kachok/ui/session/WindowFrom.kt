@@ -118,6 +118,8 @@ internal fun windowOf(
      * ([B-81](../../../../../../../../docs/backlog/B-81-the-torrent-list-survives-a-restart.md)).
      */
     unopenable: Pair<String, String>? = null,
+    /** A magnet no torrent came for, and what the swarm said, for the same reason (B-234). */
+    unfetched: Pair<String, String>? = null,
     /** The client's own limits, for the status bar (B-151). */
     limits: SetLimits = SetLimits(),
 ): MainWindowState =
@@ -145,11 +147,16 @@ internal fun windowOf(
             ),
         // What Pause and Resume may do is decided by the row that is selected, so the bar is built
         // from the list rather than defaulted and left.
-        toolbar = ToolbarState(filter = filter).forSelection(rows.firstOrNull { it.selected }?.state),
+        toolbar =
+            ToolbarState(filter = filter).let { bar ->
+                val row = rows.firstOrNull { it.selected }
+                bar.forSelection(row?.state, isTorrent = row?.isTorrent != false)
+            },
         // A live session that has gone wrong comes first: it is the one still costing bandwidth.
         degradedSummary =
             sessionError?.let {
                 if (rows.size == 1) "${rows.first().name} is degraded." else "One session is degraded."
-            } ?: unopenable?.let { (name, _) -> "$name could not be opened." },
-        degradedDetail = sessionError ?: unopenable?.second.orEmpty(),
+            } ?: unopenable?.let { (name, _) -> "$name could not be opened." }
+                ?: unfetched?.let { (name, _) -> "$name could not be fetched." },
+        degradedDetail = sessionError ?: (unopenable ?: unfetched)?.second.orEmpty(),
     )
