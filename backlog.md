@@ -72,7 +72,7 @@ which is also the order of work.
 | [B-210](docs/backlog/B-210-this-client-its-limits-and-forgetting-it.md) `[ ]` | This client, on the phone: its limits, and forgetting it | P2 | M | B-207 |
 | [B-212](docs/backlog/B-212-an-apk-a-person-can-install.md) `[ ]` | An APK a person can install | P2 | M | B-211 |
 | [B-220](docs/backlog/B-220-a-silent-tracker-holds-up-a-stop.md) `[ ]` | A tracker that never answers holds a stop back, and the record waits behind it | P2 | S | - |
-| [B-222](docs/backlog/B-222-closing-while-local-discovery-starts-throws.md) `[ ]` | Closing the client while local discovery is starting throws, and the rest is not closed | P2 | S | - |
+| [B-222](docs/backlog/B-222-closing-while-local-discovery-starts-throws.md) `[~]` | Closing the client while local discovery is starting throws, and the rest is not closed | P2 | S | - |
 | [B-80](docs/backlog/B-80-the-ui-moves-to-commonmain.md) `[~]` | The UI moves to commonMain | P2 | L | B-79 |
 | [B-193](docs/backlog/B-193-the-fixes-edges-that-no-test-pins.md) `[ ]` | The edges of four recent fixes that no test pins down | P3 | M | - |
 | [B-214](docs/backlog/B-214-the-app-on-ios.md) `[ ]` | iOS: targets for `:wire` and `remote`, the app on a simulator, a walk | P3 | L | B-211 |

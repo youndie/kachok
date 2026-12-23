@@ -17,6 +17,7 @@ import kotlin.concurrent.thread
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
@@ -106,7 +107,8 @@ class LsdSocketTest {
         val began = System.nanoTime()
         repeat(WARM_UP) { round ->
             val first = socket("warm-up-$round")
-            first.start(scope, listenPort = 7005, held = { emptyList() }) { _, _ -> }
+            // A machine without multicast has a reason of its own; this one is only for the closed.
+            assertNotEquals(CLOSED, first.start(scope, listenPort = 7005, held = { emptyList() }) { _, _ -> })
             first.close()
         }
         val aStart = (System.nanoTime() - began) / WARM_UP
@@ -139,7 +141,7 @@ class LsdSocketTest {
         val socket = socket("closed-first")
         socket.close()
         assertEquals(
-            "closed before it was open",
+            CLOSED,
             socket.start(scope, listenPort = 7006, held = { emptyList() }) { _, _ -> },
         )
         assertTrue(isPortFree())
@@ -164,6 +166,7 @@ class LsdSocketTest {
     }
 
     private companion object {
+        const val CLOSED = "closed before it was open"
         const val WARM_UP = 20
         const val ROUNDS = 200
     }
