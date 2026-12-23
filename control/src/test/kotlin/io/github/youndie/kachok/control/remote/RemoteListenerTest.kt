@@ -12,11 +12,16 @@ import io.github.youndie.kachok.wire.Version
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.net.ConnectException
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.net.Socket
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Base64
+import kotlin.concurrent.thread
 import kotlin.io.path.exists
 import kotlin.io.path.readLines
 import kotlin.test.AfterTest
@@ -292,6 +297,28 @@ class RemoteListenerTest {
         assertEquals(emptyList(), devices.devices.value)
     }
 
+    /** With a minute to say something in, so that it is the size that ends it and not the time. */
+    @Test
+    fun aStrangersClaimIsRefusedBeforeItIsWaitedForOrKept() {
+        val listener = listen(WebSocketServer.Guard(time = 60.seconds))
+        val claiming = listener.client().shake()
+        claiming.frame(RawClient.TEXT, ByteArray(0), claims = 16L * 1024 * 1024)
+        assertEquals(emptyList(), claiming.untilTheEnd())
+        assertEquals(1009, claiming.closeCode)
+
+        val endless = listener.client().shake()
+        endless.frame(RawClient.TEXT, ByteArray(4_096), fin = false)
+        endless.frame(RawClient.CONTINUATION, ByteArray(1), fin = false)
+        assertEquals(emptyList(), endless.untilTheEnd())
+        assertEquals(1009, endless.closeCode)
+        assertContains(endless.closeReason, "4096 bytes")
+
+        val atTheLimit = listener.client().shake()
+        atTheLimit.frame(RawClient.TEXT, ByteArray(4_095) { ' '.code.toByte() }, fin = false)
+        atTheLimit.frame(RawClient.CONTINUATION, ByteArray(1) { ' '.code.toByte() })
+        assertEquals("?", atTheLimit.refusal().request)
+    }
+
     @Test
     fun aRequestBeforeAHelloIsNamedInItsRefusal() {
         val client = listen().client().shake()
@@ -382,6 +409,37 @@ class RemoteListenerTest {
         val client = listen().client()
         client.raw("GET / HTTP/1.1\r\nOrigin: http://127.0.0.1\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n")
         assertContains(client.answer(), "403 Forbidden")
+    }
+
+    /** What is said wherever the switch is: this protects against the other devices, not against the wire. */
+    @Test
+    fun whoeverReadsTheTrafficReadsTheTokenAndMayUseIt() {
+        val listener = listen()
+        val overheard = ByteArrayOutputStream()
+        val router = ServerSocket(0, 1, InetAddress.getLoopbackAddress()).also { open += it }
+        thread(isDaemon = true) {
+            router.accept().use { phone ->
+                Socket("127.0.0.1", listener.port).use { computer ->
+                    thread(isDaemon = true) { phone.getInputStream().copyTo(computer.getOutputStream()) }
+                    val chunk = ByteArray(8_192)
+                    while (true) {
+                        val read = computer.getInputStream().read(chunk)
+                        if (read < 0) break
+                        synchronized(overheard) { overheard.write(chunk, 0, read) }
+                        phone.getOutputStream().write(chunk, 0, read)
+                    }
+                }
+            }
+        }
+        val phone = RawClient(router.localPort).also { open += it }.shake()
+        val paired = phone.pair()
+        val heard = synchronized(overheard) { overheard.toByteArray().decodeToString() }
+        assertContains(heard, paired.token)
+        assertContains(heard, paired.deviceId)
+
+        val eavesdropper = listener.client().shake()
+        eavesdropper.send(hello(paired))
+        eavesdropper.expect<Reply.Welcome>()
     }
 
     // ---- shut out, and off
