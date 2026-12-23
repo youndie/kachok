@@ -74,22 +74,42 @@ public sealed interface RemoteAnswer {
  * Asked by another process of the same user through the single-instance lock, whose secret is what
  * says that it is one.
  */
-public class RemoteDesk(
-    private val access: RemoteAccess,
-    private val listener: RemoteListener,
-    private val addresses: () -> List<String> = HomeNetwork::addresses,
+public class RemoteDesk private constructor(
+    private val devices: RemoteDevices,
+    private val open: Open?,
 ) {
+    private class Open(
+        val access: RemoteAccess,
+        val listener: RemoteListener,
+        val addresses: () -> List<String>,
+    )
+
+    public constructor(
+        access: RemoteAccess,
+        listener: RemoteListener,
+        addresses: () -> List<String> = HomeNetwork::addresses,
+    ) : this(access.devices, Open(access, listener, addresses))
+
+    /**
+     * While no phone may connect. One is thrown out here all the same: whoever lost it has turned the
+     * switch off already ([B-227](../../../../../../../../../../docs/backlog/B-227-a-phone-is-not-thrown-out-while-the-switch-is-off.md)).
+     */
+    public constructor(devices: RemoteDevices) : this(devices, open = null)
+
     public fun answer(question: RemoteQuestion): RemoteAnswer =
         when (question) {
             RemoteQuestion.Devices -> {
-                RemoteAnswer.Devices(
-                    access.devices.devices.value
-                        .map(::shown),
-                )
+                if (open ==
+                    null
+                ) {
+                    RemoteAnswer.Refused(OFF)
+                } else {
+                    RemoteAnswer.Devices(devices.devices.value.map(::shown))
+                }
             }
 
             RemoteQuestion.Code -> {
-                newCode()
+                if (open == null) RemoteAnswer.Refused(OFF) else open.newCode()
             }
 
             is RemoteQuestion.Revoke -> {
@@ -97,7 +117,7 @@ public class RemoteDesk(
             }
         }
 
-    private fun newCode(): RemoteAnswer {
+    private fun Open.newCode(): RemoteAnswer {
         val here = addresses()
         if (here.isEmpty()) {
             return RemoteAnswer.Refused(
@@ -115,9 +135,7 @@ public class RemoteDesk(
     }
 
     private fun revoke(id: String): RemoteAnswer {
-        val meant =
-            access.devices.devices.value
-                .filter { it.id.startsWith(id.lowercase()) }
+        val meant = devices.devices.value.filter { it.id.startsWith(id.lowercase()) }
         return when {
             id.isEmpty() || meant.isEmpty() -> {
                 RemoteAnswer.Refused("no device here has an id that begins with '$id'")
@@ -129,8 +147,14 @@ public class RemoteDesk(
 
             else -> {
                 val device = shown(meant.single())
-                access.devices.revoke(device.id)
-                RemoteAnswer.Revoked(device)
+                devices.revoke(device.id)
+                if (devices.undeleted.value.any { it.id == device.id }) {
+                    RemoteAnswer.Refused(
+                        "the record of ${device.name} could not be deleted, so the next kachok that starts lets it in again",
+                    )
+                } else {
+                    RemoteAnswer.Revoked(device)
+                }
             }
         }
     }
@@ -141,10 +165,14 @@ public class RemoteDesk(
             device.name,
             device.pairedAtMillis,
             device.lastConnectedAtMillis,
-            isConnected = device.id in listener.connected.value,
+            isConnected = open != null && device.id in open.listener.connected.value,
         )
 
     internal companion object {
+        private const val OFF =
+            "the kachok that is running lets no remotes in: turn on Remote control in its window, " +
+                "or stop it and start kachok serve --remote"
+
         /** Names are said and defaults too: the two ends may be of two releases. */
         val json =
             Json {

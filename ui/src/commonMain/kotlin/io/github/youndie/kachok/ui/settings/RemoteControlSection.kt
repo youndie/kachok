@@ -53,8 +53,13 @@ internal class RemoteSettings(
 )
 
 internal sealed interface RemoteBody {
-    /** The switch alone: it is off, or it was turned on a moment ago. */
+    /** The switch alone: it is off and nobody is paired, or it was turned on a moment ago. */
     data object Nothing : RemoteBody
+
+    /** The switch is off, and these would be let in if it were not. */
+    class Off(
+        val devices: List<RemoteDeviceRow>,
+    ) : RemoteBody
 
     class BindFailed(
         val port: Int,
@@ -140,6 +145,11 @@ internal fun RemoteControlRows(
 ) {
     when (val body = state.body) {
         RemoteBody.Nothing -> {}
+
+        is RemoteBody.Off -> {
+            PairedDevicesRow("They cannot connect while this is off.") {}
+            body.devices.forEach { DeviceRow(it, onAction) }
+        }
 
         is RemoteBody.BindFailed -> {
             BindFailedRow(body)

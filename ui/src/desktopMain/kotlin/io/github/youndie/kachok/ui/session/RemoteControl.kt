@@ -7,6 +7,7 @@ import io.github.youndie.kachok.control.remote.QrCode
 import io.github.youndie.kachok.control.remote.RemoteAccess
 import io.github.youndie.kachok.control.remote.RemoteDesk
 import io.github.youndie.kachok.control.remote.RemoteDevice
+import io.github.youndie.kachok.control.remote.RemoteDevices
 import io.github.youndie.kachok.control.remote.RemoteListener
 import io.github.youndie.kachok.control.socket.Backend
 import io.github.youndie.kachok.ui.settings.QrModules
@@ -54,7 +55,7 @@ internal class RemoteControl(
     private val addresses: () -> List<String> = HomeNetwork::addresses,
     private val zone: ZoneId = ZoneId.systemDefault(),
     private val time: TimeSource = TimeSource.Monotonic,
-    /** Told who answers `kachok remote` while phones may connect, and null when they may not. */
+    /** Told who answers `kachok remote`, and null when this has ended. */
     private val desk: (RemoteDesk?) -> Unit = {},
 ) {
     private sealed interface Request {
@@ -104,7 +105,11 @@ internal class RemoteControl(
         scope: CoroutineScope,
         backend: Backend,
     ) {
-        val session = Session(scope, backend)
+        val devices = RemoteAccess.devicesIn(config)
+        val session = Session(scope, backend, devices)
+        val following =
+            scope.launch { merge(devices.devices, devices.undeleted).collect { requests.trySend(Request.Look) } }
+        desk(RemoteDesk(devices))
         try {
             while (true) {
                 select {
@@ -116,6 +121,8 @@ internal class RemoteControl(
             }
         } finally {
             session.stop()
+            following.cancel()
+            desk(null)
         }
     }
 
@@ -128,6 +135,7 @@ internal class RemoteControl(
     private inner class Session(
         private val scope: CoroutineScope,
         private val backend: Backend,
+        private val devices: RemoteDevices,
     ) {
         private var access: RemoteAccess? = null
         private var listening: Listening? = null
@@ -193,7 +201,7 @@ internal class RemoteControl(
 
                 is RemoteAction.Revoke -> {
                     revoking = null
-                    access?.devices?.revoke(action.id)
+                    devices.revoke(action.id)
                 }
             }
         }
@@ -201,7 +209,7 @@ internal class RemoteControl(
         private fun listen() {
             if (listening != null) return
             failure = null
-            val access = access ?: RemoteAccess(config, codes).also { access = it }
+            val access = access ?: RemoteAccess(config, codes, devices).also { access = it }
             val listener =
                 try {
                     access.listen(scope) { backend }
@@ -209,7 +217,7 @@ internal class RemoteControl(
                     failure = RemoteBody.BindFailed(access.identity.port, taken.message ?: taken.toString())
                     return
                 }
-            val changes = with(access) { merge(devices.devices, devices.undeleted, codes.shown, listener.connected) }
+            val changes = merge(codes.shown, listener.connected)
             listening = Listening(access, listener, scope.launch { changes.collect { requests.trySend(Request.Look) } })
             desk(RemoteDesk(access, listener, addresses))
         }
@@ -219,7 +227,7 @@ internal class RemoteControl(
             revoking = null
             isPairingAnother = false
             listening?.let {
-                desk(null)
+                desk(RemoteDesk(devices))
                 it.following.cancel()
                 it.listener.close()
             }
@@ -278,7 +286,8 @@ internal class RemoteControl(
 
         private fun body(rows: List<RemoteDeviceRow>): RemoteBody {
             failure?.let { return it }
-            val access = listening?.access ?: return RemoteBody.Nothing
+            val access =
+                listening?.access ?: return if (rows.isEmpty()) RemoteBody.Nothing else RemoteBody.Off(rows)
             val withPort = here.map { "$it:${access.identity.port}" }
             if (!isPairing) return RemoteBody.Devices(withPort, rows)
             return RemoteBody.Pairing(withPort, code?.let { drawnCode(access, it) }, rows)
@@ -294,15 +303,14 @@ internal class RemoteControl(
         }
 
         private fun rows(): List<RemoteDeviceRow> {
-            val access = listening?.access ?: return emptyList()
             val connected =
                 listening
                     ?.listener
                     ?.connected
                     ?.value
                     .orEmpty()
-            val listed = access.devices.devices.value
-            val undeleted = access.devices.undeleted.value
+            val listed = devices.devices.value
+            val undeleted = devices.undeleted.value
             val everybody = listed + undeleted
             return listed.map { it.row(everybody, isConnected = it.id in connected) } +
                 undeleted.map { it.row(everybody, problem = UNDELETED) }
