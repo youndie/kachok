@@ -1,0 +1,45 @@
+{
+  "id": "B-226",
+  "kind": "item",
+  "feature": "feature-remote-pairing",
+  "date": "2026-12-23",
+  "commit": "6f85a26e4eed3d2b27e4075085212dd6436e9606",
+  "ledger_minutes": 2,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "what tells two phones of one name apart when even the minute they were paired is the same",
+      "found_by": "implementation",
+      "where": "B-226, writing the row",
+      "ended_as": "decision",
+      "changed": "rule in docs/screens/screen-remote-settings.md"
+    }
+  ],
+  "shows": null,
+  "rounds": null,
+  "pictures_compared": null,
+  "pictures_differing": null,
+  "mutants": null,
+  "killed": null,
+  "timed_out": null,
+  "survived": null,
+  "equivalent": null,
+  "tests_added": null,
+  "defects_found": [],
+  "mutation_wall_seconds": null,
+  "notes": {
+    "commit": "the commit of main the item was started from: the change's own id is not known while this is written",
+    "shows": "no picture was asked for: the change is words of a row, and the fixtures stay as they were",
+    "rounds": "no edit was looked at as a picture",
+    "pictures_compared": "the loop was not used; viddikVerify found every golden as it was",
+    "pictures_differing": "the loop was not used",
+    "mutants": ":ui has no mutation testing in this repository, as the study said beforehand",
+    "killed": "no mutation testing in :ui",
+    "timed_out": "no mutation testing in :ui",
+    "survived": "no mutation testing in :ui",
+    "equivalent": "no mutation testing in :ui",
+    "tests_added": "none because of a mutant; the item's own are twoPhonesOfOneNameNeverHaveTheSameWords and theQuestionShowsAllOfWhatTellsAPhoneApart, each seen failing by hand",
+    "defects_found": "none by a mutant",
+    "mutation_wall_seconds": "no mutation testing in :ui"
+  }
+}
