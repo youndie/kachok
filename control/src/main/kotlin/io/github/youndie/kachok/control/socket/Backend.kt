@@ -208,6 +208,16 @@ public class Backend(
                         "backend does not do that yet",
                 )
             }
+
+            // Nobody has to say who they are here: this socket is on loopback, and whoever reached it
+            // is already the person. The listener that asks is B-199's.
+            is Request.Pair -> {
+                refuse(connection, "pair", NOTHING_TO_PAIR)
+            }
+
+            is Request.Hello -> {
+                refuse(connection, "hello", NOTHING_TO_PAIR)
+            }
         }
     }
 
@@ -266,4 +276,8 @@ public class Backend(
     }
 
     private fun snapshot(): Snapshot = set.snapshot(sampled.incrementAndGet())
+
+    private companion object {
+        const val NOTHING_TO_PAIR = "this socket is for programs on this computer and pairs with nobody"
+    }
 }

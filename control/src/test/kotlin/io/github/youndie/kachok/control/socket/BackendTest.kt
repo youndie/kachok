@@ -312,6 +312,21 @@ class BackendTest {
             assertEquals(1, listening.awaitSnapshot { it.torrents.isNotEmpty() }.torrents.size)
         }
 
+    /** The loopback socket has nobody to ask who they are, and a phone that finds it is told so. */
+    @Test
+    fun pairAndHelloAreRefusedInWordsOnTheLoopbackSocket(): Unit =
+        serving { _, _, listening, socket ->
+            socket.send(Request.Pair("K7Q2M4XD", "Pixel", version = 1))
+            val pair = listening.awaitRefusal()
+            assertEquals("pair", pair.request)
+            assertContains(pair.why, "pairs with nobody")
+
+            socket.send(Request.Hello("d-1", "secret", version = 1))
+            val hello = listening.awaitRefusal()
+            assertEquals("hello", hello.request)
+            assertContains(hello.why, "pairs with nobody")
+        }
+
     /** The set refuses a torrent it already has, and the reason reaches the client rather than a log. */
     @Test
     fun addingTheSameTorrentTwiceIsRefusedInWords(): Unit =

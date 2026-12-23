@@ -1218,7 +1218,7 @@ client that is not on this machine. The socket was `:cli`'s when this was read a
 | The socket's remove-with-data deletes the files and leaves the folders; the window and MCP remove the folders too (B-191) | `Backend`; [B-191](../backlog/B-191-remove-with-data-leaves-the-torrents-empty-folder.md) |
 | `serve` does not take the single-instance lock, does not open the torrent list and does not read `limits.properties` | `cli/src/main/kotlin/io/github/youndie/kachok/cli/serve/Serve.kt` |
 | `Snapshot.sequence` starts from one with each `Backend`, and grows on a connect as well as on a tick | `Backend` |
-| A refusal is a request's name and a sentence; there is no reason a program can branch on | `Reply.Refused`, `Protocol.kt` |
+| A refusal is a request's name and a sentence; there is no reason a program can branch on. *There is since [B-197](../backlog/B-197-wire-pair-hello-and-why-a-refusal.md)* | `Reply.Refused`, `Protocol.kt` |
 | The set's own words for a duplicate are `this set already has <name>` | `engine/src/jvmMain/kotlin/io/github/youndie/kachok/engine/runtime/TorrentSet.kt` |
 | The settings are one scrolling screen of sections, not pages, drawn through whichever kit is chosen — two of them, one with light skins | `ui/src/commonMain/kotlin/io/github/youndie/kachok/ui/settings/Settings.kt`, `ui/src/commonMain/kotlin/io/github/youndie/kachok/ui/theme/Kit.kt` |
 | `ui`'s `theme` package imports nothing of the engine; it does import oldge-ui and MaterialKolor | `ui/src/commonMain/kotlin/io/github/youndie/kachok/ui/theme/` |

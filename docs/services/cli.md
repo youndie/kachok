@@ -47,7 +47,8 @@ in-process ([B-40](../backlog/B-40-wasmjs-ui-is-a-client-of-the-headless-engine.
 * **Requests:** pause, resume, recheck, announce, `sequential` (on or off, and `TorrentState.sequential`
   says which a torrent is — [B-133](../backlog/B-133-sequential-over-mcp-and-the-wire.md)), `move`
   to another directory ([B-134](../backlog/B-134-move-a-torrent-s-data.md)), remove,
-  remove with data, add a `.torrent`. A refused one is answered with `Refused` and a sentence.
+  remove with data, add a `.torrent`. A refused one is answered with `Refused`: a sentence, and a `reason`
+  a program can branch on ([control](control.md) §2).
 * **Cadence:** the whole state once a second, plus one immediately on connect. Not a delta — a
   delta protocol's failure mode is a client whose numbers drift instead of one briefly behind.
 * **Ordering:** `Snapshot.sequence` counts, and is not a timestamp; two machines' clocks need not
