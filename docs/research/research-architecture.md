@@ -1939,7 +1939,14 @@ target without an implementation behind it.
 | Ktor's engine | OkHttp, on the desk too | what the tests talk through is then what a phone does; the Android engine has no WebSockets |
 | the theme | its own, thirty lines | sharing means taking `ui`'s Material half apart from oldge-ui, MaterialKolor and the seeded scheme for eight colours, a radius and a face. A test compares the colours with the design's document |
 
-The scanner is not chosen yet, so what it asks of Android is not known; if it is more than 26, this row moves.
+**What [B-204](../backlog/B-204-the-phone-is-paired.md) decided** (2026-12-23), when the phone was paired:
+
+| What | Decided | Why |
+|---|---|---|
+| the scanner | Google Play services' code scanner, 16.1.0 | it draws itself and has the camera, so the app asks for no camera and has no screen of its own for it. Its libraries ask for Android 6, so the oldest Android stays 8 |
+| what that costs | a proprietary library, and a scanner that is not there without Play services or before they fetched it | typing is always there. **Rejected for now:** CameraX with ZXing, which is open and works without Google: a camera permission, a screen nobody drew, and more in the APK. It is the way if the app is ever to be in F-Droid |
+| the pairing's file | sealed with a key of Android's key store, in the directory that is never backed up | the token is the whole of what lets somebody in |
+| when it is connected | while the app can be seen | a phone in a pocket would hold one of the computer's connections and its own radio |
 
 | Claim it rests on | State |
 |---|---|

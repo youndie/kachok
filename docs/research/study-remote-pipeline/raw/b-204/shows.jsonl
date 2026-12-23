@@ -1,0 +1,7 @@
+{"fixture": "Pairing - Welcome", "ms": 5084, "status": "rendered", "own_ms": 4991}
+{"fixture": "Pairing - Manual", "ms": 4281, "status": "rendered", "own_ms": 4195}
+{"fixture": "Pairing - Again", "ms": 4154, "status": "rendered", "own_ms": 4071}
+{"fixture": "Pairing - OldKept", "ms": 4126, "status": "rendered", "own_ms": 4044}
+{"fixture": "Pairing - NotScanned", "ms": 4166, "status": "rendered", "own_ms": 4084}
+{"fixture": "Client - Connected", "ms": 4143, "status": "rendered", "own_ms": 4062}
+{"fixture": "Client - Lost", "ms": 4141, "status": "rendered", "own_ms": 4059}
