@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -258,7 +259,8 @@ internal fun Field(
     val touches = remember { MutableInteractionSource() }
     val isFocused by touches.collectIsFocusedAsState()
     Column {
-        BasicText(name, style = type.label.copy(color = Ink.body))
+        // Said by the field itself, once.
+        BasicText(name, Modifier.clearAndSetSemantics {}, type.label.copy(color = Ink.body))
         BasicTextField(
             state,
             Modifier.padding(top = 8.dp).fillMaxWidth().semantics { contentDescription = name },

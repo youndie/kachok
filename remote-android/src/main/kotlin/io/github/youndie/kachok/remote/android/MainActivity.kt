@@ -17,6 +17,7 @@ import io.github.youndie.kachok.remote.RemoteApp
 import io.github.youndie.kachok.remote.RemoteModel
 import io.github.youndie.kachok.remote.net.AndroidLocalNetwork
 import io.github.youndie.kachok.remote.net.BackendClient
+import io.github.youndie.kachok.remote.net.LoggedBackend
 import io.github.youndie.kachok.remote.pairing.AndroidPairingStore
 import io.github.youndie.kachok.remote.pairing.SystemScanner
 import kotlinx.coroutines.CompletableDeferred
@@ -50,7 +51,15 @@ class MainActivity : ComponentActivity() {
                 answer.await()
             }
         client = BackendClient(localNetwork)
-        model = RemoteModel(client, AndroidPairingStore(this), SystemScanner(this), localNetwork, phoneName(), scope)
+        model =
+            RemoteModel(
+                LoggedBackend(client),
+                AndroidPairingStore(this),
+                SystemScanner(this),
+                localNetwork,
+                phoneName(),
+                scope,
+            )
         setContent {
             val state by model.state.collectAsState()
             BackHandler(state.goesBack) { model.act(RemoteAction.Back) }
