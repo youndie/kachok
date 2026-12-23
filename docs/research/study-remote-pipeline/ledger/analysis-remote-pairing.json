@@ -1,0 +1,411 @@
+{
+ "id": "analysis-remote-pairing",
+ "kind": "sheet",
+ "feature": "feature-remote-pairing",
+ "date": "2026-12-23",
+ "commit": "221793f50dab9fac9205c88ab21aecfa66466d5d",
+ "ledger_minutes": 2,
+ "minutes": 3,
+ "rows": {
+  "owner": 25,
+  "shared_facts": 7,
+  "life_cycle": 6,
+  "questions": 3
+ },
+ "open_cells": {
+  "owner": 20,
+  "shared_facts": 6,
+  "life_cycle": 8,
+  "questions": 1
+ },
+ "answers": {
+  "decision": 29,
+  "item": 1,
+  "line": 7
+ },
+ "gaps": [
+  {
+   "n": 1,
+   "what": "nobody turns the listener on again after a restart, or when the client starts hidden in the tray",
+   "found_by": "analysis",
+   "where": "O2",
+   "ended_as": "decision",
+   "changed": "AC of B-202"
+  },
+  {
+   "n": 2,
+   "what": "what turning remotes off does to the devices already paired",
+   "found_by": "analysis",
+   "where": "O3",
+   "ended_as": "decision",
+   "changed": "rule; `Off`; AC of B-202"
+  },
+  {
+   "n": 3,
+   "what": "which of the computer's addresses is shown, when it has several, none, or a new one",
+   "found_by": "analysis",
+   "where": "O4",
+   "ended_as": "decision",
+   "changed": "`Pairing`; flow; AC of B-199, B-202, B-203"
+  },
+  {
+   "n": 4,
+   "what": "the drawn QR code is accepted by its picture and nobody checks that it can be read",
+   "found_by": "analysis",
+   "where": "O5",
+   "ended_as": "decision",
+   "changed": "AC of B-202, B-200"
+  },
+  {
+   "n": 5,
+   "what": "what a code does when its time reaches zero, or when nobody is looking at it",
+   "found_by": "analysis",
+   "where": "O7, L1",
+   "ended_as": "decision",
+   "changed": "rule; scenario; AC of B-202"
+  },
+  {
+   "n": 6,
+   "what": "what moves the section from the code to the devices, and what a second pairing does to the list",
+   "found_by": "analysis",
+   "where": "O8, O11",
+   "ended_as": "decision",
+   "changed": "`Pairing`; navigation; AC of B-202"
+  },
+  {
+   "n": 7,
+   "what": "what \"last connection\" means and when it is written",
+   "found_by": "analysis",
+   "where": "O9",
+   "ended_as": "decision",
+   "changed": "`Devices`; AC of B-198"
+  },
+  {
+   "n": 8,
+   "what": "how a person gets out of a port that could not be bound, in the window and in serve",
+   "found_by": "analysis",
+   "where": "O12",
+   "ended_as": "decision",
+   "changed": "`BindFailed`; AC of B-200, B-202"
+  },
+  {
+   "n": 9,
+   "what": "serve has no way to list devices, revoke one or show a new code",
+   "found_by": "analysis",
+   "where": "O13",
+   "ended_as": "item",
+   "changed": "B-218"
+  },
+  {
+   "n": 10,
+   "what": "what \"Scan the code\" does without a scanner, without the camera, or on a foreign code",
+   "found_by": "analysis",
+   "where": "O14",
+   "ended_as": "decision",
+   "changed": "navigation; AC of B-204"
+  },
+  {
+   "n": 11,
+   "what": "the address field has no place for a port",
+   "found_by": "analysis",
+   "where": "O15",
+   "ended_as": "decision",
+   "changed": "`Manual`; AC of B-204"
+  },
+  {
+   "n": 12,
+   "what": "which characters a code is made of and how a typed one is read",
+   "found_by": "analysis",
+   "where": "O16",
+   "ended_as": "decision",
+   "changed": "rule; AC of B-198, B-204"
+  },
+  {
+   "n": 13,
+   "what": "where \"Try again\" leads and what it keeps",
+   "found_by": "analysis",
+   "where": "O18",
+   "ended_as": "decision",
+   "changed": "navigation; AC of B-204"
+  },
+  {
+   "n": 14,
+   "what": "the first stage ends on a screen that is an item of the second, and so does forgetting the client",
+   "found_by": "analysis",
+   "where": "O19, O20",
+   "ended_as": "decision",
+   "changed": "scenarios; AC of B-204; B-210"
+  },
+  {
+   "n": 15,
+   "what": "the port is another one after every restart, and a phone remembers it",
+   "found_by": "analysis",
+   "where": "O22",
+   "ended_as": "decision",
+   "changed": "rule; AC of B-199"
+  },
+  {
+   "n": 16,
+   "what": "a connection from this machine to the network port would need no token",
+   "found_by": "analysis",
+   "where": "O23",
+   "ended_as": "decision",
+   "changed": "rule, which used to say the opposite for loopback; AC of B-199"
+  },
+  {
+   "n": 17,
+   "what": "the device's name is a stranger's text, of any length, and may repeat",
+   "found_by": "analysis",
+   "where": "O24",
+   "ended_as": "decision",
+   "changed": "AC of B-198"
+  },
+  {
+   "n": 18,
+   "what": "a firewall lets the bind succeed and drops the phone",
+   "found_by": "analysis",
+   "where": "O25",
+   "ended_as": "line",
+   "changed": "`Pairing`, `Unreachable`; AC of B-205"
+  },
+  {
+   "n": 19,
+   "what": "the flag and the switch are two sources for one fact, and a window takes the engine from serve",
+   "found_by": "analysis",
+   "where": "S1",
+   "ended_as": "line",
+   "changed": "rule; AC of B-217"
+  },
+  {
+   "n": 20,
+   "what": "what a paired phone does when the computer's address has changed",
+   "found_by": "analysis",
+   "where": "S2",
+   "ended_as": "decision",
+   "changed": "rule; AC of B-204"
+  },
+  {
+   "n": 21,
+   "what": "what the client is called when the host name is localhost or missing",
+   "found_by": "brief",
+   "where": "S3",
+   "ended_as": "decision",
+   "changed": "AC of B-199"
+  },
+  {
+   "n": 22,
+   "what": "whether the token itself is on the computer's disk",
+   "found_by": "analysis",
+   "where": "S5",
+   "ended_as": "decision",
+   "changed": "rule; AC of B-198"
+  },
+  {
+   "n": 23,
+   "what": "pair carries no version, so a phone pairs and is refused straight after",
+   "found_by": "analysis",
+   "where": "S6",
+   "ended_as": "decision",
+   "changed": "the contract; AC of B-199"
+  },
+  {
+   "n": 24,
+   "what": "which refusals make the phone forget its pairing",
+   "found_by": "analysis",
+   "where": "S7",
+   "ended_as": "decision",
+   "changed": "rule; AC of B-197, B-204"
+  },
+  {
+   "n": 25,
+   "what": "how many wrong codes may be tried",
+   "found_by": "analysis",
+   "where": "L1",
+   "ended_as": "decision",
+   "changed": "rule; scenario; AC of B-198"
+  },
+  {
+   "n": 26,
+   "what": "a mistyped code has no words",
+   "found_by": "analysis",
+   "where": "L1",
+   "ended_as": "decision",
+   "changed": "scenario; the contract; AC of B-198"
+  },
+  {
+   "n": 27,
+   "what": "whether a revoked device and an unknown one are told the same",
+   "found_by": "analysis",
+   "where": "L2",
+   "ended_as": "decision",
+   "changed": "the contract; AC of B-198"
+  },
+  {
+   "n": 28,
+   "what": "the answer to pair is lost and a device is listed that no phone knows",
+   "found_by": "analysis",
+   "where": "L2",
+   "ended_as": "decision",
+   "changed": "flow; AC of B-198"
+  },
+  {
+   "n": 29,
+   "what": "the same phone is paired twice",
+   "found_by": "analysis",
+   "where": "L2",
+   "ended_as": "decision",
+   "changed": "the contract; AC of B-198"
+  },
+  {
+   "n": 30,
+   "what": "one device record cannot be read",
+   "found_by": "analysis",
+   "where": "L3",
+   "ended_as": "decision",
+   "changed": "AC of B-198"
+  },
+  {
+   "n": 31,
+   "what": "the same device is connected twice",
+   "found_by": "analysis",
+   "where": "L4",
+   "ended_as": "decision",
+   "changed": "AC of B-199"
+  },
+  {
+   "n": 32,
+   "what": "a device unused for a year",
+   "found_by": "analysis",
+   "where": "L2",
+   "ended_as": "line",
+   "changed": "none"
+  },
+  {
+   "n": 33,
+   "what": "the app is removed and installed again",
+   "found_by": "analysis",
+   "where": "L5",
+   "ended_as": "line",
+   "changed": "none"
+  },
+  {
+   "n": 34,
+   "what": "the app is killed while it is pairing",
+   "found_by": "analysis",
+   "where": "L5",
+   "ended_as": "line",
+   "changed": "none"
+  },
+  {
+   "n": 35,
+   "what": "connecting has no end",
+   "found_by": "analysis",
+   "where": "Q1",
+   "ended_as": "decision",
+   "changed": "rule; AC of B-204"
+  },
+  {
+   "n": 36,
+   "what": "the remembered address belongs to another machine now",
+   "found_by": "analysis",
+   "where": "Q2",
+   "ended_as": "line",
+   "changed": "none"
+  },
+  {
+   "n": 37,
+   "what": "the phone's own camera reads the QR code",
+   "found_by": "analysis",
+   "where": "Q3",
+   "ended_as": "line",
+   "changed": "none"
+  },
+  {
+   "n": 38,
+   "what": "a connection is held to nothing before it has said who it is: 16 MiB a frame, no sum, no time, no number",
+   "found_by": "research",
+   "where": "research 1.7",
+   "ended_as": "item",
+   "changed": "B-199"
+  },
+  {
+   "n": 39,
+   "what": "one client that stops reading stops every other client's snapshots",
+   "found_by": "research",
+   "where": "research 1.7",
+   "ended_as": "item",
+   "changed": "B-199"
+  },
+  {
+   "n": 40,
+   "what": "what the socket changes is told to no keeper, and remove-with-data leaves the folders: hosted in the window, a phone's change is lost at the next restart",
+   "found_by": "research",
+   "where": "research 1.7",
+   "ended_as": "item",
+   "changed": "B-215"
+  },
+  {
+   "n": 41,
+   "what": "serve takes no lock and keeps no list, so it can stand beside a window over one set of devices and forgets its torrents at every restart",
+   "found_by": "research",
+   "where": "research 1.7",
+   "ended_as": "item",
+   "changed": "B-217"
+  },
+  {
+   "n": 42,
+   "what": "a refusal carries a sentence and no reason a program can branch on",
+   "found_by": "research",
+   "where": "research 1.7",
+   "ended_as": "decision",
+   "changed": "research D19; the contract; AC of B-197"
+  },
+  {
+   "n": 43,
+   "what": "an app that targets API 37 needs a run-time permission for the local network, and without it the computer looks switched off",
+   "found_by": "research",
+   "where": "research 1.7",
+   "ended_as": "decision",
+   "changed": "Unreachable; AC of B-203, B-204"
+  },
+  {
+   "n": 44,
+   "what": "an emulator reaches its host over loopback, so the walk would go in by a door that asks for nothing",
+   "found_by": "research",
+   "where": "research 1.7",
+   "ended_as": "decision",
+   "changed": "research Risk 10; AC of B-205"
+  },
+  {
+   "n": 45,
+   "what": "the settings have no pages, and the section has to stand in two kits, one of them with light skins",
+   "found_by": "research",
+   "where": "research 1.7",
+   "ended_as": "decision",
+   "changed": "screen-remote-settings; AC of B-202"
+  },
+  {
+   "n": 46,
+   "what": "with accepting remotes off, 'loopback as today' describes serve and not the window, which opens no such socket",
+   "found_by": "research",
+   "where": "research 1.7",
+   "ended_as": "decision",
+   "changed": "rule of feature-remote-pairing"
+  },
+  {
+   "n": 47,
+   "what": "the port may not be mapped on the router, by a client that maps ports on routers",
+   "found_by": "research",
+   "where": "research 1.7",
+   "ended_as": "decision",
+   "changed": "research D18; AC of B-199"
+  }
+ ],
+ "notes": {
+  "ledger_minutes": "this file was generated from the sheet by a script and a list of one-line names",
+  "minutes": "wall clock of the agent, from the commit named above to the first complete sheet; the same agent had read the code and the brief before that, which is not in it",
+  "open_cells": "cells marked with a question mark; several share one answer, and five answers settle a cell that was written without the mark",
+  "research": "gaps 38 to 47 were written into the research before the sheet was opened; they are in this file because the study counts them against the sheet",
+  "control_feature": "what the same reading found for feature-remote-control - every magnet refused, a fetching magnet in no snapshot, the sequence starting again, the duplicate's sentence - is recorded with that feature's sheet"
+ }
+}

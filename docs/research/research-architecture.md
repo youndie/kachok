@@ -1196,6 +1196,60 @@ expectation:
 finds nothing, or worse finds peers whose addresses are made of two other peers' halves. The three
 share only `CompactPeers`, which is the six bytes and nothing above them.
 
+### 1.7 What a phone would connect to, read before anything is built
+
+*Read on 2026-12-23 at `f118a2e`, for the phone remote ([D17](#d17-a-phone-is-a-client-of-wire-and-the-socket-moves-to-control)
+to D20). Nothing in this section is built; it is what the code does today and what that means for a
+client that is not on this machine.*
+
+| Fact | Where verified |
+|---|---|
+| The only socket that speaks `:wire` is `kachok serve`'s. The window opens none | `cli/src/main/kotlin/io/github/youndie/kachok/cli/serve/`; no reference to it from `ui/` or `control/` |
+| It is bound to the loopback address in the constructor, with a queue of 8 | `cli/src/main/kotlin/io/github/youndie/kachok/cli/serve/WebSocketServer.kt` |
+| A connection is sent the whole state the moment it is accepted, before it has said anything | `Backend`'s `server`, `cli/src/main/kotlin/io/github/youndie/kachok/cli/serve/Backend.kt` |
+| One coroutine sends every client its snapshot in turn, with a blocking write each | `Backend.start`, the same file |
+| A connection has a thread of its own, no read timeout, no ping, no limit on how many there are, and no limit on the sum of a fragmented message | `cli/src/main/kotlin/io/github/youndie/kachok/cli/serve/WebSocketServer.kt` |
+| A frame may claim up to 16 MiB, and the array is allocated on the claim | `cli/src/main/kotlin/io/github/youndie/kachok/cli/serve/WebSocket.kt` |
+| `addMagnet` is in the contract and the backend refuses it always: fetching one "does not do that yet" | `Backend`, the same file; `Request.AddMagnet` in `wire/src/commonMain/kotlin/io/github/youndie/kachok/wire/Protocol.kt` |
+| The MCP server does fetch a magnet, with the engine's `fetchMetainfo` | `control/src/main/kotlin/io/github/youndie/kachok/control/mcp/McpServer.kt` |
+| A magnet the window is fetching is the window's own row and not in the `TorrentSet`, so no snapshot has it | `ui/src/desktopMain/kotlin/io/github/youndie/kachok/ui/session/ClientModel.kt` |
+| What the socket's requests change is told to nobody: `Backend` has no counterpart of the `McpKeeper` an agent's changes go through | `Backend`; `control/src/main/kotlin/io/github/youndie/kachok/control/mcp/McpKeeper.kt` |
+| The socket's remove-with-data deletes the files and leaves the folders; the window and MCP remove the folders too (B-191) | `Backend`; [B-191](../backlog/B-191-remove-with-data-leaves-the-torrents-empty-folder.md) |
+| `serve` does not take the single-instance lock, does not open the torrent list and does not read `limits.properties` | `cli/src/main/kotlin/io/github/youndie/kachok/cli/serve/Serve.kt` |
+| `Snapshot.sequence` starts from one with each `Backend`, and grows on a connect as well as on a tick | `Backend` |
+| A refusal is a request's name and a sentence; there is no reason a program can branch on | `Reply.Refused`, `Protocol.kt` |
+| The set's own words for a duplicate are `this set already has <name>` | `engine/src/jvmMain/kotlin/io/github/youndie/kachok/engine/runtime/TorrentSet.kt` |
+| The settings are one scrolling screen of sections, not pages, drawn through whichever kit is chosen — two of them, one with light skins | `ui/src/commonMain/kotlin/io/github/youndie/kachok/ui/settings/Settings.kt`, `ui/src/commonMain/kotlin/io/github/youndie/kachok/ui/theme/Kit.kt` |
+| `ui`'s `theme` package imports nothing of the engine; it does import oldge-ui and MaterialKolor | `ui/src/commonMain/kotlin/io/github/youndie/kachok/ui/theme/` |
+| The client maps its peer port on the router through NAT-PMP and UPnP | `engine/src/jvmMain/kotlin/io/github/youndie/kachok/engine/nat/PortMapper.kt` |
+
+And outside this repository, read the same day:
+
+| Fact | Where verified |
+|---|---|
+| An app that targets API 28 or higher may not open cleartext connections unless its network security configuration permits it, for a named domain or, in `base-config`, for all | developer.android.com, "Network security configuration" |
+| **An app that targets API 37 or higher may not open a TCP connection to a local address without the runtime permission `ACCESS_LOCAL_NETWORK`; refused, the connection typically times out rather than failing.** Below 37 the permission is implied by `INTERNET` | developer.android.com, "Local network permission" |
+| `10.0.2.2` inside the Android emulator is the host's *loopback* interface | developer.android.com, "Emulator network address space" |
+| Ktor's OkHttp, CIO and Darwin client engines support WebSockets; its Android engine does not | ktor.io, "Client engines", Limitations |
+| Compose Multiplatform 1.13.0's Android artefacts ask for AGP 9.1 or newer and `compileSdk` 37.1 | `youndie/sborka@c04ba8c1819b3ec95e78a0305cabad0fa1067c0d!/catalog/sborka.versions.toml`, the comment above `composeMultiplatform` |
+
+**Consequences:**
+
+- Moving the bind address is the smallest part of the work. Everything `serve` does before a client
+  has spoken — the snapshot, the thread, the sixteen megabytes — is done today for programs already
+  on this machine, and would be done for anybody on the network. All of it has to move behind the
+  first valid message.
+- One client that stops reading stops the snapshots of every other, because one coroutine writes to
+  them in turn. On loopback that client does not exist; a phone that goes to sleep is exactly it.
+- A phone may not order snapshots by `Snapshot.sequence` across connections: after the backend
+  restarts the numbers start again, and "drop what is older" would drop everything.
+- A window with a socket on it must tell a keeper what the socket changed, or a torrent added from a
+  phone is gone at the next restart — the defect B-133 fixed for agents.
+- An emulator that reaches the backend at `10.0.2.2` arrives over loopback, where no token is asked
+  for. An acceptance run that way proves nothing about the door.
+- A denied permission on the phone and a computer that is switched off look the same to a socket. The
+  app has to ask the system which one it is.
+
 ---
 
 ## 2. Decisions
@@ -1787,6 +1841,103 @@ this client has none ([D14](#d14-utp-is-deferred-and-the-number-that-would-chang
 it fell back to TCP and connected. A reference client reaching an incoming kachok will pay one
 handshake-timeout of µTP before it does.
 
+### D17. A phone is a client of `:wire`, and the socket moves to `:control`
+
+*D17 to D20 were taken on 2026-12-23 for the phone remote. None of it is built. Where a line is the
+owner's answer it says so; where it is a default nobody confirmed it is called a hypothesis.*
+
+**Decision.** The phone's app speaks `:wire` to a client running on a computer. It has no engine and
+no sockets to peers; [B-41](../backlog/B-41-android-and-ios-targets.md) stays the placeholder it is.
+The listener serves both the window and `kachok serve` (the owner's answer), so the socket and its
+backend leave `:cli` for `:control`, over a `TorrentSet` they do not own — the cut B-117 made for
+MCP, for the same reason: both surfaces need it and `:ui` may not depend on `:cli`.
+
+**What moves with it.** A `Backend` hosted by the window has to do four things it does not do now
+(§1.7): fetch a magnet, tell a keeper what changed, delete the folders a torrent leaves empty, and
+write to one slow client without holding up the rest.
+
+**The socket stays hand-written.** [B-40](../backlog/B-40-wasmjs-ui-is-a-client-of-the-headless-engine.md)
+wrote the codec to keep a server stack out of an image whose module list is guarded, and that reason
+has not changed. The price has: the codec was written for programs on this machine and becomes the
+first code a stranger's bytes reach. Its limits — frame size, message size, time to speak, number of
+connections — are part of the door and not a later hardening.
+
+**Rejected:** a REST server beside the socket, which would be a second contract for one client; the
+MCP surface, whose tools are shaped for an agent that waits, not for a list that follows.
+
+### D18. A phone is let in by a code shown on the computer, and keeps a token of its own
+
+**Decision** (the owner's answer): pairing by QR code or by typing the same code, a token per device,
+no TLS, the home network only. Authentication arrives before the bind address does, which is what
+[B-87](../backlog/B-87-a-server-with-a-web-face.md) §3 asked of whoever opened this socket.
+
+**Why a token per device and not one password:** a phone that is lost can be shut out without
+pairing the others again.
+
+**What it does not cover, and has to be said wherever the switch is.** Anyone who can read the
+network's traffic reads the token and the list; anyone who can alter it sends commands, one of which
+deletes files. A token protects against the other devices of a home network, not against its router.
+This follows from cleartext; it is a *hypothesis* about this code until [B-199](../backlog/B-199-the-listener-refuses-everything-unpaired.md)
+states it against what was built.
+
+**Defaults, all of them hypotheses** — taken in the brief, not confirmed by the owner and not
+measured: a code lives two minutes and there is one at a time; a connection has five seconds to say
+who it is; a token is 256 bits from `SecureRandom`.
+
+**Which listener a connection arrived at is who it is**, not the address it came from. The brief let a
+connection from loopback in without a token wherever it arrived. It cannot: a reverse proxy, a tunnel
+or an emulator on the computer makes every stranger a caller from loopback. So the network listener
+asks everybody, and `serve`'s loopback socket stays a separate one. *(Taken by the feature's analysis,
+2026-12-23; the owner was not asked.)*
+
+**The computer keeps a hash of the token.** The configuration directory is copied by backups, and a
+copy of it should not open the client. The token is long and random, so a plain SHA-256 is enough.
+
+**The port is chosen once and kept.** `serve` asks the system for a free port today and prints it,
+which is right for a page opened a minute later and wrong for a phone that remembers.
+
+**The port a remote connects to is never mapped on the router.** The client asks the router to
+forward its peer port (B-103), and the same code pointed at this one would put a cleartext door on
+the internet.
+
+### D19. A remote may do what the first version draws, and every device the same
+
+**Decision, a hypothesis in both halves** — defaults of the brief the owner was not asked about:
+
+- every paired device may do everything a remote may do. One person; a role per device is a second
+  product;
+- `recheck`, `announce`, `sequential`, `move` and a directory in `addTorrent` are refused to a
+  remote. The reason for the last two is read from the contract: `Move.directory` and
+  `AddTorrent.directory` name a place "in the backend's own filesystem", which a phone cannot see. The
+  first three have no control on the phone.
+
+**A refusal gains a reason a program can read.** `Reply.Refused` carries a sentence, which is right
+for the person and useless to the phone, that has to go back to pairing when it was revoked and stay
+where it is when a torrent is a duplicate. Matching on the sentence would freeze its wording.
+
+### D20. The phone's app is its own module, and depends on the contract alone
+
+**Decision.** A module `remote`: Compose Multiplatform, `android` first and `ios` as a later stage
+(the owner's answer), plus a `jvm("desktop")` target that exists so that viddik can draw its fixtures
+and the app can be run on a desk. It depends on `:wire` and on nothing else here: `:engine` has one
+`jvm()` target on JDK 25, and `:ui`'s common code is written against the engine's types
+([B-80](../backlog/B-80-the-ui-moves-to-commonmain.md)).
+
+**`:wire` gains an `android` target when `remote` exists and `ios` at its stage**, by D7's rule: no
+target without an implementation behind it.
+
+| Claim it rests on | State |
+|---|---|
+| Kotlin 2.5.0, Compose Multiplatform 1.13.0, AGP 9.5.3 | read in sborka's catalog at `c04ba8c`; that this build receives that catalog is a *hypothesis* for [B-203](../backlog/B-203-the-module-the-phone-s-app-is.md) |
+| Ktor's WebSocket client, on OkHttp or CIO for Android and Darwin for iOS | the engines are read (§1.7); that one carries a snapshot a second for an hour is a *hypothesis* for [B-204](../backlog/B-204-the-phone-is-paired.md) |
+| cleartext needs a permission in the network security configuration | read (§1.7). An address typed by a person cannot be named in advance, so it is the `base-config` that has to allow it |
+| `ACCESS_LOCAL_NETWORK` is asked for at run time | read (§1.7), and it depends on the API level the app targets, [B-203](../backlog/B-203-the-module-the-phone-s-app-is.md) decides which |
+| iOS asks for the local network and restricts cleartext | *hypothesis*, for [B-214](../backlog/B-214-the-app-on-ios.md) |
+| a QR code can be drawn in the window and the terminal without a new dependency in the run-time image | *hypothesis*, for [B-200](../backlog/B-200-serve-remote-prints-how-to-pair.md) and [B-202](../backlog/B-202-the-window-s-section-remote-control.md) |
+| the phone scans through a platform scanner behind one `expect` | *hypothesis*; typing is always there, so the scanner is a convenience |
+| the phone is dark only, in the design's own seed | the design is dark (`docs/design/design-tokens.md` §1). The *window* is not dark only since B-161 and B-162, so its section has to stand in both kits |
+| the calibration's heights do not apply to the phone | `docs/design/design-tokens.md` §3 calls them desktop numbers |
+
 ## 3. Risks and open questions
 
 **Risk 1 — measured, and it did not happen.** Carrier pinning and compensation hiding a thread
@@ -1842,6 +1993,25 @@ rasteriser) and the packaged window, which only `distributions.yml` starts, on d
 request size is a constant, the last block of a torrent is computed, and the codec test suite has
 a scenario for the last block of the last piece.
 
+**Risk 8. The first bytes a stranger can send arrive at code written for this machine.** Mechanism:
+§1.7 — a snapshot before a word, a thread per connection, an array of a claimed length. A device that
+is on the network and not paired could read the list or take the client's memory, in a window whose
+heap is 64 MB. Mitigation: before a connection has proved itself it is held to a frame of a few
+kilobytes, a few seconds and a small number of its kind, and gets nothing but a refusal; [B-199](../backlog/B-199-the-listener-refuses-everything-unpaired.md)
+is accepted by a test that connects from a non-loopback address and tries each.
+
+**Risk 9. A sleeping phone stops everybody's snapshots.** Mechanism: §1.7 — blocking writes, one
+coroutine. A phone that sleeps keeps its connection and stops reading; the write blocks when the
+kernel's buffer is full. Mitigation: each connection is written from its own side, holding the newest
+snapshot and not a queue, and one that takes no byte for some seconds is closed; tested with a client
+that never reads beside one that does.
+
+**Risk 10. The walk goes in by the wrong door.** Mechanism: an emulator's usual address for its host
+is loopback, where no token is needed (§1.7), so a walk would pass over a listener that checks
+nothing. Mitigation: every acceptance that names a phone uses the computer's address on the network,
+and says which address it used; and since the network listener asks everybody for a token (D18), the
+wrong way in is refused rather than waved through.
+
 **Open question 1. Does the seeding path need mmap at all?** Hypothesis: no — D5's `transferTo`
 saturates a home uplink with five unchoked peers. Settled in M7 by measuring upload throughput and
 carrier occupancy; the mmap implementation is written only if the hypothesis is refuted.
@@ -1872,6 +2042,30 @@ suspends; the reader suspends on pool acquisition, so a binding would not surviv
 the engine uses `ScopedValue`, and [B-42](../backlog/B-42-scopedvalue-in-the-reader-loop.md) is
 dropped rather than done.
 
+**Open questions 6 to 8 are the owner's**, and nothing is assumed for them:
+
+**Open question 6.** Where does a person get the phone's app, and what signs it? Until it is
+answered, [B-212](../backlog/B-212-an-apk-a-person-can-install.md) has no acceptance anybody can meet.
+
+**Open question 7.** Which port does the listener take by default, and may the person change it? The
+brief's `6890` is sample data. It is one above the range peers are listened for on (6881–6889);
+whether that is a reason to avoid it was not checked.
+
+**Open question 8.** Does a `magnet:` link or a `.torrent` opened on the phone start the app at its
+add screen in the first version? It is the gesture a phone makes natural, and it is a manifest entry
+and a second way into one screen.
+
+**Open question 9 — the implementer's.** What does a magnet that is still being fetched look like on
+the wire? `TorrentState` has no field for it, and it is worse than the brief thought: the window's own
+fetches are not in the `TorrentSet` at all, so they are not in a snapshot under any description
+(§1.7). Settled by [B-216](../backlog/B-216-the-backend-fetches-a-magnet.md).
+
+**Open question 10 — the implementer's.** Is the phone's theme `ui`'s `theme` package moved to a
+module both can depend on, or its own? The brief made it depend on whether that package imports the
+engine. It does not (§1.7). It does import a desktop UI kit and a palette library, so sharing means
+taking the Material half apart from them. Settled by [B-203](../backlog/B-203-the-module-the-phone-s-app-is.md),
+with the minimum Android version.
+
 ---
 
 ## 4. What happens next
@@ -1882,6 +2076,9 @@ the wire codec and the virtual-thread transport (M2), storage (M3), an end-to-en
 seeding (M5), resume (M6), and the measurements that turn this document's hypotheses into numbers
 (M7). Phases 2 and 3 are one stage of placeholders each, so that the questions above are asked
 before their code is written.
+
+The phone remote (D17 to D20) is four stages of its own, `remote-0-ground` to `remote-3-out`. The
+second is analysed and the third is not: its items are provisional until the first feature is walked.
 
 The first thing to nail down is M2's codec, because every scenario in every feature document is
 phrased in its terms — message ids, block sizes, handshake bytes — and the codec is the one part of
@@ -1915,3 +2112,19 @@ one instance per hashing thread; whole-piece hashing on a `limitedParallelism(co
 one timer per session; one writer with gathering positional writes; deferred `force()`; atomic
 resume files; `StateFlow` for the UI; `kotlin.time.Duration`; K2; JFR. Vector API and Valhalla are
 not taken, as the brief says.
+
+### The phone remote's brief
+
+The brief of 2026-12-23 was read against the code before anything was drafted from it. What it says
+about the product stands; these are the places where the code says otherwise.
+
+| Brief said | The code or the platform says | Where |
+|---|---|---|
+| `addMagnet` is an existing request | it is in the contract and always refused | §1.7, D17 |
+| with accepting remotes off the client listens on loopback only, "as `serve` does today" | true of `serve`. The window listens on nothing that speaks `:wire`, so off means it opens no socket at all | §1.7 |
+| a snapshot older than the newest one seen is dropped | only within one connection: the count starts again with the backend | §1.7 |
+| a duplicate is refused with "this torrent is already in the list" | the set says `this set already has <name>`; the rule that the backend's sentence is shown unedited wins over the sample | §1.7 |
+| the entry is "Settings → Remote control" | there are no pages in the settings; it is a section of the one screen | §1.7 |
+| no light variant, the design is dark only | the window has a second kit and light skins; the phone is dark only | §1.7, D20 |
+| the phone must allow cleartext on Android | and ask for the local network, if it targets API 37 | §1.7, D20 |
+| a restart keeps the devices, for the window and for `serve` | the devices, yes; `serve` itself forgets its torrents and its limits at every restart, and can run beside a window over the same configuration directory | §1.7 |
