@@ -95,6 +95,43 @@ A `refused` carries a `reason` beside its sentence: `codeExpired`, `codeUsed`, `
 `notForRemote`, or `other`. A word a client does not know, or none at all, reads as `other`. Every refusal the
 backend sends today is `other`.
 
+### Who was let in: a code, a token, a device
+
+`remote/` keeps what a listener has to know, and opens no socket itself ([B-198](../backlog/B-198-the-devices-codes-tokens-and-revoking.md)).
+Nothing uses it yet.
+
+* **A code** is eight characters of an alphabet without look-alikes; case, spaces and dashes are ignored. One at a
+  time, for two minutes by the monotonic clock, used once: checking and spending it are one step under one lock. It is
+  in memory and nowhere else.
+* **A refused code says which it was.** `codeExpired` for one that ran out, was replaced or was cancelled because nobody
+  could see it any more; `codeUsed`; `codeWrong` for one that was not on the screen lately. The last sixteen are
+  remembered for this, and presenting one of them is not counted as a guess.
+* **Five wrong ones cancel the code that is shown.** It then says that too many were tried, with the reason
+  `codeExpired`, because what the phone does about it is the same. Anybody on the network can do this to a code.
+* **A token** is 256 random bits, said once. The disk has its SHA-256, compared in constant time.
+* **A phone is a device from its first `hello`**, which has five seconds from the answer to `pair`. A device it says it
+  was is replaced then and not before, so a phone that never got the answer still has its old pairing. The id it names
+  is not proved: whoever holds a good code and knows another device's id can take that device's place in the list.
+* **Its name** is a stranger's text: 64 characters, without control characters, line breaks and marks that turn the text
+  around; "a phone" when nothing is left.
+* **Its last connection** is the last `hello` that was accepted, written then. When a connection ends the record is
+  written again only if the disk had refused it.
+* **Revoked is deleted**, and a revoked device and one that never was are told the same. If the file cannot be deleted the
+  device is out until the next start, and stderr says that it will be back.
+
+On the disk, under a directory of its own that only this user may read:
+
+| File | What is in it |
+|---|---|
+| `devices/<id>.properties` | name, when it was paired, its last connection, the SHA-256 of its token |
+| `instance.properties` | the id phones know this client by, and its port; made once |
+
+One that cannot be read is said once on stderr. A device's costs that device its pairing and nobody else's; the
+instance's makes this client a new one to phones that pair from then on.
+
+On Windows there are no permissions to give: the files have those of the directory they are in, and a test reads that they name neither
+`Everyone` nor `Users`.
+
 ### The MCP server
 
 The tool set, the resource and the rules of the transport are [cli](cli.md) §2, which is where a
@@ -160,6 +197,9 @@ started before `D:` answered opened none of ten torrents.
 | `control/src/main/kotlin/io/github/youndie/kachok/control/Rates.kt` | a rate as a person writes it — `10 Mbit/s`, `1.5 MB/s`, `off` — and said back in bits and in bytes (B-151) |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/store/StoredLimits.kt` | the client's limits in `limits.properties` beside the torrent list, read by whichever process owns the engine and written on every change (B-151) |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/mcp/McpKeeper.kt` | what an agent changed, for a host that keeps a torrent list; the list's is `store/StoredTorrents.kt`'s `StoredTorrentsKeeper` |
+| `control/src/main/kotlin/io/github/youndie/kachok/control/remote/PairingCodes.kt` | the code on the screen, and what is said about one that is not (B-198) |
+| `control/src/main/kotlin/io/github/youndie/kachok/control/remote/RemoteDevices.kt` | the paired devices: issuing a token, the first `hello`, revoking, one file each |
+| `control/src/main/kotlin/io/github/youndie/kachok/control/remote/RemoteIdentity.kt` | the instance id and the port, made once |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/Snapshot.kt` | the engine's state as `:wire`'s, shared by the socket and the MCP resource so the two cannot drift |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/ConfigDirectory.kt` | where this user's kachok keeps things, on each platform |
 | `control/src/test/kotlin/io/github/youndie/kachok/control/SingleInstanceTest.kt` | a stale file, a stranger on the port, a wrong secret, a holder that yields, a reader holding the file during a takeover |

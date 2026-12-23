@@ -1,0 +1,90 @@
+{
+  "id": "B-198",
+  "kind": "item",
+  "feature": "feature-remote-pairing",
+  "date": "2026-12-23",
+  "commit": "572430dc18c150e6c2795ff6218f36f9b91f0114",
+  "ledger_minutes": 3,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "what the right code is told after five wrong ones cancelled it, and with which reason: no document had words for it",
+      "found_by": "implementation",
+      "where": "B-198, writing the registry",
+      "ended_as": "decision",
+      "changed": "rule in docs/services/control.md"
+    },
+    {
+      "n": 2,
+      "what": "whether presenting a code that was shown a moment ago counts as one of the five wrong ones",
+      "found_by": "implementation",
+      "where": "B-198, writing the registry",
+      "ended_as": "decision",
+      "changed": "rule in docs/services/control.md"
+    },
+    {
+      "n": 3,
+      "what": "when the record of a phone that pairs again goes: at pair, or at the hello that proves the answer arrived",
+      "found_by": "implementation",
+      "where": "B-198, writing the registry",
+      "ended_as": "decision",
+      "changed": "rule in docs/services/control.md"
+    },
+    {
+      "n": 4,
+      "what": "the device id a phone says it was is not proved, so a holder of a good code can take another device's place",
+      "found_by": "implementation",
+      "where": "B-198, writing the registry",
+      "ended_as": "line",
+      "changed": "rule in docs/services/control.md"
+    },
+    {
+      "n": 5,
+      "what": "a phone whose name is empty once it is cleaned",
+      "found_by": "implementation",
+      "where": "B-198, writing the registry",
+      "ended_as": "decision",
+      "changed": "rule in docs/services/control.md"
+    },
+    {
+      "n": 6,
+      "what": "what is written when a connection ends, if the last connection is the last accepted hello and that is on the disk already",
+      "found_by": "implementation",
+      "where": "B-198, writing the registry",
+      "ended_as": "decision",
+      "changed": "rule in docs/services/control.md"
+    },
+    {
+      "n": 7,
+      "what": "a revoked device whose file cannot be deleted is back after a restart",
+      "found_by": "implementation",
+      "where": "B-198, writing the registry",
+      "ended_as": "line",
+      "changed": "rule in docs/services/control.md"
+    }
+  ],
+  "shows": null,
+  "rounds": null,
+  "pictures_compared": null,
+  "pictures_differing": null,
+  "mutants": 216,
+  "killed": 190,
+  "timed_out": 0,
+  "survived": 26,
+  "equivalent": 6,
+  "tests_added": 5,
+  "defects_found": 0,
+  "mutation_wall_seconds": 28,
+  "notes": {
+    "commit": "the commit of main the item was started from: the change's own id is not known while this is written",
+    "shows": "the item draws no screen",
+    "rounds": "the item draws no screen",
+    "pictures_compared": "the item draws no screen",
+    "pictures_differing": "the item draws no screen",
+    "mutants": "the first mutationTest of the finished code, with -Pmutation.target naming the package: the plain task's baseline fails in :control, see B-196",
+    "equivalent": "two of the counter's first value, which every new code resets, and four of the sweep of pairings that ran out, which only frees memory; both were taken out of the code afterwards",
+    "tests_added": "five new tests; three that were there assert more",
+    "survived": "after the tests and the simpler code: 184 mutants, 184 killed (raw/b-198/mutation-after-the-tests.txt)",
+    "mutation_wall_seconds": "one run, instrumentation and baseline included"
+  }
+}

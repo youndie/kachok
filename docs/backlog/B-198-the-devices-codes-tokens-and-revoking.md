@@ -1,7 +1,7 @@
 ---
 id: B-198
 title: "The devices: codes, tokens and revoking, kept on the disk"
-status: open
+status: done
 priority: P1
 size: M
 stage: remote-1-door
@@ -52,3 +52,21 @@ Beside them the instance id and the port, made once.
 - AC, for the study: `b-198.json` is in the ledger before this merges, with every field of the frozen table; the mutants' fields are filled.
 - Anchors: `control/src/main/kotlin/io/github/youndie/kachok/control/ConfigDirectory.kt`, `control/src/main/kotlin/io/github/youndie/kachok/control/SingleInstance.kt`,
   `control/src/main/kotlin/io/github/youndie/kachok/control/store/StoredTorrents.kt`
+
+## What was built — 2026-12-23
+
+`control/remote/`: `PairingCodes`, `RemoteDevices`, `RemoteIdentity`, and the private files they share. Nothing listens yet.
+
+- **Seven things had no answer in a document** and have one now in [control](../services/control.md) §2: what the right code
+  is told after five wrong ones, that a code shown a moment ago is not a guess, that a replaced device goes at the new
+  one's first `hello` and not at `pair`, that the id it names is not proved, a name with nothing left in it, what is
+  written when a connection ends, and a revoked device whose file cannot be deleted.
+- **On Windows** there are no POSIX permissions to read. The test reads the file's access list instead and fails when
+  `Everyone` or `Users` is in it; the `windows` job runs it against the runner's own temporary directory, which is under the
+  user's profile as `%APPDATA%` is.
+- **The mutants of the first run**: 216, 26 survivors. Six could not change anything, in code that is gone now. One stood for
+  a real hole in the tests: a record without one of its lines, which nothing had tried. After five more tests: 184 and none.
+- The study's fifth prediction, that the survivors sit on the edges of the two time limits, holds for five of the 26. Most
+  were sentences nobody asserted and defaults no test used.
+- The port is `RemoteIdentity.DEFAULT_PORT`, 6890, with the owner's question beside it (research, Open question 7). It is
+  kept with the id, so a later default moves nobody's phone.

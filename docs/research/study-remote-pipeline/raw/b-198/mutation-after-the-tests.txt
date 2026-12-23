@@ -1,0 +1,189 @@
+Incremental mode: 184 of 184 mutants are on lines changed since 'HEAD'.
+Running 184 mutants for :control against jvm (baseline 1556ms, timeout 30s)
+  jvm: 0 of 184 mutants are never executed by the tests and survive without being run; the rest are verified by 9 test classes on average.
+[1/184] KILLED RemoteDevices.kt:237 replaced '5' with '6'
+[2/184] KILLED RemoteDevices.kt:237 replaced '5' with '4'
+[3/184] KILLED PairingCodes.kt:114 replaced '2' with '1'
+[4/184] KILLED PrivateFiles.kt:19 replaced "posix" with ""
+[5/184] KILLED PairingCodes.kt:123 replaced "too many wrong codes were tried and this" with ""
+[6/184] KILLED PairingCodes.kt:114 replaced '2' with '3'
+[7/184] KILLED PairingCodes.kt:116 replaced "this code has expired; show a new one" with ""
+[8/184] KILLED PairingCodes.kt:117 replaced "this code has already been used; show a " with ""
+[9/184] KILLED PairingCodes.kt:119 replaced "this is not the code on the screen; chec" with ""
+[10/184] KILLED RemoteIdentity.kt:44 replaced '2' with '1'
+[11/184] KILLED RemoteIdentity.kt:44 replaced '*' with '/'
+[12/184] KILLED RemoteIdentity.kt:44 negated '=='
+[13/184] KILLED RemoteIdentity.kt:44 replaced return value with false
+[14/184] KILLED RemoteIdentity.kt:44 replaced return value with true
+[15/184] KILLED RemoteIdentity.kt:44 replaced '?.' with '!!'
+[16/184] KILLED RemoteIdentity.kt:45 replaced "port" with ""
+[17/184] KILLED RemoteIdentity.kt:45 replaced '?.' with '!!'
+[18/184] KILLED RemoteIdentity.kt:45 replaced return value with false
+[19/184] KILLED RemoteIdentity.kt:45 replaced return value with true
+[20/184] KILLED RemoteIdentity.kt:45 replaced '?.' with '!!'
+[21/184] KILLED RemoteIdentity.kt:46 negated '=='
+[22/184] KILLED RemoteIdentity.kt:46 removed '!'
+[23/184] KILLED RemoteIdentity.kt:46 negated '=='
+[24/184] KILLED RemoteIdentity.kt:46 removed '!'
+[25/184] KILLED RemoteIdentity.kt:46 replaced '&&' with '||'
+[26/184] KILLED RemoteIdentity.kt:47 replaced "it is not whole" with ""
+[27/184] KILLED RemoteIdentity.kt:53 replaced "phones will know this client as another " with ""
+[28/184] KILLED RemoteIdentity.kt:53 replaced " cannot be used: " with ""
+[29/184] KILLED RemoteIdentity.kt:53 removed call to 'invoke'
+[30/184] KILLED RemoteIdentity.kt:60 replaced '1' with '0'
+[31/184] KILLED RemoteIdentity.kt:60 replaced '65535' with '65534'
+[32/184] KILLED RemoteIdentity.kt:60 replaced '65535' with '65536'
+[33/184] KILLED RemoteIdentity.kt:60 replaced '1' with '2'
+[34/184] KILLED RemoteIdentity.kt:60 replaced '..' with 'until'
+[35/184] KILLED PairingCodes.kt:91 negated '=='
+[36/184] KILLED PairingCodes.kt:91 replaced '&&' with '||'
+[37/184] KILLED PairingCodes.kt:96 replaced '?.' with '!!'
+[38/184] KILLED PairingCodes.kt:97 negated '=='
+[39/184] KILLED PairingCodes.kt:97 removed '!'
+[40/184] KILLED PairingCodes.kt:97 replaced '5' with '6'
+[41/184] KILLED PairingCodes.kt:97 replaced '5' with '4'
+[42/184] KILLED PairingCodes.kt:97 negated '=='
+[43/184] KILLED PairingCodes.kt:97 replaced '&&' with '||'
+[44/184] KILLED PairingCodes.kt:102 removed call to 'set'
+[45/184] KILLED PairingCodes.kt:102 replaced '?.' with '!!'
+[46/184] KILLED PairingCodes.kt:103 removed call to '<set-value>'
+[47/184] KILLED PairingCodes.kt:128 negated '=='
+[48/184] KILLED PairingCodes.kt:128 replaced '||' with '&&'
+[49/184] KILLED PairingCodes.kt:128 replaced return value with false
+[50/184] KILLED PairingCodes.kt:128 replaced return value with true
+[51/184] KILLED PairingCodes.kt:129 replaced return value with ""
+[52/184] KILLED PrivateFiles.kt:48 replaced "kachok: " with ""
+[53/184] KILLED PrivateFiles.kt:48 removed call to 'println'
+[54/184] KILLED RemoteDevices.kt:51 replaced return value with 0
+[55/184] KILLED RemoteDevices.kt:77 removed call to 'load'
+[56/184] KILLED RemoteDevices.kt:78 removed call to 'publish'
+[57/184] KILLED RemoteDevices.kt:92 replaced '16' with '17'
+[58/184] KILLED RemoteDevices.kt:92 replaced '16' with '15'
+[59/184] KILLED RemoteDevices.kt:93 removed call to 'set'
+[60/184] KILLED PairingCodes.kt:21 replaced '4' with '5'
+[61/184] KILLED PairingCodes.kt:21 replaced '4' with '3'
+[62/184] KILLED PairingCodes.kt:21 replaced "-" with ""
+[63/184] KILLED PairingCodes.kt:21 replaced '4' with '5'
+[64/184] KILLED PairingCodes.kt:21 replaced '4' with '3'
+[65/184] KILLED PairingCodes.kt:21 replaced return value with ""
+[66/184] KILLED PairingCodes.kt:26 replaced return value with false
+[67/184] KILLED PairingCodes.kt:26 replaced return value with true
+[68/184] KILLED PairingCodes.kt:28 replaced '0' with '1'
+[69/184] KILLED PairingCodes.kt:28 replaced '0' with '-1'
+[70/184] KILLED PairingCodes.kt:61 replaced '16' with '17'
+[71/184] KILLED PairingCodes.kt:61 replaced '16' with '15'
+[72/184] KILLED PairingCodes.kt:61 replaced '>' with '>='
+[73/184] KILLED PairingCodes.kt:61 negated '>'
+[74/184] KILLED PairingCodes.kt:61 replaced return value with false
+[75/184] KILLED PairingCodes.kt:61 replaced return value with true
+[76/184] KILLED PairingCodes.kt:76 replaced '8' with '9'
+[77/184] KILLED PairingCodes.kt:76 replaced '8' with '7'
+[78/184] KILLED PairingCodes.kt:76 replaced "23456789ACDEFGHJKMNPQRTVWXY" with ""
+[79/184] KILLED PairingCodes.kt:76 replaced "23456789ACDEFGHJKMNPQRTVWXY" with ""
+[80/184] KILLED PairingCodes.kt:77 removed call to '<set-value>'
+[81/184] KILLED PairingCodes.kt:75 removed call to 'end'
+[82/184] KILLED PairingCodes.kt:81 removed call to 'end'
+[83/184] KILLED PairingCodes.kt:91 negated '=='
+[84/184] KILLED PairingCodes.kt:91 removed '!'
+[85/184] KILLED RemoteDevices.kt:260 replaced '?.' with '!!'
+[86/184] KILLED RemoteDevices.kt:260 replaced "a phone" with ""
+[87/184] KILLED RemoteDevices.kt:260 replaced return value with ""
+[88/184] KILLED RemoteDevices.kt:260 replaced return value with ""
+[89/184] KILLED PrivateFiles.kt:33 replaced "rwx------" with ""
+[90/184] KILLED PrivateFiles.kt:34 replaced ".new" with ""
+[91/184] KILLED PrivateFiles.kt:37 replaced "rw-------" with ""
+[92/184] KILLED PrivateFiles.kt:39 removed call to 'putAll'
+[93/184] KILLED PrivateFiles.kt:39 removed call to 'store'
+[94/184] KILLED PrivateFiles.kt:38 removed call to 'use'
+[95/184] KILLED PrivateFiles.kt:44 removed call to 'load'
+[96/184] KILLED PrivateFiles.kt:44 removed call to 'use'
+[97/184] KILLED RemoteIdentity.kt:26 replaced '?.' with '!!'
+[98/184] KILLED RemoteIdentity.kt:27 replaced '16' with '17'
+[99/184] KILLED RemoteIdentity.kt:27 replaced '16' with '15'
+[100/184] KILLED RemoteIdentity.kt:27 replaced '6890' with '6891'
+[101/184] KILLED RemoteIdentity.kt:27 replaced '6890' with '6889'
+[102/184] KILLED RemoteIdentity.kt:29 replaced "instanceId" with ""
+[103/184] KILLED RemoteIdentity.kt:29 replaced "port" with ""
+[104/184] KILLED RemoteIdentity.kt:31 replaced "cannot keep what phones know this client" with ""
+[105/184] KILLED RemoteIdentity.kt:40 removed '!'
+[106/184] KILLED RemoteIdentity.kt:44 replaced "instanceId" with ""
+[107/184] KILLED RemoteIdentity.kt:44 replaced '16' with '17'
+[108/184] KILLED RemoteIdentity.kt:44 replaced '16' with '15'
+[109/184] KILLED RemoteIdentity.kt:44 replaced '2' with '3'
+[110/184] KILLED RemoteDevices.kt:112 negated '=='
+[111/184] KILLED RemoteDevices.kt:112 removed '!'
+[112/184] KILLED RemoteDevices.kt:112 removed '!'
+[113/184] KILLED RemoteDevices.kt:112 replaced '&&' with '||'
+[114/184] KILLED RemoteDevices.kt:112 replaced '&&' with '||'
+[115/184] KILLED RemoteDevices.kt:116 negated '=='
+[116/184] KILLED RemoteDevices.kt:116 removed '!'
+[117/184] KILLED RemoteDevices.kt:116 replaced '&&' with '||'
+[118/184] KILLED RemoteDevices.kt:126 replaced '?.' with '!!'
+[119/184] KILLED RemoteDevices.kt:126 replaced '?.' with '!!'
+[120/184] KILLED RemoteDevices.kt:125 removed call to 'set'
+[121/184] KILLED RemoteDevices.kt:127 removed call to 'publish'
+[122/184] KILLED RemoteDevices.kt:134 negated '=='
+[123/184] KILLED RemoteDevices.kt:135 removed '!'
+[124/184] KILLED RemoteDevices.kt:141 removed call to 'forget'
+[125/184] KILLED RemoteDevices.kt:142 removed call to 'publish'
+[126/184] KILLED RemoteDevices.kt:147 negated '=='
+[127/184] KILLED RemoteDevices.kt:151 replaced "cannot forget a paired device, and it wi" with ""
+[128/184] KILLED RemoteDevices.kt:156 removed call to '<set-value>'
+[129/184] KILLED RemoteDevices.kt:167 replaced "name" with ""
+[130/184] KILLED RemoteDevices.kt:168 replaced "pairedAt" with ""
+[131/184] KILLED RemoteDevices.kt:169 replaced "lastConnectedAt" with ""
+[132/184] KILLED RemoteDevices.kt:170 replaced "tokenSha256" with ""
+[133/184] KILLED RemoteDevices.kt:173 replaced 'true' with 'false'
+[134/184] KILLED RemoteDevices.kt:175 replaced "cannot remember a paired device: " with ""
+[135/184] KILLED RemoteDevices.kt:176 replaced 'false' with 'true'
+[136/184] KILLED RemoteDevices.kt:163 replaced return value with false
+[137/184] KILLED RemoteDevices.kt:163 replaced return value with true
+[138/184] KILLED RemoteDevices.kt:182 removed '!'
+[139/184] KILLED RemoteDevices.kt:183 replaced ".properties" with ""
+[140/184] KILLED RemoteDevices.kt:183 replaced return value with false
+[141/184] KILLED RemoteDevices.kt:183 replaced return value with true
+[142/184] KILLED RemoteDevices.kt:185 replaced "cannot read the paired devices: " with ""
+[143/184] KILLED RemoteDevices.kt:190 replaced return value with 0
+[144/184] KILLED RemoteDevices.kt:190 replaced return value with ""
+[145/184] KILLED RemoteDevices.kt:191 removed call to 'set'
+[146/184] KILLED RemoteDevices.kt:191 removed call to 'forEach'
+[147/184] KILLED RemoteDevices.kt:198 replaced ".properties" with ""
+[148/184] KILLED RemoteDevices.kt:199 negated '=='
+[149/184] KILLED RemoteDevices.kt:199 removed '!'
+[150/184] KILLED RemoteDevices.kt:200 replaced "it is not whole" with ""
+[151/184] KILLED RemoteDevices.kt:206 replaced "a paired device has to be paired again, " with ""
+[152/184] KILLED RemoteDevices.kt:206 replaced " cannot be used: " with ""
+[153/184] KILLED RemoteDevices.kt:206 removed call to 'invoke'
+[154/184] KILLED RemoteDevices.kt:214 replaced "name" with ""
+[155/184] KILLED RemoteDevices.kt:214 negated '=='
+[156/184] KILLED RemoteDevices.kt:215 replaced "pairedAt" with ""
+[157/184] KILLED RemoteDevices.kt:215 replaced '?.' with '!!'
+[158/184] KILLED RemoteDevices.kt:215 negated '=='
+[159/184] KILLED RemoteDevices.kt:216 replaced "lastConnectedAt" with ""
+[160/184] KILLED RemoteDevices.kt:216 replaced '?.' with '!!'
+[161/184] KILLED RemoteDevices.kt:216 negated '=='
+[162/184] KILLED RemoteDevices.kt:217 replaced "tokenSha256" with ""
+[163/184] KILLED RemoteDevices.kt:217 replaced '64' with '65'
+[164/184] KILLED RemoteDevices.kt:217 replaced '64' with '63'
+[165/184] KILLED RemoteDevices.kt:217 negated '=='
+[166/184] KILLED RemoteDevices.kt:217 replaced return value with false
+[167/184] KILLED RemoteDevices.kt:217 replaced return value with true
+[168/184] KILLED RemoteDevices.kt:217 replaced '?.' with '!!'
+[169/184] KILLED RemoteDevices.kt:217 negated '=='
+[170/184] KILLED RemoteDevices.kt:218 replaced 'true' with 'false'
+[171/184] KILLED RemoteDevices.kt:221 replaced ".properties" with ""
+[172/184] KILLED RemoteDevices.kt:223 replaced '32' with '33'
+[173/184] KILLED RemoteDevices.kt:223 replaced '32' with '31'
+[174/184] KILLED RemoteDevices.kt:223 replaced return value with ""
+[175/184] KILLED RemoteDevices.kt:227 replaced "SHA-256" with ""
+[176/184] KILLED RemoteDevices.kt:233 replaced return value with false
+[177/184] KILLED RemoteDevices.kt:233 replaced return value with true
+[178/184] KILLED RemoteDevices.kt:257 replaced return value with false
+[179/184] KILLED RemoteDevices.kt:257 replaced return value with true
+[180/184] KILLED RemoteDevices.kt:258 replaced '64' with '65'
+[181/184] KILLED RemoteDevices.kt:258 replaced '64' with '63'
+[182/184] KILLED RemoteDevices.kt:260 replaced return value with false
+[183/184] KILLED RemoteDevices.kt:260 replaced return value with true
+[184/184] KILLED RemoteDevices.kt:260 replaced '?.' with '!!'
+  184 mutants: 184 killed, 0 timed out, 0 survived, 0 ignored (baseline), 0 errors
+BUILD SUCCESSFUL in 23s
