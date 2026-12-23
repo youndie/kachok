@@ -110,14 +110,15 @@ this project quotes, with where it was taken.
   forgotten.
 * **Version 2 torrents** (BEP 52), which is still an open question rather than a plan.
 * **Android, iOS, and the browser.** The engine is written to be lifted onto them — that is why
-  its I/O is behind interfaces — but only the desktop is built.
+  its I/O is behind interfaces — but only the desktop is built. A phone's app that is a remote for the
+  client on the computer is begun and does nothing yet.
 * **Anything over a network it did not open.** The WebSocket the browser build will use is bound
   to loopback and has no authentication, by decision.
 
 ## Build
 
 ```bash
-./gradlew build          # compile, ktlint, every test; JDK 25 comes from the toolchain
+./gradlew build          # compile, ktlint, every test; JDK 25 comes from the toolchain, an Android SDK from you
 make check               # the documentation gates: the backlog index, the docs, the coverage map
 ```
 
