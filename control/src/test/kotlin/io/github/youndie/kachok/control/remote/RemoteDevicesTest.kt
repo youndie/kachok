@@ -127,23 +127,30 @@ class RemoteDevicesTest {
     }
 
     @Test
-    fun theLastConnectionIsTheLastHelloThatWasAccepted() {
+    fun theLastConnectionIsWhenThePhoneLeftAndUntilThenWhenItCame() {
         val before = open()
         val phone = before.pair()
         millis = 2_000_000
         before.hello(phone.deviceId, phone.token)
         millis = 3_000_000
         before.hello(phone.deviceId, "guess")
+        // The second is a computer that was killed with the phone on it.
+        for (devices in listOf(before, open())) {
+            assertEquals(
+                2_000_000,
+                devices.devices.value
+                    .single()
+                    .lastConnectedAtMillis,
+            )
+        }
         before.closed(phone.deviceId)
-        assertEquals(
-            2_000_000,
-            before.devices.value
-                .single()
-                .lastConnectedAtMillis,
-        )
-        val after = open().devices.value.single()
-        assertEquals(2_000_000, after.lastConnectedAtMillis)
-        assertEquals(1_000_000, after.pairedAtMillis)
+        for (devices in listOf(before, open())) {
+            val device = devices.devices.value.single()
+            assertEquals(3_000_000, device.lastConnectedAtMillis)
+            assertEquals(1_000_000, device.pairedAtMillis)
+            assertEquals("Pixel", device.name)
+        }
+        assertNotNull(before.hello(phone.deviceId, phone.token), "the token is still its own")
     }
 
     @Test
@@ -382,14 +389,10 @@ class RemoteDevicesTest {
         Files.delete(inTheWay)
         devices.closed(phone.deviceId)
         assertEquals(1, open().devices.value.size)
-
-        val afterARestart = open()
-        Files.delete(fileOf(phone.deviceId))
-        listOf(devices, afterARestart).forEach {
-            it.closed(phone.deviceId)
-            assertTrue(!fileOf(phone.deviceId).exists(), "one that is on the disk is not written again")
-        }
         devices.closed("nobody")
+        devices.revoke(phone.deviceId)
+        devices.closed(phone.deviceId)
+        assertEquals(0, open().devices.value.size, "one that was revoked does not come back when it hangs up")
     }
 
     @Test

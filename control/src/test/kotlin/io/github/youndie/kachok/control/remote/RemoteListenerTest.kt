@@ -50,7 +50,11 @@ class RemoteListenerTest {
     private val scope = CoroutineScope(dispatchers.io + SupervisorJob())
     private val set = TorrentSet(dispatchers, scope)
     private val codes = PairingCodes()
-    private val devices = RemoteDevices(root.resolve("devices"))
+
+    @Volatile
+    private var millis = 1_000_000L
+
+    private val devices = RemoteDevices(root.resolve("devices"), currentTimeMillis = { millis })
     private val identity = RemoteIdentity.of(root.resolve("instance.properties"))
     private var backend: Backend? = Backend(set, scope, { root }, tick = 50.milliseconds).also { it.start() }
     private val open = mutableListOf<AutoCloseable>()
@@ -139,8 +143,16 @@ class RemoteListenerTest {
         )
         await("it is said to be connected") { listener.connected.value == setOf(paired.deviceId) }
 
+        millis = 2_000_000
         client.close()
         await("it is said to be gone") { listener.connected.value.isEmpty() }
+        assertEquals(
+            2_000_000,
+            devices.devices.value
+                .single()
+                .lastConnectedAtMillis,
+            "and by then it is known when",
+        )
     }
 
     /** A backend that was never started has no next tick, so what arrives was not waited for. */

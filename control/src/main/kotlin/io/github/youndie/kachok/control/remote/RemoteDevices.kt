@@ -21,7 +21,7 @@ public class RemoteDevice internal constructor(
     /** A stranger's text, already cut and cleaned. */
     public val name: String,
     public val pairedAtMillis: Long,
-    /** The last `hello` that was accepted. */
+    /** When it was last here: when its connection ended, or its last accepted `hello` where that was never seen. */
     public val lastConnectedAtMillis: Long,
 )
 
@@ -54,7 +54,6 @@ public class RemoteDevices(
     private class Record(
         val device: RemoteDevice,
         val hash: ByteArray,
-        val written: Boolean,
     )
 
     private class Pending(
@@ -134,21 +133,23 @@ public class RemoteDevices(
                     }
                 }
             pending.remove(deviceId)
-            records[deviceId] = Record(accepted, given, write(accepted, given))
+            remember(accepted, given)
             waiting?.replaces?.let(::forget)
             letIn(accepted)
             publish()
             accepted
         }
 
-    /** The device's connection ended. Its record is written again if the disk refused it before. */
+    /**
+     * The device's connection ended, and it was here until now. The time of its `hello` is on the disk
+     * since it came, for a computer that never gets to this.
+     */
     public fun closed(deviceId: String): Unit =
         synchronized(lock) {
             val record = records[deviceId] ?: return
-            if (!record.written) {
-                records[deviceId] =
-                    Record(record.device, record.hash, write(record.device, record.hash))
-            }
+            val device = RemoteDevice(deviceId, record.device.name, record.device.pairedAtMillis, currentTimeMillis())
+            remember(device, record.hash)
+            publish()
         }
 
     /** The device is not let in any more, now or after a restart; the second not when it is [undeleted]. */
@@ -174,10 +175,11 @@ public class RemoteDevices(
         left.value = undeletable.values.toList()
     }
 
-    private fun write(
+    private fun remember(
         device: RemoteDevice,
         hash: ByteArray,
-    ): Boolean =
+    ) {
+        records[device.id] = Record(device, hash)
         try {
             PrivateFiles.store(
                 fileOf(device.id),
@@ -188,11 +190,10 @@ public class RemoteDevices(
                     TOKEN_SHA256 to hash.toHexString(),
                 ),
             )
-            true
         } catch (unwritable: IOException) {
             report("cannot remember a paired device: ${unwritable.message}")
-            false
         }
+    }
 
     private fun load() {
         val files =
@@ -233,7 +234,7 @@ public class RemoteDevices(
         val pairedAt = properties.getProperty(PAIRED_AT)?.toLongOrNull() ?: return null
         val lastConnectedAt = properties.getProperty(LAST_CONNECTED_AT)?.toLongOrNull() ?: return null
         val hash = properties.getProperty(TOKEN_SHA256)?.takeIf { it.length == HASH_CHARACTERS } ?: return null
-        return Record(RemoteDevice(id, cleaned(name), pairedAt, lastConnectedAt), hash.hexToByteArray(), written = true)
+        return Record(RemoteDevice(id, cleaned(name), pairedAt, lastConnectedAt), hash.hexToByteArray())
     }
 
     private fun fileOf(deviceId: String): Path = directory.resolve("$deviceId$SUFFIX")

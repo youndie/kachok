@@ -1,0 +1,50 @@
+{
+  "id": "B-229",
+  "kind": "item",
+  "feature": "feature-remote-pairing",
+  "date": "2026-12-24",
+  "commit": "c4aa546343e017e68fa2b8cc1e4e17c4d01ca68f",
+  "ledger_minutes": 2,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "whether an end the client makes itself counts as the phone leaving",
+      "found_by": "implementation",
+      "where": "B-229, the code",
+      "ended_as": "decision",
+      "changed": "the time is written whatever way the connection ended"
+    },
+    {
+      "n": 2,
+      "what": "what a row says between the end of a connection and its time being written",
+      "found_by": "implementation",
+      "where": "B-229, the code",
+      "ended_as": "decision",
+      "changed": "the time is given before the phone is said to have gone"
+    }
+  ],
+  "shows": null,
+  "rounds": null,
+  "pictures_compared": null,
+  "pictures_differing": null,
+  "mutants": 5,
+  "killed": 5,
+  "timed_out": 0,
+  "survived": 0,
+  "equivalent": 0,
+  "tests_added": 0,
+  "defects_found": [],
+  "mutation_wall_seconds": 96,
+  "notes": {
+    "commit": "the commit of main the item was started from: the change's own id is not known while this is written",
+    "shows": "the item draws no screen",
+    "rounds": "the item draws no screen",
+    "pictures_compared": "the item draws no screen",
+    "pictures_differing": "the item draws no screen",
+    "mutants": "of :control, on the item's lines",
+    "survived": "none, so nothing to call equivalent",
+    "tests_added": "none because of a mutant",
+    "defects_found": "none by a mutant",
+    "mutation_wall_seconds": "most of it is a build from nothing"
+  }
+}

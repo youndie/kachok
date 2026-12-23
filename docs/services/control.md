@@ -164,8 +164,9 @@ The network listener is what asks it.
   is not proved: whoever holds a good code and knows another device's id can take that device's place in the list.
 * **Its name** is a stranger's text: 64 characters, without control characters, line breaks and marks that turn the text
   around; "a phone" when nothing is left.
-* **Its last connection** is the last `hello` that was accepted, written then. When a connection ends the record is
-  written again only if the disk had refused it.
+* **Its last connection** is when its connection ended, written then
+  ([B-229](../backlog/B-229-last-connected-is-when-a-phone-came.md)). Its accepted `hello` is
+  written too, when it comes, so a computer that is killed with a phone on it has that time.
 * **Revoked is deleted**, and a revoked device and one that never was are told the same. If the file cannot be deleted the
   device is out until the next start, and stderr says that it will be back; it is in `undeleted` until then, and to
   revoke it once more is to try the file once more.
