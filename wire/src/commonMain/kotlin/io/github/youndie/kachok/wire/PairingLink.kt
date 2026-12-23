@@ -19,6 +19,14 @@ public class PairingLink(
 
     public companion object {
         /**
+         * Where a computer is asked when a person typed its address and no port, and where it listens unless
+         * told otherwise. The owner's to confirm (research, Open question 7).
+         */
+        public const val USUAL_PORT: Int = 6890
+
+        public val PORTS: IntRange = 1..65_535
+
+        /**
          * What [text] says, or null for anything else a camera may be pointed at. A name that is not
          * known is skipped, so that a later version can say more.
          */
@@ -45,6 +53,5 @@ public class PairingLink(
         private const val HOST = "host"
         private const val PORT = "port"
         private const val CODE = "code"
-        private val PORTS = 1..65_535
     }
 }

@@ -152,8 +152,9 @@ Surviving:
 Watching it happen:
 - [x] [feature-ui](features/feature-ui.md) — the desktop window on the design's screens, built on one rule: it may not say more than the engine knows
 
-### Screens / flows (1)
+### Screens / flows (2)
 
+- [x] [screen-pairing](screens/screen-pairing.md) — the phone is let in: scanning, typing, what is said when it is refused or nobody answers, and the page after it
 - [x] [screen-remote-settings](screens/screen-remote-settings.md) — the section REMOTE CONTROL of the window's settings: who may connect, the code while it can be seen, who is in and how to throw one out
 
 ### Services (5/5)
@@ -162,4 +163,4 @@ Watching it happen:
 - [x] [cli](services/cli.md) — the headless client: argument parsing, the JVM flags, the phase-1 distribution; today a skeleton that exits with code 2
 - [x] [ui](services/ui.md) — the phase-2 desktop window on the same engine: the design's nine columns, seven states and four bars, with goldens compared against the design itself
 - [x] [control](services/control.md) — the ways in that are not a window: the single-instance lock, and the MCP server an agent drives over it from whichever process is holding the engine
-- [x] [remote](services/remote.md) — the phone's app and its client of the `:wire` socket: what it says about the computer it is paired with, what Android is asked for, and why it is two Gradle modules
+- [x] [remote](services/remote.md) — the phone's app: its client of the `:wire` socket, what it does with a pairing and where it keeps it, what Android and Play services are asked for, and why it is two Gradle modules

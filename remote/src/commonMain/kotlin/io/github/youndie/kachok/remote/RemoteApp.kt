@@ -3,25 +3,46 @@ package io.github.youndie.kachok.remote
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import io.github.youndie.kachok.remote.pairing.ConnectingScreen
+import io.github.youndie.kachok.remote.pairing.ManualScreen
+import io.github.youndie.kachok.remote.pairing.RefusedScreen
+import io.github.youndie.kachok.remote.pairing.UnreachableScreen
+import io.github.youndie.kachok.remote.pairing.WelcomeScreen
+import io.github.youndie.kachok.remote.theme.RemoteColours
 import io.github.youndie.kachok.remote.theme.RemoteTheme
 
-/**
- * The phone's app. Its name and nothing else yet: the screens wait for their design
- * ([B-204](../../../../../../../../../docs/backlog/B-204-the-phone-is-paired.md)).
- */
+/** The phone's app: whichever page [model] is on. */
 @Composable
-public fun RemoteApp() {
+public fun RemoteApp(model: RemoteModel) {
+    val state by model.state.collectAsState()
+    RemoteApp(state, model::act)
+}
+
+@Composable
+internal fun RemoteApp(
+    state: RemoteState,
+    onAction: (RemoteAction) -> Unit,
+) {
+    // Above the page they are typed on, so that they are still there after an answer that was a refusal.
+    val address = rememberTextFieldState()
+    val code = rememberTextFieldState()
+    if (state is RemoteState.Client) LaunchedEffect(Unit) { code.clearText() }
     RemoteTheme {
-        Box(
-            Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text("kachok", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.headlineMedium)
+        when (state) {
+            RemoteState.Starting -> Box(Modifier.fillMaxSize().background(RemoteColours.surface))
+            is RemoteState.Welcome -> WelcomeScreen(state, onAction)
+            is RemoteState.Manual -> ManualScreen(state, address, code, onAction)
+            is RemoteState.Connecting -> ConnectingScreen(state, onAction)
+            is RemoteState.Refused -> RefusedScreen(state, onAction)
+            is RemoteState.Unreachable -> UnreachableScreen(state, onAction)
+            is RemoteState.Client -> ClientScreen(state, onAction)
         }
     }
 }

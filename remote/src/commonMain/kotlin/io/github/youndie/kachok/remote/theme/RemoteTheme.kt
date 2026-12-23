@@ -4,14 +4,26 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
-import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ProvidableCompositionLocal
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.youndie.kachok.remote.resources.Res
+import io.github.youndie.kachok.remote.resources.archivo
+import io.github.youndie.kachok.remote.resources.jetbrains_mono
 import io.github.youndie.kachok.remote.resources.source_serif_4
 import org.jetbrains.compose.resources.Font
 
@@ -36,15 +48,76 @@ internal val RemoteColours: ColorScheme =
 /** The one role Material does not ship: something is being checked or stopped, and is not broken. */
 internal val Warning: Color = Color(0xFFF3C46B)
 
+/** What the design uses beside its named roles, by what each is for (`docs/design/design-tokens.md` §1). */
+internal object Ink {
+    val onPrimary = Color(0xFF00382F)
+    val body = Color(0xFFBEC9C6)
+    val hint = Color(0xFF889390)
+    val rule = Color(0xFF2A3331)
+    val outline = Color(0xFF3A4442)
+    val errorRule = Color(0xFF4A2A27)
+    val errorTint = Color(0xFF1F1614)
+    val badge = Color(0xFF0B100F)
+}
+
+/** The phone's type, as the canvas of its pairing says it: the calibration of the window is a desktop's. */
+@Immutable
+internal class RemoteType(
+    serif: FontFamily,
+    sans: FontFamily,
+    mono: FontFamily,
+) {
+    val headline = style(serif, FontWeight.SemiBold, 28.sp, 34.sp)
+    val body = style(sans, FontWeight.Normal, 16.sp, 24.sp)
+    val strong = style(sans, FontWeight.Medium, 16.sp, 24.sp)
+    val button = style(sans, FontWeight.SemiBold, 16.sp, 24.sp)
+    val label = style(sans, FontWeight.Medium, 14.sp, 20.sp)
+    val hint = style(sans, FontWeight.Normal, 14.sp, 20.sp)
+    val address = style(mono, FontWeight.Normal, 20.sp, 28.sp)
+    val field = style(mono, FontWeight.Normal, 18.sp, 24.sp)
+    val refusal = style(mono, FontWeight.Normal, 16.sp, 24.sp)
+    val number = style(mono, FontWeight.Medium, 16.sp, 24.sp)
+
+    private fun style(
+        family: FontFamily,
+        weight: FontWeight,
+        size: TextUnit,
+        line: TextUnit,
+    ) = TextStyle(
+        fontFamily = family,
+        fontWeight = weight,
+        fontSize = size,
+        lineHeight = line,
+        // Every line has the whole of its height, the first and the last too, as the canvas's do.
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
+    )
+}
+
+internal val LocalRemoteType: ProvidableCompositionLocal<RemoteType> =
+    staticCompositionLocalOf { error("outside RemoteTheme") }
+
 @Composable
 internal fun RemoteTheme(content: @Composable () -> Unit) {
-    val serif = FontFamily(Font(Res.font.source_serif_4, FontWeight.Normal))
-    val typography = Typography()
+    // The design has this face cut for text of 14, which is what Google Fonts hands out unasked, at every size.
+    val headline = FontVariation.Settings(FontWeight.SemiBold, FontStyle.Normal, FontVariation.Setting("opsz", 14f))
+    val serif = FontFamily(Font(Res.font.source_serif_4, FontWeight.SemiBold, variationSettings = headline))
+    val sans =
+        FontFamily(
+            Font(Res.font.archivo, FontWeight.Normal),
+            Font(Res.font.archivo, FontWeight.Medium),
+            Font(Res.font.archivo, FontWeight.SemiBold),
+        )
+    val mono =
+        FontFamily(
+            Font(Res.font.jetbrains_mono, FontWeight.Normal),
+            Font(Res.font.jetbrains_mono, FontWeight.Medium),
+        )
+    val type = remember(serif, sans, mono) { RemoteType(serif, sans, mono) }
     MaterialTheme(
         colorScheme = RemoteColours,
         // 4 dp everywhere. The heights of the design's calibration are a desktop's and stay there.
         shapes = RoundedCornerShape(4.dp).let { Shapes(it, it, it, it, it) },
-        typography = typography.copy(headlineMedium = typography.headlineMedium.copy(fontFamily = serif)),
-        content = content,
-    )
+    ) {
+        CompositionLocalProvider(LocalRemoteType provides type, content = content)
+    }
 }

@@ -8,17 +8,21 @@ import io.ktor.websocket.Frame
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
 import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.ProxySelector
 import java.net.ServerSocket
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -46,6 +50,24 @@ class BackendClientTest {
                 assertEquals(true, took < 4.seconds, "it took $took")
             }
         }
+
+    /** A phone's Wi-Fi may have one, and it would be handed the token. */
+    @Test
+    fun thePhonesProxyIsNotAsked() {
+        val before = ProxySelector.getDefault()
+        ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { nobody ->
+            try {
+                ProxySelector.setDefault(ProxySelector.of(InetSocketAddress(nobody.inetAddress, nobody.localPort)))
+                test {
+                    computer({ welcome() }) {
+                        assertEquals("desk", client.connection(it.pairing()).connected().name)
+                    }
+                }
+            } finally {
+                ProxySelector.setDefault(before)
+            }
+        }
+    }
 
     @Test
     fun aComputerThatAnswersAtTwoAddressesIsGreetedOnce(): Unit =
@@ -183,7 +205,8 @@ class BackendClientTest {
     fun nobodyListeningIsUnanswered(): Unit =
         test {
             val free = ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { it.localPort }
-            val states = client.connection(Pairing(listOf("127.0.0.1"), free, "phone-1", "secret")).take(3).toList()
+            val states =
+                client.connection(Pairing(listOf("127.0.0.1"), free, "phone-1", "secret", "desk")).take(3).toList()
             assertEquals(listOf("Connecting", "Unanswered", "Unanswered"), states.names())
         }
 
@@ -192,7 +215,7 @@ class BackendClientTest {
         test(BackendClient.Timing(answer = 300.milliseconds)) {
             // One takes the connection and never speaks; the other lets it as far as `hello`.
             ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { silent ->
-                val pairing = Pairing(listOf("127.0.0.1"), silent.localPort, "phone-1", "secret")
+                val pairing = Pairing(listOf("127.0.0.1"), silent.localPort, "phone-1", "secret", "desk")
                 assertEquals(
                     listOf("Connecting", "Unanswered"),
                     client
@@ -278,7 +301,7 @@ class BackendClientTest {
                     asked += currentTime
                     false
                 },
-            ).use { it.connection(Pairing(emptyList(), 1, "", "")).take(8).toList() }
+            ).use { it.connection(Pairing(emptyList(), 1, "", "", "")).take(8).toList() }
             assertEquals(listOf(0L, 1_000, 3_000, 7_000, 15_000, 30_000, 45_000), asked)
         }
 
@@ -298,6 +321,133 @@ class BackendClientTest {
                 assertEquals(true, took < 2.seconds, "it took $took")
             }
         }
+
+    @Test
+    fun itIsPairedWithTheCodeAndSaysWhoItIsOnTheSameConnection(): Unit =
+        test {
+            computer({ pair() }) { computer ->
+                val answer = client.pair(computer.request("127.0.0.1", "192.0.2.1", deviceId = "phone-0"))
+                val pairing = assertIs<PairingAnswer.Paired>(answer).pairing
+                assertEquals(
+                    listOf(listOf("127.0.0.1", "192.0.2.1"), computer.port, "phone-1", "secret", "desk"),
+                    listOf(pairing.hosts, pairing.port, pairing.deviceId, pairing.token, pairing.name),
+                )
+                val asked = computer.pairs.single()
+                assertEquals(
+                    listOf("k7q2 m4xd", "a phone", Version.CURRENT, "phone-0"),
+                    listOf(asked.code, asked.name, asked.version, asked.deviceId),
+                )
+                val hello = computer.hellos.single()
+                assertEquals(listOf("phone-1", "secret"), listOf(hello.deviceId, hello.token))
+                assertEquals(1, computer.connections, "connections")
+                eventually { computer.openNow == 0 }
+            }
+        }
+
+    /** A newer computer may have more to say to whoever connects. */
+    @Test
+    fun whatIsSaidBeforeTheAnswerIsNotTheAnswer(): Unit =
+        test {
+            computer({
+                readPair()
+                snapshot(1)
+                say(Reply.Paired("phone-1", "secret", "desk", "instance"))
+                readHello()
+                snapshot(2)
+                say(Reply.Welcome("desk", Version.CURRENT))
+                untilHungUp()
+            }) { computer ->
+                assertIs<PairingAnswer.Paired>(client.pair(computer.request("127.0.0.1")))
+            }
+        }
+
+    @Test
+    fun aRefusedCodeIsTheComputersSentence(): Unit =
+        test {
+            computer({
+                readPair()
+                say(Reply.Refused("pair", "this code has expired; show a new one", Refusal.CODE_EXPIRED))
+            }) { computer ->
+                val answer = client.pair(computer.request("127.0.0.1"))
+                assertEquals("this code has expired; show a new one", assertIs<PairingAnswer.Refused>(answer).why)
+                assertEquals(0, computer.hellos.size, "hellos")
+            }
+        }
+
+    @Test
+    fun aRefusalOfTheFirstHelloIsNoPairing(): Unit =
+        test {
+            computer({
+                paired()
+                readHello()
+                say(Reply.Refused("hello", "try again in a moment", Refusal.OTHER))
+            }) { computer ->
+                val answer = client.pair(computer.request("127.0.0.1"))
+                assertEquals("try again in a moment", assertIs<PairingAnswer.Refused>(answer).why)
+            }
+        }
+
+    /** The computer does not list a phone that never said `hello`, so what the phone has is worth nothing. */
+    @Test
+    fun pairingWithNobodyIsUnanswered(): Unit =
+        test {
+            val gone = Computer { }.use { it.request("127.0.0.1") }
+            assertEquals(PairingAnswer.Unanswered, client.pair(gone))
+        }
+
+    @Test
+    fun aComputerThatIsGoneBeforeItsWelcomeIsUnanswered(): Unit =
+        test {
+            computer({
+                paired()
+                readHello()
+            }) { computer ->
+                assertEquals(PairingAnswer.Unanswered, client.pair(computer.request("127.0.0.1")))
+            }
+        }
+
+    @Test
+    fun aComputerThatTakesThePairingAndSaysNothingIsUnansweredInTime(): Unit =
+        test(BackendClient.Timing(answer = 300.milliseconds)) {
+            computer({ untilHungUp() }) { computer ->
+                val took =
+                    measureTime {
+                        assertEquals(PairingAnswer.Unanswered, client.pair(computer.request("127.0.0.1")))
+                    }
+                assertEquals(true, took < 2.seconds, "it took $took")
+                eventually { computer.openNow == 0 }
+            }
+        }
+
+    /** Cancel leaves nothing connected at the computer's end. */
+    @Test
+    fun aPairingThatIsCancelledHangsUp(): Unit =
+        test { scope ->
+            computer({ untilHungUp() }) { computer ->
+                val asking = scope.launch { client.pair(computer.request("127.0.0.1")) }
+                eventually { computer.openNow == 1 }
+                asking.cancelAndJoin()
+                eventually { computer.openNow == 0 }
+            }
+        }
+
+    @Test
+    fun aPhoneThatMayNotUseTheNetworkAsksThePersonAndNobodyElse(): Unit =
+        test(isPermitted = { false }) {
+            computer({ pair() }) { computer ->
+                assertEquals(PairingAnswer.NotPermitted, client.pair(computer.request("127.0.0.1")))
+                assertEquals(0, computer.connections, "connections")
+            }
+        }
+
+    private fun Computer.request(
+        vararg hosts: String,
+        deviceId: String? = null,
+    ) = PairingRequest(hosts.toList(), port, "k7q2 m4xd", "a phone", deviceId)
+
+    private suspend fun eventually(isSo: () -> Boolean) {
+        while (!isSo()) delay(10.milliseconds)
+    }
 
     private class Bench(
         val client: BackendClient,
@@ -337,6 +487,25 @@ class BackendClientTest {
         suspend fun readHello(): Unit = with(computer) { session.readHello() }
 
         suspend fun welcome(): Unit = with(computer) { session.welcome() }
+
+        suspend fun readPair(): Unit = with(computer) { session.readPair() }
+
+        /** The answer to a good code, and nothing after it. */
+        suspend fun paired() {
+            readPair()
+            say(Reply.Paired("phone-1", "secret", "desk", "instance"))
+        }
+
+        /** A handler of Ktor's is not cancelled when the other end closes. */
+        suspend fun untilHungUp() {
+            incoming.receiveCatching().getOrNull()?.let { untilHungUp() }
+        }
+
+        suspend fun pair() {
+            paired()
+            welcome()
+            untilHungUp()
+        }
 
         suspend fun say(reply: Reply): Unit = with(computer) { session.say(reply) }
 

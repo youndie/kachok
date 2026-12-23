@@ -1,5 +1,6 @@
 package io.github.youndie.kachok.control.remote
 
+import io.github.youndie.kachok.wire.PairingLink
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
@@ -14,8 +15,8 @@ public class RemoteIdentity private constructor(
     public val port: Int,
 ) {
     public companion object {
-        /** The owner's to confirm (research, Open question 7); until then it is the brief's sample. */
-        public const val DEFAULT_PORT: Int = 6890
+        /** The one a phone tries when it was told none. */
+        public const val DEFAULT_PORT: Int = PairingLink.USUAL_PORT
 
         /** The identity in [file], or a new one written there. One that cannot be kept lasts this run, and says so. */
         public fun of(
@@ -42,7 +43,7 @@ public class RemoteIdentity private constructor(
                 try {
                     val properties = PrivateFiles.load(file)
                     val id = properties.getProperty(INSTANCE_ID)?.takeIf { it.length == ID_BYTES * 2 }
-                    val port = properties.getProperty(PORT)?.toIntOrNull()?.takeIf { it in PORTS }
+                    val port = properties.getProperty(PORT)?.toIntOrNull()?.takeIf { it in PairingLink.PORTS }
                     if (id != null && port != null) return RemoteIdentity(id, port)
                     "it is not whole"
                 } catch (unreadable: IOException) {
@@ -57,6 +58,5 @@ public class RemoteIdentity private constructor(
         private const val ID_BYTES = 16
         private const val INSTANCE_ID = "instanceId"
         private const val PORT = "port"
-        private val PORTS = 1..65_535
     }
 }

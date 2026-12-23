@@ -46,11 +46,16 @@ ktor = "3.6.0"
 # Reads the QR codes this project draws, in tests only: a decoder that shares nothing with the encoder.
 zxing = "3.6.0"
 
+# The phone's scanner of QR codes: Google Play services', which has the camera so that the app need not ask
+# for it (research D20).
+codeScanner = "16.1.0"
+
 [libraries]
 appframe = { module = "io.github.youndie:appframe-desktop", version.ref = "appframe" }
 oldge-core = { module = "io.github.youndie:oldge-core", version.ref = "oldge" }
 materialkolor = { module = "com.materialkolor:material-kolor", version.ref = "materialkolor" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
+play-services-codeScanner = { module = "com.google.android.gms:play-services-code-scanner", version.ref = "codeScanner" }
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
 # Test-only: the computer's end of the socket, in the phone's tests.
 ktor-server-cio = { module = "io.ktor:ktor-server-cio", version.ref = "ktor" }

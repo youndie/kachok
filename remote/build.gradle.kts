@@ -59,6 +59,7 @@ kotlin {
         // iOS will need Darwin's (B-214), which is why it is not common.
         androidMain.dependencies {
             implementation(libs.ktor.client.okhttp)
+            implementation(libs.play.services.codeScanner)
         }
         getByName("desktopMain").dependencies {
             implementation(libs.ktor.client.okhttp)

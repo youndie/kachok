@@ -18,9 +18,9 @@ publishes:
 The phone's app: the screens, the state behind them and the socket's client. It talks to a kachok that runs
 on a computer.
 
-**Today it opens on its own name and connects to nothing.** The client is written and tested; the
-screens that ask it for something wait for their design
-([B-204](../backlog/B-204-the-phone-is-paired.md)).
+**Today it is paired and stays connected**: [screen-pairing](../screens/screen-pairing.md), and after it one page
+that says whose computer it is and how many torrents that has. The list itself is
+[B-207](../backlog/B-207-the-list-on-the-phone.md)'s.
 
 It has no engine, no sockets to peers and no torrent state of its own, and it depends on nothing in this
 repository but `:wire`: `:engine` runs on JDK 25 and `:ui`'s common code is written against the engine's types,
@@ -59,12 +59,36 @@ when it is not, the socket is closed.
   left the house is told nothing by its own network.
 - A reply it cannot read is skipped, as a client of an older version has to.
 
+`BackendClient.pair(request)` answers once: `Paired`, `Refused` with the computer's sentence, `Unanswered` after five
+seconds, or `NotPermitted`.
+
+- **It says `pair` and then `hello` on one connection, inside the one five seconds**, and hands the pairing over only
+  after `welcome`. The computer makes a phone its device at its first `hello`, so a pairing without one is no pairing
+  at either end, and the phone still has the one it had.
+- **It says which device it was**, if it was one, so the computer replaces that row instead of adding another.
+- **Cancelled, it hangs up.**
+
+### What the app does with it
+
+`RemoteModel` does one thing at a time; a new one ends the one before it, and with it the socket.
+
+- **Connected while the app can be seen, and not after.** A phone in a pocket holds none of the computer's connections.
+- **Only `notPaired` deletes the pairing.** `version`, silence and every other refusal keep it.
+- **Thirty seconds without an answer**, from when the last connection ended or the app was opened, and it offers to pair
+  again: a home router gives addresses out anew, and the phone cannot tell that from a computer that is off.
+
 ## 2a. Code anchors
 
 | File | What is there |
 |---|---|
 | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/RemoteApp.kt` | the app |
+| `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/RemoteModel.kt` | what it is doing, and what follows from each press and each answer |
+| `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/pairing/` | the pairing's screens, how an address is read, and what the scanner and the store are asked |
+| `remote/src/androidMain/kotlin/io/github/youndie/kachok/remote/pairing/SystemScanner.kt` | the scanner of Google Play services |
+| `remote/src/androidMain/kotlin/io/github/youndie/kachok/remote/pairing/AndroidPairingStore.kt` | the pairing, sealed |
+| `remote/src/androidMain/kotlin/io/github/youndie/kachok/remote/net/LoggedBackend.kt` | the connection in the phone's log, for who asks |
 | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/net/BackendClient.kt` | the socket's client |
+| `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/net/DirectClient.kt` | the HTTP client that goes past the phone's proxy |
 | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/net/Connection.kt` | the pairing, the states above, and whether the local network is permitted |
 | `remote/src/androidMain/kotlin/io/github/youndie/kachok/remote/net/AndroidLocalNetwork.kt` | that question, asked of Android |
 | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/theme/RemoteTheme.kt` | the design's colours, shapes and headline face |
@@ -83,7 +107,16 @@ iOS is its own stage ([B-214](../backlog/B-214-the-app-on-ios.md)).
 - **Android 8 (API 26) and later.** Compose asks for 24. The design's faces are variable fonts and Android
   applies a font's variations from 26 on, so below it every weight would be the same one.
 - **It targets API 37**, so the app may not open a connection in the local network until a person permits it
-  (`ACCESS_LOCAL_NETWORK`). It is in the manifest and nothing asks for it yet: the app connects to nothing yet.
+  (`ACCESS_LOCAL_NETWORK`). It is asked for at the first *Pair*, not when the app opens. Android's
+  question speaks of finding nearby devices and not of a network, and so does its settings page. Refused, the app says
+  so at once and leads there; refused twice, Android does not ask again, and the app says the same.
+- **The phone's proxy is never used.** A Wi-Fi network may have one set, and OkHttp takes it by itself, for an address at
+  home too. It would be handed the token, and most could not reach the computer.
+- **The scanner is Google Play services'** (`play-services-code-scanner`, research
+  [D20](../research/research-architecture.md#d20-the-phones-app-is-its-own-module-and-depends-on-the-contract-alone)).
+  It draws itself and has the camera, so this app asks for none. Those services fetch it: a shop has that done when the
+  app is installed, and an APK from anywhere else asks for it when it is opened. Until it is there, and on a phone
+  without those services, the person types.
 - **Unencrypted connections are permitted to every address**, in `network_security_config.xml`. The one that is
   needed is typed by a person or read from a code and cannot be named in advance. What it means: Android
   will not stop this app from talking in the clear to anybody. The app has one place that opens a connection,
@@ -113,11 +146,24 @@ CI's `./gradlew build` makes the APK, in both of its variants, on every pull req
 | Service | [control](control.md) | the backend it connects to, wherever that is hosted |
 | Library | Ktor client 3.6.0, OkHttp | the WebSocket |
 | Library | Compose Multiplatform 1.13.0, Material 3 | the screens |
+| Library | `play-services-code-scanner` 16.1.0, proprietary, Android only | the scanner |
 | Library | viddik 0.10.1.87 (reposilite snapshots) | the fixtures |
 
 ## 5. Configuration, and where the state lives
 
-Nothing is kept yet. The pairing is [B-204](../backlog/B-204-the-phone-is-paired.md)'s.
+One file, `no_backup/pairing` in the app's own directory: the addresses, the port, the computer's name, this phone's
+id and its token. It is sealed with AES-GCM under a key that Android's key store made and does not give out, so the
+file alone opens nothing. *Forget this client* and `notPaired` delete it. One that cannot be read counts as none, and
+the person pairs again.
+
+There are no settings. To see what the connection does:
+
+```bash
+adb shell setprop log.tag.kachok DEBUG
+adb logcat -s kachok                        # connecting, connected, snapshot 42, unanswered
+```
+
+It has no name and no address in it.
 
 ## 6. Quirks
 
