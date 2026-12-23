@@ -1,0 +1,51 @@
+{
+  "title": "kachok: pairing a phone",
+  "source": "docs/design/kachok-pairing",
+  "references": [
+    {
+      "artboard": "RemoteSettings_BindFailed.dc.html",
+      "frame": null,
+      "reference": "RemoteSettings_BindFailed.png",
+      "width": 744,
+      "height": 912,
+      "page": "RemoteSettings",
+      "warnings": []
+    },
+    {
+      "artboard": "RemoteSettings_Devices.dc.html",
+      "frame": null,
+      "reference": "RemoteSettings_Devices.png",
+      "width": 744,
+      "height": 912,
+      "page": "RemoteSettings",
+      "warnings": []
+    },
+    {
+      "artboard": "RemoteSettings_Off.dc.html",
+      "frame": null,
+      "reference": "RemoteSettings_Off.png",
+      "width": 744,
+      "height": 912,
+      "page": "RemoteSettings",
+      "warnings": []
+    },
+    {
+      "artboard": "RemoteSettings_Pairing.dc.html",
+      "frame": null,
+      "reference": "RemoteSettings_Pairing.png",
+      "width": 744,
+      "height": 912,
+      "page": "RemoteSettings",
+      "warnings": []
+    },
+    {
+      "artboard": "RemoteSettings_RevokeDialog.dc.html",
+      "frame": null,
+      "reference": "RemoteSettings_RevokeDialog.png",
+      "width": 744,
+      "height": 912,
+      "page": "RemoteSettings",
+      "warnings": []
+    }
+  ]
+}

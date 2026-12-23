@@ -1,0 +1,297 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-23T10:45:00Z"
+  },
+  "title": "kachok: pairing a phone",
+  "launch": {
+    "view": "canvas",
+    "page": "RemoteSettings"
+  },
+  "pages": [
+    {
+      "id": "RemoteSettings",
+      "name": "RemoteSettings"
+    },
+    {
+      "id": "Pairing",
+      "name": "Pairing"
+    }
+  ],
+  "boards": {
+    "RemoteSettings_Off.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 744,
+      "h": 912,
+      "page": "RemoteSettings",
+      "title": "RemoteSettings_Off"
+    },
+    "RemoteSettings_Pairing.dc.html": {
+      "x": 824,
+      "y": 0,
+      "w": 744,
+      "h": 912,
+      "page": "RemoteSettings",
+      "title": "RemoteSettings_Pairing"
+    },
+    "RemoteSettings_Devices.dc.html": {
+      "x": 1648,
+      "y": 0,
+      "w": 744,
+      "h": 912,
+      "page": "RemoteSettings",
+      "title": "RemoteSettings_Devices"
+    },
+    "RemoteSettings_RevokeDialog.dc.html": {
+      "x": 2472,
+      "y": 0,
+      "w": 744,
+      "h": 912,
+      "page": "RemoteSettings",
+      "title": "RemoteSettings_RevokeDialog"
+    },
+    "RemoteSettings_BindFailed.dc.html": {
+      "x": 3296,
+      "y": 0,
+      "w": 744,
+      "h": 912,
+      "page": "RemoteSettings",
+      "title": "RemoteSettings_BindFailed"
+    },
+    "Pairing_Welcome.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "Pairing",
+      "title": "Pairing_Welcome"
+    },
+    "Pairing_Manual.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "Pairing",
+      "title": "Pairing_Manual"
+    },
+    "Pairing_Connecting.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "Pairing",
+      "title": "Pairing_Connecting"
+    },
+    "Pairing_Refused.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "Pairing",
+      "title": "Pairing_Refused"
+    },
+    "Pairing_Unreachable.dc.html": {
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "Pairing",
+      "title": "Pairing_Unreachable"
+    }
+  },
+  "order": [
+    "RemoteSettings_Off.dc.html",
+    "RemoteSettings_Pairing.dc.html",
+    "RemoteSettings_Devices.dc.html",
+    "RemoteSettings_RevokeDialog.dc.html",
+    "RemoteSettings_BindFailed.dc.html",
+    "Pairing_Welcome.dc.html",
+    "Pairing_Manual.dc.html",
+    "Pairing_Connecting.dc.html",
+    "Pairing_Refused.dc.html",
+    "Pairing_Unreachable.dc.html"
+  ],
+  "notes": {
+    "t_settings": {
+      "x": 0,
+      "y": -300,
+      "text": "Settings → Remote control, in the window",
+      "kind": "title1",
+      "maxW": 4040,
+      "page": "RemoteSettings"
+    },
+    "t_pairing": {
+      "x": 0,
+      "y": -300,
+      "text": "Pairing, on the phone",
+      "kind": "title1",
+      "maxW": 2270,
+      "page": "Pairing"
+    },
+    "s00": {
+      "x": 0,
+      "y": 960,
+      "w": 362,
+      "text": "What a press does\n\nThe switch starts listening on the network. It leads to Pairing when nothing is paired, to Devices when something is.\n\nThe one sentence also says that paired phones stay paired, as screen-remote-settings §1 asks.",
+      "page": "RemoteSettings",
+      "fill": "gray",
+      "size": "s"
+    },
+    "s01": {
+      "x": 382,
+      "y": 960,
+      "w": 362,
+      "text": "Size and layout\n\n744×912 is the design at ×1.2, the window's own INTERFACE_SCALE: 15 px here is 12.5 sp in code, and a 1 dp border is 2 px, as in settings_screen.png.\n\nThe section is drawn alone above the screen's own footnote, so that \"nothing else\" is true. In the window the other sections scroll around it.",
+      "page": "RemoteSettings",
+      "fill": "gray",
+      "size": "s"
+    },
+    "s10": {
+      "x": 824,
+      "y": 960,
+      "w": 362,
+      "text": "What a press does\n\n\"Show a new code\" replaces the code; the old one is refused. At zero that happens by itself.\n\nA code that was used leads to Devices by itself. When the section leaves the screen the code is cancelled.",
+      "page": "RemoteSettings",
+      "fill": "gray",
+      "size": "s"
+    },
+    "s11": {
+      "x": 1206,
+      "y": 960,
+      "w": 362,
+      "text": "Not in the picture\n\nSeveral addresses: each on its own line under the first.\nNo network: a sentence in place of the code and the QR code.\nPhones already paired: their rows in place of \"none yet\".",
+      "page": "RemoteSettings",
+      "fill": "gray",
+      "size": "s"
+    },
+    "s20": {
+      "x": 1648,
+      "y": 960,
+      "w": 362,
+      "text": "What a press does\n\nRevoke opens RevokeDialog.\n\"Pair another device\" leads to Pairing; these rows stay, under the code.\n\nThe switch turned off closes any open connection and keeps both devices.",
+      "page": "RemoteSettings",
+      "fill": "gray",
+      "size": "s"
+    },
+    "s21": {
+      "x": 2030,
+      "y": 960,
+      "w": 362,
+      "text": "Not in the picture\n\nA device's name is the phone's own text: shown as it is, on one line, cut with an ellipsis.",
+      "page": "RemoteSettings",
+      "fill": "gray",
+      "size": "s"
+    },
+    "s30": {
+      "x": 2472,
+      "y": 960,
+      "w": 362,
+      "text": "What a press does\n\nRevoke closes that phone's connection and removes its row. It leads to Devices, or to Pairing when this was the last one.\n\nCancel and Esc change nothing.",
+      "page": "RemoteSettings",
+      "fill": "gray",
+      "size": "s"
+    },
+    "s31": {
+      "x": 2854,
+      "y": 960,
+      "w": 362,
+      "text": "Where it comes from\n\nThe frame, the card and the buttons are RemoveTorrentDialog's. Revoke takes that dialog's destructive colours, and the scrim is MainWindow's: black at 45 %.",
+      "page": "RemoteSettings",
+      "fill": "gray",
+      "size": "s"
+    },
+    "s40": {
+      "x": 3296,
+      "y": 960,
+      "w": 362,
+      "text": "What a press does\n\nThe switch stays on. Turned off and on, it tries the port again.",
+      "page": "RemoteSettings",
+      "fill": "gray",
+      "size": "s"
+    },
+    "s41": {
+      "x": 3678,
+      "y": 960,
+      "w": 362,
+      "text": "Never rewritten\n\n\"Address already in use: bind\" is the operating system's own error, shown word for word and not translated. The lines around it are the window's.",
+      "page": "RemoteSettings",
+      "fill": "orange",
+      "size": "s"
+    },
+    "s_qr": {
+      "x": 824,
+      "y": 1230,
+      "w": 744,
+      "text": "The QR code\n\nWhat is fixed is the frame: 205 dp, including a quiet zone of 4 modules on each side. The module's size follows from the code's version.\n\nThe 33 modules at 5 dp are this sample's: kachok://pair?host=192.168.0.20&port=6890&code=K7Q2M4XD, version 4, level M. A client with several addresses puts all of them in the code, which makes it denser inside the same frame.\n\nonSurface is the light, surface is the dark.\n\nNew in the theme on this page: the code at 28 sp JetBrains Mono Medium, and one glyph, mobile (U+E32C).",
+      "page": "RemoteSettings",
+      "fill": "gray",
+      "size": "s"
+    },
+    "p00": {
+      "x": 0,
+      "y": 892,
+      "w": 390,
+      "text": "What a tap does\n\n\"Scan the code\" opens the system's scanner, which is not drawn. A code it reads leads to Connecting.\n\nNo scanner, no camera, or a code that is not kachok's leads to Manual, with a sentence saying which.\n\n\"Type it instead\" leads to Manual.",
+      "page": "Pairing",
+      "fill": "gray",
+      "size": "s"
+    },
+    "p10": {
+      "x": 470,
+      "y": 892,
+      "w": 390,
+      "text": "What a tap does\n\nPair leads to Connecting. The arrow leads to Welcome.\n\nPair stands under the fields and not at the bottom, so that the keyboard, which is not drawn, does not cover it.\n\nThe address takes a port after a colon.",
+      "page": "Pairing",
+      "fill": "gray",
+      "size": "s"
+    },
+    "p20": {
+      "x": 940,
+      "y": 892,
+      "w": 390,
+      "text": "What a tap does\n\nCancel goes back to where it was tried from and leaves nothing connected.\n\nThe bar is indeterminate: the segment travels along the 4 dp track the torrent rows have. After five seconds without an answer: Unreachable.",
+      "page": "Pairing",
+      "fill": "gray",
+      "size": "s"
+    },
+    "p30": {
+      "x": 1410,
+      "y": 892,
+      "w": 390,
+      "text": "Never rewritten\n\n\"this code has expired; show a new one\" is the client's own sentence, in lower case as it is sent. The phone shows whatever sentence arrives, word for word.\n\nA refusal for a version says which of the two has to be updated, the phone's app or kachok on the computer. It is shown the same way, word for word.\n\n\"Try again\" goes back to where it was tried from, with what was typed still there.",
+      "page": "Pairing",
+      "fill": "orange",
+      "size": "s"
+    },
+    "p40": {
+      "x": 1880,
+      "y": 892,
+      "w": 390,
+      "text": "What a tap does\n\n\"Try again\" goes back to where it was tried from, with what was typed still there.\n\nWhen the phone itself may not use the local network, a sentence about that and a way to the system's settings replace the three rows.",
+      "page": "Pairing",
+      "fill": "gray",
+      "size": "s"
+    },
+    "p_h": {
+      "x": 0,
+      "y": 1230,
+      "w": 860,
+      "text": "Heights the phone introduces, for the theme\n\n52 dp: a filled or outlined button, and a text field.\n48 dp: a text button, and the back arrow's 48×48 square.\n28 dp glyph in a 64 dp ring: the window's empty state has it already.\n\nNothing pressed is lower than 48 dp. Every shape is 4 dp.",
+      "page": "Pairing",
+      "fill": "teal",
+      "size": "s"
+    },
+    "p_t": {
+      "x": 940,
+      "y": 1230,
+      "w": 860,
+      "text": "Type and glyphs the phone introduces\n\nHeadline 28/34 Source Serif 4 SemiBold. Body 16/24 Archivo. Field label and hint 14/20 Archivo. Address 20/28, field 18, refusal 16/24 JetBrains Mono.\n\nNew glyphs: qr_code_scanner, arrow_back, link_off.\n\nNo status bar is drawn, so the top padding starts under the system's inset.",
+      "page": "Pairing",
+      "fill": "teal",
+      "size": "s"
+    }
+  },
+  "designSystems": []
+}

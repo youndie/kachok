@@ -1,0 +1,51 @@
+{
+  "title": "kachok: pairing a phone",
+  "source": "docs/design/kachok-pairing",
+  "references": [
+    {
+      "artboard": "Pairing_Connecting.dc.html",
+      "frame": null,
+      "reference": "Pairing_Connecting.png",
+      "width": 390,
+      "height": 844,
+      "page": "Pairing",
+      "warnings": []
+    },
+    {
+      "artboard": "Pairing_Manual.dc.html",
+      "frame": null,
+      "reference": "Pairing_Manual.png",
+      "width": 390,
+      "height": 844,
+      "page": "Pairing",
+      "warnings": []
+    },
+    {
+      "artboard": "Pairing_Refused.dc.html",
+      "frame": null,
+      "reference": "Pairing_Refused.png",
+      "width": 390,
+      "height": 844,
+      "page": "Pairing",
+      "warnings": []
+    },
+    {
+      "artboard": "Pairing_Unreachable.dc.html",
+      "frame": null,
+      "reference": "Pairing_Unreachable.png",
+      "width": 390,
+      "height": 844,
+      "page": "Pairing",
+      "warnings": []
+    },
+    {
+      "artboard": "Pairing_Welcome.dc.html",
+      "frame": null,
+      "reference": "Pairing_Welcome.png",
+      "width": 390,
+      "height": 844,
+      "page": "Pairing",
+      "warnings": []
+    }
+  ]
+}

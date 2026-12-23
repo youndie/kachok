@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Connecting</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #0F1513; display: flex; flex-direction: column; justify-content: space-between">
+<div style="padding: 40px 24px 0">
+<div style="box-sizing: border-box; width: 64px; height: 64px; border: 1px solid #2A3331; border-radius: 32px; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 960 960" fill="#4FD9C2" aria-hidden="true" style="flex: none; display: block"><path d="M288 672Q208 672 152 616Q96 560 96 480Q96 400 152 344Q208 288 288 288H396Q411 288 422 298Q432 309 432 324Q432 339 422 350Q411 360 396 360H288Q238 360 203 395Q168 430 168 480Q168 530 203 565Q238 600 288 600H396Q411 600 422 610Q432 621 432 636Q432 651 422 662Q411 672 396 672ZM372 516Q357 516 346 506Q336 495 336 480Q336 465 346 454Q357 444 372 444H588Q603 444 614 454Q624 465 624 480Q624 495 614 506Q603 516 588 516ZM564 672Q549 672 538 662Q528 651 528 636Q528 621 538 610Q549 600 564 600H672Q722 600 757 565Q792 530 792 480Q792 430 757 395Q722 360 672 360H564Q549 360 538 350Q528 339 528 324Q528 309 538 298Q549 288 564 288H672Q752 288 808 344Q864 400 864 480Q864 560 808 616Q752 672 672 672Z"></path></svg></div>
+<h1 style="margin: 24px 0 0; font: 600 28px/34px 'Source Serif 4'; color: #DDE4E1">Connecting to the computer</h1>
+<div style="margin-top: 16px; font: 400 20px/28px 'JetBrains Mono'; color: #DDE4E1">192.168.0.20:6890</div>
+<div role="progressbar" aria-label="Connecting" style="margin-top: 20px; height: 4px; border-radius: 2px; background: #2A3331"><div style="width: 38%; height: 4px; margin-left: 24%; border-radius: 2px; background: #4FD9C2"></div></div>
+<p style="margin: 20px 0 0; font: 400 16px/24px Archivo; color: #BEC9C6">If there is no answer in five seconds, this stops by itself.</p>
+</div>
+<div style="padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 8px">
+<button type="button" style="box-sizing: border-box; width: 100%; margin: 0; padding: 0 16px; border-radius: 4px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid #3A4442; background: transparent; color: #DDE4E1; font: 500 16px Archivo; height: 52px">Cancel</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
