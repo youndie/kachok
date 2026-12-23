@@ -116,7 +116,8 @@ iOS is its own stage ([B-214](../backlog/B-214-the-app-on-ios.md)).
   [D20](../research/research-architecture.md#d20-the-phones-app-is-its-own-module-and-depends-on-the-contract-alone)).
   It draws itself and has the camera, so this app asks for none. Those services fetch it: a shop has that done when the
   app is installed, and an APK from anywhere else asks for it when it is opened. Until it is there, and on a phone
-  without those services, the person types.
+  without those services, the person types. The owner accepted that on 2026-12-23: a scanner of the app's own would need the
+  camera's permission.
 - **Unencrypted connections are permitted to every address**, in `network_security_config.xml`. The one that is
   needed is typed by a person or read from a code and cannot be named in advance. What it means: Android
   will not stop this app from talking in the clear to anybody. The app has one place that opens a connection,

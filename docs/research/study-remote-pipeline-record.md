@@ -96,7 +96,7 @@ are the last in `raw/b-195/pictures.jsonl`; the pairs beside it are 0.10.0's.
 
 **What it does to the study.** The frozen text has a difference red "whatever its cause turns out to be". So
 the first item that draws a screen makes the fourth question red without one old picture having been seen,
-unless viddik is fixed before it or the owner amends the text ([proposal 1](#proposed-and-not-applied)). No comparison of an
+unless viddik is fixed before it or the owner amends the text ([declined since](#proposed-and-declined)). No comparison of an
 item that drew a screen exists yet, so nothing is counted. The third question times edit to picture and is
 untouched, though what the loop's time buys here is a layout and not the golden. *This held for `:ui` under 0.10.0.
 The one item that drew a screen before the fix, [B-203](../backlog/B-203-the-module-the-phone-s-app-is.md), drew it in
@@ -154,19 +154,18 @@ other feature waits for that feature's sheet.
 
 ## Amendments
 
-None.
+Of the text after the window, by the owner. The frozen file does not change: this is what it is read with.
 
-### Proposed, and not applied
+1. **RQ5, whose first run is the item's count** (accepted by the owner, 2026-12-23; proposed in
+   [B-222](../backlog/B-222-closing-while-local-discovery-starts-throws.md)). *Frozen:* "at the **first** `mutationTest`".
+   *Read as:* at the first `mutationTest` of a module whose positive control did what it must. The reason: the first run
+   of B-222 was false. It said 17 of 19 killed, and some of them were killed by the tests of the neighbouring mutants, which
+   shared a port. By the question's own control "a run that cannot be believed" was being counted.
+   *What it changes:* the record of B-222 and no other, from 17 killed, 0 timed out and 2 survived to 13, 2 and 4. It was
+   proposed and accepted after both runs were seen, and it makes the count worse. RQ5 has no threshold it could move.
 
-For the owner, who alone amends after the window.
+### Proposed, and declined
 
-1. **RQ4, the comparison** (B-195, 2026-12-23). As written it asks whether the loop's picture is the
-   record's, which is refuted before it is asked, and the answer would say nothing about old pictures. The
-   text that asks the question in its title: after the last edit the picture `show` gives is compared with
-   the one a **fresh** loop gives from the same sources (`viddik stop`, `viddikLoop`, `show`). The controls stay.
-   The comparison with the record is kept beside, as a count of its own. *With viddik 0.10.1.87 the reason
-   for this is gone: the loop's picture is the record's, and the question can be asked as it is frozen.*
-2. **RQ5, the first run** (B-222, 2026-12-23). As written the first `mutationTest` of an item is its count, and that of B-222
-   is false: 17 of 19 killed, some of them by the tests of the neighbouring mutants. The text that would say what is meant:
-   the first run of a module whose positive control did what it must. The ledger of B-222 has the first run, as it is frozen,
-   and the counts of the first believable one in its notes.
+1. **RQ4, the comparison** (B-195; declined by the owner, 2026-12-23). It would have compared the loop's picture with a fresh
+   loop's and not with the record's, because under viddik 0.10.0 the two differed whatever the loop did. In 0.10.1.87
+   the loop's picture is the record's, so the question is asked as it is frozen.
