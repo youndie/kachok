@@ -1,0 +1,57 @@
+Incremental mode: 51 of 51 mutants are on lines changed since '4b825dc642cb6eb9a060e54bf8d69288fbee4904'.
+Running 51 mutants for :control against jvm (baseline 48134ms, timeout 722s)
+  jvm: 20 of 51 mutants are never executed by the tests and survive without being run; the rest are verified by 5 test classes on average.
+[1/51] SURVIVED Backend.kt:43 replaced '1' with '0'
+[2/51] SURVIVED Backend.kt:43 replaced '1' with '2'
+[3/51] SURVIVED Backend.kt:128 removed call to 'recheck'
+[4/51] SURVIVED Backend.kt:150 removed call to 'refuse'
+[5/51] SURVIVED Backend.kt:150 replaced "move" with ""
+[6/51] SURVIVED Backend.kt:132 removed call to 'announce'
+[7/51] SURVIVED Backend.kt:160 negated '=='
+[8/51] SURVIVED Backend.kt:161 negated '=='
+[9/51] SURVIVED Backend.kt:162 negated '=='
+[10/51] SURVIVED Backend.kt:145 replaced "move" with ""
+[11/51] SURVIVED Backend.kt:159 negated '=='
+[12/51] SURVIVED Backend.kt:163 negated '=='
+[13/51] SURVIVED Backend.kt:180 replaced 'true' with 'false'
+[14/51] SURVIVED Backend.kt:167 replaced "setLimits" with ""
+[15/51] SURVIVED Backend.kt:186 replaced "removeWithData" with ""
+[16/51] SURVIVED Backend.kt:181 removed call to 'forEach'
+[17/51] SURVIVED Backend.kt:186 replaced " was not deleted: " with ""
+[18/51] SURVIVED Backend.kt:180 removed call to 'remove'
+[19/51] SURVIVED Backend.kt:207 replaced "a magnet has to be fetched from the swar" with ""
+[20/51] SURVIVED Backend.kt:206 replaced "addMagnet" with ""
+[21/51] TIMED_OUT Backend.kt:245 negated '=='
+[22/51] TIMED_OUT Backend.kt:245 replaced return value with false
+[23/51] SURVIVED Backend.kt:245 replaced return value with true
+[24/51] TIMED_OUT Backend.kt:246 negated '=='
+[25/51] KILLED Backend.kt:247 replaced "no torrent here with info hash " with ""
+[26/51] TIMED_OUT Backend.kt:250 removed call to 'invoke'
+[27/51] SURVIVED Backend.kt:60 replaced 'true' with 'false'
+[28/51] SURVIVED Backend.kt:61 replaced 'true' with 'false'
+[29/51] SURVIVED Backend.kt:60 removed call to '<set-ignoreUnknownKeys>'
+[30/51] SURVIVED Backend.kt:61 removed call to '<set-encodeDefaults>'
+[31/51] KILLED Backend.kt:72 removed call to 'handle'
+[32/51] KILLED Backend.kt:72 removed call to '<set-onMessage>'
+[33/51] SURVIVED Backend.kt:73 removed call to '<set-onClose>'
+[34/51] TIMED_OUT Backend.kt:74 removed call to 'plusAssign'
+[35/51] SURVIVED Backend.kt:77 removed call to 'sendText'
+[36/51] SURVIVED Backend.kt:108 replaced "?" with ""
+[37/51] KILLED Backend.kt:108 replaced "not a request this backend understands: " with ""
+[38/51] KILLED Backend.kt:111 removed call to 'carryOut'
+[39/51] TIMED_OUT Backend.kt:120 removed call to 'pause'
+[40/51] TIMED_OUT Backend.kt:124 removed call to 'resume'
+[41/51] TIMED_OUT Backend.kt:136 removed call to 'sequential'
+[42/51] SURVIVED Backend.kt:150 replaced '?.' with '!!'
+[43/51] SURVIVED Backend.kt:148 removed call to 'restore'
+[44/51] TIMED_OUT Backend.kt:172 removed call to 'remove'
+[45/51] SURVIVED Backend.kt:197 replaced "addTorrent" with ""
+[46/51] SURVIVED Backend.kt:197 replaced "the torrent is not base64: " with ""
+[47/51] SURVIVED Backend.kt:200 replaced "addTorrent" with ""
+[48/51] KILLED Backend.kt:224 replaced "not a usable torrent: " with ""
+[49/51] TIMED_OUT Backend.kt:229 replaced '?.' with '!!'
+[50/51] KILLED Backend.kt:229 negated '=='
+[51/51] SURVIVED Backend.kt:235 removed call to 'restore'
+  51 mutants: 7 killed, 10 timed out, 34 survived, 0 ignored (baseline), 0 errors
+BUILD SUCCESSFUL in 14m 21s
+DONE exit 0 seconds 866
