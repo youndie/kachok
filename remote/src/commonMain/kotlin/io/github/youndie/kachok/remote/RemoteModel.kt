@@ -1,7 +1,12 @@
 package io.github.youndie.kachok.remote
 
+import io.github.youndie.kachok.remote.list.Answer
+import io.github.youndie.kachok.remote.list.Asked
+import io.github.youndie.kachok.remote.list.TorrentList
+import io.github.youndie.kachok.remote.list.list
 import io.github.youndie.kachok.remote.net.Backend
 import io.github.youndie.kachok.remote.net.Connection
+import io.github.youndie.kachok.remote.net.Line
 import io.github.youndie.kachok.remote.net.LocalNetwork
 import io.github.youndie.kachok.remote.net.Pairing
 import io.github.youndie.kachok.remote.net.PairingAnswer
@@ -11,6 +16,9 @@ import io.github.youndie.kachok.remote.pairing.PairingStore
 import io.github.youndie.kachok.remote.pairing.Scanner
 import io.github.youndie.kachok.wire.PairingLink
 import io.github.youndie.kachok.wire.Refusal
+import io.github.youndie.kachok.wire.Reply
+import io.github.youndie.kachok.wire.Request
+import io.github.youndie.kachok.wire.Snapshot
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -49,6 +57,13 @@ public class RemoteModel(
     private var pairing: Pairing? = null
     private var doing: Job? = null
 
+    /** The newest snapshot, whether it is of now, and where to send what is asked for. */
+    private var snapshot: Snapshot? = null
+    private var isCurrent = false
+    private var isOutOfDate = false
+    private var line: Line? = null
+    private val asked = Asked(scope) { showList() }
+
     /** Whether the scanner was asked for already and had not come: after that nobody knows when it will. */
     private var isScannerLate = false
 
@@ -78,6 +93,8 @@ public class RemoteModel(
             RemoteAction.KeepClient -> client { it.but(isForgetting = false) }
             RemoteAction.ConfirmForget -> forget(said = null)
             RemoteAction.OpenSettings -> localNetwork.openSettings()
+            is RemoteAction.Ask -> ask(action.request)
+            RemoteAction.Dismiss -> asked.dismiss()
         }
     }
 
@@ -190,6 +207,8 @@ public class RemoteModel(
     /** The page of the computer this phone is paired with, connected while somebody looks at it. */
     private fun follow() {
         val paired = pairing ?: return welcome()
+        snapshot = null
+        asked.dismiss()
         show(RemoteState.Client(paired.name))
         instead {
             inSight.collectLatest { if (it) watch(paired) }
@@ -199,32 +218,104 @@ public class RemoteModel(
     private suspend fun watch(paired: Pairing): Unit =
         coroutineScope {
             var losing: Job? = null
-            backend.connection(paired).collect { connection ->
-                if (connection is Connection.Connected) {
-                    losing?.cancel()
-                    losing = null
-                } else if (losing == null) {
-                    losing =
-                        launch {
-                            delay(lostAfter)
-                            client { it.but(isLost = true) }
+            var aging = launch { outOfDateIn(1.seconds) }
+            try {
+                backend.connection(paired).collect { connection ->
+                    if (connection is Connection.Answered) return@collect hear(connection.reply)
+                    line = (connection as? Connection.Connected)?.line
+                    if (connection is Connection.Connected) {
+                        losing?.cancel()
+                        losing = null
+                        connection.snapshot?.let {
+                            aging.cancel()
+                            aging = launch { outOfDateIn(5.seconds) }
+                            see(it)
                         }
+                    } else {
+                        asked.end()
+                        if (losing == null) {
+                            losing =
+                                launch {
+                                    delay(lostAfter)
+                                    client { it.but(isLost = true) }
+                                }
+                        }
+                    }
+                    tell(connection)
+                    showList()
                 }
-                tell(connection)
+            } finally {
+                // Out of sight, or on another page. What is shown stays, for whoever comes back to it.
+                line = null
+                isCurrent = false
+                isOutOfDate = false
+                asked.end()
+                showList()
             }
         }
+
+    private suspend fun outOfDateIn(time: Duration) {
+        delay(time)
+        isCurrent = false
+        isOutOfDate = true
+        showList()
+    }
+
+    private fun see(newest: Snapshot) {
+        snapshot = newest
+        isCurrent = true
+        isOutOfDate = false
+        asked.see(newest)
+    }
+
+    private fun hear(reply: Reply) {
+        when (reply) {
+            is Reply.Added -> {
+                asked.hear(reply)
+            }
+
+            is Reply.Refused -> {
+                asked.hear(reply)
+            }
+
+            else -> {
+                // A connection passes on nothing else.
+            }
+        }
+    }
+
+    private fun ask(request: Request) {
+        if (isCurrent) line?.let { asked.ask(it, request) }
+    }
+
+    private fun showList() {
+        client {
+            it.but(
+                list = snapshot?.list(isCurrent),
+                takesCommands = isCurrent && line != null,
+                isOutOfDate = isOutOfDate,
+                waiting = asked.waiting,
+                answer = asked.answer,
+            )
+        }
+    }
 
     private fun tell(connection: Connection) {
         when (connection) {
             is Connection.Connected -> {
                 client {
-                    RemoteState.Client(
-                        connection.name,
-                        RemoteState.Standing.CONNECTED,
-                        connection.snapshot?.torrents?.size ?: it.torrents,
-                        isForgetting = it.isForgetting,
+                    it.but(
+                        name = connection.name,
+                        standing = RemoteState.Standing.CONNECTED,
+                        torrents = connection.snapshot?.torrents?.size ?: it.torrents,
+                        said = null,
+                        isLost = false,
                     )
                 }
+            }
+
+            is Connection.Answered -> {
+                // It changes nothing about the connection.
             }
 
             Connection.Connecting -> {
@@ -274,11 +365,30 @@ public class RemoteModel(
     }
 
     private fun RemoteState.Client.but(
+        name: String = this.name,
         standing: RemoteState.Standing = this.standing,
+        torrents: Int? = this.torrents,
         said: String? = this.said,
         isLost: Boolean = this.isLost,
         isForgetting: Boolean = this.isForgetting,
-    ) = RemoteState.Client(name, standing, torrents, said, isLost, isForgetting)
+        list: TorrentList? = this.list,
+        takesCommands: Boolean = this.takesCommands,
+        isOutOfDate: Boolean = this.isOutOfDate,
+        waiting: List<Request> = this.waiting,
+        answer: Answer? = this.answer,
+    ) = RemoteState.Client(
+        name,
+        standing,
+        torrents,
+        said,
+        isLost,
+        isForgetting,
+        list,
+        takesCommands,
+        isOutOfDate,
+        waiting,
+        answer,
+    )
 
     private companion object {
         const val TYPE_IT = "Type in what the computer shows."

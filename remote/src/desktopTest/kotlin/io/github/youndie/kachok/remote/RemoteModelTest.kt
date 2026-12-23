@@ -1,6 +1,8 @@
 package io.github.youndie.kachok.remote
 
 import io.github.youndie.kachok.remote.RemoteState.Standing
+import io.github.youndie.kachok.remote.list.RowState
+import io.github.youndie.kachok.remote.list.TorrentList
 import io.github.youndie.kachok.remote.net.Backend
 import io.github.youndie.kachok.remote.net.Connection
 import io.github.youndie.kachok.remote.net.LocalNetwork
@@ -10,9 +12,13 @@ import io.github.youndie.kachok.remote.net.PairingRequest
 import io.github.youndie.kachok.remote.pairing.PairingStore
 import io.github.youndie.kachok.remote.pairing.Scanner
 import io.github.youndie.kachok.remote.pairing.Scanner.Scan
+import io.github.youndie.kachok.wire.FetchState
 import io.github.youndie.kachok.wire.Refusal
+import io.github.youndie.kachok.wire.Reply
+import io.github.youndie.kachok.wire.Request
 import io.github.youndie.kachok.wire.Snapshot
 import io.github.youndie.kachok.wire.TorrentState
+import io.github.youndie.kachok.wire.wireName
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
@@ -25,7 +31,9 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 /** What the phone shows for what a person presses and what the computer says. */
@@ -230,15 +238,14 @@ class RemoteModelTest {
             model.setInSight(true)
             runCurrent()
             assertEquals(1, backend.connected, "connected")
-            says(Connection.Connected("desk again", null))
+            says(connected("desk again", null))
             shows<RemoteState.Client>().let { assertEquals("desk again" to Standing.CONNECTED, it.name to it.standing) }
             assertNull(shows<RemoteState.Client>().torrents)
             says(
-                Connection
-                    .Connected(
-                        "desk again",
-                        Snapshot(listOf(TorrentState("a", "a", 1, 1), TorrentState("b", "b", 1, 1))),
-                    ),
+                connected(
+                    "desk again",
+                    Snapshot(listOf(TorrentState("a", "a", 1, 1), TorrentState("b", "b", 1, 1))),
+                ),
             )
             assertEquals(2, shows<RemoteState.Client>().torrents)
             model.setInSight(false)
@@ -250,9 +257,9 @@ class RemoteModelTest {
     @Test
     fun theCountOfTorrentsStaysOverANewConnection(): Unit =
         phone(paired = DESK) {
-            says(Connection.Connected("desk", Snapshot(listOf(TorrentState("a", "a", 1, 1)))))
+            says(connected("desk", Snapshot(listOf(TorrentState("a", "a", 1, 1)))))
             says(Connection.Connecting)
-            says(Connection.Connected("desk", null))
+            says(connected("desk", null))
             assertEquals(1, shows<RemoteState.Client>().torrents)
         }
 
@@ -261,7 +268,7 @@ class RemoteModelTest {
         phone(paired = DESK) {
             val seen =
                 listOf(
-                    Connection.Connected("desk", null),
+                    connected("desk", null),
                     Connection.Connecting,
                     Connection.Unanswered,
                     Connection.NotPermitted,
@@ -318,7 +325,7 @@ class RemoteModelTest {
             assertEquals(false, shows<RemoteState.Client>().isLost, "lost after 29.9 s")
             advanceTimeBy(0.2.seconds)
             assertEquals(true, shows<RemoteState.Client>().isLost, "lost after 30.1 s")
-            says(Connection.Connected("desk", null))
+            says(connected("desk", null))
             assertEquals(false, shows<RemoteState.Client>().isLost, "lost once it answered")
             advanceTimeBy(40.seconds)
             assertEquals(false, shows<RemoteState.Client>().isLost, "lost while it is connected")
@@ -329,7 +336,7 @@ class RemoteModelTest {
         phone(paired = DESK) {
             says(Connection.Connecting)
             advanceTimeBy(20.seconds)
-            says(Connection.Connected("desk", null))
+            says(connected("desk", null))
             says(Connection.Connecting)
             advanceTimeBy(20.seconds)
             assertEquals(false, shows<RemoteState.Client>().isLost, "lost after 20 s")
@@ -371,12 +378,212 @@ class RemoteModelTest {
             assertEquals(false, model.state.value.goesBack, "from the computer's page")
         }
 
+    // ---- the list, and what is asked for (B-232)
+
+    @Test
+    fun aRequestIsWaitedForUntilASnapshotShowsIt(): Unit =
+        listed(torrent("a"), torrent("b")) {
+            press(RemoteAction.Ask(Request.Pause("a")))
+            press(RemoteAction.Ask(Request.Pause("a")))
+            press(RemoteAction.Ask(Request.Remove("a")))
+            press(RemoteAction.Ask(Request.Remove("b")))
+            assertEquals(listOf("pause a", "remove b"), sent, "one at a time of each torrent")
+            assertEquals(listOf("pause a", "remove b"), waiting())
+
+            snapshot(torrent("a"), torrent("b"))
+            assertEquals(listOf("pause a", "remove b"), waiting(), "not yet")
+            assertEquals(listOf(RowState.DOWNLOADING, RowState.DOWNLOADING), list().rows.map { it.state })
+            snapshot(torrent("a", paused = true), torrent("b"))
+            assertEquals(listOf("remove b"), waiting())
+            snapshot(torrent("a", paused = true))
+            assertEquals(emptyList(), waiting())
+
+            press(RemoteAction.Ask(Request.Resume("a")))
+            snapshot(torrent("a", paused = true))
+            assertEquals(listOf("resume a"), waiting())
+            snapshot(torrent("a"))
+            assertEquals(emptyList(), waiting())
+            advanceTimeBy(4.seconds)
+            assertNull(shows<RemoteState.Client>().answer, "nothing to say of what was done")
+        }
+
+    @Test
+    fun aRefusalEndsTheWaitWithTheComputersSentence(): Unit =
+        listed(torrent("a"), torrent("b")) {
+            press(RemoteAction.Ask(Request.Pause("a")))
+            press(RemoteAction.Ask(Request.Remove("b")))
+            says(Connection.Answered(Reply.Refused("remove", "no torrent here")))
+            assertEquals(listOf("pause a"), waiting())
+            assertEquals("no torrent here", shows<RemoteState.Client>().answer?.why)
+
+            // About nothing that waits: files that stayed behind are said after their torrent has gone.
+            says(Connection.Answered(Reply.Refused("removeWithData", "one.bin was not deleted")))
+            assertEquals(listOf("pause a"), waiting())
+            assertEquals("one.bin was not deleted", shows<RemoteState.Client>().answer?.why)
+
+            snapshot(torrent("a", paused = true))
+            assertEquals("one.bin was not deleted", shows<RemoteState.Client>().answer?.why, "until it is dismissed")
+            press(RemoteAction.Dismiss)
+            assertNull(shows<RemoteState.Client>().answer)
+        }
+
+    @Test
+    fun whatIsAddedIsAnsweredWithAWord(): Unit =
+        listed {
+            press(RemoteAction.Ask(Request.AddMagnet("magnet:?1")))
+            press(RemoteAction.Ask(Request.AddMagnet("magnet:?2")))
+            press(RemoteAction.Ask(Request.AddTorrent("AAAA")))
+            press(RemoteAction.Ask(Request.SetLimits(1, 2, 3)))
+            assertEquals(listOf("addMagnet", "addTorrent", "setLimits"), waiting(), "one of a kind")
+            snapshot(torrent("a"))
+            assertEquals(3, waiting().size)
+            says(Connection.Answered(Reply.Added("a")))
+            assertEquals(listOf("addTorrent", "setLimits"), waiting())
+            says(Connection.Answered(Reply.Added("b")))
+            assertEquals(listOf("setLimits"), waiting())
+        }
+
+    @Test
+    fun limitsAreSetWhenEachOfThoseThatWereAskedForIs(): Unit =
+        listed {
+            press(RemoteAction.Ask(Request.SetLimits(1, 2, 3)))
+            for ((down, up, active) in listOf(listOf(0, 2, 3), listOf(1, 0, 3), listOf(1, 2, 0))) {
+                says(connected("desk", limits(down, up, active)))
+                assertEquals(listOf("setLimits"), waiting())
+            }
+            says(connected("desk", limits(1, 2, 3)))
+            assertEquals(emptyList(), waiting())
+
+            press(RemoteAction.Ask(Request.SetLimits(uploadBytesPerSecond = 0)))
+            says(connected("desk", limits(1, 0, 3)))
+            assertEquals(emptyList(), waiting(), "the others were left as they are")
+        }
+
+    @Test
+    fun aMagnetIsRemovedWhenItIsInNeitherList(): Unit =
+        listed {
+            says(connected("desk", Snapshot(fetching = listOf(FetchState("a", "arch")))))
+            press(RemoteAction.Ask(Request.RemoveWithData("a")))
+            says(connected("desk", Snapshot(fetching = listOf(FetchState("a", "arch")))))
+            assertEquals(listOf("removeWithData a"), waiting())
+            says(connected("desk", Snapshot()))
+            assertEquals(emptyList(), waiting())
+        }
+
+    /** The snapshots go on: it is the one request that nobody answers. */
+    @Test
+    fun afterFiveSecondsItDidNotAnswer(): Unit =
+        listed(torrent("a")) {
+            press(RemoteAction.Ask(Request.Pause("a")))
+            repeat(4) {
+                advanceTimeBy(1.seconds)
+                snapshot(torrent("a"))
+            }
+            assertEquals(listOf("pause a"), waiting())
+            advanceTimeBy(1.seconds)
+            runCurrent()
+            assertEquals(emptyList(), waiting())
+            assertEquals("The computer did not answer.", shows<RemoteState.Client>().answer?.why)
+            assertEquals(listOf("pause a"), sent, "sent once")
+
+            // It was only late, and the sentence is wrong now.
+            snapshot(torrent("a"))
+            assertEquals("The computer did not answer.", shows<RemoteState.Client>().answer?.why)
+            snapshot(torrent("a", paused = true))
+            assertNull(shows<RemoteState.Client>().answer)
+        }
+
+    @Test
+    fun withTheConnectionGoneNothingIsWaitedForAndNothingIsSent(): Unit =
+        listed(torrent("a")) {
+            press(RemoteAction.Ask(Request.Pause("a")))
+            says(Connection.Connecting)
+            assertEquals(emptyList(), waiting())
+            assertEquals("The computer did not answer.", shows<RemoteState.Client>().answer?.why)
+            assertEquals(false, shows<RemoteState.Client>().takesCommands)
+            press(RemoteAction.Ask(Request.Pause("a")))
+            assertEquals(listOf("pause a"), sent)
+
+            snapshot(torrent("a"))
+            assertEquals(true, shows<RemoteState.Client>().takesCommands)
+            assertEquals(listOf("pause a"), sent, "it is not sent again by itself")
+        }
+
+    @Test
+    fun aRequestThatDoesNotGoOutIsNotWaitedFor(): Unit =
+        listed(torrent("a")) {
+            goesOut = false
+            press(RemoteAction.Ask(Request.Pause("a")))
+            assertEquals(emptyList(), waiting())
+            assertEquals("The computer did not answer.", shows<RemoteState.Client>().answer?.why)
+        }
+
+    @Test
+    fun fiveSecondsWithoutASnapshotTheListIsNotOfNow(): Unit =
+        listed(torrent("a", down = 5)) {
+            advanceTimeBy(4_999.milliseconds)
+            assertEquals(5, list().totals?.downBytesPerSecond)
+            assertEquals(true to false, shows<RemoteState.Client>().run { takesCommands to isOutOfDate })
+            advanceTimeBy(1.milliseconds)
+            runCurrent()
+            assertNull(list().totals)
+            assertEquals(listOf("a" to null), list().rows.map { it.name to it.rates })
+            assertEquals(false to true, shows<RemoteState.Client>().run { takesCommands to isOutOfDate })
+            press(RemoteAction.Ask(Request.Pause("a")))
+            assertEquals(emptyList(), sent)
+
+            snapshot(torrent("a", down = 5))
+            assertEquals(5, list().totals?.downBytesPerSecond)
+            assertEquals(true to false, shows<RemoteState.Client>().run { takesCommands to isOutOfDate })
+            advanceTimeBy(4_999.milliseconds)
+            assertEquals(false, shows<RemoteState.Client>().isOutOfDate, "counted from the newest")
+        }
+
+    /** A connection that has just been made has a way out and nothing to press yet. */
+    @Test
+    fun aConnectionWithoutASnapshotTakesNoCommands(): Unit =
+        phone(paired = DESK) {
+            says(connected("desk", null))
+            assertEquals(false, shows<RemoteState.Client>().takesCommands)
+            assertNull(shows<RemoteState.Client>().list)
+        }
+
+    @Test
+    fun backInSightTheListIsThereAtOnceAndWaitsWithItsCommands(): Unit =
+        listed(torrent("a", down = 5)) {
+            press(RemoteAction.Ask(Request.Pause("a")))
+            model.setInSight(false)
+            runCurrent()
+            assertEquals("The computer did not answer.", shows<RemoteState.Client>().answer?.why)
+            advanceTimeBy(60.seconds)
+            model.setInSight(true)
+            runCurrent()
+            assertEquals(listOf("a" to null), list().rows.map { it.name to it.rates })
+            assertEquals(false to false, shows<RemoteState.Client>().run { takesCommands to isOutOfDate })
+            advanceTimeBy(1.seconds)
+            runCurrent()
+            assertEquals(false to true, shows<RemoteState.Client>().run { takesCommands to isOutOfDate })
+
+            snapshot(torrent("a", down = 5, paused = true))
+            assertEquals(true to false, shows<RemoteState.Client>().run { takesCommands to isOutOfDate })
+            assertNull(shows<RemoteState.Client>().answer, "it was done while nobody looked")
+        }
+
+    @Test
+    fun anotherComputersListIsNotThisOnes(): Unit =
+        listed(torrent("a")) {
+            press(RemoteAction.PairAgain)
+            typed("192.168.0.21", "K7Q2M4XD")
+            backend.answers(PairingAnswer.Paired(Pairing(listOf("192.168.0.21"), 6890, "phone-2", "secret", "lap")))
+            assertNull(shows<RemoteState.Client>().list)
+        }
+
     @Test
     fun forgettingAsksFirst(): Unit =
         phone(paired = DESK) {
             press(RemoteAction.Forget)
             assertEquals(true, shows<RemoteState.Client>().isForgetting, "asks")
-            says(Connection.Connected("desk", null))
+            says(connected("desk", null))
             assertEquals(true, shows<RemoteState.Client>().isForgetting, "asks still, after the computer spoke")
             press(RemoteAction.KeepClient)
             assertEquals(false, shows<RemoteState.Client>().isForgetting, "asks after it was kept")
@@ -421,6 +628,36 @@ class RemoteModelTest {
         fun says(connection: Connection) {
             backend.said.trySend(connection)
             runCurrent()
+        }
+
+        /** What went out to the computer, and whether what is sent does. */
+        val sent = mutableListOf<String>()
+        var goesOut = true
+
+        fun connected(
+            name: String,
+            snapshot: Snapshot?,
+        ) = Connection.Connected(name, snapshot) { request ->
+            sent += request.inWords()
+            goesOut
+        }
+
+        fun snapshot(vararg torrents: TorrentState) = says(connected("desk", Snapshot(torrents.toList())))
+
+        fun list(): TorrentList = assertNotNull(shows<RemoteState.Client>().list)
+
+        fun waiting(): List<String> = shows<RemoteState.Client>().waiting.map { it.inWords() }
+
+        private fun Request.inWords(): String {
+            val torrent =
+                when (this) {
+                    is Request.Pause -> infoHash
+                    is Request.Resume -> infoHash
+                    is Request.Remove -> infoHash
+                    is Request.RemoveWithData -> infoHash
+                    else -> ""
+                }
+            return "$wireName $torrent".trim()
         }
     }
 
@@ -478,6 +715,32 @@ class RemoteModelTest {
             runCurrent()
             Phone(model, backend, store, { opened }, this).body()
         }
+
+    /** A phone that is connected and has a list of [torrents] in front of it. */
+    private fun listed(
+        vararg torrents: TorrentState,
+        body: suspend Phone.() -> Unit,
+    ): Unit =
+        phone(paired = DESK) {
+            snapshot(*torrents)
+            body()
+        }
+
+    private fun torrent(
+        name: String,
+        paused: Boolean = false,
+        down: Long = 0,
+    ) = TorrentState(name, name, totalLength = 1, pieceCount = 1, paused = paused, downBytesPerSecond = down)
+
+    private fun limits(
+        down: Int,
+        up: Int,
+        active: Int,
+    ) = Snapshot(
+        downloadLimitBytesPerSecond = down.toLong(),
+        uploadLimitBytesPerSecond = up.toLong(),
+        maxActiveDownloads = active,
+    )
 
     private companion object {
         const val LINK = "kachok://pair?host=192.168.0.20&host=10.0.0.7&port=6890&code=K7Q2M4XD"

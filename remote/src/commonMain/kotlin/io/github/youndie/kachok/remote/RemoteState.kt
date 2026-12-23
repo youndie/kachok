@@ -1,5 +1,9 @@
 package io.github.youndie.kachok.remote
 
+import io.github.youndie.kachok.remote.list.Answer
+import io.github.youndie.kachok.remote.list.TorrentList
+import io.github.youndie.kachok.wire.Request
+
 /** What the app shows: the five states of `screen-pairing`, and what comes after them. */
 public sealed interface RemoteState {
     /** Whether the system's back is the app's here, or leaves it. */
@@ -51,6 +55,16 @@ public sealed interface RemoteState {
         /** It has not answered for so long that its address may be another one by now. */
         public val isLost: Boolean = false,
         public val isForgetting: Boolean = false,
+        /** What the computer last said, or null before it said anything while this page is open. */
+        public val list: TorrentList? = null,
+        /** There is somebody to send a command to, and [list] is of now. */
+        public val takesCommands: Boolean = false,
+        /** To be said beside [list]: it is not of now. False for the second after the app came into sight. */
+        public val isOutOfDate: Boolean = false,
+        /** What was sent and is not known to be done. Its control waits. */
+        public val waiting: List<Request> = emptyList(),
+        /** What came of a request, until it is dismissed or another one's takes its place. */
+        public val answer: Answer? = null,
     ) : RemoteState {
         override val goesBack: Boolean get() = false
     }
@@ -81,4 +95,12 @@ public sealed interface RemoteAction {
     public data object KeepClient : RemoteAction
 
     public data object OpenSettings : RemoteAction
+
+    /** One of the requests a remote may send. Nothing comes of it while the page [RemoteState.Client.takesCommands] not. */
+    public class Ask(
+        public val request: Request,
+    ) : RemoteAction
+
+    /** The sentence of [RemoteState.Client.answer] was read. */
+    public data object Dismiss : RemoteAction
 }

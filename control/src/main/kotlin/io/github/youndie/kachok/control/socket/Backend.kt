@@ -16,6 +16,7 @@ import io.github.youndie.kachok.wire.Refusal
 import io.github.youndie.kachok.wire.Reply
 import io.github.youndie.kachok.wire.Request
 import io.github.youndie.kachok.wire.Snapshot
+import io.github.youndie.kachok.wire.wireName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
@@ -23,9 +24,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.encodeToJsonElement
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import java.nio.file.Path
 import java.util.Base64
 import java.util.concurrent.ConcurrentHashMap
@@ -157,13 +155,13 @@ public class Backend(
             }
         when {
             stopping -> {
-                refuse(connection, json.nameOf(request), STOPPING)
+                refuse(connection, request.wireName, STOPPING)
             }
 
             remote && !request.isForARemote() -> {
                 refuse(
                     connection,
-                    json.nameOf(request),
+                    request.wireName,
                     NOT_FOR_A_REMOTE,
                     Refusal.NOT_FOR_REMOTE,
                 )
@@ -429,7 +427,7 @@ public class Backend(
     ) {
         val runtime = set.torrents.firstOrNull { it.metainfo.infoHash.hex() == infoHash }
         if (runtime == null) {
-            refuse(connection, request::class.simpleName.orEmpty(), "no torrent here with info hash $infoHash")
+            refuse(connection, request.wireName, "no torrent here with info hash $infoHash")
             return
         }
         act(runtime)
@@ -456,10 +454,3 @@ public class Backend(
         const val STOPPING = "the client is closing and does nothing more"
     }
 }
-
-/** The request's name in the contract, which is what a client compares. */
-internal fun Json.nameOf(request: Request): String =
-    encodeToJsonElement<Request>(request)
-        .jsonObject
-        .getValue("type")
-        .jsonPrimitive.content

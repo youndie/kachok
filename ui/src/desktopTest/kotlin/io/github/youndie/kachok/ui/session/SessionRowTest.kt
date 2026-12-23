@@ -110,6 +110,40 @@ class SessionRowTest {
         assertNull(fetching.progress, "a magnet has no percentage to draw")
     }
 
+    /** The phone's rows go through the same table (B-232), in `:remote`'s `TorrentListTest`. */
+    @Test
+    fun aRowSaysWhatThePhonesRowSays() {
+        val table =
+            checkNotNull(javaClass.getResource("/torrent-states.tsv"))
+                .readText()
+                .lines()
+                .filter { it.isNotEmpty() && !it.startsWith("#") }
+        assertTrue(table.size > 20, "rows")
+        for (line in table) {
+            val (error, paused, queued, pieces, complete) = line.split('\t')
+            val (bytes, says, percent) = line.split('\t').drop(5)
+            val row =
+                rowOf(
+                    state(
+                        downloaded = bytes.substringBefore('/').toLong(),
+                        total = bytes.substringAfter('/').toLong(),
+                        complete = complete == "yes",
+                        verifiedPieces = pieces.substringBefore('/').toInt(),
+                        verifyingOf = pieces.substringAfter('/').toInt(),
+                        sessionError = "writer loop failed".takeIf { error == "yes" },
+                        paused = paused == "yes",
+                        queued = queued == "yes",
+                    ),
+                    Rates(),
+                )
+            assertEquals(
+                says to if (percent == "-") Figures.DASH else "$percent%",
+                row.state.name.lowercase() to row.percent,
+                line,
+            )
+        }
+    }
+
     /** B-151: a torrent waiting for a turn is drawn as waiting, not as downloading at 0 B/s. */
     @Test
     fun aHeldTorrentIsQueued() {

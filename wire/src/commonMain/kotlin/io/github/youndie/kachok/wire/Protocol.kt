@@ -252,7 +252,15 @@ public sealed interface Request {
         public val base64: String,
         /** Where to save it, in the backend's own filesystem, or null for its default. */
         public val directory: String? = null,
-    ) : Request
+    ) : Request {
+        public companion object {
+            /**
+             * The largest a remote may send, before it is base64: about a hundred and fifty thousand pieces. A
+             * client says so to the person; the backend hangs up on a longer message without reading it.
+             */
+            public const val MAX_BYTES: Int = 3 * 1024 * 1024
+        }
+    }
 
     @Serializable
     @SerialName("addMagnet")

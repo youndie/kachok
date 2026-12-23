@@ -1,6 +1,7 @@
 package io.github.youndie.kachok.remote.net
 
 import android.util.Log
+import io.github.youndie.kachok.wire.Reply
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.onEach
 
@@ -16,11 +17,30 @@ public class LoggedBackend(
 
     private fun Connection.inWords(): String =
         when (this) {
-            is Connection.Connected -> snapshot?.let { "snapshot ${it.sequence}" } ?: "connected"
-            is Connection.Refused -> "refused: $reason"
-            Connection.Connecting -> "connecting"
-            Connection.Unanswered -> "unanswered"
-            Connection.NotPermitted -> "not permitted"
+            is Connection.Connected -> {
+                snapshot?.let { "snapshot ${it.sequence}" } ?: "connected"
+            }
+
+            is Connection.Answered -> {
+                (reply as? Reply.Refused)?.let { "${it.request} refused: ${it.reason}" }
+                    ?: "added"
+            }
+
+            is Connection.Refused -> {
+                "refused: $reason"
+            }
+
+            Connection.Connecting -> {
+                "connecting"
+            }
+
+            Connection.Unanswered -> {
+                "unanswered"
+            }
+
+            Connection.NotPermitted -> {
+                "not permitted"
+            }
         }
 
     private companion object {

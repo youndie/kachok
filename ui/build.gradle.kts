@@ -85,6 +85,8 @@ kotlin {
             }
         }
         val desktopTest by getting {
+            // The phone's row is in the state this window's is, and one table goes through both (B-232).
+            resources.srcDir(rootProject.file("wire/src/tables/resources"))
             dependencies {
                 implementation(kotlin("test"))
                 implementation(wip.kotlinx.coroutines.test)

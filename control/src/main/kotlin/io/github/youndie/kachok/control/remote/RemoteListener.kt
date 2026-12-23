@@ -2,11 +2,11 @@ package io.github.youndie.kachok.control.remote
 
 import io.github.youndie.kachok.control.socket.Backend
 import io.github.youndie.kachok.control.socket.WebSocketServer
-import io.github.youndie.kachok.control.socket.nameOf
 import io.github.youndie.kachok.wire.Refusal
 import io.github.youndie.kachok.wire.Reply
 import io.github.youndie.kachok.wire.Request
 import io.github.youndie.kachok.wire.Version
+import io.github.youndie.kachok.wire.wireName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -86,7 +86,7 @@ public class RemoteListener internal constructor(
         when (request) {
             is Request.Pair -> pair(stranger, request)
             is Request.Hello -> hello(stranger, request)
-            else -> refuse(stranger, json.nameOf(request), "say who you are first", Refusal.OTHER)
+            else -> refuse(stranger, request.wireName, "say who you are first", Refusal.OTHER)
         }
     }
 
@@ -211,10 +211,10 @@ public class RemoteListener internal constructor(
         }
 
         /**
-         * Four mebibytes of JSON, which is a `.torrent` of three: about a hundred and fifty thousand
-         * pieces. The window's whole heap is sixty-four.
+         * The largest `.torrent` there may be, in base64, and a kibibyte for the request around it. It comes to
+         * four mebibytes, and the window's whole heap is sixty-four.
          */
-        private const val MAX_MESSAGE = 4L * 1024 * 1024
+        private const val MAX_MESSAGE = Request.AddTorrent.MAX_BYTES / 3 * 4 + 1024L
         private const val PAIR = "pair"
         private const val HELLO = "hello"
         private const val NOT_READY = "the client on the computer is not ready yet; try again in a moment"
