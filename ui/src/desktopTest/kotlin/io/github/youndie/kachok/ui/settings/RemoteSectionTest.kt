@@ -122,7 +122,7 @@ class RemoteSectionTest {
      * the code is there. Off and on again are two more presses at one place.
      */
     @Test
-    fun whatTheSwitchBringsIsInSightAndTheSwitchStaysUnderThePointer() =
+    fun whatTheSwitchBringsIsInSightAndTheSwitchStaysUnderThePointer() {
         for (brought in listOf(RemoteSample.pairing, RemoteSample.devices)) {
             runComposeUiTest {
                 var remote by mutableStateOf(RemoteSettings())
@@ -166,6 +166,7 @@ class RemoteSectionTest {
                 assertEquals(rest, switch.getBoundsInRoot().top, "and on")
             }
         }
+    }
 
     /** The row is there before there is a code: it is what asks for one. */
     @Test
