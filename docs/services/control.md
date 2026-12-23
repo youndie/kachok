@@ -120,7 +120,8 @@ devices, the identity and the code of this user's client, under one directory.
   ([B-224](../backlog/B-224-a-closed-port-is-taken-a-moment-longer.md)).
 * **IPv4 only.** The phone is given IPv4 addresses, and an IPv6 address of this computer may be one the internet
   reaches.
-* **The addresses to show** are the private IPv4 ones of the interfaces that are up. **The name** is the first label
+* **The addresses to show** are the private IPv4 ones of the interfaces that are up, a VPN's after the home's
+  ([B-231](../backlog/B-231-a-vpn-s-address-stands-before-the-home-s.md)). **The name** is the first label
   of the host name, or "kachok at" and the address when the name is missing, `localhost` or an address.
 
 **What the token does not protect against.** Nothing is encrypted. Whoever can read the network's traffic (the

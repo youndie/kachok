@@ -1,0 +1,42 @@
+{
+  "id": "B-231",
+  "kind": "item",
+  "feature": "feature-remote-pairing",
+  "date": "2026-12-23",
+  "commit": "acc4d3b43b0d8e2b200c7157b9db8300bcb30f1f",
+  "ledger_minutes": 2,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "whether a VPN's address is left out or comes last",
+      "found_by": "implementation",
+      "where": "B-231, writing the order",
+      "ended_as": "decision",
+      "changed": "rule in docs/services/control.md: last, and kept"
+    }
+  ],
+  "shows": null,
+  "rounds": null,
+  "pictures_compared": null,
+  "pictures_differing": null,
+  "mutants": 3,
+  "killed": 3,
+  "timed_out": 0,
+  "survived": 0,
+  "equivalent": 0,
+  "tests_added": 0,
+  "defects_found": [],
+  "mutation_wall_seconds": 16,
+  "notes": {
+    "commit": "the commit of main the item was started from: the change's own id is not known while this is written",
+    "shows": "the item draws no screen",
+    "rounds": "the item draws no screen",
+    "pictures_compared": "the item draws no screen",
+    "pictures_differing": "the item draws no screen",
+    "mutants": "of :control, in HomeNetwork",
+    "survived": "none, so nothing to call equivalent",
+    "tests_added": "none because of a mutant; the item's own is theAddressOfAVpnComesAfterTheHomes",
+    "defects_found": "none by a mutant",
+    "mutation_wall_seconds": "for the 18 mutants of the branches it stands on as well, the baseline included"
+  }
+}
