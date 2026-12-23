@@ -1,7 +1,7 @@
 ---
 id: B-194
 title: "The pipeline study's freeze is in the gate, and its ledger can fail"
-status: open
+status: wip
 priority: P1
 size: S
 stage: remote-0-ground
