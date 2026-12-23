@@ -1,0 +1,258 @@
+Incremental mode: 252 of 1928 mutants are on lines changed since 'origin/feat/b-215-socket-changes-are-kept'.
+Running 252 mutants for :control against jvm (baseline 117535ms, timeout 1763s)
+  jvm: 2 of 252 mutants are never executed by the tests and survive without being run; the rest are verified by 25 test classes on average.
+[1/252] KILLED HomeNetwork.kt:24 replaced return value with emptyList()
+[2/252] KILLED HomeNetwork.kt:28 removed '!'
+[3/252] KILLED HomeNetwork.kt:30 replaced '&&' with '||'
+[4/252] KILLED HomeNetwork.kt:30 replaced return value with false
+[5/252] KILLED HomeNetwork.kt:28 replaced '&&' with '||'
+[6/252] KILLED HomeNetwork.kt:28 replaced return value with false
+[7/252] KILLED HomeNetwork.kt:28 replaced return value with true
+[8/252] KILLED HomeNetwork.kt:29 replaced return value with emptyList()
+[9/252] KILLED HomeNetwork.kt:35 replaced return value with emptyList()
+[10/252] KILLED HomeNetwork.kt:65 replaced "localhost" with ""
+[11/252] KILLED HomeNetwork.kt:65 replaced 'true' with 'false'
+[12/252] KILLED HomeNetwork.kt:65 replaced '||' with '&&'
+[13/252] KILLED HomeNetwork.kt:30 replaced return value with true
+[14/252] KILLED HomeNetwork.kt:32 replaced return value with emptyList()
+[15/252] KILLED HomeNetwork.kt:65 replaced '||' with '&&'
+[16/252] KILLED HomeNetwork.kt:65 replaced '||' with '&&'
+[17/252] KILLED HomeNetwork.kt:66 replaced "kachok at " with ""
+[18/252] KILLED HomeNetwork.kt:66 replaced return value with ""
+[19/252] KILLED RemoteListener.kt:52 replaced 'true' with 'false'
+[20/252] KILLED RemoteListener.kt:51 removed call to '<set-ignoreUnknownKeys>'
+[21/252] KILLED RemoteDevices.kt:131 removed call to 'invoke'
+[22/252] KILLED RemoteListener.kt:51 replaced 'true' with 'false'
+[23/252] KILLED RemoteListener.kt:84 replaced "?" with ""
+[24/252] KILLED RemoteListener.kt:84 replaced "not a request this client understands" with ""
+[25/252] KILLED RemoteListener.kt:89 replaced "say who you are first" with ""
+[26/252] KILLED RemoteListener.kt:98 replaced "pair" with ""
+[27/252] KILLED RemoteListener.kt:98 replaced '?.' with '!!'
+[28/252] KILLED RemoteListener.kt:99 negated '=='
+[29/252] KILLED RemoteListener.kt:99 replaced "pair" with ""
+[30/252] KILLED RemoteListener.kt:99 replaced "the client on the computer is not ready " with ""
+[31/252] KILLED RemoteListener.kt:100 replaced "pair" with ""
+[32/252] KILLED RemoteListener.kt:100 replaced '?.' with '!!'
+[33/252] TIMED_OUT RemoteListener.kt:69 removed call to 'closeUnlisted'
+[34/252] KILLED RemoteListener.kt:68 removed call to 'start'
+[35/252] KILLED RemoteListener.kt:52 removed call to '<set-encodeDefaults>'
+[36/252] KILLED RemoteListener.kt:56 removed call to 'greet'
+[37/252] KILLED RemoteListener.kt:112 negated '=='
+[38/252] KILLED RemoteListener.kt:112 replaced "hello" with ""
+[39/252] KILLED RemoteListener.kt:111 replaced "hello" with ""
+[40/252] KILLED RemoteListener.kt:111 replaced '?.' with '!!'
+[41/252] KILLED RemoteListener.kt:114 negated '=='
+[42/252] KILLED RemoteListener.kt:115 replaced "hello" with ""
+[43/252] KILLED RemoteListener.kt:112 replaced "the client on the computer is not ready " with ""
+[44/252] KILLED RemoteListener.kt:114 removed call to 'arrived'
+[45/252] KILLED RemoteListener.kt:115 replaced "this device is no longer paired" with ""
+[46/252] TIMED_OUT RemoteListener.kt:116 replaced '4194304' with '4194305'
+[47/252] KILLED RemoteListener.kt:103 removed call to 'allow'
+[48/252] KILLED RemoteListener.kt:104 removed call to 'send'
+[49/252] KILLED RemoteListener.kt:116 replaced '4194304' with '4194303'
+[50/252] KILLED RemoteListener.kt:117 replaced '1' with '2'
+[51/252] KILLED RemoteListener.kt:117 replaced '1' with '0'
+[52/252] KILLED RemoteListener.kt:118 replaced 'true' with 'false'
+[53/252] KILLED RemoteListener.kt:56 removed call to '<set-onMessage>'
+[54/252] KILLED RemoteListener.kt:62 replaced return value with 0
+[55/252] KILLED RemoteListener.kt:132 replaced '4000' with '3999'
+[56/252] KILLED RemoteListener.kt:132 replaced "this device connected again" with ""
+[57/252] KILLED RemoteListener.kt:118 removed call to 'left'
+[58/252] KILLED RemoteListener.kt:116 removed call to 'prove'
+[59/252] KILLED RemoteListener.kt:128 replaced return value with emptyMap()
+[60/252] KILLED RemoteListener.kt:132 replaced '4000' with '4001'
+[61/252] KILLED RemoteListener.kt:130 removed call to '<set-value>'
+[62/252] KILLED RemoteListener.kt:139 replaced return value with emptyMap()
+[63/252] KILLED RemoteListener.kt:132 replaced '?.' with '!!'
+[64/252] KILLED RemoteListener.kt:126 removed call to 'update'
+[65/252] KILLED RemoteListener.kt:147 removed '!'
+[66/252] KILLED RemoteListener.kt:147 replaced '1008' with '1009'
+[67/252] KILLED RemoteListener.kt:147 replaced '1008' with '1007'
+[68/252] KILLED RemoteListener.kt:147 replaced "this device is no longer paired" with ""
+[69/252] KILLED RemoteListener.kt:141 removed call to 'closed'
+[70/252] KILLED RemoteListener.kt:145 replaced return value with ""
+[71/252] KILLED RemoteListener.kt:166 replaced '1008' with '1009'
+[72/252] KILLED RemoteListener.kt:166 replaced '1008' with '1007'
+[73/252] KILLED RemoteListener.kt:139 removed call to 'update'
+[74/252] KILLED RemoteListener.kt:140 removed call to '<set-value>'
+[75/252] TIMED_OUT RemoteListener.kt:146 removed call to 'forEach'
+[76/252] KILLED RemoteListener.kt:152 replaced return value with ""
+[77/252] KILLED RemoteListener.kt:165 removed call to 'send'
+[78/252] KILLED RemoteListener.kt:166 removed call to 'finish'
+[79/252] KILLED RemoteListener.kt:117 removed call to 'send'
+[80/252] KILLED RemoteListener.kt:118 removed call to 'connected'
+[81/252] KILLED Backend.kt:148 removed '!'
+[82/252] KILLED Backend.kt:152 replaced "not available to a remote" with ""
+[83/252] KILLED Backend.kt:166 replaced '||' with '&&'
+[84/252] KILLED Backend.kt:166 replaced '||' with '&&'
+[85/252] KILLED Backend.kt:166 replaced 'true' with 'false'
+[86/252] KILLED Backend.kt:167 replaced '||' with '&&'
+[87/252] KILLED Backend.kt:167 replaced 'true' with 'false'
+[88/252] KILLED Backend.kt:168 negated '=='
+[89/252] KILLED Backend.kt:169 negated '=='
+[90/252] KILLED Backend.kt:170 replaced '||' with '&&'
+[91/252] KILLED Backend.kt:170 replaced '||' with '&&'
+[92/252] KILLED Backend.kt:170 replaced 'false' with 'true'
+[93/252] KILLED Backend.kt:171 replaced '||' with '&&'
+[94/252] KILLED Backend.kt:171 replaced 'true' with 'false'
+[95/252] KILLED Backend.kt:165 replaced return value with false
+[96/252] KILLED Backend.kt:165 replaced return value with true
+[97/252] KILLED Backend.kt:291 replaced "this connection has already said who it " with ""
+[98/252] KILLED Backend.kt:295 replaced "this connection has already said who it " with ""
+[99/252] KILLED Backend.kt:366 replaced "type" with ""
+[100/252] KILLED Backend.kt:367 replaced return value with ""
+[101/252] SURVIVED WebSocket.kt:136 replaced "a message may have " with ""
+[102/252] KILLED WebSocket.kt:136 replaced " bytes and this one has more" with ""
+[103/252] TIMED_OUT Backend.kt:126 removed call to '<set-stopping>'
+[104/252] KILLED Backend.kt:145 replaced "the client is closing and does nothing m" with ""
+[105/252] KILLED RemoteListener.kt:179 removed call to 'cancel'
+[106/252] TIMED_OUT RemoteListener.kt:180 removed call to 'close'
+[107/252] KILLED WebSocketServer.kt:69 replaced '5' with '6'
+[108/252] KILLED WebSocketServer.kt:69 replaced '5' with '4'
+[109/252] KILLED RemoteListener.kt:181 removed call to 'cancel'
+[110/252] TIMED_OUT Backend.kt:126 replaced 'true' with 'false'
+[111/252] KILLED WebSocketServer.kt:70 replaced '*' with '/'
+[112/252] KILLED WebSocketServer.kt:71 replaced '8' with '9'
+[113/252] KILLED WebSocketServer.kt:70 replaced '4' with '5'
+[114/252] KILLED WebSocketServer.kt:70 replaced '4' with '3'
+[115/252] KILLED WebSocketServer.kt:70 replaced '1024' with '1025'
+[116/252] KILLED WebSocketServer.kt:70 replaced '1024' with '1023'
+[117/252] KILLED WebSocketServer.kt:71 replaced '8' with '7'
+[118/252] KILLED WebSocketServer.kt:114 replaced '>' with '>='
+[119/252] KILLED WebSocketServer.kt:177 replaced '1009' with '1010'
+[120/252] KILLED WebSocketServer.kt:177 replaced '1009' with '1008'
+[121/252] SURVIVED WebSocketServer.kt:271 replaced "a request head ran past " with ""
+[122/252] SURVIVED WebSocketServer.kt:271 replaced " bytes" with ""
+[123/252] KILLED WebSocketServer.kt:114 negated '>'
+[124/252] KILLED WebSocketServer.kt:113 removed call to 'plusAssign'
+[125/252] KILLED WebSocketServer.kt:349 removed call to '<set-until>'
+[126/252] KILLED WebSocketServer.kt:355 replaced 'false' with 'true'
+[127/252] SURVIVED WebSocketServer.kt:271 replaced '>' with '>='
+[128/252] KILLED WebSocketServer.kt:271 negated '>'
+[129/252] KILLED WebSocketServer.kt:111 removed call to 'allow'
+[130/252] KILLED WebSocketServer.kt:112 removed call to 'synchronized'
+[131/252] KILLED WebSocketServer.kt:354 removed call to '<set-limit>'
+[132/252] KILLED WebSocketServer.kt:355 removed call to '<set-isStranger>'
+[133/252] KILLED WebSocketServer.kt:356 removed call to 'proved'
+[134/252] KILLED Backend.kt:98 removed call to 'handle'
+[135/252] KILLED Backend.kt:158 removed call to 'carryOut'
+[136/252] KILLED Backend.kt:291 replaced "pair" with ""
+[137/252] TIMED_OUT Backend.kt:116 removed call to 'offer'
+[138/252] KILLED Backend.kt:148 replaced '&&' with '||'
+[139/252] KILLED Backend.kt:101 removed call to 'invoke'
+[140/252] KILLED Backend.kt:98 removed call to '<set-onMessage>'
+[141/252] KILLED WebSocketServer.kt:50 replaced '0' with '-1'
+[142/252] SURVIVED WebSocketServer.kt:54 replaced '8' with '9'
+[143/252] KILLED Backend.kt:295 replaced "hello" with ""
+[144/252] KILLED WebSocket.kt:122 replaced '8' with '9'
+[145/252] KILLED WebSocket.kt:122 replaced '8' with '7'
+[146/252] KILLED WebSocketServer.kt:50 replaced '0' with '1'
+[147/252] KILLED Backend.kt:99 removed call to '<set-onClose>'
+[148/252] KILLED Backend.kt:106 removed call to 'offer'
+[149/252] KILLED WebSocketServer.kt:271 removed '!'
+[150/252] KILLED WebSocketServer.kt:271 replaced '&&' with '||'
+[151/252] SURVIVED WebSocketServer.kt:93 replaced "kachok-ws-" with ""
+[152/252] KILLED WebSocketServer.kt:271 negated '=='
+[153/252] SURVIVED WebSocketServer.kt:54 replaced '8' with '7'
+[154/252] KILLED WebSocketServer.kt:92 negated '=='
+[155/252] KILLED WebSocketServer.kt:92 removed '!'
+[156/252] SURVIVED WebSocketServer.kt:93 replaced 'true' with 'false'
+[157/252] KILLED WebSocketServer.kt:302 replaced '1001' with '1002'
+[158/252] KILLED WebSocketServer.kt:302 replaced '1001' with '1000'
+[159/252] TIMED_OUT WebSocketServer.kt:302 removed call to 'finish'
+[160/252] TIMED_OUT WebSocketServer.kt:302 removed call to 'forEach'
+[161/252] KILLED WebSocketServer.kt:368 replaced '64' with '65'
+[162/252] KILLED WebSocketServer.kt:368 replaced '64' with '63'
+[163/252] KILLED WebSocketServer.kt:327 removed '!'
+[164/252] KILLED WebSocketServer.kt:343 replaced 'false' with 'true'
+[165/252] KILLED WebSocketServer.kt:323 negated '=='
+[166/252] KILLED WebSocketServer.kt:327 negated '=='
+[167/252] KILLED WebSocketServer.kt:368 negated '=='
+[168/252] KILLED WebSocketServer.kt:369 removed call to 'plusAssign'
+[169/252] KILLED WebSocketServer.kt:370 removed call to 'signal'
+[170/252] KILLED WebSocketServer.kt:377 replaced '?.' with '!!'
+[171/252] KILLED WebSocketServer.kt:377 negated '=='
+[172/252] TIMED_OUT WebSocketServer.kt:377 replaced '0' with '1'
+[173/252] KILLED WebSocketServer.kt:377 negated '>'
+[174/252] TIMED_OUT WebSocketServer.kt:378 replaced '1' with '2'
+[175/252] SURVIVED WebSocketServer.kt:377 replaced '0' with '-1'
+[176/252] SURVIVED WebSocketServer.kt:377 replaced '>' with '>='
+[177/252] KILLED WebSocketServer.kt:378 replaced '1' with '0'
+[178/252] TIMED_OUT WebSocketServer.kt:378 removed call to '<set-newest>'
+[179/252] TIMED_OUT WebSocketServer.kt:379 removed call to 'signal'
+[180/252] SURVIVED WebSocketServer.kt:392 replaced 'true' with 'false'
+[181/252] SURVIVED WebSocketServer.kt:412 replaced "kachok-ws-write-" with ""
+[182/252] KILLED WebSocketServer.kt:415 replaced 'true' with 'false'
+[183/252] KILLED WebSocketServer.kt:394 removed call to 'signal'
+[184/252] KILLED WebSocketServer.kt:397 removed call to 'sleep'
+[185/252] SURVIVED WebSocketServer.kt:392 removed call to '<set-finishing>'
+[186/252] KILLED WebSocketServer.kt:393 removed call to 'plusAssign'
+[187/252] KILLED WebSocketServer.kt:433 removed '!'
+[188/252] KILLED WebSocketServer.kt:433 replaced '&&' with '||'
+[189/252] KILLED WebSocketServer.kt:433 negated '=='
+[190/252] KILLED WebSocketServer.kt:433 replaced '&&' with '||'
+[191/252] KILLED WebSocketServer.kt:416 negated '=='
+[192/252] KILLED WebSocketServer.kt:418 replaced '8' with '9'
+[193/252] KILLED WebSocketServer.kt:418 replaced '8' with '7'
+[194/252] KILLED WebSocketServer.kt:418 negated '=='
+[195/252] TIMED_OUT WebSocketServer.kt:228 replaced '+' with '-'
+[196/252] KILLED WebSocketServer.kt:229 replaced '>' with '>='
+[197/252] KILLED WebSocketServer.kt:229 negated '>'
+[198/252] KILLED WebSocketServer.kt:261 replaced '1003' with '1004'
+[199/252] KILLED Backend.kt:291 replaced "this socket is for programs on this comp" with ""
+[200/252] KILLED Backend.kt:295 replaced "this socket is for programs on this comp" with ""
+[201/252] KILLED WebSocketServer.kt:436 negated '=='
+[202/252] KILLED WebSocketServer.kt:436 removed call to '<set-newest>'
+[203/252] KILLED WebSocketServer.kt:261 replaced '1003' with '1002'
+[204/252] KILLED Backend.kt:95 replaced 'false' with 'true'
+[205/252] KILLED WebSocketServer.kt:432 removed call to '<set-writingSince>'
+[206/252] TIMED_OUT WebSocketServer.kt:435 removed call to '<set-writingSince>'
+[207/252] SURVIVED WebSocketServer.kt:323 replaced '16777216' with '16777217'
+[208/252] SURVIVED WebSocketServer.kt:323 replaced '16777216' with '16777215'
+[209/252] SURVIVED RemoteDevices.kt:245 replaced '5' with '6'
+[210/252] SURVIVED WebSocket.kt:52 replaced '16777216' with '16777217'
+[211/252] SURVIVED WebSocket.kt:52 replaced '16777216' with '16777215'
+[212/252] KILLED Backend.kt:83 replaced 'false' with 'true'
+[213/252] KILLED WebSocket.kt:73 negated '>'
+[214/252] SURVIVED RemoteDevices.kt:245 replaced '5' with '4'
+[215/252] KILLED WebSocket.kt:73 replaced '>' with '>='
+[216/252] KILLED WebSocketServer.kt:119 replaced '0' with '1'
+[217/252] KILLED WebSocketServer.kt:323 replaced '?.' with '!!'
+[218/252] KILLED WebSocketServer.kt:323 replaced '?.' with '!!'
+[219/252] SURVIVED WebSocketServer.kt:119 replaced '0' with '-1'
+[220/252] KILLED WebSocketServer.kt:119 negated '<='
+[221/252] KILLED WebSocketServer.kt:202 negated '=='
+[222/252] SURVIVED WebSocketServer.kt:119 replaced '<=' with '<'
+[223/252] KILLED WebSocketServer.kt:129 removed call to 'minusAssign'
+[224/252] KILLED WebSocketServer.kt:129 removed call to 'synchronized'
+[225/252] SURVIVED WebSocketServer.kt:204 replaced '8' with '9'
+[226/252] SURVIVED WebSocketServer.kt:204 replaced '8' with '7'
+[227/252] KILLED WebSocketServer.kt:204 replaced '&&' with '||'
+[228/252] SURVIVED WebSocketServer.kt:204 negated '=='
+[229/252] SURVIVED WebSocketServer.kt:204 removed '!'
+[230/252] KILLED WebSocketServer.kt:210 negated '=='
+[231/252] KILLED WebSocketServer.kt:210 replaced '10' with '11'
+[232/252] KILLED WebSocketServer.kt:210 replaced '10' with '9'
+[233/252] KILLED WebSocketServer.kt:215 replaced '1000' with '1001'
+[234/252] KILLED WebSocketServer.kt:215 replaced '1000' with '999'
+[235/252] SURVIVED WebSocketServer.kt:246 replaced '8192' with '8193'
+[236/252] SURVIVED WebSocketServer.kt:246 replaced '8192' with '8191'
+[237/252] SURVIVED WebSocketServer.kt:249 replaced '0' with '1'
+[238/252] SURVIVED WebSocketServer.kt:249 replaced '0' with '-1'
+[239/252] KILLED WebSocketServer.kt:249 negated '>='
+[240/252] KILLED WebSocketServer.kt:345 replaced return value with true
+[241/252] SURVIVED WebSocketServer.kt:249 replaced '>=' with '>'
+[242/252] KILLED WebSocketServer.kt:345 replaced return value with true
+[243/252] SURVIVED WebSocketServer.kt:345 replaced return value with false
+[244/252] KILLED WebSocketServer.kt:390 removed call to 'withLock'
+[245/252] KILLED WebSocketServer.kt:398 removed call to 'close'
+[246/252] SURVIVED WebSocketServer.kt:345 replaced return value with false
+[247/252] KILLED WebSocketServer.kt:455 replaced '5' with '4'
+[248/252] SURVIVED WebSocketServer.kt:408 removed call to 'signalAll'
+[249/252] SURVIVED WebSocketServer.kt:455 replaced '5' with '6'
+[250/252] SURVIVED WebSocketServer.kt:408 removed call to 'withLock'
+[251/252] KILLED WebSocketServer.kt:456 replaced '1' with '0'
+[252/252] SURVIVED WebSocketServer.kt:456 replaced '1' with '2'
+  252 mutants: 201 killed, 15 timed out, 36 survived, 0 ignored (baseline), 0 errors
+BUILD SUCCESSFUL in 1h 2m 12s
+DONE exit 0 seconds 3734

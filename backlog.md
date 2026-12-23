@@ -52,12 +52,11 @@ which is also the order of work.
 
 <!-- BEGIN INDEX -->
 
-## Open (29)
+## Open (28)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
 | [B-175](docs/backlog/B-175-a-piece-waits-on-its-slowest-peer-outside-the-endgame.md) `[~]` | An idle peer takes over a block a slow peer has sat on, before the endgame | P1 | S | B-174 |
-| [B-199](docs/backlog/B-199-the-listener-refuses-everything-unpaired.md) `[ ]` | The network listener refuses everything unpaired | P1 | L | B-196, B-198 |
 | [B-201](docs/backlog/B-201-references-for-the-pairing-screens.md) `[ ]` | References for `RemoteSettings_*` and `Pairing_*` | P1 | S | - |
 | [B-202](docs/backlog/B-202-the-window-s-section-remote-control.md) `[ ]` | The window's settings gain Remote control | P1 | M | B-195, B-199, B-201, B-215 |
 | [B-204](docs/backlog/B-204-the-phone-is-paired.md) `[ ]` | The phone is paired, by scanning and by typing | P1 | L | B-199, B-201, B-203 |
@@ -86,7 +85,7 @@ which is also the order of work.
 | [B-41](docs/backlog/B-41-android-and-ios-targets.md) `[ ]` | Phase 3: Android and iOS targets on the engine | P3 | XL | B-39 |
 | [B-87](docs/backlog/B-87-a-server-with-a-web-face.md) `[ ]` | Phase 3: a headless server with a web face, installable on a box that is always on | P3 | XL | B-80 |
 
-## Closed (193)
+## Closed (194)
 
 **M0 — The build and its gates**
 
@@ -323,6 +322,7 @@ which is also the order of work.
 - [B-196](docs/backlog/B-196-the-socket-and-its-backend-move-to-control.md) `[x]` - The socket and its backend move from `:cli` to `:control`
 - [B-197](docs/backlog/B-197-wire-pair-hello-and-why-a-refusal.md) `[x]` - `pair`, `hello`, a protocol version, and a refusal a program can read
 - [B-198](docs/backlog/B-198-the-devices-codes-tokens-and-revoking.md) `[x]` - The devices: codes, tokens and revoking, kept on the disk
+- [B-199](docs/backlog/B-199-the-listener-refuses-everything-unpaired.md) `[x]` - The network listener refuses everything unpaired
 - [B-203](docs/backlog/B-203-the-module-the-phone-s-app-is.md) `[x]` - The module `remote`: targets, theme, the socket's client, a fixture
 - [B-215](docs/backlog/B-215-what-the-socket-changes-is-kept.md) `[x]` - What a socket's client changes is kept, and what it deletes is gone
 

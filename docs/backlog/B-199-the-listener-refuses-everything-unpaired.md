@@ -1,7 +1,7 @@
 ---
 id: B-199
 title: "The network listener refuses everything unpaired"
-status: open
+status: done
 priority: P1
 size: L
 stage: remote-1-door
@@ -59,3 +59,22 @@ The window's heap is 64 MB. Sized L and not the brief's M for that reason.
 - AC, for the study: `b-199.json` is in the ledger before this merges, with every field of the frozen table; the mutants' fields are filled.
 - Anchors: `control/src/main/kotlin/io/github/youndie/kachok/control/socket/WebSocketServer.kt`, `control/src/main/kotlin/io/github/youndie/kachok/control/socket/WebSocket.kt`, `control/src/main/kotlin/io/github/youndie/kachok/control/socket/Backend.kt`,
   `engine/src/jvmMain/kotlin/io/github/youndie/kachok/engine/nat/PortMapper.kt`
+
+## What was built — 2026-12-23
+
+`RemoteListener` in `:control`, on a second socket, and a guard in `WebSocketServer` for whoever has not said who they are.
+Nothing opens it yet: that is [B-200](B-200-serve-remote-prints-how-to-pair.md) and [B-202](B-202-the-window-s-section-remote-control.md).
+
+- **Each connection writes for itself now**, `serve`'s loopback ones too. It holds the newest snapshot and up to 64 answers. One
+  that takes nothing for five seconds, or leaves 64 answers unread, is closed.
+- **Nine things had no answer in a document.** Seven have one now in [control](../services/control.md) §2: who gives way when there are
+  more than eight strangers, the code each close carries, the 4 MiB a paired phone's message may have, the five seconds that
+  begin again after `paired`, IPv4 alone, what is said while there is no engine, and what a page of a site gets. Two are only in
+  the code: how long a client may take nothing, and that a device revoked while its `hello` is answered is still found.
+- **The oldest stranger gives up its place**, not the newest. Eight programs that say nothing would otherwise keep every phone
+  out for five seconds at a time.
+- **The mutants of the first run**: 253, 56 survivors. Sixteen could change nothing: a buffer's size, a thread's
+  name, a boundary that a clock never meets. After twelve more tests: 252 and 29, none of them in what decides who is let
+  in. What is left is sizes and times that are one step off, and the names, and the pull request lists them.
+- **One survivor was a hole in who is let in**: nothing tested that a stranger is not heard after its refusal, while it is
+  being told goodbye. The code was right, and a test holds it now.
