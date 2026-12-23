@@ -1,8 +1,7 @@
 package io.github.youndie.kachok.cli.serve
 
-import io.github.youndie.kachok.control.remote.PairingCode
 import io.github.youndie.kachok.control.remote.QrCode
-import io.github.youndie.kachok.wire.PairingLink
+import io.github.youndie.kachok.control.remote.RemoteAnswer
 import java.io.PrintStream
 
 /**
@@ -20,16 +19,14 @@ internal object PairingPrint {
      * the other way round too.
      */
     fun text(
-        addresses: List<String>,
-        link: PairingLink,
-        code: PairingCode,
+        code: RemoteAnswer.Code,
         inColour: Boolean,
     ): String =
         buildString {
-            appendLine("kachok: remotes may connect to ${addresses.joinToString(" or ") { "$it:${link.port}" }}")
+            appendLine("kachok: remotes may connect to ${code.addresses.joinToString(" or ") { "$it:${code.port}" }}")
             appendLine("kachok: to pair a phone, point it at this, or type the address and the code ${code.text}")
-            append(picture(QrCode.of(link.text), inColour))
-            appendLine("kachok: the code works once and for ${code.left.inWholeSeconds + 1} seconds")
+            append(picture(QrCode.of(code.link), inColour))
+            appendLine("kachok: the code works once and for ${code.seconds} seconds")
         }
 
     private fun picture(

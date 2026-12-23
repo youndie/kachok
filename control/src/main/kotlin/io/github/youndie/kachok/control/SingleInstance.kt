@@ -1,6 +1,9 @@
 package io.github.youndie.kachok.control
 
 import io.github.youndie.kachok.control.mcp.McpServer
+import io.github.youndie.kachok.control.remote.RemoteAnswer
+import io.github.youndie.kachok.control.remote.RemoteDesk
+import io.github.youndie.kachok.control.remote.RemoteQuestion
 import kotlinx.coroutines.channels.Channel
 import java.io.BufferedReader
 import java.io.IOException
@@ -80,6 +83,13 @@ public class SingleInstance private constructor(
     @Volatile
     public var onYield: (() -> Unit)? = null
 
+    /**
+     * Who answers `kachok remote`, or null while this client lets no remotes in
+     * ([B-218](../../../../../../../../../docs/backlog/B-218-kachok-remote-lists-revokes-and-shows-a-code.md)).
+     */
+    @Volatile
+    public var remotes: RemoteDesk? = null
+
     /** The surface's side of an MCP session: one server per connected agent. */
     public fun interface McpSessions {
         /**
@@ -126,6 +136,8 @@ public class SingleInstance private constructor(
 
                 WINDOW -> yieldToWindow(out)
 
+                REMOTE -> answerAboutRemotes(reader, out)
+
                 // A word this client does not know is a newer launch talking to an older client.
                 // Hanging up is the whole answer: the caller sees the socket close and decides.
                 else -> return
@@ -149,6 +161,22 @@ public class SingleInstance private constructor(
         out.write("${if (yielding == null) STAY else YIELDING}\n".encodeToByteArray())
         out.flush()
         yielding?.invoke()
+    }
+
+    private fun answerAboutRemotes(
+        reader: BufferedReader,
+        out: OutputStream,
+    ) {
+        val line = reader.readLine() ?: return
+        val answer =
+            try {
+                val question = RemoteDesk.json.decodeFromString<RemoteQuestion>(line)
+                remotes?.answer(question) ?: RemoteAnswer.Refused(REMOTES_ARE_OFF)
+            } catch (unreadable: IllegalArgumentException) {
+                RemoteAnswer.Refused(OLDER)
+            }
+        out.write("${RemoteDesk.json.encodeToString<RemoteAnswer>(answer)}\n".encodeToByteArray())
+        out.flush()
     }
 
     private fun relay(
@@ -269,6 +297,39 @@ public class SingleInstance private constructor(
             } catch (unreachable: IOException) {
                 // Nobody there, or somebody who hung up on the word: either way nothing is yielding.
                 false
+            }
+        }
+
+        /**
+         * What the running client says to [question], or null when none is running. One that is older
+         * than the question hangs up on it, which is a refusal in this end's words.
+         */
+        public fun askAboutRemotes(
+            configDirectory: Path,
+            question: RemoteQuestion,
+        ): RemoteAnswer? {
+            val (port, secret) = readLock(configDirectory.resolve(LOCK_FILE)) ?: return null
+            var isKachok = false
+            return try {
+                Socket().use { socket ->
+                    socket.connect(InetSocketAddress(InetAddress.getLoopbackAddress(), port), CONNECT_TIMEOUT_MILLIS)
+                    socket.soTimeout = HANDOVER_TIMEOUT_MILLIS
+                    val asked = RemoteDesk.json.encodeToString<RemoteQuestion>(question)
+                    socket.getOutputStream().apply {
+                        write("$secret\n$REMOTE\n$asked\n".encodeToByteArray())
+                        flush()
+                    }
+                    val reader = socket.getInputStream().bufferedReader()
+                    if (reader.readLine() != ACKNOWLEDGED) return null
+                    isKachok = true
+                    val answer = reader.readLine() ?: return RemoteAnswer.Refused(OLDER)
+                    RemoteDesk.json.decodeFromString<RemoteAnswer>(answer)
+                }
+            } catch (unreachable: IOException) {
+                // Hung up on after it had said who it is: a reset is an end of file on some systems.
+                if (isKachok) RemoteAnswer.Refused(OLDER) else null
+            } catch (unreadable: IllegalArgumentException) {
+                RemoteAnswer.Refused("the kachok that is running answered something this one cannot read")
             }
         }
 
@@ -452,6 +513,14 @@ public class SingleInstance private constructor(
 
         /** The caller is a window that wants the engine; a headless holder yields it (B-136). */
         private const val WINDOW = "window"
+
+        /** The caller asks about the remotes: a [RemoteQuestion] on the next line, answered with one line. */
+        private const val REMOTE = "remote"
+        private const val REMOTES_ARE_OFF =
+            "the kachok that is running lets no remotes in: turn on Remote control in its window, " +
+                "or stop it and start kachok serve --remote"
+        private const val OLDER =
+            "the kachok that is running is older than this command and does not know it; start it again"
 
         /** The holder is headless and is giving the engine up. */
         private const val YIELDING = "kachok/yielding"

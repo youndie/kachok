@@ -7,6 +7,7 @@ import kotlinx.serialization.json.Json
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.WebSocket
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionStage
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
@@ -22,6 +23,7 @@ internal class Phone(
     private val http = HttpClient.newHttpClient()
     private val told = LinkedBlockingQueue<String>()
     private val text = StringBuilder()
+    private val closed = CompletableFuture<Int>()
     private val socket =
         http.newWebSocketBuilder().buildAsync(URI.create("ws://$host:$port"), this).get(10, TimeUnit.SECONDS)
 
@@ -62,6 +64,18 @@ internal class Phone(
             if (reply is Reply.State && expected(reply.snapshot)) return reply.snapshot
         }
         throw AssertionError("$what: no snapshot was like that")
+    }
+
+    /** The code of the close it is sent, while nothing more is read. */
+    fun closedWith(): Int = closed.get(10, TimeUnit.SECONDS)
+
+    override fun onClose(
+        socket: WebSocket,
+        code: Int,
+        reason: String,
+    ): CompletionStage<*>? {
+        closed.complete(code)
+        return null
     }
 
     override fun close() {

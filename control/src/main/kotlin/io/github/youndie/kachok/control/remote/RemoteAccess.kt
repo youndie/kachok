@@ -14,7 +14,7 @@ public class RemoteAccess(
     config: Path,
 ) {
     public val codes: PairingCodes = PairingCodes()
-    public val devices: RemoteDevices = RemoteDevices(config.resolve("remote").resolve("devices"))
+    public val devices: RemoteDevices = devicesIn(config)
     public val identity: RemoteIdentity = RemoteIdentity.of(config.resolve("remote").resolve("instance.properties"))
 
     /**
@@ -39,7 +39,10 @@ public class RemoteAccess(
         addresses: List<String>,
     ): PairingLink = PairingLink(addresses.take(IN_A_LINK), identity.port, code.value)
 
-    private companion object {
-        const val IN_A_LINK = 8
+    public companion object {
+        private const val IN_A_LINK = 8
+
+        /** The devices alone, for somebody who only reads them: nothing is made where there is nothing. */
+        public fun devicesIn(config: Path): RemoteDevices = RemoteDevices(config.resolve("remote").resolve("devices"))
     }
 }

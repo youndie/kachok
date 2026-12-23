@@ -7,7 +7,10 @@ import io.github.youndie.kachok.control.mcp.McpKeeper
 import io.github.youndie.kachok.control.mcp.McpServer
 import io.github.youndie.kachok.control.remote.HomeNetwork
 import io.github.youndie.kachok.control.remote.RemoteAccess
+import io.github.youndie.kachok.control.remote.RemoteAnswer
+import io.github.youndie.kachok.control.remote.RemoteDesk
 import io.github.youndie.kachok.control.remote.RemoteListener
+import io.github.youndie.kachok.control.remote.RemoteQuestion
 import io.github.youndie.kachok.control.socket.Backend
 import io.github.youndie.kachok.control.socket.WebSocketServer
 import io.github.youndie.kachok.engine.io.EngineDispatchers
@@ -148,7 +151,22 @@ internal object Serve {
                     }
                 Runtime.getRuntime().addShutdownHook(hook)
                 remembered?.open(set, scope)
-                printHowToPair(access, remotes.addresses(), out, remotes.isTerminal)
+                val desk = RemoteDesk(access, listener, remotes.addresses)
+                remotes.instance.remotes = desk
+                when (val answer = desk.answer(RemoteQuestion.Code)) {
+                    is RemoteAnswer.Code -> {
+                        PairingPrint.into(out).append(PairingPrint.text(answer, inColour = remotes.isTerminal))
+                    }
+
+                    // On no network. The loopback socket has its clients still.
+                    is RemoteAnswer.Refused -> {
+                        out.appendLine("kachok: ${answer.why}")
+                    }
+
+                    else -> {
+                        error("a code was asked for")
+                    }
+                }
                 ended.await()
                 EXIT_OK
             } catch (failed: java.io.IOException) {
@@ -176,25 +194,6 @@ internal object Serve {
         } catch (goingDown: IllegalStateException) {
             // It is running, it has been told, and there is nothing to remove.
         }
-    }
-
-    private fun printHowToPair(
-        access: RemoteAccess,
-        addresses: List<String>,
-        out: Appendable,
-        isTerminal: Boolean,
-    ) {
-        if (addresses.isEmpty()) {
-            out
-                .appendLine(
-                    "kachok: this computer is on no network a phone could reach it by, so there is no code to show",
-                )
-            return
-        }
-        val code = access.codes.show()
-        PairingPrint
-            .into(out)
-            .append(PairingPrint.text(addresses, access.link(code, addresses), code, inColour = isTerminal))
     }
 
     /** Longer than the torrents are given to stop, so what comes after them is done too. */

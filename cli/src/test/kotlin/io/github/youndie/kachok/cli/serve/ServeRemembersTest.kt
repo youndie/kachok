@@ -15,7 +15,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import org.junit.jupiter.api.condition.EnabledOnOs
 import org.junit.jupiter.api.condition.OS
-import java.net.ServerSocket
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Base64
@@ -50,74 +49,13 @@ class ServeRemembersTest {
         root.toFile().deleteRecursively()
     }
 
-    private fun options(remote: Boolean = true) =
-        ServeOptions(downloads, port = 0, peerPort = 0, dht = false, allowedOrigins = emptySet(), remote = remote)
-
-    private fun atFreePort() {
-        val port = ServerSocket(0).use { it.localPort }
-        val file = Files.createDirectories(config.resolve("remote")).resolve("instance.properties")
-        Files.writeString(file, "instanceId=${"0f".repeat(16)}\nport=$port\n")
-    }
-
-    private inner class Serving(
-        remote: Boolean = true,
-    ) : AutoCloseable {
-        val out = Text()
-        val err = Text()
-
-        @Volatile
-        var exit: Int? = null
-            private set
-        private val command =
-            thread {
-                try {
-                    exit = Serve.run(options(remote), out, err, config, isTerminal = false) { listOf("127.0.0.1") }
-                } catch (stopped: InterruptedException) {
-                    // As a signal would.
-                }
-            }
-
-        init {
-            await(if (remote) "works once" else "no --origin given")
-        }
-
-        fun await(
-            printed: String,
-            where: Text = out,
-        ) {
-            val deadline = System.nanoTime() + 30_000_000_000
-            while (printed !in where.toString()) {
-                assertTrue(System.nanoTime() < deadline, "'$printed' was never printed. out: $out err: $err")
-                Thread.sleep(20)
-            }
-        }
-
-        fun page() = Phone("127.0.0.1", Regex("ws://127.0.0.1:(\\d+)").find(out.toString())!!.groupValues[1].toInt())
-
-        fun phone() = Phone("127.0.0.1", RemoteAccess(config).identity.port)
-
-        val code: String
-            get() {
-                val (first, second) = Regex("the code (\\S{4})-(\\S{4})").find(out.toString())!!.destructured
-                return first + second
-            }
-
-        fun join() {
-            command.join(20_000)
-            assertFalse(command.isAlive, "it did not end. out: $out err: $err")
-        }
-
-        override fun close() {
-            command.interrupt()
-            join()
-        }
-    }
+    private fun Serving(remote: Boolean = true) = Serving(config, downloads, remote)
 
     private fun Phone.add() = say(Request.AddTorrent(Base64.getEncoder().encodeToString(swarm.torrent)))
 
     @Test
     fun aTorrentAndALimitAreThereAfterARestart() {
-        atFreePort()
+        atFreePort(config)
         Serving().use { first ->
             first.page().use { page ->
                 page.add()
@@ -141,7 +79,7 @@ class ServeRemembersTest {
 
     @Test
     fun aTorrentThatCannotBeOpenedAgainIsNamedAndTheRestAreOpened() {
-        atFreePort()
+        atFreePort(config)
         Serving().use { first ->
             first.page().use { page ->
                 page.add()
@@ -171,7 +109,7 @@ class ServeRemembersTest {
             running.onYield = { asked = true }
             val err = Text()
             val out = Text()
-            assertEquals(1, Serve.run(options(), out, err, config, isTerminal = false) { emptyList() })
+            assertEquals(1, Serve.run(serveOptions(downloads), out, err, config, isTerminal = false) { emptyList() })
             assertContains(err.toString(), "another kachok is running here")
             assertContains(err.toString(), "turn on Remote control in its window")
             assertEquals("", out.toString())
@@ -197,7 +135,7 @@ class ServeRemembersTest {
     /** The window's own switch is B-202; what it opens is opened here as it will be there. */
     @Test
     fun aWindowGetsTheListAndLetsInWhomServeLetIn() {
-        atFreePort()
+        atFreePort(config)
         Serving().use { serve ->
             val paired =
                 serve.phone().use { phone ->
@@ -230,7 +168,7 @@ class ServeRemembersTest {
 
     @Test
     fun anAgentIsAttachedToItAndNotGivenAnEngineOfItsOwn() {
-        atFreePort()
+        atFreePort(config)
         Serving().use { serve ->
             serve.page().use { page ->
                 page.add()
