@@ -177,6 +177,8 @@ class BackendClientTest {
                 val asked = readRequest()
                 say(Reply.Refused(asked.wireName, (asked as Request.Pause).infoHash))
                 say(Reply.Added("cd"))
+                // Out of turn, and nothing to say about it.
+                say(Reply.Welcome("desk", Version.CURRENT))
                 snapshot(1)
             }) {
                 val states =

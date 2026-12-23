@@ -403,8 +403,20 @@ class RemoteModelTest {
             assertEquals(listOf("resume a"), waiting())
             snapshot(torrent("a"))
             assertEquals(emptyList(), waiting())
-            advanceTimeBy(4.seconds)
+            advanceTimeBy(6.seconds)
             assertNull(shows<RemoteState.Client>().answer, "nothing to say of what was done")
+        }
+
+    /** Its refusal is on the way, and this is not what says so. */
+    @Test
+    fun aTorrentThatIsGoneIsNeitherPausedNorResumed(): Unit =
+        listed(torrent("a"), torrent("b", paused = true)) {
+            press(RemoteAction.Ask(Request.Pause("a")))
+            press(RemoteAction.Ask(Request.Resume("b")))
+            snapshot(torrent("c"))
+            assertEquals(listOf("pause a", "resume b"), waiting())
+            says(Connection.Answered(Reply.Refused("resume", "no torrent here")))
+            assertEquals(listOf("pause a"), waiting())
         }
 
     @Test
@@ -412,9 +424,11 @@ class RemoteModelTest {
         listed(torrent("a"), torrent("b")) {
             press(RemoteAction.Ask(Request.Pause("a")))
             press(RemoteAction.Ask(Request.Remove("b")))
+            press(RemoteAction.Ask(Request.Remove("c")))
             says(Connection.Answered(Reply.Refused("remove", "no torrent here")))
-            assertEquals(listOf("pause a"), waiting())
+            assertEquals(listOf("pause a", "remove c"), waiting(), "one refusal is about one request")
             assertEquals("no torrent here", shows<RemoteState.Client>().answer?.why)
+            says(Connection.Answered(Reply.Refused("remove", "no torrent here")))
 
             // About nothing that waits: files that stayed behind are said after their torrent has gone.
             says(Connection.Answered(Reply.Refused("removeWithData", "one.bin was not deleted")))
@@ -430,15 +444,15 @@ class RemoteModelTest {
     @Test
     fun whatIsAddedIsAnsweredWithAWord(): Unit =
         listed {
+            press(RemoteAction.Ask(Request.SetLimits(1, 2, 3)))
             press(RemoteAction.Ask(Request.AddMagnet("magnet:?1")))
             press(RemoteAction.Ask(Request.AddMagnet("magnet:?2")))
             press(RemoteAction.Ask(Request.AddTorrent("AAAA")))
-            press(RemoteAction.Ask(Request.SetLimits(1, 2, 3)))
-            assertEquals(listOf("addMagnet", "addTorrent", "setLimits"), waiting(), "one of a kind")
+            assertEquals(listOf("setLimits", "addMagnet", "addTorrent"), waiting(), "one of a kind")
             snapshot(torrent("a"))
             assertEquals(3, waiting().size)
             says(Connection.Answered(Reply.Added("a")))
-            assertEquals(listOf("addTorrent", "setLimits"), waiting())
+            assertEquals(listOf("setLimits", "addTorrent"), waiting())
             says(Connection.Answered(Reply.Added("b")))
             assertEquals(listOf("setLimits"), waiting())
         }
@@ -466,7 +480,7 @@ class RemoteModelTest {
             press(RemoteAction.Ask(Request.RemoveWithData("a")))
             says(connected("desk", Snapshot(fetching = listOf(FetchState("a", "arch")))))
             assertEquals(listOf("removeWithData a"), waiting())
-            says(connected("desk", Snapshot()))
+            says(connected("desk", Snapshot(fetching = listOf(FetchState("b", "other")))))
             assertEquals(emptyList(), waiting())
         }
 
@@ -491,6 +505,25 @@ class RemoteModelTest {
             assertEquals("The computer did not answer.", shows<RemoteState.Client>().answer?.why)
             snapshot(torrent("a", paused = true))
             assertNull(shows<RemoteState.Client>().answer)
+        }
+
+    @Test
+    fun oneThatIsNotAnsweredTakesNoOtherWithIt(): Unit =
+        listed(torrent("a"), torrent("b")) {
+            press(RemoteAction.Ask(Request.Pause("a")))
+            advanceTimeBy(3.seconds)
+            press(RemoteAction.Ask(Request.Pause("b")))
+            advanceTimeBy(2.seconds)
+            runCurrent()
+            assertEquals(listOf("pause b"), waiting())
+        }
+
+    @Test
+    fun withTheConnectionGoneNothingIsLeftToPress(): Unit =
+        listed(torrent("a")) {
+            says(Connection.Connecting)
+            assertEquals(false, shows<RemoteState.Client>().takesCommands)
+            assertNull(shows<RemoteState.Client>().answer, "nothing was asked for")
         }
 
     @Test
@@ -543,8 +576,9 @@ class RemoteModelTest {
     @Test
     fun aConnectionWithoutASnapshotTakesNoCommands(): Unit =
         phone(paired = DESK) {
+            assertEquals(false to false, shows<RemoteState.Client>().run { takesCommands to isOutOfDate })
             says(connected("desk", null))
-            assertEquals(false, shows<RemoteState.Client>().takesCommands)
+            assertEquals(false to false, shows<RemoteState.Client>().run { takesCommands to isOutOfDate })
             assertNull(shows<RemoteState.Client>().list)
         }
 
@@ -572,10 +606,13 @@ class RemoteModelTest {
     @Test
     fun anotherComputersListIsNotThisOnes(): Unit =
         listed(torrent("a")) {
+            press(RemoteAction.Ask(Request.Pause("a")))
             press(RemoteAction.PairAgain)
             typed("192.168.0.21", "K7Q2M4XD")
             backend.answers(PairingAnswer.Paired(Pairing(listOf("192.168.0.21"), 6890, "phone-2", "secret", "lap")))
+            says(Connection.Connecting)
             assertNull(shows<RemoteState.Client>().list)
+            assertNull(shows<RemoteState.Client>().answer)
         }
 
     @Test

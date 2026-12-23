@@ -65,11 +65,11 @@ internal class Asked(
         deadline.start()
     }
 
+    /** Whoever calls this shows what came of it, together with [snapshot]. */
     fun see(snapshot: Snapshot) {
         settle(asked.filter { it.request.isShownBy(snapshot) })
         // Late, and it was done after all.
         if (answer?.unanswered?.isShownBy(snapshot) == true) answer = null
-        changed()
     }
 
     fun hear(reply: Reply.Added) {
@@ -87,12 +87,14 @@ internal class Asked(
         changed()
     }
 
-    /** The connection they were sent over is gone, and with it whatever would have been said. */
+    /**
+     * The connection they were sent over is gone, and with it whatever would have been said. Whoever calls this shows
+     * what came of it, together with that.
+     */
     fun end() {
         val last = asked.lastOrNull() ?: return
         settle(asked.toList())
         answer = Answer(UNANSWERED, last.request)
-        changed()
     }
 
     fun dismiss() {
