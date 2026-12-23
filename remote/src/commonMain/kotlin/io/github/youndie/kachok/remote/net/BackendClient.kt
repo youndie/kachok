@@ -11,10 +11,13 @@ import io.ktor.client.plugins.websocket.webSocketSession
 import io.ktor.websocket.Frame
 import io.ktor.websocket.close
 import io.ktor.websocket.readText
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.cancelChildren
-import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -51,6 +54,7 @@ public class BackendClient(
     )
 
     private val http = HttpClient { install(WebSockets) }
+    private val dialling = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private val json =
         Json {
@@ -156,23 +160,31 @@ public class BackendClient(
     /**
      * A socket to the first of the addresses that takes one, all of them asked at once: one that is on
      * another network answers nothing for as long as anybody waits.
+     *
+     * The others are left to finish and are hung up on then. One that is cancelled half-way is a socket
+     * that stays open at the computer's end with nobody to close it.
      */
-    private suspend fun firstToAnswer(pairing: Pairing): DefaultClientWebSocketSession? =
-        coroutineScope {
-            val first = CompletableDeferred<DefaultClientWebSocketSession?>()
-            val asked =
-                pairing.hosts.map { host ->
-                    launch {
-                        val session = quietly { http.webSocketSession(host = host, port = pairing.port) }
-                        if (session != null && !first.complete(session)) session.hangUp()
-                    }
+    private suspend fun firstToAnswer(pairing: Pairing): DefaultClientWebSocketSession? {
+        val first = CompletableDeferred<DefaultClientWebSocketSession?>()
+        val asked =
+            pairing.hosts.map { host ->
+                dialling.launch {
+                    val session = quietly { http.webSocketSession(host = host, port = pairing.port) }
+                    if (session != null && !first.complete(session)) session.hangUp()
                 }
-            launch {
-                asked.joinAll()
-                first.complete(null)
             }
-            first.await().also { coroutineContext.cancelChildren() }
+        dialling.launch {
+            asked.joinAll()
+            first.complete(null)
         }
+        try {
+            return first.await()
+        } catch (late: CancellationException) {
+            first.complete(null)
+            withContext(NonCancellable) { first.await()?.hangUp() }
+            throw late
+        }
+    }
 
     /** Also when what asks for it was itself cancelled: the computer is told rather than left to notice. */
     private suspend fun DefaultClientWebSocketSession.hangUp(): Unit =
@@ -196,7 +208,10 @@ public class BackendClient(
             null
         }
 
-    override fun close(): Unit = http.close()
+    override fun close() {
+        dialling.cancel()
+        http.close()
+    }
 
     private companion object {
         /** Asking again with the same token, or with the same app, is the same question. */
