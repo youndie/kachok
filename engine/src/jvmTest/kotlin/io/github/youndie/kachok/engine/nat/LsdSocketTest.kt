@@ -6,12 +6,18 @@ import io.github.youndie.kachok.engine.peer.PeerAddress
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import java.net.BindException
+import java.net.DatagramSocket
+import java.net.InetSocketAddress
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
+import kotlin.concurrent.thread
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -92,6 +98,74 @@ class LsdSocketTest {
 
         // And the announcer heard nothing: its own announce came back and the cookie caught it.
         assertTrue(heard.none { it.second.port == 7001 }, "a socket found itself")
+    }
+
+    /** A client that is closed as soon as it was started, which an agent that adds one torrent and hangs up does. */
+    @Test
+    fun closedWhileItIsBeingStartedItLeavesNothingOpen() {
+        val began = System.nanoTime()
+        repeat(WARM_UP) { round ->
+            val first = socket("warm-up-$round")
+            first.start(scope, listenPort = 7005, held = { emptyList() }) { _, _ -> }
+            first.close()
+        }
+        val aStart = (System.nanoTime() - began) / WARM_UP
+        repeat(ROUNDS) { round ->
+            val socket = socket("closed-$round")
+            val starting = CountDownLatch(1)
+            val failure = AtomicReference<Throwable>()
+            val starter =
+                thread {
+                    starting.countDown()
+                    try {
+                        socket.start(scope, listenPort = 7005, held = { emptyList() }) { _, _ -> }
+                    } catch (thrown: Throwable) {
+                        failure.set(thrown)
+                    }
+                }
+            starting.await()
+            // Every moment of a start, and some after it.
+            val moment = System.nanoTime() + aStart * 3 / 2 * round / ROUNDS
+            while (System.nanoTime() < moment) Thread.onSpinWait()
+            socket.close()
+            starter.join()
+            assertNull(failure.get(), "round $round")
+            assertTrue(isPortFree(), "round $round: the socket is still open")
+        }
+    }
+
+    @Test
+    fun closedBeforeItIsStartedItOpensNothing() {
+        val socket = socket("closed-first")
+        socket.close()
+        assertEquals(
+            "closed before it was open",
+            socket.start(scope, listenPort = 7006, held = { emptyList() }) { _, _ -> },
+        )
+        assertTrue(isPortFree())
+    }
+
+    /** Whether nobody has [testPort]: a socket that does not ask to share it is refused while one does. */
+    private fun isPortFree(): Boolean {
+        val deadline = System.nanoTime() + 5_000_000_000
+        while (true) {
+            try {
+                DatagramSocket(null).use {
+                    it.reuseAddress = false
+                    it.bind(InetSocketAddress(testPort))
+                }
+                return true
+            } catch (taken: BindException) {
+                // A reader inside `receive` may hold it a moment longer than `close` takes.
+                if (System.nanoTime() > deadline) return false
+                Thread.sleep(5)
+            }
+        }
+    }
+
+    private companion object {
+        const val WARM_UP = 20
+        const val ROUNDS = 200
     }
 
     /** A private torrent is not announced, because BEP 27 puts local discovery on its list. */
