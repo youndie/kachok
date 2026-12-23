@@ -32,6 +32,8 @@ import io.github.youndie.kachok.ui.list.TorrentRow
 import io.github.youndie.kachok.ui.list.TorrentRowModel
 import io.github.youndie.kachok.ui.remove.RemoveState
 import io.github.youndie.kachok.ui.remove.RemoveTorrentDialog
+import io.github.youndie.kachok.ui.remove.RevokeDeviceDialog
+import io.github.youndie.kachok.ui.settings.RemoteAction
 import io.github.youndie.kachok.ui.settings.SettingChange
 import io.github.youndie.kachok.ui.settings.SettingsScreen
 import io.github.youndie.kachok.ui.settings.SettingsState
@@ -267,8 +269,20 @@ internal fun MainWindow(
                 )
             }
         }
+        state.settings?.remote?.revoking?.let { device ->
+            Box(
+                Modifier.fillMaxSize().background(SCRIM),
+                contentAlignment = Alignment.Center,
+            ) {
+                RevokeDeviceDialog(
+                    device,
+                    onCancel = { onSetting(SettingChange.Remote(RemoteAction.KeepDevice)) },
+                    onRevoke = { onSetting(SettingChange.Remote(RemoteAction.Revoke(device.id))) },
+                )
+            }
+        }
     }
 }
 
 /** Dark enough that the window behind the dialog is context rather than competition. */
-private val SCRIM = Color.Black.copy(alpha = 0.45f)
+internal val SCRIM = Color.Black.copy(alpha = 0.45f)

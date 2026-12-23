@@ -25,7 +25,7 @@ import io.github.youndie.kachok.ui.theme.variableFont
  * **By codepoint, not by ligature name.** Material Symbols reaches a glyph either way, and the
  * ligature route cannot be subset: the substitution table maps letters to every icon in the font,
  * so keeping the feature keeps all four thousand of them. Cutting by codepoint leaves the
- * twenty-one this UI draws.
+ * twenty-seven this UI draws.
  *
  * `scripts/subset_icon_font.sh` reads the codepoints out of this file, so adding one here without
  * re-running it gives a missing glyph — visible — rather than a wrong one.
@@ -57,6 +57,7 @@ public object Icons {
     public const val DOWNLOAD: String = "\uf090" // download
     public const val CLOSE: String = "\ue5cd" // close
     public const val BOLT: String = "\uea0b" // bolt
+    public const val MOBILE: String = "\ue32c" // mobile
 }
 
 internal val MaterialSymbols: FontFamily =

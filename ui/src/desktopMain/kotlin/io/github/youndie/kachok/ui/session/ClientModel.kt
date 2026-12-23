@@ -4,6 +4,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import io.github.youndie.kachok.control.SingleInstance
 import io.github.youndie.kachok.control.mcp.McpServer
+import io.github.youndie.kachok.control.socket.Backend
 import io.github.youndie.kachok.control.store.StoredTorrent
 import io.github.youndie.kachok.control.store.StoredTorrentsKeeper
 import io.github.youndie.kachok.control.store.forgetTorrent
@@ -42,14 +43,18 @@ import io.github.youndie.kachok.ui.remove.RemoveState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.coroutines.coroutineContext
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Everything the window *is*, held where a window is not.
@@ -78,6 +83,8 @@ internal class ClientModel(
     initialPreferences: Preferences,
     /** Whether the system says this client starts with the computer; the file is not the authority. */
     autostartProblem: String? = null,
+    /** Lets paired phones in, or null in a window that never does — which is every test's but its own. */
+    val remote: RemoteControl? = null,
 ) {
     // ---- what the person decided, which is most of what has to survive ----
 
@@ -268,6 +275,19 @@ internal class ClientModel(
             },
         )
         this.set = set
+        val phones =
+            remote?.let { remote ->
+                val backend =
+                    Backend(
+                        set,
+                        scope,
+                        directory = { Path.of(preferences.value.directory) },
+                        keeper = StoredTorrentsKeeper(torrents),
+                    )
+                backend.start()
+                remote.turn(preferences.value.remoteControl)
+                Phones(backend, scope.launch { remote.run(scope, backend) })
+            }
         try {
             // **The remembered list first, the command line second.** A torrent named in `argv[0]`
             // that the client already has is not a second torrent; opening it again would be
@@ -549,12 +569,25 @@ internal class ClientModel(
             // is no engine, which is true, rather than handed one that is being torn down.
             agents?.invoke(null)
             this.set = null
+            // The same for the phones, whose port the next kachok on this computer will want.
+            phones?.let {
+                it.backend.stop()
+                withContext(NonCancellable) { withTimeoutOrNull(PHONES_STOP) { it.listening.cancelAndJoin() } }
+            }
             set.close()
             dispatchers.close()
             onStopped()
         }
     }
 }
+
+private class Phones(
+    val backend: Backend,
+    val listening: Job,
+)
+
+/** It ends at once, unless it is asking the network for this computer's name. */
+private val PHONES_STOP = 2.seconds
 
 /**
  * The holder a window starts from: the settings file read, the system asked about autostart.
@@ -567,6 +600,7 @@ internal fun clientModelFor(
     directory: Path,
     settingsFile: Path,
     directoryOverrides: Boolean,
+    remote: RemoteControl? = null,
 ): ClientModel {
     val here = directory.toAbsolutePath().toString()
     val autostart = autostartFor()
@@ -579,5 +613,6 @@ internal fun clientModelFor(
                 // removed by hand means the checkbox is off however the file reads.
                 .copy(autostart = autostart.isEnabled()),
         autostartProblem = autostart.refusal,
+        remote = remote,
     )
 }

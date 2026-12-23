@@ -11,4 +11,9 @@ plugins {
     alias(libs.plugins.sborkaKmp) apply false
     alias(libs.plugins.sborkaLint) apply false
     alias(libs.plugins.sborkaMutation) apply false
+    // Two modules draw fixtures, and the plugin keeps one build service for both: loaded by each on its
+    // own, it was two classes of one name and `viddikLoop` had no service in the second module.
+    // With KSP beside it, which it configures.
+    alias(wip.plugins.ksp) apply false
+    alias(libs.plugins.viddik) apply false
 }

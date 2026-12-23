@@ -516,14 +516,24 @@ internal class OldgeKit private constructor(
                 highlighted = changed,
                 overflow = TextOverflow.StartEllipsis,
             )
-            OldgeButton(
-                text = "Browse…",
-                onClick = onBrowse,
-                modifier = Modifier.semantics { contentDescription = "Browse" },
-                variant = OldgeButtonVariant.Secondary,
-                size = OldgeButtonSize.Medium,
-            )
+            SettingButton("Browse…", "Browse", onBrowse)
         }
+    }
+
+    /** `OldgeButton`, *Secondary*, at the well's 32 dp: a command beside the fields, of their height. */
+    @Composable
+    override fun SettingButton(
+        label: String,
+        description: String,
+        onClick: () -> Unit,
+    ) {
+        OldgeButton(
+            text = label,
+            onClick = onClick,
+            modifier = Modifier.semantics { contentDescription = description },
+            variant = OldgeButtonVariant.Secondary,
+            size = OldgeButtonSize.Medium,
+        )
     }
 
     /**

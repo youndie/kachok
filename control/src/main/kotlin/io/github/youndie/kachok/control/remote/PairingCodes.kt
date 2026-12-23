@@ -27,6 +27,11 @@ public class PairingCode internal constructor(
 
     internal var wrongOnes = 0
 
+    /** A phone presented it. Of the ways a code leaves the screen, the one that is not a reason for another. */
+    @Volatile
+    public var isUsed: Boolean = false
+        internal set
+
     private companion object {
         const val HALF = PairingCodes.LENGTH / 2
     }
@@ -90,6 +95,7 @@ public class PairingCodes(
             val code = current.value
             if (code != null && code.value == value) {
                 if (code.expired) return EXPIRED
+                code.isUsed = true
                 end(USED)
                 return null
             }

@@ -1,7 +1,7 @@
 ---
 id: B-202
 title: "The window's settings gain Remote control"
-status: open
+status: wip
 priority: P1
 size: M
 stage: remote-1-door

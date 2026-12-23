@@ -296,6 +296,17 @@ internal interface KachokKit {
     )
 
     /**
+     * A settings row's command, [label] on it, named [description] to a screen reader and a test: of
+     * two rows that each say *Revoke*, each has to say whom (B-202).
+     */
+    @Composable
+    fun SettingButton(
+        label: String,
+        description: String,
+        onClick: () -> Unit,
+    )
+
+    /**
      * A few named values side by side, [selected] the chosen one or none, the group named [name]
      * and each segment a radio button with its label. [onSelect] hears only a segment that was not
      * chosen already (B-178).

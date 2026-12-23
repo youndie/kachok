@@ -5,6 +5,7 @@ import io.github.youndie.kachok.engine.runtime.SetLimits
 import io.github.youndie.kachok.engine.session.SessionConfig
 import io.github.youndie.kachok.engine.tracker.TrackerProtocol
 import io.github.youndie.kachok.ui.settings.Choice
+import io.github.youndie.kachok.ui.settings.RemoteSettings
 import io.github.youndie.kachok.ui.settings.Setting
 import io.github.youndie.kachok.ui.settings.SettingKey
 import io.github.youndie.kachok.ui.settings.SettingsSection
@@ -55,6 +56,8 @@ internal data class Preferences(
     val autostart: Boolean = false,
     /** Closing the window leaves the client running in the tray rather than stopping the torrents. */
     val closeToTray: Boolean = true,
+    /** Paired phones may connect. Off: a socket the whole network reaches is somebody's decision (B-202). */
+    val remoteControl: Boolean = false,
     /**
      * Whether the tray has already explained itself once.
      *
@@ -122,6 +125,7 @@ internal data class Preferences(
             SettingKey.AllTrackers -> copy(announceToAllTrackers = on)
             SettingKey.Autostart -> copy(autostart = on)
             SettingKey.CloseToTray -> copy(closeToTray = on)
+            SettingKey.RemoteControl -> copy(remoteControl = on)
             else -> this
         }
 
@@ -279,11 +283,13 @@ internal fun settingsOf(
     autostartProblem: String? = null,
     /** Why this desktop has no tray to close to, or null when it has one. */
     trayProblem: String? = null,
+    /** What is under the *Remote control* switch, or null in a window that lets no phone in. */
+    remote: RemoteSettings? = null,
 ): SettingsState {
     val defaultPort = TrackerProtocol.PORT_RANGE.first
     return SettingsState(
         sections =
-            listOf(
+            listOfNotNull(
                 SettingsSection(
                     "DOWNLOADS",
                     listOf(
@@ -446,6 +452,7 @@ internal fun settingsOf(
                         ),
                     ),
                 ),
+                remote?.let { remoteSectionOf(preferences, it) },
                 // Last, below everything the client *does*: how it looks is the one setting that
                 // changes nothing about a torrent (B-160).
                 SettingsSection(
@@ -473,6 +480,27 @@ internal fun settingsOf(
         footnotePlanned = false,
     )
 }
+
+internal fun remoteSectionOf(
+    preferences: Preferences,
+    remote: RemoteSettings,
+): SettingsSection =
+    SettingsSection(
+        "REMOTE CONTROL",
+        listOf(
+            Setting(
+                key = SettingKey.RemoteControl,
+                label = "Allow phones to control this client",
+                note =
+                    "Lets a phone on your network control this client once you have paired it; " +
+                        "paired phones stay paired while this is off.",
+                default = "off",
+                value = "",
+                toggle = preferences.remoteControl,
+            ),
+        ),
+        remote = remote,
+    )
 
 /**
  * The *Colours* row, whose contents are the kit's (B-161, B-162): one row rather than one per kit,
