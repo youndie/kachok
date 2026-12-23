@@ -38,7 +38,7 @@ used by both — the window has to *answer* MCP, the headless process has to *sp
 handshake — and `:ui` may not depend on `:cli` ([cli](cli.md) §1: the UI must be able to replace
 that module). Two copies of a handshake is how the two halves of one protocol come to disagree.
 The socket followed in [B-196](../backlog/B-196-the-socket-and-its-backend-move-to-control.md), ahead of
-its second user: only `kachok serve` opens it so far.
+its second user: only `kachok serve` opens it so far, with and without `--remote`.
 
 ## 2. API contracts
 
@@ -188,7 +188,8 @@ the lock passes the same keeper over the same list since B-136; one started with
 passes none, because two engines on one list would open the same files twice.
 
 `Backend` is handed one too and tells it the same changes, but for the tiers, which `:wire` has no request
-for ([B-215](../backlog/B-215-what-the-socket-changes-is-kept.md)). `serve` passes none, because it has no list.
+for ([B-215](../backlog/B-215-what-the-socket-changes-is-kept.md)). `serve --remote` passes the list's keeper since
+[B-217](../backlog/B-217-serve-remote-is-the-machine-s-one-client.md); `serve` without it passes none, because it has no list.
 A new torrent is told before its files are looked at: it is in every snapshot from then on, and a pause that
 came first would be written down for a torrent the list does not have.
 
@@ -197,7 +198,8 @@ came first would be written down for a torrent the list does not have.
 `store/StoredTorrents.kt` is the list on the disk — a `.torrent` copy and a `.properties` file per
 torrent in `<config>/torrents` (B-81). It lives here and not in the window since
 [B-136](../backlog/B-136-one-engine-that-remembers.md), because the window and a headless
-`kachok mcp` both keep it.
+`kachok mcp` both keep it, and `kachok serve --remote` since
+[B-217](../backlog/B-217-serve-remote-is-the-machine-s-one-client.md).
 
 **Exactly one engine opens it**, and the lock decides which. The first `kachok mcp` on a machine
 with no window takes the lock, opens the list, and later `kachok mcp` processes attach to it

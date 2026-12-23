@@ -1,7 +1,7 @@
 ---
 id: B-217
 title: "`serve --remote` is the machine's one client, and remembers"
-status: open
+status: wip
 priority: P2
 size: M
 stage: remote-1-door

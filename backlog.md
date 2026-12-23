@@ -71,7 +71,7 @@ which is also the order of work.
 | [B-208](docs/backlog/B-208-one-torrent-on-the-phone.md) `[ ]` | One torrent's details on the phone | P2 | M | B-207 |
 | [B-210](docs/backlog/B-210-this-client-its-limits-and-forgetting-it.md) `[ ]` | This client, on the phone: its limits, and forgetting it | P2 | M | B-207 |
 | [B-212](docs/backlog/B-212-an-apk-a-person-can-install.md) `[ ]` | An APK a person can install | P2 | M | B-211 |
-| [B-217](docs/backlog/B-217-serve-remote-is-the-machine-s-one-client.md) `[ ]` | `serve --remote` is the machine's one client, and remembers | P2 | M | B-200, B-215 |
+| [B-217](docs/backlog/B-217-serve-remote-is-the-machine-s-one-client.md) `[~]` | `serve --remote` is the machine's one client, and remembers | P2 | M | B-200, B-215 |
 | [B-218](docs/backlog/B-218-kachok-remote-lists-revokes-and-shows-a-code.md) `[ ]` | `kachok remote` lists the devices, revokes one and shows a new code | P2 | S | B-217 |
 | [B-220](docs/backlog/B-220-a-silent-tracker-holds-up-a-stop.md) `[ ]` | A tracker that never answers holds a stop back, and the record waits behind it | P2 | S | - |
 | [B-222](docs/backlog/B-222-closing-while-local-discovery-starts-throws.md) `[ ]` | Closing the client while local discovery is starting throws, and the rest is not closed | P2 | S | - |
