@@ -1,0 +1,76 @@
+{
+  "id": "B-200",
+  "kind": "item",
+  "feature": "feature-remote-pairing",
+  "date": "2026-12-23",
+  "commit": "35703db3cf4c172fc0d67d94a32cadfa3042f6f3",
+  "ledger_minutes": 5,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "whether the code names one address or all of them, and what tells the phone which one to try",
+      "found_by": "implementation",
+      "where": "B-200, writing serve --remote",
+      "ended_as": "decision",
+      "changed": "rule in docs/services/cli.md"
+    },
+    {
+      "n": 2,
+      "what": "what a computer with more addresses than a code holds puts into it: one with containers has a dozen",
+      "found_by": "implementation",
+      "where": "B-200, writing serve --remote",
+      "ended_as": "decision",
+      "changed": "rule in docs/services/cli.md"
+    },
+    {
+      "n": 3,
+      "what": "what the picture looks like where there are no colours, in a file or a journal",
+      "found_by": "implementation",
+      "where": "B-200, writing serve --remote",
+      "ended_as": "decision",
+      "changed": "rule in docs/services/cli.md"
+    },
+    {
+      "n": 4,
+      "what": "what is drawn where stdout cannot encode a block, which is every container without a locale",
+      "found_by": "implementation",
+      "where": "B-200, writing serve --remote",
+      "ended_as": "decision",
+      "changed": "rule in docs/services/cli.md"
+    },
+    {
+      "n": 5,
+      "what": "whether a computer on no network ends the command or serves on without a code",
+      "found_by": "implementation",
+      "where": "B-200, writing serve --remote",
+      "ended_as": "decision",
+      "changed": "rule in docs/services/cli.md"
+    }
+  ],
+  "shows": null,
+  "rounds": null,
+  "pictures_compared": null,
+  "pictures_differing": null,
+  "mutants": 809,
+  "killed": 712,
+  "timed_out": 0,
+  "survived": 97,
+  "equivalent": 35,
+  "tests_added": 5,
+  "defects_found": 1,
+  "mutation_wall_seconds": 1078,
+  "notes": {
+    "commit": "the commit of main the item was started from: the change's own id is not known while this is written",
+    "shows": "the item draws no screen",
+    "rounds": "the item draws no screen",
+    "pictures_compared": "the item draws no screen",
+    "pictures_differing": "the item draws no screen",
+    "mutants": "the first mutationTest of three modules, added up: :wire 42 (41 killed), :control 715 (632), :cli 52 (39), all on the lines the item changed; two commits of code were already tested by hand before it",
+    "timed_out": "none at the first run. With the test that compares against another encoder there are some, because a wrong picture makes that comparison long",
+    "equivalent": "thirty-four in the QR code: a start value every mask shares, a difference of the same parity as a sum, a loop that begins one step outside where nothing is, a module drawn over by the next pattern; and one in the printed picture, the step past its last row",
+    "tests_added": "five new tests, and two that were there assert more; in :control one comparison with another encoder holds most of what the survivors were about",
+    "defects_found": "one, through the survivors of the choice of the mask: a pattern like a finder's with light on both sides was counted twice, so twelve texts of 852 had another mask than another encoder's. The codes could be read all the same",
+    "survived": "after the tests and the fix: :wire 42 mutants, 42 killed; :control 734, 682 killed, 9 timed out, 43 survived; :cli 51, 43 killed, 8 survived (raw/b-200). The positive control of :cli, one assertion taken out: 41 killed, two more survive, both on the colours it looked at",
+    "mutation_wall_seconds": "23 for :wire, 753 for :control and 302 for :cli, one after another, instrumentation and baseline included; another run shared the machine"
+  }
+}

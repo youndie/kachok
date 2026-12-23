@@ -68,7 +68,6 @@ which is also the order of work.
 | [B-213](docs/backlog/B-213-the-study-s-verdicts.md) `[ ]` | The pipeline study's verdicts | P1 | S | B-194, B-211 |
 | [B-216](docs/backlog/B-216-the-backend-fetches-a-magnet.md) `[ ]` | The backend fetches a magnet, and a snapshot shows it being fetched | P1 | M | B-205, B-215 |
 | [B-189](docs/backlog/B-189-the-readme-says-what-an-unsigned-installer-looks-like.md) `[ ]` | The README says what an unsigned installer looks like on first start, platform by platform | P2 | S | B-187 |
-| [B-200](docs/backlog/B-200-serve-remote-prints-how-to-pair.md) `[ ]` | `kachok serve --remote` turns the listener on and prints how to pair | P2 | S | B-199 |
 | [B-208](docs/backlog/B-208-one-torrent-on-the-phone.md) `[ ]` | One torrent's details on the phone | P2 | M | B-207 |
 | [B-210](docs/backlog/B-210-this-client-its-limits-and-forgetting-it.md) `[ ]` | This client, on the phone: its limits, and forgetting it | P2 | M | B-207 |
 | [B-212](docs/backlog/B-212-an-apk-a-person-can-install.md) `[ ]` | An APK a person can install | P2 | M | B-211 |
@@ -80,12 +79,13 @@ which is also the order of work.
 | [B-193](docs/backlog/B-193-the-fixes-edges-that-no-test-pins.md) `[ ]` | The edges of four recent fixes that no test pins down | P3 | M | - |
 | [B-214](docs/backlog/B-214-the-app-on-ios.md) `[ ]` | iOS: targets for `:wire` and `remote`, the app on a simulator, a walk | P3 | L | B-211 |
 | [B-221](docs/backlog/B-221-serve-on-a-taken-port-prints-a-stack-trace.md) `[ ]` | `serve` on a taken `--ws-port` prints a stack trace | P3 | S | - |
+| [B-223](docs/backlog/B-223-the-lock-file-s-test-compares-ports.md) `[ ]` | The lock file's test takes the same port twice for a file nobody wrote | P3 | S | - |
 | [B-37](docs/backlog/B-37-v2-and-hybrid-torrents.md) `[?]` | v2 and hybrid torrents (BEP 52): SHA-256 piece layers | P3 | L | B-04 |
 | [B-40](docs/backlog/B-40-wasmjs-ui-is-a-client-of-the-headless-engine.md) `[ ]` | The browser build of the UI is a client of the headless engine | P3 | L | B-80 |
 | [B-41](docs/backlog/B-41-android-and-ios-targets.md) `[ ]` | Phase 3: Android and iOS targets on the engine | P3 | XL | B-39 |
 | [B-87](docs/backlog/B-87-a-server-with-a-web-face.md) `[ ]` | Phase 3: a headless server with a web face, installable on a box that is always on | P3 | XL | B-80 |
 
-## Closed (194)
+## Closed (195)
 
 **M0 — The build and its gates**
 
@@ -323,6 +323,7 @@ which is also the order of work.
 - [B-197](docs/backlog/B-197-wire-pair-hello-and-why-a-refusal.md) `[x]` - `pair`, `hello`, a protocol version, and a refusal a program can read
 - [B-198](docs/backlog/B-198-the-devices-codes-tokens-and-revoking.md) `[x]` - The devices: codes, tokens and revoking, kept on the disk
 - [B-199](docs/backlog/B-199-the-listener-refuses-everything-unpaired.md) `[x]` - The network listener refuses everything unpaired
+- [B-200](docs/backlog/B-200-serve-remote-prints-how-to-pair.md) `[x]` - `kachok serve --remote` turns the listener on and prints how to pair
 - [B-203](docs/backlog/B-203-the-module-the-phone-s-app-is.md) `[x]` - The module `remote`: targets, theme, the socket's client, a fixture
 - [B-215](docs/backlog/B-215-what-the-socket-changes-is-kept.md) `[x]` - What a socket's client changes is kept, and what it deletes is gone
 

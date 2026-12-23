@@ -33,7 +33,7 @@ Two: the command line, and — since `serve` — a WebSocket.
 ### `kachok serve`: the engine with a socket instead of a window
 
 ```
-kachok serve [--dir <path>] [--ws-port <n>] [--port <n>] [--origin <url>]… [--dht]
+kachok serve [--dir <path>] [--ws-port <n>] [--port <n>] [--origin <url>]… [--no-dht] [--remote]
 ```
 
 A browser cannot be a BitTorrent peer — no TCP, no UDP, research Risk 4 — so the browser build of
@@ -66,6 +66,29 @@ a program as this user can drive this socket, and that is the decision, not an o
 
 The socket and its backend are [control](control.md)'s code since
 [B-196](../backlog/B-196-the-socket-and-its-backend-move-to-control.md); this module opens it and prints where.
+
+**`--remote` lets the phones of the home network in as well** ([B-200](../backlog/B-200-serve-remote-prints-how-to-pair.md)),
+through a second socket that asks everybody who they are; what it asks, and what it does not protect against, is
+[control](control.md) §2. The loopback socket stays as it is. On the terminal are every address a phone could reach this
+computer at, a code that works once and for two minutes, and the same as a QR code. A phone paired once is let in after a
+restart, at the same port.
+
+```
+kachok: remotes may connect to 192.168.0.20:6890 or 10.0.0.7:6890
+kachok: to pair a phone, point it at this, or type the address and the code K7Q2-M4XD
+kachok: the code works once and for 120 seconds
+```
+
+* **One code a run.** A second phone needs a restart until [B-218](../backlog/B-218-kachok-remote-lists-revokes-and-shows-a-code.md),
+  and so does somebody who took longer than two minutes.
+* **The QR code** is drawn with half blocks, black on white with its white border, both colours said outright, because a
+  terminal may write either way round. Into a file or a journal it goes without colours, light modules drawn. Where
+  `stdout` cannot encode a block, as in a container with no locale, the picture is written as UTF-8 all the same.
+* **What it carries** is `:wire`'s `PairingLink`: `kachok://pair?host=…&host=…&port=…&code=…`, a `host` for each of
+  the first eight addresses. More than that is a machine with containers on it, and the text has them all.
+* **On no network** it says so, shows no code and serves on: the loopback socket has its clients still.
+* **Exit code 1** when the port is taken, with the port and the system's sentence on stderr. It never takes another one,
+  because the phones know this one.
 
 ### `kachok mcp`: the engine on stdin/stdout, for an agent
 
@@ -184,6 +207,8 @@ that are actually encrypted, which is the connection's own answer and not the se
 | `cli/src/main/kotlin/io/github/youndie/kachok/cli/Main.kt` | the entry point and the exit codes; takes its streams so a test can read them |
 | `.../cli/Arguments.kt` | the hand-written parser and the usage text |
 | `.../cli/serve/Serve.kt` | `serve`: builds the set, opens the socket and prints where. The socket and what it answers are [control](control.md)'s |
+| `cli/src/main/kotlin/io/github/youndie/kachok/cli/serve/PairingPrint.kt` | how to pair a phone, as a terminal shows it, the QR code included |
+| `cli/src/test/kotlin/io/github/youndie/kachok/cli/serve/ServeRemoteTest.kt` | `serve --remote` by what it prints: the picture is read by another decoder and a client pairs with what it said |
 | `.../cli/mcp/Mcp.kt` | which engine `mcp` ends up on: the running client's, or one built here |
 | `cli/src/test/kotlin/io/github/youndie/kachok/cli/mcp/AttachTest.kt` | a window and an agent as two real things, and the torrent list they share |
 | `.../cli/Download.kt` | what makes this a command: the rendering, the exit codes, the shutdown hook. The wiring itself is the engine's `runtime/TorrentRuntime.kt`, which the desktop window builds too |

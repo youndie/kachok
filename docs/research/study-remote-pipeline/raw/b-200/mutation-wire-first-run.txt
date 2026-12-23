@@ -1,0 +1,48 @@
+Incremental mode: 42 of 113 mutants are on lines changed since '75c71e6'.
+Running 42 mutants for :wire against jvm (baseline 874ms, timeout 30s)
+  jvm: 0 of 42 mutants are never executed by the tests and survive without being run; the rest are verified by 2 test classes on average.
+[1/42] KILLED PairingLink.kt:18 replaced "=" with ""
+[2/42] KILLED PairingLink.kt:18 replaced "&" with ""
+[3/42] KILLED PairingLink.kt:18 replaced return value with ""
+[4/42] KILLED PairingLink.kt:18 replaced "port" with ""
+[5/42] KILLED PairingLink.kt:18 replaced "kachok://pair?" with ""
+[6/42] KILLED PairingLink.kt:18 replaced "host" with ""
+[7/42] KILLED PairingLink.kt:18 replaced return value with ""
+[8/42] SURVIVED PairingLink.kt:26 replaced "kachok://pair?" with ""
+[9/42] KILLED PairingLink.kt:18 replaced "=" with ""
+[10/42] KILLED PairingLink.kt:18 replaced "&" with ""
+[11/42] KILLED PairingLink.kt:18 replaced "code" with ""
+[12/42] KILLED PairingLink.kt:18 replaced "=" with ""
+[13/42] KILLED PairingLink.kt:32 replaced "host" with ""
+[14/42] KILLED PairingLink.kt:32 negated '=='
+[15/42] KILLED PairingLink.kt:26 removed '!'
+[16/42] KILLED PairingLink.kt:29 replaced "kachok://pair?" with ""
+[17/42] KILLED PairingLink.kt:32 replaced '&&' with '||'
+[18/42] KILLED PairingLink.kt:32 replaced return value with false
+[19/42] KILLED PairingLink.kt:32 replaced return value with true
+[20/42] KILLED PairingLink.kt:32 replaced return value with ""
+[21/42] KILLED PairingLink.kt:35 replaced "port" with ""
+[22/42] KILLED PairingLink.kt:35 negated '=='
+[23/42] KILLED PairingLink.kt:35 replaced return value with false
+[24/42] KILLED PairingLink.kt:35 replaced return value with true
+[25/42] KILLED PairingLink.kt:36 replaced '?.' with '!!'
+[26/42] KILLED PairingLink.kt:37 replaced '?.' with '!!'
+[27/42] KILLED PairingLink.kt:38 replaced return value with false
+[28/42] KILLED PairingLink.kt:38 replaced return value with true
+[29/42] KILLED PairingLink.kt:38 replaced '?.' with '!!'
+[30/42] KILLED PairingLink.kt:39 replaced "code" with ""
+[31/42] KILLED PairingLink.kt:39 replaced return value with true
+[32/42] KILLED PairingLink.kt:39 replaced '?.' with '!!'
+[33/42] KILLED PairingLink.kt:39 negated '=='
+[34/42] KILLED PairingLink.kt:39 replaced return value with false
+[35/42] KILLED PairingLink.kt:40 negated '=='
+[36/42] KILLED PairingLink.kt:40 replaced '||' with '&&'
+[37/42] KILLED PairingLink.kt:40 replaced '||' with '&&'
+[38/42] KILLED PairingLink.kt:48 replaced '1' with '2'
+[39/42] KILLED PairingLink.kt:48 replaced '1' with '0'
+[40/42] KILLED PairingLink.kt:48 replaced '65535' with '65536'
+[41/42] KILLED PairingLink.kt:48 replaced '65535' with '65534'
+[42/42] KILLED PairingLink.kt:48 replaced '..' with 'until'
+  42 mutants: 41 killed, 0 timed out, 1 survived, 0 ignored (baseline), 0 errors
+BUILD SUCCESSFUL in 22s
+DONE exit 0 seconds 23

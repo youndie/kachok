@@ -135,6 +135,9 @@ kachok serve [options]
                       no browser page may connect at all: a WebSocket is not
                       subject to the same-origin rule, so any site could
                       otherwise drive this client.
+  --remote            let phones of the home network connect too, and print an
+                      address, a code and a QR code to pair one with. Nothing
+                      sent is encrypted: only at home.
   --no-dht            stay out of the DHT (BEP 5), which is joined by default
   --all-trackers      ask every tracker, not the first that answers (BEP 12)
 
@@ -171,6 +174,7 @@ kachok mcp [options]
         var port = 0
         var peerPort: Int? = null
         var dht = true
+        var remote = false
         val origins = mutableSetOf<String>()
         var index = 0
         while (index < arguments.size) {
@@ -199,13 +203,17 @@ kachok mcp [options]
                     dht = false
                 }
 
+                "--remote" -> {
+                    remote = true
+                }
+
                 else -> {
                     throw UsageException("unknown option '$argument'")
                 }
             }
             index++
         }
-        return ServeOptions(directory, port, peerPort, dht, origins)
+        return ServeOptions(directory, port, peerPort, dht, origins, remote)
     }
 
     /** `mcp`'s options: `serve`'s without the socket, because the pipe is the transport. */

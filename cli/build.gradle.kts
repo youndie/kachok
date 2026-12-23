@@ -22,6 +22,7 @@ dependencies {
     // because the desktop surface needs the same ones.
     testImplementation(projects.swarm)
     testImplementation(wip.kotlinx.coroutines.test)
+    testImplementation(libs.zxing.core)
 }
 
 /**

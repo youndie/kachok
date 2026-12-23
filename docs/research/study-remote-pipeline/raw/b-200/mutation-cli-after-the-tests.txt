@@ -1,0 +1,57 @@
+Incremental mode: 51 of 489 mutants are on lines changed since 'origin/feat/b-199-network-listener'.
+Running 51 mutants for :cli against jvm (baseline 2507ms, timeout 37s)
+  jvm: 4 of 51 mutants are never executed by the tests and survive without being run; the rest are verified by 3 test classes on average.
+[1/51] KILLED Arguments.kt:177 replaced 'false' with 'true'
+[2/51] KILLED Arguments.kt:206 replaced "--remote" with ""
+[3/51] KILLED Arguments.kt:206 negated '=='
+[4/51] KILLED Arguments.kt:207 replaced 'true' with 'false'
+[5/51] KILLED PairingPrint.kt:29 replaced ":" with ""
+[6/51] KILLED PairingPrint.kt:29 replaced return value with ""
+[7/51] KILLED PairingPrint.kt:29 replaced "kachok: remotes may connect to " with ""
+[8/51] KILLED PairingPrint.kt:29 replaced " or " with ""
+[9/51] SURVIVED PairingPrint.kt:32 replaced '1' with '2'
+[10/51] SURVIVED PairingPrint.kt:32 replaced '1' with '0'
+[11/51] SURVIVED PairingPrint.kt:32 replaced '+' with '-'
+[12/51] KILLED PairingPrint.kt:32 replaced " seconds" with ""
+[13/51] KILLED PairingPrint.kt:30 replaced "kachok: to pair a phone, point it at thi" with ""
+[14/51] KILLED PairingPrint.kt:32 replaced "kachok: the code works once and for " with ""
+[15/51] KILLED PairingPrint.kt:40 replaced '4' with '3'
+[16/51] KILLED PairingPrint.kt:40 replaced '4' with '5'
+[17/51] KILLED PairingPrint.kt:40 replaced '4' with '3'
+[18/51] KILLED PairingPrint.kt:40 replaced '+' with '-'
+[19/51] KILLED PairingPrint.kt:41 replaced '2' with '3'
+[20/51] KILLED PairingPrint.kt:41 replaced '2' with '1'
+[21/51] KILLED PairingPrint.kt:28 replaced return value with ""
+[22/51] KILLED PairingPrint.kt:40 replaced '4' with '5'
+[23/51] KILLED PairingPrint.kt:42 replaced "[30;107m" with ""
+[24/51] KILLED PairingPrint.kt:44 negated '=='
+[25/51] SURVIVED PairingPrint.kt:46 replaced '1' with '2'
+[26/51] KILLED PairingPrint.kt:46 replaced '1' with '0'
+[27/51] KILLED PairingPrint.kt:46 replaced '+' with '-'
+[28/51] KILLED PairingPrint.kt:46 replaced '1' with '2'
+[29/51] KILLED PairingPrint.kt:46 replaced '1' with '0'
+[30/51] KILLED PairingPrint.kt:46 replaced '+' with '-'
+[31/51] KILLED PairingPrint.kt:46 negated '=='
+[32/51] KILLED PairingPrint.kt:46 replaced 'false' with 'true'
+[33/51] KILLED PairingPrint.kt:49 replaced '&&' with '||'
+[34/51] KILLED PairingPrint.kt:56 replaced "[0m" with ""
+[35/51] KILLED PairingPrint.kt:39 replaced return value with ""
+[36/51] KILLED PairingPrint.kt:68 removed '!'
+[37/51] KILLED Serve.kt:84 replaced "kachok: remotes cannot connect to port " with ""
+[38/51] KILLED Serve.kt:84 replaced ": " with ""
+[39/51] KILLED Serve.kt:86 replaced '1' with '2'
+[40/51] KILLED Serve.kt:86 replaced '1' with '0'
+[41/51] KILLED Serve.kt:86 replaced return value with 0
+[42/51] KILLED Serve.kt:98 replaced '?.' with '!!'
+[43/51] KILLED PairingPrint.kt:67 replaced '&&' with '||'
+[44/51] KILLED PairingPrint.kt:70 replaced 'true' with 'false'
+[45/51] KILLED Serve.kt:115 replaced "kachok: this computer is on no network a" with ""
+[46/51] SURVIVED Serve.kt:42 replaced '?.' with '!!'
+[47/51] SURVIVED Serve.kt:42 replaced 'true' with 'false'
+[48/51] SURVIVED Serve.kt:42 negated '=='
+[49/51] SURVIVED Serve.kt:43 replaced return value with emptyList()
+[50/51] KILLED Serve.kt:63 replaced return value with 0
+[51/51] KILLED Serve.kt:45 replaced return value with 0
+  51 mutants: 43 killed, 0 timed out, 8 survived, 0 ignored (baseline), 0 errors
+BUILD SUCCESSFUL in 4m 16s
+DONE exit 0 seconds 257

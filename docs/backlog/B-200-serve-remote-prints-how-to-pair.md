@@ -1,7 +1,7 @@
 ---
 id: B-200
 title: "`kachok serve --remote` turns the listener on and prints how to pair"
-status: open
+status: done
 priority: P2
 size: S
 stage: remote-1-door
@@ -34,3 +34,22 @@ A machine that stays on has no window to show a code in. `serve` takes `--dir`, 
 - AC, for the study: `b-200.json` is in the ledger before this merges, with every field of the frozen table; the mutants' fields are filled.
 - Anchors: `cli/src/main/kotlin/io/github/youndie/kachok/cli/Arguments.kt`, `cli/src/main/kotlin/io/github/youndie/kachok/cli/serve/Serve.kt`,
   `scripts/verify_runtime_image.sh`
+
+## What was built — 2026-12-23
+
+`kachok serve --remote`. The QR code is this project's own, `QrCode` in `:control`, and what it says is `:wire`'s `PairingLink`.
+
+- **Written here and not a library.** Of ISO/IEC 18004 it needs the byte mode, one level of correction and ten of forty sizes.
+  No module and no jar is added to the image, and `scripts/verify_runtime_image.sh` passes.
+- **It is checked against a decoder and an encoder that share nothing with it** (ZXing, in the tests only): every length from
+  nothing to 213 bytes is read back, and 256 texts are drawn module for module as the other encoder draws them.
+- **A defect the mutants found.** Most of the first run's survivors were in the choice of the mask. The test they asked for
+  showed twelve texts of 852 with another mask than the other encoder's: a pattern that looks like a finder with light on both
+  sides was counted twice. Every code was readable all the same; the choice is now the same one.
+- **Two things a person would have met.** A computer with containers has more private addresses than a code holds: the first
+  eight go into it and all are printed. A container has no locale, so its `stdout` is ASCII and every block came out as a
+  question mark: the picture is written as UTF-8 there.
+- **The mutants of the first run**: 42 in `:wire`, 1 survivor; 715 in `:control`, 83; 52 in `:cli`, 13. After five
+  more tests and the fix: none of 42, 43 of 734, 8 of 51. Of the 43, 34 can change nothing; six are the weight of the rule that
+  counts dark modules, which seldom decides, and three the first modules of a line. Of the 8, four are what the process gives and no
+  test sees: whether it is a terminal, and which addresses this computer has.
