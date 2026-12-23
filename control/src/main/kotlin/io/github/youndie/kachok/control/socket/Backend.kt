@@ -50,7 +50,7 @@ public class Backend(
     /**
      * What a client changed, told to whoever keeps the torrent list, as an agent's changes are
      * ([B-215](../../../../../../../../../../docs/backlog/B-215-what-the-socket-changes-is-kept.md)).
-     * Nothing for `serve`, which has no list.
+     * Nothing for `serve` without `--remote`, which has no list.
      */
     private val keeper: McpKeeper = McpKeeper.NOTHING,
 ) {

@@ -1,6 +1,10 @@
 package io.github.youndie.kachok.cli.serve
 
+import io.github.youndie.kachok.cli.Remembered
+import io.github.youndie.kachok.control.SingleInstance
 import io.github.youndie.kachok.control.configDirectory
+import io.github.youndie.kachok.control.mcp.McpKeeper
+import io.github.youndie.kachok.control.mcp.McpServer
 import io.github.youndie.kachok.control.remote.HomeNetwork
 import io.github.youndie.kachok.control.remote.RemoteAccess
 import io.github.youndie.kachok.control.remote.RemoteListener
@@ -9,12 +13,17 @@ import io.github.youndie.kachok.control.socket.WebSocketServer
 import io.github.youndie.kachok.engine.io.EngineDispatchers
 import io.github.youndie.kachok.engine.runtime.SetOptions
 import io.github.youndie.kachok.engine.runtime.TorrentSet
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import java.nio.file.Path
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /**
  * The headless client as a backend: an engine with a socket on it and no window
@@ -30,8 +39,13 @@ import java.nio.file.Path
  *
  * `--remote` opens a second socket beside it for the phones of the home network, which asks everybody
  * who they are ([B-200](../../../../../../../../../docs/backlog/B-200-serve-remote-prints-how-to-pair.md)).
+ * With it this process is the machine's one client, as `kachok mcp` is: a phone that is still paired
+ * after a restart finds its torrents and its limits there too, and a window that starts gets both
+ * ([B-217](../../../../../../../../../docs/backlog/B-217-serve-remote-is-the-machine-s-one-client.md)).
+ * Without it, it is a second engine that keeps nothing, and may run beside a window.
  */
 internal object Serve {
+    const val EXIT_OK: Int = 0
     const val EXIT_FAILED: Int = 1
 
     fun run(
@@ -41,25 +55,72 @@ internal object Serve {
         config: Path = configDirectory(),
         isTerminal: Boolean = System.console()?.isTerminal == true,
         addresses: () -> List<String> = HomeNetwork::addresses,
+    ): Int {
+        if (!options.remote) return engine(options, out, err, remotes = null)
+        val instance = SingleInstance.claim(config, emptyList())
+        if (instance == null) {
+            err.appendLine(
+                "kachok: another kachok is running here, and remotes would see its torrents: " +
+                    "turn on Remote control in its window, or stop it first",
+            )
+            return EXIT_FAILED
+        }
+        return engine(options, out, err, Remotes(instance, config, isTerminal, addresses))
+    }
+
+    /** What `--remote` adds: this process is the machine's client, and phones may ask to be let in. */
+    private class Remotes(
+        val instance: SingleInstance,
+        val config: Path,
+        val isTerminal: Boolean,
+        val addresses: () -> List<String>,
+    )
+
+    private fun engine(
+        options: ServeOptions,
+        out: Appendable,
+        err: Appendable,
+        remotes: Remotes?,
     ): Int =
         runBlocking {
+            val remembered = remotes?.let { Remembered(it.config, err) }
             val dispatchers = EngineDispatchers()
             val scope = CoroutineScope(coroutineContext + dispatchers.io + SupervisorJob())
             val set =
                 TorrentSet(
                     dispatchers = dispatchers,
                     scope = scope,
-                    options = SetOptions(port = options.peerPort, dht = options.dht),
+                    options =
+                        remembered?.options(options.peerPort, options.dht)
+                            ?: SetOptions(port = options.peerPort, dht = options.dht),
                     onBindFailure = { err.appendLine("kachok: $it") },
                 )
-            val backend = Backend(set = set, scope = scope, directory = options.directory)
+            val keeper = remembered?.keeper ?: McpKeeper.NOTHING
+            val backend = Backend(set = set, scope = scope, directory = options.directory, keeper = keeper)
             val server =
                 WebSocketServer(
                     port = options.port,
                     allowedOrigins = options.allowedOrigins,
                     onConnection = backend::connected,
                 )
-            var remotes: RemoteListener? = null
+            var listener: RemoteListener? = null
+            val ended = CompletableDeferred<Unit>()
+            val stopped = CountDownLatch(1)
+            // A signal is the only end this command has, and there is something to write down now.
+            val hook =
+                Thread {
+                    ended.complete(Unit)
+                    stopped.await(STOP_SECONDS, TimeUnit.SECONDS)
+                }
+            // First of all: a window that asks before this is told that nobody gives way.
+            remotes?.instance?.onYield = {
+                out.appendLine("kachok: a window was opened and has the torrents now")
+                ended.complete(Unit)
+            }
+            remotes?.instance?.agents =
+                SingleInstance.McpSessions { write ->
+                    McpServer(set, scope, options.directory, dispatchers, keeper = keeper, write = write)
+                }
             try {
                 server.start()
                 backend.start()
@@ -73,35 +134,49 @@ internal object Serve {
                 } else {
                     out.appendLine("kachok: pages may connect from ${options.allowedOrigins.joinToString(", ")}")
                 }
-                if (options.remote) {
-                    val access = RemoteAccess(config)
-                    remotes =
-                        try {
-                            access.listen(scope) { backend }
-                        } catch (taken: java.io.IOException) {
-                            err
-                                .appendLine(
-                                    "kachok: remotes cannot connect to port ${access.identity.port}: ${taken.message}",
-                                )
-                            return@runBlocking EXIT_FAILED
-                        }
-                    printHowToPair(access, addresses(), out, isTerminal)
-                }
-                // Until it is killed. A backend has no completion condition — that is the whole
-                // difference between it and `download`.
-                awaitCancellation()
+                if (remotes == null) awaitCancellation()
+                val access = RemoteAccess(remotes.config)
+                listener =
+                    try {
+                        access.listen(scope) { backend }
+                    } catch (taken: java.io.IOException) {
+                        err
+                            .appendLine(
+                                "kachok: remotes cannot connect to port ${access.identity.port}: ${taken.message}",
+                            )
+                        return@runBlocking EXIT_FAILED
+                    }
+                Runtime.getRuntime().addShutdownHook(hook)
+                remembered?.open(set, scope)
+                printHowToPair(access, remotes.addresses(), out, remotes.isTerminal)
+                ended.await()
+                EXIT_OK
             } catch (failed: java.io.IOException) {
                 err.appendLine("kachok: cannot serve: ${failed.message}")
                 EXIT_FAILED
             } finally {
                 backend.stop()
-                remotes?.close()
+                listener?.close()
                 server.close()
+                if (remotes != null) withContext(NonCancellable) { Remembered.stop(set) }
                 set.close()
+                // After the port and the list: a window that waits for this takes both.
+                remotes?.instance?.close()
                 scope.cancel()
                 dispatchers.close()
+                stopped.countDown()
+                dropHook(hook)
             }
         }
+
+    /** Refused when the process is already going down, which is when the hook is what ended this. */
+    private fun dropHook(hook: Thread) {
+        try {
+            Runtime.getRuntime().removeShutdownHook(hook)
+        } catch (goingDown: IllegalStateException) {
+            // It is running, it has been told, and there is nothing to remove.
+        }
+    }
 
     private fun printHowToPair(
         access: RemoteAccess,
@@ -121,6 +196,9 @@ internal object Serve {
             .into(out)
             .append(PairingPrint.text(addresses, access.link(code, addresses), code, inColour = isTerminal))
     }
+
+    /** Longer than the torrents are given to stop, so what comes after them is done too. */
+    private const val STOP_SECONDS = 15L
 }
 
 class ServeOptions(

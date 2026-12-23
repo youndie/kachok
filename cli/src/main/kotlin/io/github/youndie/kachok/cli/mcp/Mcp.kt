@@ -1,29 +1,21 @@
 package io.github.youndie.kachok.cli.mcp
 
+import io.github.youndie.kachok.cli.Remembered
 import io.github.youndie.kachok.cli.serve.McpOptions
 import io.github.youndie.kachok.control.SingleInstance
 import io.github.youndie.kachok.control.configDirectory
 import io.github.youndie.kachok.control.mcp.McpKeeper
 import io.github.youndie.kachok.control.mcp.McpServer
-import io.github.youndie.kachok.control.store.StoredTorrentsKeeper
 import io.github.youndie.kachok.control.store.firstRunLimits
-import io.github.youndie.kachok.control.store.keepLimits
-import io.github.youndie.kachok.control.store.limitsFile
-import io.github.youndie.kachok.control.store.loadLimits
-import io.github.youndie.kachok.control.store.loadStoredTorrents
-import io.github.youndie.kachok.control.store.reopenStored
 import io.github.youndie.kachok.engine.io.EngineDispatchers
-import io.github.youndie.kachok.engine.runtime.RuntimeOptions
 import io.github.youndie.kachok.engine.runtime.SetOptions
 import io.github.youndie.kachok.engine.runtime.TorrentSet
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.selects.select
-import kotlinx.coroutines.withTimeoutOrNull
 import java.io.Flushable
 import java.io.InputStream
 import java.nio.file.Path
@@ -86,7 +78,7 @@ internal object Mcp {
         // torrent list, so a restart does not forget what it was doing (B-136).
         if (!options.standalone) {
             val instance = SingleInstance.claim(config, emptyList())
-            if (instance != null) return engine(options, input, out, err, instance, config.resolve(TORRENTS))
+            if (instance != null) return engine(options, input, out, err, instance, Remembered(config, err))
             // Somebody holds the lock and would not take an agent: a window still building its
             // engine. It will in a moment, and attaching is better than a second engine.
             repeat(ATTACH_RETRIES) {
@@ -98,14 +90,14 @@ internal object Mcp {
             }
             err.appendLine("kachok: a client holds the lock but has no engine; running one here that will not remember")
         }
-        return engine(options, input, out, err, instance = null, store = null)
+        return engine(options, input, out, err, instance = null, remembered = null)
     }
 
     /**
      * The engine in this process.
      *
      * With an [instance], it is the machine's: later `kachok mcp` processes attach to it, the list
-     * is read from [store] at the start and written as agents change it, and a window that asks for
+     * is what [remembered] has at the start and is written as agents change it, and a window that asks for
      * the engine gets it — this process stops its torrents, lets go of the lock and exits, and the
      * window opens the same list. Without one it is the second engine `--standalone` asks for,
      * which remembers nothing, because two engines sharing one list would open the same files twice.
@@ -116,7 +108,7 @@ internal object Mcp {
         out: Appendable,
         err: Appendable,
         instance: SingleInstance?,
-        store: Path?,
+        remembered: Remembered?,
     ): Int =
         runBlocking {
             val dispatchers = EngineDispatchers()
@@ -126,22 +118,11 @@ internal object Mcp {
                     dispatchers = dispatchers,
                     scope = scope,
                     options =
-                        SetOptions(
-                            port = options.peerPort,
-                            dht = options.dht,
-                            // Next to the remembered torrents, not in the download folder (B-150).
-                            resumeDirectory = store?.resolveSibling(RESUME),
-                            // The limits the window or the last run left, in the file both share (B-151).
-                            limits =
-                                store
-                                    ?.let(::limitsFile)
-                                    ?.let { loadLimits(it) { problem -> err.appendLine("kachok: $problem") } }
-                                    ?: firstRunLimits,
-                        ),
+                        remembered?.options(options.peerPort, options.dht)
+                            ?: SetOptions(port = options.peerPort, dht = options.dht, limits = firstRunLimits),
                     onBindFailure = { err.appendLine("kachok: $it") },
                 )
-            store?.let { scope.keepLimits(set, limitsFile(it)) { problem -> err.appendLine("kachok: $problem") } }
-            val keeper = store?.let { StoredTorrentsKeeper(it) } ?: McpKeeper.NOTHING
+            val keeper = remembered?.keeper ?: McpKeeper.NOTHING
 
             fun server(write: (String) -> Unit) =
                 McpServer(
@@ -163,13 +144,11 @@ internal object Mcp {
             val yielded = CompletableDeferred<Unit>()
             instance?.agents = SingleInstance.McpSessions { write -> server(write) }
             instance?.onYield = { yielded.complete(Unit) }
-            // In the background, like the window: opening a torrent checks its files, and an agent
-            // asking `list_torrents` must not wait for a hundred gigabytes to be looked at.
-            store?.let { directory -> scope.launch { reopen(set, scope, directory, err) } }
+            remembered?.open(set, scope)
             // Stderr, never stdout: stdout is the protocol's.
             err.appendLine(
                 "kachok: mcp server on stdio, peers on port ${set.listenPort}, saving to ${options.directory}" +
-                    if (store != null) ", remembering in $store" else "",
+                    if (remembered != null) ", remembering in ${remembered.torrents}" else "",
             )
             try {
                 // A blocking read, on a daemon thread of its own. **Not on the engine's executor**,
@@ -198,12 +177,7 @@ internal object Mcp {
                 }
                 EXIT_OK
             } finally {
-                // Stopped before the set closes, so every torrent writes its record: the next engine
-                // — this command again, or the window — opens the list and trusts them.
-                withTimeoutOrNull(SingleInstance.GOODBYE_MILLIS) {
-                    set.torrents.forEach { it.stop() }
-                    set.torrents.forEach { it.awaitStopped() }
-                }
+                Remembered.stop(set)
                 set.close()
                 instance?.close()
                 scope.cancel()
@@ -211,53 +185,8 @@ internal object Mcp {
             }
         }
 
-    /**
-     * Every torrent the list remembers, opened the way it was left — and the ones that cannot be
-     * opened yet, tried again until they can (B-138).
-     */
-    private suspend fun reopen(
-        set: TorrentSet,
-        scope: CoroutineScope,
-        store: Path,
-        err: Appendable,
-    ) {
-        val stored = loadStoredTorrents(store)
-        stored.filter { it.metainfo == null }.forEach { err.appendLine("kachok: ${it.name} ${it.problem}") }
-        reopenStored(
-            stored,
-            store,
-            open = { entry, metainfo ->
-                val runtime =
-                    set.add(
-                        metainfo,
-                        RuntimeOptions(
-                            directory = Path.of(entry.directory),
-                            unwantedFiles = entry.unwanted,
-                            highFiles = entry.high,
-                            sequential = entry.sequential,
-                        ),
-                    )
-                try {
-                    runtime.restore()
-                    runtime.start(scope, paused = entry.paused)
-                } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                    throw cancelled
-                } catch (failed: Exception) {
-                    // Nothing left behind: an opened-but-unchecked torrent would turn every retry
-                    // into "this set already has it".
-                    set.remove(runtime)
-                    throw failed
-                }
-            },
-            report = { err.appendLine("kachok: $it") },
-        )
-    }
-
     const val EXIT_OK: Int = 0
 
-    /** Where the list lives inside the configuration directory: the window's own (B-81). */
-    private const val TORRENTS = "torrents"
-    private const val RESUME = "resume"
     private const val ATTACH_RETRIES = 20
     private const val ATTACH_RETRY_MILLIS = 500L
 }
