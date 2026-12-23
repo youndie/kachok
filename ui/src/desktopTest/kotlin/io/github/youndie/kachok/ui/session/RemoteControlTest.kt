@@ -58,7 +58,7 @@ class RemoteControlTest {
     private val scope = CoroutineScope(dispatchers.io + SupervisorJob())
     private val set = TorrentSet(dispatchers, scope)
     private val backend = Backend(set, scope, { root }).also { it.start() }
-    private val port = ServerSocket(0).use { it.localPort }
+    private val port = freePort()
     private val clock = TestTimeSource()
     private var network = listOf("192.168.0.20")
     private var desk: RemoteDesk? = null

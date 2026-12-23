@@ -1,0 +1,6 @@
+{"run": "rounds", "date": "2026-12-23T19:09:06+01:00", "host": "Apple M1", "os": "macOS-27.0.1", "cores": 8, "commit": "0059a758b65c6715625e6024a336f9dbb8e82516", "uncommitted": [], "fixtures": 44, "fixture": "RemoteSettings - NoNetwork", "configuration_cache": true, "viddik": "0.10.1.87", "gradle": "9.8.2", "edit": "ui/src/commonMain/kotlin/io/github/youndie/kachok/ui/settings/RemoteControlSection.kt: padding(top = (2 + 0.{}).dp))", "load": [12.68017578125, 7.59716796875, 4.81396484375], "busy": ["WindowServer 18%"]}
+{"pair": "show / record", "round": 0, "counted": false, "side": 0, "order": 0, "arm": "show", "ms": 9033, "status": "rendered", "own_ms": 8949, "used_before": 0.13, "load": 11.0}
+{"pair": "show / record", "round": 0, "counted": false, "side": 1, "order": 1, "arm": "record", "ms": 10592, "status": "recorded", "used_before": 0.13, "load": 9.7}
+{"pair": "show / record", "round": 1, "counted": true, "side": 1, "order": 0, "arm": "record", "ms": 9328, "status": "recorded", "used_before": 0.18, "load": 8.4}
+{"pair": "show / record", "round": 1, "counted": true, "side": 0, "order": 1, "arm": "show", "ms": 7163, "status": "rendered", "own_ms": 7077, "used_before": 0.18, "load": 7.8}
+{"end": "2026-12-23T19:09:50+01:00", "load": [7.84814453125, 6.98779296875, 4.71728515625], "busy": ["java 52%", "java 51%", "WindowServer 16%"]}

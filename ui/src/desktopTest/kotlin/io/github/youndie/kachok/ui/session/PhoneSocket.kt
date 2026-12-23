@@ -4,14 +4,25 @@ import io.github.youndie.kachok.wire.Reply
 import io.github.youndie.kachok.wire.Request
 import io.github.youndie.kachok.wire.Version
 import kotlinx.serialization.json.Json
+import java.net.ServerSocket
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.WebSocket
 import java.util.concurrent.CompletionStage
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
+import kotlin.random.Random
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
+
+/**
+ * A port nobody has, and nobody is given: the systems hand out those above 32 767, so one of theirs is
+ * somebody else's by the time a test that closed it opens it again.
+ */
+internal fun freePort(): Int =
+    generateSequence { Random.nextInt(20_000, 32_000) }.first { port ->
+        runCatching { ServerSocket(port).close() }.isSuccess
+    }
 
 /** A phone that shares nothing with the listener but messages: the JDK's own client. */
 internal class PhoneSocket(

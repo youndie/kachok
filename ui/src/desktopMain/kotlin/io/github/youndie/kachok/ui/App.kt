@@ -250,17 +250,6 @@ private fun run(args: Array<String>) {
                     remote = RemoteControl(configDirectory(), desk = { instance.remotes = it }),
                 )
             }
-        // **Before there is a window to start it.** One that begins hidden in the tray has not composed
-        // its content yet, and a login is when a phone needs this client to answer (B-202). The window
-        // asks for the same start and finds it running.
-        LaunchedEffect(model) {
-            model.start(
-                initial = torrent,
-                torrents = torrentsDirectory(),
-                agents = { instance.agents = it },
-                onStopped = ::exitApplication,
-            )
-        }
         val hasTray = remember { isTraySupported }
         // *Quit* from the tray means stop for real, so the close path below must not send the
         // window back into the tray it was just quit from.
