@@ -122,7 +122,7 @@ class ServeRemembersTest {
                 page.state("both are taken") { it.torrents.size == 1 && it.downloadLimitBytesPerSecond == 123_456L }
             }
         }
-        assertEquals(123_456, loadLimits(limitsFile(config.resolve("torrents"))) { error(it) }.downloadBytesPerSecond)
+        assertEquals(123_456, loadLimits(limitsFile(config.resolve("torrents"))) { error(it) }?.downloadBytesPerSecond)
         assertTrue(config.resolve("resume").listDirectoryEntries().isNotEmpty(), "where it had got to")
         Serving().use { second ->
             second.page().use { page ->

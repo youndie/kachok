@@ -3,6 +3,7 @@ package io.github.youndie.kachok.cli
 import io.github.youndie.kachok.control.SingleInstance
 import io.github.youndie.kachok.control.mcp.McpKeeper
 import io.github.youndie.kachok.control.store.StoredTorrentsKeeper
+import io.github.youndie.kachok.control.store.firstRunLimits
 import io.github.youndie.kachok.control.store.keepLimits
 import io.github.youndie.kachok.control.store.limitsFile
 import io.github.youndie.kachok.control.store.loadLimits
@@ -44,7 +45,7 @@ internal class Remembered(
             // Next to the remembered torrents, not in the download folder (B-150).
             resumeDirectory = torrents.resolveSibling("resume"),
             // The limits the window or the last run left, in the file both share (B-151).
-            limits = loadLimits(limitsFile(torrents), ::report),
+            limits = loadLimits(limitsFile(torrents), ::report) ?: firstRunLimits,
         )
 
     /**
