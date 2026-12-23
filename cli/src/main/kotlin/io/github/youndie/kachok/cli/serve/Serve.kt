@@ -1,6 +1,7 @@
 package io.github.youndie.kachok.cli.serve
 
 import io.github.youndie.kachok.cli.Remembered
+import io.github.youndie.kachok.control.Fetches
 import io.github.youndie.kachok.control.SingleInstance
 import io.github.youndie.kachok.control.configDirectory
 import io.github.youndie.kachok.control.mcp.McpKeeper
@@ -16,6 +17,9 @@ import io.github.youndie.kachok.control.socket.WebSocketServer
 import io.github.youndie.kachok.engine.io.EngineDispatchers
 import io.github.youndie.kachok.engine.runtime.SetOptions
 import io.github.youndie.kachok.engine.runtime.TorrentSet
+import java.nio.file.Path
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
@@ -24,9 +28,6 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
-import java.nio.file.Path
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 
 /**
  * The headless client as a backend: an engine with a socket on it and no window
@@ -99,7 +100,14 @@ internal object Serve {
                     onBindFailure = { err.appendLine("kachok: $it") },
                 )
             val keeper = remembered?.keeper ?: McpKeeper.NOTHING
-            val backend = Backend(set = set, scope = scope, directory = { options.directory }, keeper = keeper)
+            val backend =
+                Backend(
+                    set = set,
+                    scope = scope,
+                    fetches = Fetches.of(set, scope, dispatchers),
+                    directory = { options.directory },
+                    keeper = keeper,
+                )
             var server: WebSocketServer? = null
             var listener: RemoteListener? = null
             val ended = CompletableDeferred<Unit>()

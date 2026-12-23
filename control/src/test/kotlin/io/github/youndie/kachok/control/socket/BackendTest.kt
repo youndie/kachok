@@ -1,9 +1,11 @@
 package io.github.youndie.kachok.control.socket
 
+import io.github.youndie.kachok.control.Fetches
 import io.github.youndie.kachok.control.mcp.McpKeeper
 import io.github.youndie.kachok.control.store.StoredTorrent
 import io.github.youndie.kachok.control.store.StoredTorrentsKeeper
 import io.github.youndie.kachok.control.store.loadStoredTorrents
+import io.github.youndie.kachok.engine.hex
 import io.github.youndie.kachok.engine.io.EngineDispatchers
 import io.github.youndie.kachok.engine.runtime.RuntimeOptions
 import io.github.youndie.kachok.engine.runtime.TorrentRuntime
@@ -19,6 +21,7 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import java.net.URI
+import java.net.URLEncoder
 import java.net.http.HttpClient
 import java.net.http.WebSocket
 import java.nio.file.Files
@@ -33,6 +36,7 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
@@ -104,21 +108,43 @@ class BackendTest {
         throw AssertionError("nothing was refused")
     }
 
+    /** The next of what is not a snapshot. */
+    private fun Listening.awaitAnswer(): Reply {
+        val deadline = System.nanoTime() + 10_000_000_000
+        while (System.nanoTime() < deadline) {
+            val reply = json.decodeFromString<Reply>(replies.poll(10, TimeUnit.SECONDS) ?: break)
+            if (reply !is Reply.State) return reply
+        }
+        throw AssertionError("nothing was answered")
+    }
+
     private fun <T> serving(
         blockMillis: Long = 20,
         keeper: McpKeeper = McpKeeper.NOTHING,
         files: List<Pair<String, Int>>? = null,
+        serveMetadata: Boolean = false,
         body: (LocalSwarm, WebSocketServer, Listening, WebSocket) -> T,
     ): T =
         runBlocking {
-            val local = LocalSwarm.start(delayPerBlockMillis = blockMillis, files = files).also { swarm = it }
+            val local =
+                LocalSwarm
+                    .start(delayPerBlockMillis = blockMillis, files = files, serveMetadata = serveMetadata)
+                    .also { swarm = it }
             val dispatchers = EngineDispatchers()
             val job = SupervisorJob()
             val scope = CoroutineScope(coroutineContext + dispatchers.io + job)
             val set = TorrentSet(dispatchers, scope)
             // A fifth of a second rather than a second: this is a test, and the tick is the only
             // thing between an assertion and waiting for it.
-            val backend = Backend(set, scope, { root }, tick = 200.milliseconds, keeper = keeper)
+            val backend =
+                Backend(
+                    set,
+                    scope,
+                    Fetches.of(set, scope, dispatchers),
+                    { root },
+                    tick = 200.milliseconds,
+                    keeper = keeper,
+                )
             val server = WebSocketServer(onConnection = backend::connected)
             try {
                 server.start()
@@ -529,5 +555,109 @@ class BackendTest {
             assertEquals(emptyList(), loadStoredTorrents(store))
             assertFalse(Files.exists(root.resolve("bundle/two.bin")), "the other file went all the same")
             if (windows) Files.setAttribute(inTheWay, "dos:readonly", false)
+        }
+
+    /** One sentence for all of them: a client shows one, and five hundred would leave it the last. */
+    @Test
+    fun ofManyFilesThatCannotBeDeletedOneIsNamedAndTheOthersAreCounted(): Unit =
+        serving(files = twoFiles) { local, _, listening, socket ->
+            if (System.getProperty("os.name").startsWith("Windows")) return@serving
+            val hash = add(local, listening, socket) { it.isComplete }
+            for (name in listOf("one.bin", "two.bin")) {
+                val inTheWay = root.resolve("bundle/$name")
+                Files.delete(inTheWay)
+                Files.createDirectory(inTheWay)
+                Files.writeString(inTheWay.resolve("inside"), "")
+            }
+            socket.send(Request.RemoveWithData(hash))
+            val why = listening.awaitRefusal().why
+            assertContains(why, "${root.resolve("bundle/one.bin")} was not deleted")
+            assertTrue(why.endsWith("; and 1 more"), why)
+            socket.send(Request.Pause("0".repeat(40)))
+            assertContains(listening.awaitRefusal().why, "no torrent here", message = "and nothing in between")
+        }
+
+    // ---- a magnet (B-216)
+
+    private fun LocalSwarm.magnet(name: String = "&dn=from-the-link"): String =
+        "magnet:?xt=urn:btih:${metainfo.infoHash.hex()}&tr=${URLEncoder.encode(trackerUrl, Charsets.UTF_8)}$name"
+
+    /** No tracker and no DHT: given up at once. */
+    private val nowhere = "magnet:?xt=urn:btih:${"ab".repeat(20)}&dn=nobody-has-it"
+
+    @Test
+    fun aMagnetSentOverTheSocketIsATorrentInTheDefaultDirectoryAndIsKept() {
+        serving(keeper = StoredTorrentsKeeper(store), serveMetadata = true) { local, _, listening, socket ->
+            socket.send(Request.AddMagnet(local.magnet()))
+            assertEquals(local.metainfo.infoHash.hex(), assertIs<Reply.Added>(listening.awaitAnswer()).infoHash)
+
+            val here = listening.awaitSnapshot { it.torrents.singleOrNull()?.isComplete == true }
+            assertEquals("payload.bin", here.torrents.single().name)
+            assertEquals(emptyList(), here.fetching)
+            assertContentEqualsOnDisk(local)
+            assertEquals(root.toString(), remembered()?.directory)
+
+            socket.send(Request.AddMagnet(local.magnet()))
+            assertEquals("this set already has payload.bin", listening.awaitRefusal().why)
+        }
+    }
+
+    /** The seed serves no metadata, so the fetch goes on for as long as this looks at it. */
+    @Test
+    fun aMagnetIsSeenByEveryClientWhileItIsFetchedAndCanBeTakenOff(): Unit =
+        serving { local, server, listening, socket ->
+            val other = Listening()
+            http
+                .newWebSocketBuilder()
+                .buildAsync(URI.create("ws://127.0.0.1:${server.port}"), other)
+                .get(10, TimeUnit.SECONDS)
+            socket.send(Request.AddMagnet(local.magnet()))
+            for (client in listOf(listening, other)) {
+                val fetch = client.awaitSnapshot { it.fetching.isNotEmpty() }.fetching.single()
+                assertEquals(local.metainfo.infoHash.hex(), fetch.infoHash)
+                assertEquals("from-the-link", fetch.name)
+                assertEquals(null, fetch.failure)
+            }
+            socket.send(Request.AddMagnet(local.magnet()))
+            assertEquals("this magnet is being fetched already", listening.awaitRefusal().why)
+
+            socket.send(Request.Remove(local.metainfo.infoHash.hex()))
+            assertEquals(emptyList(), other.awaitSnapshot { it.fetching.isEmpty() }.torrents)
+        }
+
+    @Test
+    fun aMagnetNobodyAnswersForStaysWithItsSentenceUntilItIsRemoved(): Unit =
+        serving { _, _, listening, socket ->
+            for (remove in listOf(Request::Remove, Request::RemoveWithData)) {
+                socket.send(Request.AddMagnet(nowhere))
+                assertIs<Reply.Added>(listening.awaitAnswer())
+                val failed = listening.awaitSnapshot { it.fetching.singleOrNull()?.failure != null }
+                assertContains(assertNotNull(failed.fetching.single().failure), "no peers to ask for the metadata")
+
+                socket.send(remove("ab".repeat(20)))
+                listening.awaitSnapshot { it.fetching.isEmpty() }
+            }
+            socket.send(Request.Remove("ab".repeat(20)))
+            assertContains(
+                listening.awaitRefusal().why,
+                "no torrent here",
+                message = "removed, and not refused, until now",
+            )
+        }
+
+    @Test
+    fun whatIsNotAMagnetIsRefusedAtOnce(): Unit =
+        serving { _, _, listening, socket ->
+            socket.send(Request.AddMagnet("https://example.org/file.iso"))
+            val refused = assertIs<Reply.Refused>(listening.awaitAnswer())
+            assertEquals("addMagnet", refused.request)
+            assertContains(refused.why, "not a usable magnet link: not a magnet link")
+        }
+
+    @Test
+    fun aTorrentThatWasAddedIsSaidToWhoeverSentIt(): Unit =
+        serving { local, _, listening, socket ->
+            socket.send(Request.AddTorrent(Base64.getEncoder().encodeToString(local.torrent)))
+            assertEquals(local.metainfo.infoHash.hex(), assertIs<Reply.Added>(listening.awaitAnswer()).infoHash)
         }
 }

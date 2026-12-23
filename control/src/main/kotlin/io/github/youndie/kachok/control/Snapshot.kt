@@ -3,6 +3,7 @@ package io.github.youndie.kachok.control
 import io.github.youndie.kachok.engine.hex
 import io.github.youndie.kachok.engine.runtime.TorrentSet
 import io.github.youndie.kachok.engine.session.SessionState
+import io.github.youndie.kachok.wire.FetchState
 import io.github.youndie.kachok.wire.FileState
 import io.github.youndie.kachok.wire.PeerState
 import io.github.youndie.kachok.wire.Snapshot
@@ -19,7 +20,10 @@ import io.github.youndie.kachok.wire.TrackerState
  * the MCP server may be answering from inside the window, and a second copy of this function is
  * how the agent's figures and the person's begin to disagree.
  */
-public fun TorrentSet.snapshot(sequence: Long): Snapshot =
+public fun TorrentSet.snapshot(
+    sequence: Long,
+    fetching: List<FetchState> = emptyList(),
+): Snapshot =
     Snapshot(
         torrents = torrents.map { it.state.value.onTheWire() },
         listenPort = listenPort,
@@ -38,6 +42,7 @@ public fun TorrentSet.snapshot(sequence: Long): Snapshot =
         connections = connectionStatus.connections,
         dialling = connectionStatus.dialling,
         sequence = sequence,
+        fetching = fetching,
     )
 
 /**

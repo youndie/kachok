@@ -1,5 +1,6 @@
 package io.github.youndie.kachok.ui.session
 
+import io.github.youndie.kachok.control.Fetches
 import io.github.youndie.kachok.control.remote.PairingCodes
 import io.github.youndie.kachok.control.remote.RemoteAnswer
 import io.github.youndie.kachok.control.remote.RemoteDesk
@@ -13,13 +14,6 @@ import io.github.youndie.kachok.ui.settings.RemoteCode
 import io.github.youndie.kachok.ui.settings.RemoteDeviceRow
 import io.github.youndie.kachok.wire.Refusal
 import io.github.youndie.kachok.wire.Reply
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import java.net.ConnectException
 import java.net.InetAddress
 import java.net.InetSocketAddress
@@ -51,6 +45,13 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TestTimeSource
 import kotlin.time.TimeSource
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 
 /**
  * What the section promises, asked by a phone at the port
@@ -61,7 +62,7 @@ class RemoteControlTest {
     private val dispatchers = EngineDispatchers()
     private val scope = CoroutineScope(dispatchers.io + SupervisorJob())
     private val set = TorrentSet(dispatchers, scope)
-    private val backend = Backend(set, scope, { root }).also { it.start() }
+    private val backend = Backend(set, scope, Fetches.of(set, scope, dispatchers), { root }).also { it.start() }
     private val port = freePort()
     private val clock = TestTimeSource()
     private var network = listOf("192.168.0.20")

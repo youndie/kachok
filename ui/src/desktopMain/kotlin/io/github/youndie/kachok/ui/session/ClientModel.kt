@@ -2,6 +2,7 @@ package io.github.youndie.kachok.ui.session
 
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
+import io.github.youndie.kachok.control.Fetches
 import io.github.youndie.kachok.control.SingleInstance
 import io.github.youndie.kachok.control.mcp.McpServer
 import io.github.youndie.kachok.control.socket.Backend
@@ -40,6 +41,10 @@ import io.github.youndie.kachok.ui.heapUsed
 import io.github.youndie.kachok.ui.main.SortOrder
 import io.github.youndie.kachok.ui.open
 import io.github.youndie.kachok.ui.remove.RemoveState
+import java.nio.file.Files
+import java.nio.file.Path
+import kotlin.coroutines.coroutineContext
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -51,10 +56,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import java.nio.file.Files
-import java.nio.file.Path
-import kotlin.coroutines.coroutineContext
-import kotlin.time.Duration.Companion.seconds
 
 /**
  * Everything the window *is*, held where a window is not.
@@ -281,6 +282,7 @@ internal class ClientModel(
                     Backend(
                         set,
                         scope,
+                        Fetches.of(set, scope, dispatchers),
                         directory = { Path.of(preferences.value.directory) },
                         keeper = StoredTorrentsKeeper(torrents),
                     )
