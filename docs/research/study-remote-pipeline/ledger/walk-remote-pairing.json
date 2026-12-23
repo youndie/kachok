@@ -1,0 +1,107 @@
+{
+  "id": "walk-remote-pairing",
+  "kind": "walk",
+  "feature": "feature-remote-pairing",
+  "date": "2026-12-23",
+  "commit": "026e36eb7a3bf080fd802e77a4e67f4c3f23401d",
+  "ledger_minutes": 9,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "what the phone says when its scanner does not arrive for a long time",
+      "found_by": "walk",
+      "where": "Scan the code, on the phone",
+      "ended_as": "item",
+      "changed": "B-225"
+    },
+    {
+      "n": 2,
+      "what": "how two phones of one model that were paired on one day are told apart",
+      "found_by": "walk",
+      "where": "Revoke, in the window",
+      "ended_as": "item",
+      "changed": "B-226"
+    },
+    {
+      "n": 3,
+      "what": "how a phone is thrown out while the switch is off",
+      "found_by": "walk",
+      "where": "kachok remote revoke, with the switch off",
+      "ended_as": "item",
+      "changed": "B-227"
+    },
+    {
+      "n": 4,
+      "what": "where on the screen the code is when the switch has been turned on",
+      "found_by": "walk",
+      "where": "the switch Remote control",
+      "ended_as": "item",
+      "changed": "B-228"
+    },
+    {
+      "n": 5,
+      "what": "whether the time of the last connection is when the phone came or when it left",
+      "found_by": "walk",
+      "where": "the row of a phone that had just gone to sleep",
+      "ended_as": "item",
+      "changed": "B-229"
+    },
+    {
+      "n": 6,
+      "what": "how somebody without a window learns to get another code",
+      "found_by": "walk",
+      "where": "the page that refuses, after the code of serve --remote had run out",
+      "ended_as": "item",
+      "changed": "B-230"
+    }
+  ],
+  "minutes": 58,
+  "controls_drawn": 21,
+  "controls_pressed": 20,
+  "states_listed": 10,
+  "states_reached": 10,
+  "opened": [
+    {
+      "id": "B-225",
+      "test_could": false,
+      "sheet_could": true,
+      "why_not": "the tests take the scanner's word for what it is doing, and the sheet asked what a missing scanner leads to and not what happens when the wait does not end"
+    },
+    {
+      "id": "B-226",
+      "test_could": true,
+      "sheet_could": true,
+      "why_not": "the sheet asked about two rows called the same and answered with the day they were paired, without asking about two on one day; the tests give each phone another name"
+    },
+    {
+      "id": "B-227",
+      "test_could": true,
+      "sheet_could": true,
+      "why_not": "the sheet asked about the switch and about revoking in two rows and never crossed them, and the tests revoke with the switch on, as the items do"
+    },
+    {
+      "id": "B-228",
+      "test_could": true,
+      "sheet_could": false,
+      "why_not": "the tests and the references draw the section alone and at its full height, and the sheet has no question about what is in view"
+    },
+    {
+      "id": "B-229",
+      "test_could": false,
+      "sheet_could": true,
+      "why_not": "the sheet named it and decided for the hello, and the tests hold that decision: only the words beside a phone that had just left showed what it reads like"
+    },
+    {
+      "id": "B-230",
+      "test_could": false,
+      "sheet_could": true,
+      "why_not": "the sheet asked for the command and got it as B-218, and did not ask who tells the person that it is there"
+    }
+  ],
+  "notes": {
+    "commit": "the commit of main the record was written on; what was walked is the branch of B-204 at 458f099, whose pairing code is the same",
+    "minutes": "21:14 to 22:12 by the clock. B-224 and the feature document were worked on in the same time, so it is not what a walk alone takes",
+    "controls_pressed": "not pressed: Open the phone's settings, which the walk's Android 16 never draws; it was pressed on Android 17 in B-204",
+    "scanner": "x"
+  }
+}

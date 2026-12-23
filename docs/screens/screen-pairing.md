@@ -6,7 +6,7 @@ platform: [android]
 status: active
 entry:
   android: "the start destination when there is no pairing"
-parent_feature: feature-ui
+parent_feature: feature-remote-pairing
 calls_api: []
 source: remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/pairing/PairingScreens.kt
 design:

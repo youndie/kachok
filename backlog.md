@@ -52,7 +52,7 @@ which is also the order of work.
 
 <!-- BEGIN INDEX -->
 
-## Open (22)
+## Open (28)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -69,11 +69,17 @@ which is also the order of work.
 | [B-210](docs/backlog/B-210-this-client-its-limits-and-forgetting-it.md) `[ ]` | This client, on the phone: its limits, and forgetting it | P2 | M | B-207 |
 | [B-212](docs/backlog/B-212-an-apk-a-person-can-install.md) `[ ]` | An APK a person can install | P2 | M | B-211 |
 | [B-220](docs/backlog/B-220-a-silent-tracker-holds-up-a-stop.md) `[ ]` | A tracker that never answers holds a stop back, and the record waits behind it | P2 | S | - |
+| [B-225](docs/backlog/B-225-the-phone-says-in-a-minute-for-an-hour.md) `[ ]` | A scanner that does not arrive is "still being fetched" at every press | P2 | S | - |
+| [B-226](docs/backlog/B-226-two-phones-of-one-name-are-one-name-in-the-list.md) `[ ]` | Which of two phones with one name is thrown out cannot be told | P2 | S | - |
+| [B-227](docs/backlog/B-227-a-phone-is-not-thrown-out-while-the-switch-is-off.md) `[ ]` | A phone cannot be thrown out while the switch is off | P2 | S | - |
+| [B-228](docs/backlog/B-228-the-code-is-below-the-edge-when-it-is-asked-for.md) `[ ]` | The switch is turned on and the code is below the edge of the window | P2 | S | - |
+| [B-230](docs/backlog/B-230-without-a-window-nobody-says-how-to-get-another-code.md) `[ ]` | Without a window neither side says how to get another code | P2 | S | - |
 | [B-80](docs/backlog/B-80-the-ui-moves-to-commonmain.md) `[~]` | The UI moves to commonMain | P2 | L | B-79 |
 | [B-193](docs/backlog/B-193-the-fixes-edges-that-no-test-pins.md) `[ ]` | The edges of four recent fixes that no test pins down | P3 | M | - |
 | [B-214](docs/backlog/B-214-the-app-on-ios.md) `[ ]` | iOS: targets for `:wire` and `remote`, the app on a simulator, a walk | P3 | L | B-211 |
 | [B-221](docs/backlog/B-221-serve-on-a-taken-port-prints-a-stack-trace.md) `[ ]` | `serve` on a taken `--ws-port` prints a stack trace | P3 | S | - |
 | [B-223](docs/backlog/B-223-the-lock-file-s-test-compares-ports.md) `[ ]` | The lock file's test takes the same port twice for a file nobody wrote | P3 | S | - |
+| [B-229](docs/backlog/B-229-last-connected-is-when-a-phone-came.md) `[ ]` | "Last connected" is when a phone came and not when it was last there | P3 | S | - |
 | [B-37](docs/backlog/B-37-v2-and-hybrid-torrents.md) `[?]` | v2 and hybrid torrents (BEP 52): SHA-256 piece layers | P3 | L | B-04 |
 | [B-40](docs/backlog/B-40-wasmjs-ui-is-a-client-of-the-headless-engine.md) `[ ]` | The browser build of the UI is a client of the headless engine | P3 | L | B-80 |
 | [B-41](docs/backlog/B-41-android-and-ios-targets.md) `[ ]` | Phase 3: Android and iOS targets on the engine | P3 | XL | B-39 |

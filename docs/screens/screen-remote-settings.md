@@ -6,7 +6,7 @@ platform: [desktop]
 status: active
 entry:
   desktop: "Settings, section REMOTE CONTROL"
-parent_feature: feature-ui
+parent_feature: feature-remote-pairing
 calls_api: []
 source: ui/src/commonMain/kotlin/io/github/youndie/kachok/ui/settings/RemoteControlSection.kt
 design:
