@@ -34,3 +34,16 @@ to pairing for one of them and stay where it is for another.
   cannot change the behaviour.
 - AC, for the study: `b-197.json` is in the ledger before this merges, with every field of the frozen table; the mutants' fields are filled.
 - Anchors: `wire/src/commonMain/kotlin/io/github/youndie/kachok/wire/Protocol.kt`, `wire/build.gradle.kts`
+
+## What was built — 2026-12-23
+
+- The four messages and `Refused.reason` are in `Protocol.kt`, the reasons in `Refusal.kt`, the version in
+  `Version.kt`. The words a phone branches on are written out in the tests as JSON, because a name that changes on
+  both sides at once passes a round trip.
+- **What "a version this side cannot speak" is had no answer in any document.** It is a range: `Version.OLDEST` to
+  `Version.CURRENT`, both 1 today. Older than that is "update the app", newer is "update the client". The number goes up
+  when an older side can no longer be spoken to, and not when something is added.
+- **What `serve`'s loopback socket answers to `pair` and `hello` had none either.** It refuses both in words:
+  "this socket is for programs on this computer and pairs with nobody". Whoever reached it is already the person.
+- A reason that is not known reads as `other` only because of a serializer of its own; the generated one refuses the
+  whole reply, and the sentence with it.
