@@ -131,7 +131,15 @@ def counts(records: dict[str, dict]) -> list[str]:
         as_item = sum(g["found_by"] == "analysis" and g["ended_as"] == "item" for g in counted)
         lines.append(f"  of the sheet's, became an item of its own: {share(as_item, by['analysis'])}")
     items = [r for r in records.values() if r["kind"] == "item"]
-    for field in ("pictures_compared", "pictures_differing", "mutants", "killed", "timed_out", "survived",
+    # RQ4 counts the comparisons of items that drew a screen, which are the ones with `shows` of ordinary
+    # work. B-195 compared three fixtures it had not touched, to check a belief, and is printed apart.
+    for field in ("pictures_compared", "pictures_differing"):
+        for drew in (True, False):
+            known = [r[field] for r in items if isinstance(r[field], int) and (r["shows"] is not None) == drew]
+            if known:
+                lines.append(f"{field}: {sum(known)} over {len(known)} item(s)"
+                             + ("" if drew else " that drew no screen, not counted for RQ4"))
+    for field in ("mutants", "killed", "timed_out", "survived",
                   "equivalent", "tests_added"):
         known = [r[field] for r in items if isinstance(r[field], int)]
         if known:
@@ -191,7 +199,14 @@ def control() -> int:
         wrong += not ok
         print(f"  {'ok  ' if ok else 'BAD '} {name}: {'passes' if expected is None else 'refused'}"
               + ("" if ok else f" was expected, got {found or 'a pass'}"))
-    print(f"study_ledger: {len(cases) - wrong}/{len(cases)} cases behave")
+    compared = filled()
+    compared["b-1"].update(pictures_compared=3)
+    compared["b-2"] = {**compared["b-1"], "id": "B-2", "shows": {"rendered": 4}, "pictures_compared": 5}
+    printed = [line for line in counts(compared) if line.startswith("pictures_compared")]
+    ok = len(printed) == 2 and printed[0] == "pictures_compared: 5 over 1 item(s)" and "not counted" in printed[1]
+    wrong += not ok
+    print(f"  {'ok  ' if ok else 'BAD '} pictures of an item that drew no screen: apart" + ("" if ok else f", got {printed}"))
+    print(f"study_ledger: {len(cases) + 1 - wrong}/{len(cases) + 1} cases behave")
     return 1 if wrong else 0
 
 
