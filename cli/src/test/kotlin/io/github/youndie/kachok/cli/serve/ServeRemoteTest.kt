@@ -3,6 +3,7 @@ package io.github.youndie.kachok.cli.serve
 import com.google.zxing.common.BitMatrix
 import com.google.zxing.qrcode.decoder.Decoder
 import io.github.youndie.kachok.cli.Cli
+import io.github.youndie.kachok.control.SingleInstance
 import io.github.youndie.kachok.control.remote.HomeNetwork
 import io.github.youndie.kachok.control.remote.QrCode
 import io.github.youndie.kachok.wire.PairingLink
@@ -12,6 +13,7 @@ import io.github.youndie.kachok.wire.Version
 import java.io.BufferedOutputStream
 import java.io.ByteArrayOutputStream
 import java.io.PrintStream
+import java.net.BindException
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.nio.charset.Charset
@@ -22,6 +24,7 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
@@ -43,8 +46,10 @@ class ServeRemoteTest {
         root.toFile().deleteRecursively()
     }
 
-    private fun options(remote: Boolean) =
-        ServeOptions(root, port = 0, peerPort = 0, dht = false, allowedOrigins = emptySet(), remote = remote)
+    private fun options(
+        remote: Boolean,
+        port: Int = 0,
+    ) = ServeOptions(root, port, peerPort = 0, dht = false, allowedOrigins = emptySet(), remote = remote)
 
     /** The port of this computer's identity, as an earlier run would have left it. */
     private fun atPort(port: Int) {
@@ -214,6 +219,24 @@ class ServeRemoteTest {
                 Regex("kachok: remotes cannot connect to port ${taken.localPort}: .*[Aa]ddress already in use"),
             )
             assertFalse("the code " in out.toString())
+        }
+    }
+
+    /** The loopback socket's port, `--ws-port`: with phones let in and without. */
+    @Test
+    fun aTakenWsPortIsOneLineAndNothingIsServed() {
+        ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { taken ->
+            val why = assertFailsWith<BindException> { ServerSocket(taken.localPort, 1, taken.inetAddress) }.message
+            for (remote in listOf(false, true)) {
+                atPort(freePort())
+                val out = Text()
+                val err = Text()
+                val options = options(remote, port = taken.localPort)
+                assertEquals(1, Serve.run(options, out, err, config, isTerminal = false) { addresses })
+                assertEquals("kachok: cannot serve: $why\n", err.toString())
+                assertEquals("", out.toString())
+                assertNotNull(SingleInstance.claim(config, emptyList()), "the lock is given back").close()
+            }
         }
     }
 

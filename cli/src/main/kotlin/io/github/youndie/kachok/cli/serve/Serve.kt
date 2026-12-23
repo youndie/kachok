@@ -100,12 +100,7 @@ internal object Serve {
                 )
             val keeper = remembered?.keeper ?: McpKeeper.NOTHING
             val backend = Backend(set = set, scope = scope, directory = { options.directory }, keeper = keeper)
-            val server =
-                WebSocketServer(
-                    port = options.port,
-                    allowedOrigins = options.allowedOrigins,
-                    onConnection = backend::connected,
-                )
+            var server: WebSocketServer? = null
             var listener: RemoteListener? = null
             val ended = CompletableDeferred<Unit>()
             val stopped = CountDownLatch(1)
@@ -125,6 +120,13 @@ internal object Serve {
                     McpServer(set, scope, options.directory, dispatchers, keeper = keeper, write = write)
                 }
             try {
+                // The port is taken here, and it may be somebody else's.
+                server =
+                    WebSocketServer(
+                        port = options.port,
+                        allowedOrigins = options.allowedOrigins,
+                        onConnection = backend::connected,
+                    )
                 server.start()
                 backend.start()
                 out.appendLine("kachok: serving ws://127.0.0.1:${server.port}")
@@ -175,7 +177,7 @@ internal object Serve {
             } finally {
                 backend.stop()
                 listener?.close()
-                server.close()
+                server?.close()
                 if (remotes != null) withContext(NonCancellable) { Remembered.stop(set) }
                 set.close()
                 // After the port and the list: a window that waits for this takes both.
