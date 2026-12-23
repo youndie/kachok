@@ -34,8 +34,9 @@ came first. The branch shows it: the commit that added the frozen text is an anc
 that added the first ledger file.
 
 **Owner of amendments after the window:** the repository's owner.
-**Window:** open until the first file under
-[study-remote-pipeline/](study-remote-pipeline/README.md) other than its README.
+**Window:** closed on 2026-12-23 by the first file under
+[study-remote-pipeline/](study-remote-pipeline/README.md) other than its README: the record of
+`feature-remote-pairing`'s analysis sheet.
 
 ## What the freeze changed against the draft
 
@@ -76,6 +77,18 @@ thresholds — 40 % and 20 % for RQ1, half the median for RQ3 — are kept. What
 | the loop's picture is byte-identical to the record's on this machine | the tooling item | — |
 | `viddikLoop` works in `:ui` as built here | the tooling item | — |
 | `mutationTest` runs in every module named | the socket's move, which is the first item to change one | — |
+
+## Counts so far
+
+From the ledger, on 2026-12-23. **No share is printed**: the frozen text wants the reader that
+computes it to be shown failing first, and that reader is the study's first item.
+
+| Sheet | Rows | Cells marked open | Answers | Ended as | Counted gaps |
+|---|---|---|---|---|---|
+| `feature-remote-pairing` | owner 25, shared facts 7, life cycle 6, questions 3 | 20 + 6 + 8 + 1 | 37 | 29 decisions, 1 item, 7 lines | 31 `analysis`; 10 `research` beside them; 5 more changed nothing, and 1 was the brief's own question |
+
+One of the 31 became an item of its own; the rest changed a line in an item, a rule or a state. Three
+of the ten found by reading the code are two items and the bulk of a third.
 
 ## Amendments
 
