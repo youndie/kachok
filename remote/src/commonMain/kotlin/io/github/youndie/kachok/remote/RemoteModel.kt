@@ -119,6 +119,10 @@ public class RemoteModel(
                     type("This phone has no scanner for such codes. $TYPE_IT")
                 }
 
+                Scanner.Scan.NotYet -> {
+                    type("The phone is still fetching its scanner. $TYPE_IT Or go back and scan in a minute.")
+                }
+
                 Scanner.Scan.NoCamera -> {
                     type("The scanner may not use the camera. $TYPE_IT")
                 }

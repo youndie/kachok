@@ -16,6 +16,9 @@ public fun interface Scanner {
 
         public data object NoScanner : Scan
 
+        /** There is one, and the phone is still fetching it. */
+        public data object NotYet : Scan
+
         public data object NoCamera : Scan
     }
 }

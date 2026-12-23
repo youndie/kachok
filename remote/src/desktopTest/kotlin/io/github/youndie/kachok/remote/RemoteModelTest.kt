@@ -57,7 +57,8 @@ class RemoteModelTest {
     @Test
     fun whatKeepsAPhoneFromScanningIsSaidWhereItIsTyped() {
         val said =
-            listOf(Scan.NoScanner, Scan.NoCamera, Scan.Read("https://example.com"), Scan.Read("")).map { scan ->
+            listOf(Scan.NoScanner, Scan.NotYet, Scan.NoCamera, Scan.Read("https://example.com"), Scan.Read("")).map {
+                scan ->
                 var said: String? = null
                 phone(scans = scan) {
                     press(RemoteAction.Scan)
@@ -69,6 +70,7 @@ class RemoteModelTest {
         assertEquals(
             listOf(
                 "This phone has no scanner for such codes. Type in what the computer shows.",
+                "The phone is still fetching its scanner. Type in what the computer shows. Or go back and scan in a minute.",
                 "The scanner may not use the camera. Type in what the computer shows.",
                 "That code is not kachok's. Type in what the computer shows.",
                 "That code is not kachok's. Type in what the computer shows.",

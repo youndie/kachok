@@ -87,9 +87,9 @@ private fun Forgetting(
             Modifier.background(RemoteColours.surface, Corner).border(1.dp, Ink.outline, Corner).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Headline("Forget $name?")
+            Headline("Forget this client?")
             Body(
-                "This phone will have to be paired again. The computer still lists it, until it is revoked there.",
+                "This phone will have to be paired with $name again. The computer still lists it, until it is revoked there.",
                 Modifier.padding(top = 4.dp, bottom = 16.dp),
             )
             PhoneButton("Forget", { onAction(RemoteAction.ConfirmForget) })
