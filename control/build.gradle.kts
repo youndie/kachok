@@ -30,4 +30,5 @@ dependencies {
     // asserted against a real download rather than a mock of one.
     testImplementation(projects.swarm)
     testImplementation(wip.kotlinx.coroutines.test)
+    testImplementation(libs.zxing.core)
 }

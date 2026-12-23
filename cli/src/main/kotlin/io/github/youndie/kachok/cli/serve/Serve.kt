@@ -1,5 +1,9 @@
 package io.github.youndie.kachok.cli.serve
 
+import io.github.youndie.kachok.control.configDirectory
+import io.github.youndie.kachok.control.remote.HomeNetwork
+import io.github.youndie.kachok.control.remote.RemoteAccess
+import io.github.youndie.kachok.control.remote.RemoteListener
 import io.github.youndie.kachok.control.socket.Backend
 import io.github.youndie.kachok.control.socket.WebSocketServer
 import io.github.youndie.kachok.engine.io.EngineDispatchers
@@ -23,6 +27,9 @@ import java.nio.file.Path
  * The socket is on loopback with no authentication, which is the owner's decision; the `--origin`
  * option is what makes "loopback" mean "not any page on the internet", and it is spelled out in
  * [WebSocketServer].
+ *
+ * `--remote` opens a second socket beside it for the phones of the home network, which asks everybody
+ * who they are ([B-200](../../../../../../../../../docs/backlog/B-200-serve-remote-prints-how-to-pair.md)).
  */
 internal object Serve {
     const val EXIT_FAILED: Int = 1
@@ -31,6 +38,9 @@ internal object Serve {
         options: ServeOptions,
         out: Appendable,
         err: Appendable,
+        config: Path = configDirectory(),
+        isTerminal: Boolean = System.console()?.isTerminal == true,
+        addresses: () -> List<String> = HomeNetwork::addresses,
     ): Int =
         runBlocking {
             val dispatchers = EngineDispatchers()
@@ -49,6 +59,7 @@ internal object Serve {
                     allowedOrigins = options.allowedOrigins,
                     onConnection = backend::connected,
                 )
+            var remotes: RemoteListener? = null
             try {
                 server.start()
                 backend.start()
@@ -62,6 +73,20 @@ internal object Serve {
                 } else {
                     out.appendLine("kachok: pages may connect from ${options.allowedOrigins.joinToString(", ")}")
                 }
+                if (options.remote) {
+                    val access = RemoteAccess(config)
+                    remotes =
+                        try {
+                            access.listen(scope) { backend }
+                        } catch (taken: java.io.IOException) {
+                            err
+                                .appendLine(
+                                    "kachok: remotes cannot connect to port ${access.identity.port}: ${taken.message}",
+                                )
+                            return@runBlocking EXIT_FAILED
+                        }
+                    printHowToPair(access, addresses(), out, isTerminal)
+                }
                 // Until it is killed. A backend has no completion condition — that is the whole
                 // difference between it and `download`.
                 awaitCancellation()
@@ -69,12 +94,31 @@ internal object Serve {
                 err.appendLine("kachok: cannot serve: ${failed.message}")
                 EXIT_FAILED
             } finally {
+                backend.stop()
+                remotes?.close()
                 server.close()
                 set.close()
                 scope.cancel()
                 dispatchers.close()
             }
         }
+
+    private fun printHowToPair(
+        access: RemoteAccess,
+        addresses: List<String>,
+        out: Appendable,
+        isTerminal: Boolean,
+    ) {
+        if (addresses.isEmpty()) {
+            out
+                .appendLine(
+                    "kachok: this computer is on no network a phone could reach it by, so there is no code to show",
+                )
+            return
+        }
+        val code = access.codes.show()
+        PairingPrint.into(out).append(PairingPrint.text(access.link(code, addresses), code, inColour = isTerminal))
+    }
 }
 
 class ServeOptions(
@@ -90,6 +134,8 @@ class ServeOptions(
      * somebody who wants the browser build says which address they are serving it from.
      */
     val allowedOrigins: Set<String>,
+    /** Whether the phones of the home network may connect too, at a port of their own ([RemoteAccess]). */
+    val remote: Boolean = false,
 )
 
 /** `mcp`'s options ([B-108](../../../../../../../../docs/backlog/B-108-an-mcp-server-for-agents.md)). */

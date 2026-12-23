@@ -43,6 +43,8 @@ android-minSdk = "26"
 activityCompose = "1.13.0"
 # The socket's client. sborka's catalog has the version for its own use and no library of Ktor's.
 ktor = "3.6.0"
+# Reads the QR codes this project draws, in tests only: a decoder that shares nothing with the encoder.
+zxing = "3.6.0"
 
 [libraries]
 appframe = { module = "io.github.youndie:appframe-desktop", version.ref = "appframe" }
@@ -55,6 +57,7 @@ ktor-server-cio = { module = "io.ktor:ktor-server-cio", version.ref = "ktor" }
 ktor-server-websockets = { module = "io.ktor:ktor-server-websockets", version.ref = "ktor" }
 ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
 ktor-client-websockets = { module = "io.ktor:ktor-client-websockets", version.ref = "ktor" }
+zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 
 [plugins]
 sborkaBase = { id = "io.github.youndie.sborka.base", version.ref = "sborka" }
