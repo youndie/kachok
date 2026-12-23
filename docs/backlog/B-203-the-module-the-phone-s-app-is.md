@@ -60,6 +60,7 @@ fixture, and `:remote-android`, with the activity and the manifest. `:wire` has 
   it tries again, which refusals end the trying, what a connection that goes silent is, what happens to an address that
   answers second, and what is done with a reply it cannot read.
 - **The mutants of the first run**: 65, 13 survivors. Two of them were a setting of the encoder that changed nothing, and
-  it is gone. Three asked for the two tests there are now. The others are in the pull request with their reasons.
+  it is gone. Three asked for the two tests there are now. After them: 63 and eight, each with its reason in the pull
+  request.
 - **Every build of the repository now needs an Android SDK.** CI's `ubuntu-latest` has one. The `windows` job builds
   `:wire`, so it needs it too.

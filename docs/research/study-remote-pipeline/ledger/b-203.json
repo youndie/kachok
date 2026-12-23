@@ -67,9 +67,9 @@
     "rounds": "five, the first discarded; the counted ones favour the loop by a median of 5714 ms against 7169, and their 95 % interval has zero in it",
     "pictures_compared": "both controls behaved: a visible edit was reported, two records were the same bytes",
     "pictures_differing": "none. This module's font is a compose resource, which the loop finds; :ui's differed in B-195 for want of that",
-    "mutants": "the first mutationTest of the finished code; another module's run shared the machine, so the wall time is an upper bound",
+    "mutants": "the module's positive control is raw/b-203/mutation-control-assertion-removed.txt: one assertion less and four killed mutants live. The counts are of the first mutationTest of the finished code; another module's run shared the machine, so the wall time is an upper bound",
     "equivalent": "two of a setting of the encoder that changed nothing and is gone, one of the snapshots' first number, which a backend starts at one",
-    "survived": "after the tests: see raw/b-203/mutation-after-the-tests.txt. Of the 13: three equivalent, three now tested, five the length of a default wait, two of close(), where either call alone ends the connecting",
+    "survived": "after the tests: 63 mutants, 55 killed, 8 survived (raw/b-203/mutation-after-the-tests.txt). Of the 13: three equivalent, three now tested, five the length of a default wait, two of close(), where either call alone ends the connecting",
     "defects_found": "none by a mutant. The socket left open at an address that answered second was found by a test before the first run",
     "mutation_wall_seconds": "one run, instrumentation and baseline included"
   }
