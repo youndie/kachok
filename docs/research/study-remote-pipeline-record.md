@@ -25,8 +25,8 @@ python3 <skill>/scripts/brief_freeze.py --brief docs/research/study-remote-pipel
 ```
 
 **It is not in the gate yet.** Putting it there changes the Makefile and the workflow
-(`fetch-depth: 0`), which is the first item of the study's stage and not part of a documentation
-branch. Until then the freeze holds because somebody runs those two lines.
+(`fetch-depth: 0`), which is [B-194](../backlog/B-194-the-pipeline-study-is-in-the-gate-and-its-ledger-can-fail.md)
+and not part of a documentation branch. Until then the freeze holds because somebody runs those two lines.
 
 **The history check does not survive a squash.** This repository squashes its pull requests. If the
 freeze and the first ledger file arrive on `main` in one commit, nothing on `main` can show which
@@ -63,32 +63,36 @@ thresholds — 40 % and 20 % for RQ1, half the median for RQ3 — are kept. What
 | Row | Pin | Where it came from |
 |---|---|---|
 | docs-bootstrap, the sheet's text | `v0.5.0`, commit `6f8b941500dd7cfd92651169c77b7d3bbd841fda` | `git rev-list -n 1 v0.5.0` in a clone, 2026-12-23 |
-| docs-bootstrap, the checks | `v0.4.2` until the tooling item moves it | `.github/workflows/check.yaml` |
-| viddik | `v0.10.0`, commit `7f14e22f612af0db407ae6cf32231dcae65fc012`; `0.9.1.81` until the tooling item moves it | the same way; `gradle/libs.versions.toml` |
+| docs-bootstrap, the checks | `v0.4.2` until [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) moves it | `.github/workflows/check.yaml` |
+| viddik | `v0.10.0`, commit `7f14e22f612af0db407ae6cf32231dcae65fc012`; `0.9.1.81` until [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) moves it | the same way; `gradle/libs.versions.toml` |
 | kaputt | **open** — what sborka's convention pins on the day of the first `mutationTest` | the item that runs it |
-| Host of RQ3 and RQ4 | **open** — the machine the goldens are recorded on, probed when the ruler is run | the tooling item |
-| Fixture and composable of the ruler | **open** | the tooling item |
+| Host of RQ3 and RQ4 | **open** — the machine the goldens are recorded on, probed when the ruler is run | [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) |
+| Fixture and composable of the ruler | **open** | [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) |
 | Subject's starting commit | `f118a2e` | `origin/main` on 2026-12-23 |
 
 ## What was believed, answered
 
 | Belief | Answered by | Answer |
 |---|---|---|
-| the loop's picture is byte-identical to the record's on this machine | the tooling item | — |
-| `viddikLoop` works in `:ui` as built here | the tooling item | — |
-| `mutationTest` runs in every module named | the socket's move, which is the first item to change one | — |
+| the loop's picture is byte-identical to the record's on this machine | [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) | — |
+| `viddikLoop` works in `:ui` as built here | [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) | — |
+| `mutationTest` runs in every module named | [B-196](../backlog/B-196-the-socket-and-its-backend-move-to-control.md), the first to change one | — |
 
 ## Counts so far
 
 From the ledger, on 2026-12-23. **No share is printed**: the frozen text wants the reader that
-computes it to be shown failing first, and that reader is the study's first item.
+computes it to be shown failing first, and that reader is [B-194](../backlog/B-194-the-pipeline-study-is-in-the-gate-and-its-ledger-can-fail.md).
 
 | Sheet | Rows | Cells marked open | Answers | Ended as | Counted gaps |
 |---|---|---|---|---|---|
 | `feature-remote-pairing` | owner 25, shared facts 7, life cycle 6, questions 3 | 20 + 6 + 8 + 1 | 37 | 29 decisions, 1 item, 7 lines | 31 `analysis`; 10 `research` beside them; 5 more changed nothing, and 1 was the brief's own question |
 
-One of the 31 became an item of its own; the rest changed a line in an item, a rule or a state. Three
-of the ten found by reading the code are two items and the bulk of a third.
+One of the 31 became an item of its own ([B-218](../backlog/B-218-kachok-remote-lists-revokes-and-shows-a-code.md)); the rest changed a
+line in an item, a rule or a state. Of the ten found by reading the code two became items
+([B-215](../backlog/B-215-what-the-socket-changes-is-kept.md) and
+[B-217](../backlog/B-217-serve-remote-is-the-machine-s-one-client.md)) and two are most of the acceptance of
+[B-199](../backlog/B-199-the-listener-refuses-everything-unpaired.md). What the same reading found for the
+other feature waits for that feature's sheet.
 
 ## Amendments
 
