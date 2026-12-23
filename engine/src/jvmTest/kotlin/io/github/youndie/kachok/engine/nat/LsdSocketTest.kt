@@ -6,6 +6,9 @@ import io.github.youndie.kachok.engine.peer.PeerAddress
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.job
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import java.net.BindException
 import java.net.DatagramSocket
 import java.net.InetSocketAddress
@@ -21,6 +24,7 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * B-102's acceptance, run as two sockets on one machine.
@@ -147,6 +151,20 @@ class LsdSocketTest {
             socket.start(scope, listenPort = 7006, held = { emptyList() }) { _, _ -> },
         )
         assertTrue(isPortFree())
+    }
+
+    /** The announcer of a client that holds nothing never touches the socket, so the closed socket does not end it. */
+    @Test
+    fun closedItLeavesNothingRunning() {
+        val socket = socket("closed-idle")
+        assertNotEquals(CLOSED, socket.start(scope, listenPort = 7007, held = { emptyList() }) { _, _ -> })
+        socket.close()
+        runBlocking {
+            withTimeout(5.seconds) {
+                scope.coroutineContext.job.children
+                    .forEach { it.join() }
+            }
+        }
     }
 
     /** Whether nobody has [testPort]: a socket that does not ask to share it is refused while one does. */
