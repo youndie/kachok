@@ -133,7 +133,7 @@ class BackendClientTest {
         test {
             computer({
                 welcome()
-                send(Frame.Text("""{"type":"state","snapshot":{"sequence":4,"addedLater":true},"also":1}"""))
+                send(Frame.Text("""{"type":"snapshot","snapshot":{"sequence":4,"addedLater":true},"also":1}"""))
             }) {
                 val seen =
                     client
