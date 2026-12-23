@@ -56,9 +56,9 @@ class RemoteModelTest {
 
     @Test
     fun whatKeepsAPhoneFromScanningIsSaidWhereItIsTyped() {
+        val scans = listOf(Scan.NoScanner, Scan.NotYet, Scan.NoCamera, Scan.Read("https://example.com"), Scan.Read(""))
         val said =
-            listOf(Scan.NoScanner, Scan.NotYet, Scan.NoCamera, Scan.Read("https://example.com"), Scan.Read("")).map {
-                scan ->
+            scans.map { scan ->
                 var said: String? = null
                 phone(scans = scan) {
                     press(RemoteAction.Scan)
