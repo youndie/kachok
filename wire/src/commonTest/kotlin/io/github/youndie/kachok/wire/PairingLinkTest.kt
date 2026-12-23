@@ -36,6 +36,7 @@ class PairingLinkTest {
         listOf(
             "",
             "https://example.com/?host=10.0.0.7&port=6890&code=K7Q2M4XD",
+            "https://example.com/?from=somewhere&host=10.0.0.7&port=6890&code=K7Q2M4XD",
             "kachok://pair?",
             "kachok://pair?port=6890&code=K7Q2M4XD",
             "kachok://pair?host=&port=6890&code=K7Q2M4XD",
