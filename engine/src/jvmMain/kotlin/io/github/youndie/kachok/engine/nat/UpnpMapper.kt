@@ -30,6 +30,15 @@ import kotlin.time.toJavaDuration
  * testable without a router — which matters when there is no router on the network that answers.
  */
 internal class UpnpMapper(
+    /**
+     * How long to listen for replies **once every search has left**, not how long [map] may take.
+     *
+     * Listing the adapters and opening a socket on each comes before it and is bounded by nothing,
+     * on purpose ([B-219](../../../../../../../../docs/backlog/B-219-portmappertest-times-the-runners-adapters.md)):
+     * a router's replies are scattered across the window, so a window that had to cover a slow
+     * listing would be short or gone exactly on the machine that is slow, and its router would be
+     * reported as absent. The ask is off the opening path, so the longer wait is nobody's.
+     */
     private val discoveryTimeout: Duration = DISCOVERY_TIMEOUT,
     private val httpTimeout: Duration = HTTP_TIMEOUT,
     private val searchAddress: String = Upnp.SSDP_ADDRESS,

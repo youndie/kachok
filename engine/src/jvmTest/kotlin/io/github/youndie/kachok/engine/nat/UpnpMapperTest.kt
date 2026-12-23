@@ -12,6 +12,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -181,6 +182,30 @@ class UpnpMapperTest {
             )
 
         assertIs<PortMapping.Mapped>(mapper.map(6881))
+    }
+
+    /**
+     * A machine whose adapters are slow to list still hears its router: the window is how long the
+     * mapper *listens*, and it opens once every search has left. Counted from the start, a listing
+     * longer than the window would leave no time to listen in at all (B-219).
+     */
+    @Test
+    fun aSlowListingDoesNotUseUpTheWindow() {
+        val mapper =
+            UpnpMapper(
+                discoveryTimeout = 500.milliseconds,
+                searchAddress = loopback.hostAddress,
+                searchPort = ssdp.localPort,
+                gateway = null,
+                localAddresses = {
+                    Thread.sleep(800)
+                    listOf(loopback)
+                },
+            )
+
+        val mapping = mapper.map(6881)
+
+        assertIs<PortMapping.Mapped>(mapping, "the listing used up the window the router answers in: $mapping")
     }
 
     /** No router anywhere: the mapper says so within its window and does not hang. */
