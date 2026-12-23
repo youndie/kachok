@@ -1,0 +1,48 @@
+{
+  "id": "B-197",
+  "kind": "item",
+  "feature": "feature-remote-pairing",
+  "date": "2026-12-23",
+  "commit": "572430dc18c150e6c2795ff6218f36f9b91f0114",
+  "ledger_minutes": 2,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "which versions are ones this side cannot speak: no document said how the two numbers are compared, or when the number goes up",
+      "found_by": "implementation",
+      "where": "B-197, writing Version.kt",
+      "ended_as": "decision",
+      "changed": "message of the contract: version in docs/services/control.md"
+    },
+    {
+      "n": 2,
+      "what": "what serve's loopback socket answers to pair and hello, where nobody has to say who they are",
+      "found_by": "implementation",
+      "where": "B-197, the when over every request in Backend",
+      "ended_as": "decision",
+      "changed": "rule in docs/services/control.md"
+    }
+  ],
+  "shows": null,
+  "rounds": null,
+  "pictures_compared": null,
+  "pictures_differing": null,
+  "mutants": 19,
+  "killed": 19,
+  "timed_out": 0,
+  "survived": 0,
+  "equivalent": 0,
+  "tests_added": 0,
+  "defects_found": 0,
+  "mutation_wall_seconds": 130,
+  "notes": {
+    "commit": "the commit of main the item was started from: the change's own id is not known while this is written",
+    "shows": "the item draws no screen",
+    "rounds": "the item draws no screen",
+    "pictures_compared": "the item draws no screen",
+    "pictures_differing": "the item draws no screen",
+    "mutants": "15 in :wire, the plain task on the changed lines; 4 in :control, the changed lines of Backend.kt, with -Pmutation.target for the reason in B-196",
+    "tests_added": "no survivor asked for one",
+    "mutation_wall_seconds": "16 s for :wire and 114 s for :control, instrumentation and baseline included"
+  }
+}

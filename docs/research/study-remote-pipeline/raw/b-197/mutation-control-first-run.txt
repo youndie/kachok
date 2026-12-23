@@ -1,0 +1,10 @@
+Incremental mode: 4 of 55 mutants are on lines changed since '26adca71c3edbaebe9bdbd862f05f8d1f8a2df3b'.
+Running 4 mutants for :control against jvm (baseline 55981ms, timeout 839s)
+  jvm: 0 of 4 mutants are never executed by the tests and survive without being run; the rest are verified by 1 test classes on average.
+[1/4] KILLED Backend.kt:215 replaced "pair" with ""
+[2/4] KILLED Backend.kt:215 replaced "this socket is for programs on this comp" with ""
+[3/4] KILLED Backend.kt:219 replaced "hello" with ""
+[4/4] KILLED Backend.kt:219 replaced "this socket is for programs on this comp" with ""
+  4 mutants: 4 killed, 0 timed out, 0 survived, 0 ignored (baseline), 0 errors
+BUILD SUCCESSFUL in 1m 53s
+DONE exit 0 seconds 114

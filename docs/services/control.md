@@ -79,6 +79,22 @@ thing that opens it. What belongs here is the cut. `WebSocketServer` binds the l
 `Origin` and speaks RFC 6455; `Backend` owns no socket and is handed each connection through
 `Backend.connected`, so a second listener needs no second backend.
 
+**`:wire` has the words for a caller that is not on this machine, and nothing here says them yet**
+([B-197](../backlog/B-197-wire-pair-hello-and-why-a-refusal.md)). The loopback socket refuses both requests in
+words; the listener that answers them is [B-199](../backlog/B-199-the-listener-refuses-everything-unpaired.md)'s.
+
+| Message | Direction | Carries | Answered by |
+|---|---|---|---|
+| `pair` | remote → backend | code, device name, version, the device id it had, if any | `paired`: device id, token, backend name, instance id |
+| `hello` | remote → backend | device id, token, version | `welcome`: backend name, version |
+
+`version` is `:wire`'s `Version.CURRENT`, 1. It goes up when an older side can no longer be spoken to, not when a field is
+added; a version outside `OLDEST..CURRENT` is refused with which of the two has to be updated.
+
+A `refused` carries a `reason` beside its sentence: `codeExpired`, `codeUsed`, `codeWrong`, `notPaired`, `version`,
+`notForRemote`, or `other`. A word a client does not know, or none at all, reads as `other`. Every refusal the
+backend sends today is `other`.
+
 ### The MCP server
 
 The tool set, the resource and the rules of the transport are [cli](cli.md) §2, which is where a

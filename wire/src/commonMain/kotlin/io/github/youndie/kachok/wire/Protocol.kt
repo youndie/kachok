@@ -243,6 +243,33 @@ public sealed interface Request {
         public val link: String,
         public val directory: String? = null,
     ) : Request
+
+    /**
+     * A remote that has no token asks for one, with the code the person reads off the computer
+     * ([B-197](../../../../../../../../../docs/backlog/B-197-wire-pair-hello-and-why-a-refusal.md)).
+     *
+     * It carries [version] as [Hello] does: without it a remote spends the code, is listed, and is
+     * refused straight after.
+     */
+    @Serializable
+    @SerialName("pair")
+    public class Pair(
+        public val code: String,
+        /** What the person will see in the list of devices. */
+        public val name: String,
+        public val version: Int,
+        /** The device it was, when this backend had paired it before: that record is replaced. */
+        public val deviceId: String? = null,
+    ) : Request
+
+    /** A remote that has a token says who it is; nothing else is carried out before this. */
+    @Serializable
+    @SerialName("hello")
+    public class Hello(
+        public val deviceId: String,
+        public val token: String,
+        public val version: Int,
+    ) : Request
 }
 
 /**
@@ -263,6 +290,29 @@ public sealed interface Reply {
     @SerialName("refused")
     public class Refused(
         public val request: String,
+        /** The sentence for the person, and the only part of this that is ever shown. */
         public val why: String,
+        /** What a program does about it. A backend older than this field sends none. */
+        public val reason: Refusal = Refusal.OTHER,
+    ) : Reply
+
+    /** The answer to [Request.Pair]. The token is said once: the backend keeps only its hash. */
+    @Serializable
+    @SerialName("paired")
+    public class Paired(
+        public val deviceId: String,
+        public val token: String,
+        /** What to call this backend on the remote's screen. */
+        public val name: String,
+        /** The same for as long as this backend's configuration lives, whatever its address does. */
+        public val instanceId: String,
+    ) : Reply
+
+    /** The answer to [Request.Hello]; snapshots follow. */
+    @Serializable
+    @SerialName("welcome")
+    public class Welcome(
+        public val name: String,
+        public val version: Int,
     ) : Reply
 }

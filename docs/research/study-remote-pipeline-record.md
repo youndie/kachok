@@ -100,6 +100,7 @@ untouched, though what the loop's time buys here is a layout and not the golden.
 | Module | Assertion removed | Before | After | Verdict |
 |---|---|---|---|---|
 | `:control` | `assertEquals("no limit", Rates.describe(0))` in `RatesTest` | 108 killed, 85 survived of 193 | 104 and 89 | the four mutants of `Rates.kt:44` flipped and no other: the run can be believed ([B-194](../backlog/B-194-the-pipeline-study-is-in-the-gate-and-its-ledger-can-fail.md)) |
+| `:wire` | `assertContains(refused.why, "update the client")` in `PairingMessagesTest` | 15 killed of 15 | 14 and 1 | the mutant of `Version.kt:39` flipped and no other: the run can be believed ([B-197](../backlog/B-197-wire-pair-hello-and-why-a-refusal.md)) |
 
 ## The rulers
 
