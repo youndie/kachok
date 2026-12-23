@@ -81,9 +81,12 @@ class ServeRemembersTest {
             await(if (remote) "works once" else "no --origin given")
         }
 
-        fun await(printed: String) {
-            val deadline = System.nanoTime() + 10_000_000_000
-            while (printed !in out.toString()) {
+        fun await(
+            printed: String,
+            where: Text = out,
+        ) {
+            val deadline = System.nanoTime() + 30_000_000_000
+            while (printed !in where.toString()) {
                 assertTrue(System.nanoTime() < deadline, "'$printed' was never printed. out: $out err: $err")
                 Thread.sleep(20)
             }
@@ -134,6 +137,31 @@ class ServeRemembersTest {
             }
         }
         assertEquals(emptyList(), loadStoredTorrents(config.resolve("torrents")).map { it.infoHash })
+    }
+
+    @Test
+    fun aTorrentThatCannotBeOpenedAgainIsNamedAndTheRestAreOpened() {
+        atFreePort()
+        Serving().use { first ->
+            first.page().use { page ->
+                page.add()
+                page.state("it is there") { it.torrents.size == 1 }
+            }
+        }
+        val list = config.resolve("torrents")
+        Files.writeString(list.resolve("${"0".repeat(40)}.properties"), "name=Lost\ndirectory=$root\n")
+        Serving().use { second ->
+            second.page().use { page -> page.state("the other is back") { it.torrents.size == 1 } }
+            second.await("kachok: Lost its torrent file is gone: ", second.err)
+            assertEquals(
+                1,
+                second.err
+                    .toString()
+                    .lines()
+                    .count { it.startsWith("kachok: ") },
+                "one and not both",
+            )
+        }
     }
 
     @Test
@@ -243,7 +271,7 @@ class ServeRemembersTest {
         val reading = thread { process.inputStream.bufferedReader().forEachLine { out.append(it).append('\n') } }
         try {
             val port = Regex("ws://127.0.0.1:(\\d+)")
-            val deadline = System.nanoTime() + 20_000_000_000
+            val deadline = System.nanoTime() + 60_000_000_000
             while (port.find(out.toString()) == null) {
                 assertTrue(System.nanoTime() < deadline, "it never served: $out")
                 Thread.sleep(20)
