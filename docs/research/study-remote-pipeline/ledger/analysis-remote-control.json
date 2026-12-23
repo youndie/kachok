@@ -1,0 +1,298 @@
+{
+  "id": "analysis-remote-control",
+  "kind": "sheet",
+  "feature": "feature-remote-control",
+  "date": "2026-12-23",
+  "commit": "8363e2ea10ebc26696556475a204c783ff5e08b9",
+  "ledger_minutes": 3,
+  "minutes": 5,
+  "rows": {
+    "owner": 23,
+    "shared_facts": 7,
+    "life_cycle": 5,
+    "questions": 2
+  },
+  "open_cells": {
+    "owner": 19,
+    "shared_facts": 7,
+    "life_cycle": 7,
+    "questions": 2
+  },
+  "answers": {
+    "decision": 21,
+    "item": 3,
+    "line": 5
+  },
+  "gaps": [
+    {
+      "n": 1,
+      "what": "the order of the rows: the contract has none",
+      "found_by": "analysis",
+      "where": "O1",
+      "ended_as": "decision",
+      "changed": "AC of B-232"
+    },
+    {
+      "n": 2,
+      "what": "which states a row has and in what precedence; queued is not among the design's seven",
+      "found_by": "analysis",
+      "where": "O2, S1",
+      "ended_as": "decision",
+      "changed": "AC of B-232; a row of `Torrents_Content`"
+    },
+    {
+      "n": 3,
+      "what": "what is said when the permission is missing or the address may have changed, over a list and over none",
+      "found_by": "analysis",
+      "where": "O3, O4, L3",
+      "ended_as": "decision",
+      "changed": "states `NotPermitted`, `Lost`; AC of B-207"
+    },
+    {
+      "n": 4,
+      "what": "what the rates and totals of a stale list are",
+      "found_by": "analysis",
+      "where": "O5, S3",
+      "ended_as": "decision",
+      "changed": "`Stale`; AC of B-232"
+    },
+    {
+      "n": 5,
+      "what": "what happens between the press and the snapshot that shows it, and when the connection ends there",
+      "found_by": "analysis",
+      "where": "O6, L2",
+      "ended_as": "decision",
+      "changed": "AC of B-232"
+    },
+    {
+      "n": 6,
+      "what": "Remove without data asks nothing on a phone that cannot add it again",
+      "found_by": "analysis",
+      "where": "O7",
+      "ended_as": "decision",
+      "changed": "AC of B-207"
+    },
+    {
+      "n": 7,
+      "what": "what the row of a magnet being fetched can do, and whether it opens a page",
+      "found_by": "analysis",
+      "where": "O8, O20",
+      "ended_as": "decision",
+      "changed": "AC of B-216, B-207"
+    },
+    {
+      "n": 8,
+      "what": "the sheet or the dialog when its torrent or the connection goes",
+      "found_by": "analysis",
+      "where": "O9",
+      "ended_as": "decision",
+      "changed": "AC of B-207"
+    },
+    {
+      "n": 9,
+      "what": "a second refusal, and a removal that sends one for each file",
+      "found_by": "analysis",
+      "where": "O10",
+      "ended_as": "decision",
+      "changed": "AC of B-207, B-216"
+    },
+    {
+      "n": 10,
+      "what": "nothing in the contract says that something was added",
+      "found_by": "analysis",
+      "where": "O11",
+      "ended_as": "decision",
+      "changed": "message `added`; AC of B-216, B-209"
+    },
+    {
+      "n": 11,
+      "what": "the sentence of a fetch that fails minutes later goes to a connection that has ended",
+      "found_by": "analysis",
+      "where": "O12, S6, L1",
+      "ended_as": "decision",
+      "changed": "AC of B-216"
+    },
+    {
+      "n": 12,
+      "what": "the check of a link: the parser is in a module the app does not depend on",
+      "found_by": "analysis",
+      "where": "O13",
+      "ended_as": "decision",
+      "changed": "AC of B-232"
+    },
+    {
+      "n": 13,
+      "what": "a .torrent over what the socket takes ends the connection",
+      "found_by": "analysis",
+      "where": "O14, S7",
+      "ended_as": "decision",
+      "changed": "AC of B-232, B-209"
+    },
+    {
+      "n": 14,
+      "what": "a link and a file both given",
+      "found_by": "analysis",
+      "where": "O15",
+      "ended_as": "decision",
+      "changed": "AC of B-209"
+    },
+    {
+      "n": 15,
+      "what": "where the torrent is saved is nowhere on the phone",
+      "found_by": "analysis",
+      "where": "O16",
+      "ended_as": "line",
+      "changed": "none"
+    },
+    {
+      "n": 16,
+      "what": "a link or a file opened on the phone",
+      "found_by": "brief",
+      "where": "O17",
+      "ended_as": "line",
+      "changed": "none"
+    },
+    {
+      "n": 17,
+      "what": "the unit a limit is typed in: KiB/s in the window, MiB/s in the drawing",
+      "found_by": "analysis",
+      "where": "O18",
+      "ended_as": "decision",
+      "changed": "`Editing`; AC of B-210"
+    },
+    {
+      "n": 18,
+      "what": "the share of a file that is not wanted",
+      "found_by": "analysis",
+      "where": "O21",
+      "ended_as": "decision",
+      "changed": "`Files`; AC of B-208"
+    },
+    {
+      "n": 19,
+      "what": "the app's connection can send nothing and hears no refusal after hello, inside an item that waits for a design",
+      "found_by": "analysis",
+      "where": "O23",
+      "ended_as": "item",
+      "changed": "item B-232"
+    },
+    {
+      "n": 20,
+      "what": "how the percentage is rounded, and of what while checking",
+      "found_by": "analysis",
+      "where": "S2",
+      "ended_as": "decision",
+      "changed": "AC of B-232"
+    },
+    {
+      "n": 21,
+      "what": "not current after five seconds by the acceptance, ten by the code",
+      "found_by": "analysis",
+      "where": "S4",
+      "ended_as": "decision",
+      "changed": "AC of B-232"
+    },
+    {
+      "n": 22,
+      "what": "what a phone that comes back into sight shows before its first snapshot",
+      "found_by": "analysis",
+      "where": "S4",
+      "ended_as": "decision",
+      "changed": "AC of B-232"
+    },
+    {
+      "n": 23,
+      "what": "a rule about the order of snapshots that can never fire",
+      "found_by": "analysis",
+      "where": "S5",
+      "ended_as": "line",
+      "changed": "rule dropped, research D21"
+    },
+    {
+      "n": 24,
+      "what": "a fetch when the client closes",
+      "found_by": "analysis",
+      "where": "L1",
+      "ended_as": "line",
+      "changed": "none"
+    },
+    {
+      "n": 25,
+      "what": "a magnet sent twice, or of a torrent that is there",
+      "found_by": "analysis",
+      "where": "L1",
+      "ended_as": "decision",
+      "changed": "AC of B-216"
+    },
+    {
+      "n": 26,
+      "what": "the page of a torrent that is gone and is added again",
+      "found_by": "analysis",
+      "where": "L4",
+      "ended_as": "line",
+      "changed": "AC of B-208"
+    },
+    {
+      "n": 27,
+      "what": "what was typed, after the phone was turned or the app was closed behind the picker",
+      "found_by": "analysis",
+      "where": "L5",
+      "ended_as": "decision",
+      "changed": "AC of B-209"
+    },
+    {
+      "n": 28,
+      "what": "a snapshot with every file of a large library, once a second, over Wi-Fi",
+      "found_by": "analysis",
+      "where": "section 4",
+      "ended_as": "item",
+      "changed": "item B-233"
+    },
+    {
+      "n": 29,
+      "what": "the fetches of the window and of an agent are in no list a phone sees",
+      "found_by": "analysis",
+      "where": "section 4",
+      "ended_as": "item",
+      "changed": "item B-234"
+    },
+    {
+      "n": 30,
+      "what": "a magnet is refused by the socket whatever the link",
+      "found_by": "research",
+      "where": "research 1.7",
+      "ended_as": "item",
+      "changed": "item B-216"
+    },
+    {
+      "n": 31,
+      "what": "a magnet being fetched is in no snapshot, and what it looks like in one",
+      "found_by": "research",
+      "where": "research 1.7, open question 9",
+      "ended_as": "item",
+      "changed": "`Snapshot.fetching`; item B-216"
+    },
+    {
+      "n": 32,
+      "what": "a snapshot's number starts again when the backend does",
+      "found_by": "research",
+      "where": "research 1.7",
+      "ended_as": "decision",
+      "changed": "rule of the feature"
+    },
+    {
+      "n": 33,
+      "what": "the sentence for a duplicate is not the one the brief gives",
+      "found_by": "research",
+      "where": "research 1.7",
+      "ended_as": "decision",
+      "changed": "sample data of `Refused`"
+    }
+  ],
+  "notes": {
+    "ledger_minutes": "generated from the sheet by a script and a list of one-line names",
+    "minutes": "wall clock of the agent from its first reading of the code for the sheet to the first complete sheet; the same agent had built the feature before and had just read the drafts, which is not in it",
+    "open_cells": "cells marked with a question mark; several share one answer, and answers 15, 16, 23 and 26 settle a cell that was written without the mark",
+    "research": "gaps 30 to 33 were written into the research before the first sheet was opened, and are counted against this one; what a fetch looks like on the wire is gap 31, since the research had asked it, though the sheet answered; gap 16 is an open question of the brief"
+  }
+}

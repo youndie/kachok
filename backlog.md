@@ -52,26 +52,29 @@ which is also the order of work.
 
 <!-- BEGIN INDEX -->
 
-## Open (20)
+## Open (23)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
 | [B-175](docs/backlog/B-175-a-piece-waits-on-its-slowest-peer-outside-the-endgame.md) `[~]` | An idle peer takes over a block a slow peer has sat on, before the endgame | P1 | S | B-174 |
-| [B-206](docs/backlog/B-206-references-for-the-list-and-what-hangs-off-it.md) `[ ]` | References for `Torrents_*`, `TorrentDetails_*`, `AddTorrent_*`, `RemoteClient_*` | P1 | M | B-205 |
-| [B-207](docs/backlog/B-207-the-list-on-the-phone.md) `[ ]` | The list on the phone: rows, totals, the stale state, row actions | P1 | L | B-205, B-206, B-215 |
+| [B-206](docs/backlog/B-206-references-for-the-list-and-what-hangs-off-it.md) `[?]` | References for `Torrents_*`, `TorrentDetails_*`, `AddTorrent_*`, `RemoteClient_*` | P1 | M | B-205 |
+| [B-207](docs/backlog/B-207-the-list-on-the-phone.md) `[ ]` | The list on the phone: rows, totals, the stale state, row actions | P1 | L | B-206, B-232 |
 | [B-209](docs/backlog/B-209-adding-from-the-phone.md) `[ ]` | Adding a magnet and a `.torrent` from the phone | P1 | M | B-207, B-216 |
 | [B-211](docs/backlog/B-211-the-walk-through-control.md) `[ ]` | The walk through the list, on the window and a phone | P1 | S | B-208, B-209, B-210 |
 | [B-213](docs/backlog/B-213-the-study-s-verdicts.md) `[ ]` | The pipeline study's verdicts | P1 | S | B-194, B-211 |
-| [B-216](docs/backlog/B-216-the-backend-fetches-a-magnet.md) `[ ]` | The backend fetches a magnet, and a snapshot shows it being fetched | P1 | M | B-205, B-215 |
+| [B-216](docs/backlog/B-216-the-backend-fetches-a-magnet.md) `[ ]` | The backend fetches a magnet, and a snapshot shows it being fetched | P1 | M | B-215 |
+| [B-232](docs/backlog/B-232-what-the-phone-knows-and-says.md) `[ ]` | What the phone knows and says: requests, rows and rules, with nothing drawn | P1 | M | B-215 |
 | [B-189](docs/backlog/B-189-the-readme-says-what-an-unsigned-installer-looks-like.md) `[ ]` | The README says what an unsigned installer looks like on first start, platform by platform | P2 | S | B-187 |
 | [B-208](docs/backlog/B-208-one-torrent-on-the-phone.md) `[ ]` | One torrent's details on the phone | P2 | M | B-207 |
 | [B-210](docs/backlog/B-210-this-client-its-limits-and-forgetting-it.md) `[ ]` | This client, on the phone: its limits, and forgetting it | P2 | M | B-207 |
 | [B-212](docs/backlog/B-212-an-apk-a-person-can-install.md) `[ ]` | An APK a person can install | P2 | M | B-211 |
 | [B-220](docs/backlog/B-220-a-silent-tracker-holds-up-a-stop.md) `[ ]` | A tracker that never answers holds a stop back, and the record waits behind it | P2 | S | - |
+| [B-234](docs/backlog/B-234-every-fetch-is-in-one-list.md) `[ ]` | A magnet the window or an agent fetches is seen by every client | P2 | M | B-216 |
 | [B-80](docs/backlog/B-80-the-ui-moves-to-commonmain.md) `[~]` | The UI moves to commonMain | P2 | L | B-79 |
 | [B-193](docs/backlog/B-193-the-fixes-edges-that-no-test-pins.md) `[ ]` | The edges of four recent fixes that no test pins down | P3 | M | - |
 | [B-214](docs/backlog/B-214-the-app-on-ios.md) `[ ]` | iOS: targets for `:wire` and `remote`, the app on a simulator, a walk | P3 | L | B-211 |
 | [B-223](docs/backlog/B-223-the-lock-file-s-test-compares-ports.md) `[ ]` | The lock file's test takes the same port twice for a file nobody wrote | P3 | S | - |
+| [B-233](docs/backlog/B-233-a-snapshot-of-many-files-every-second.md) `[ ]` | A snapshot carries every file of every torrent, every second, to a phone | P3 | S | B-207 |
 | [B-37](docs/backlog/B-37-v2-and-hybrid-torrents.md) `[?]` | v2 and hybrid torrents (BEP 52): SHA-256 piece layers | P3 | L | B-04 |
 | [B-40](docs/backlog/B-40-wasmjs-ui-is-a-client-of-the-headless-engine.md) `[ ]` | The browser build of the UI is a client of the headless engine | P3 | L | B-80 |
 | [B-41](docs/backlog/B-41-android-and-ios-targets.md) `[ ]` | Phase 3: Android and iOS targets on the engine | P3 | XL | B-39 |

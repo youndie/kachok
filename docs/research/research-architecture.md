@@ -1960,6 +1960,30 @@ target without an implementation behind it.
 | the phone is dark only, in the design's own seed | the design is dark (`docs/design/design-tokens.md` §1). The *window* is not dark only since B-161 and B-162, so its section has to stand in both kits |
 | the calibration's heights do not apply to the phone | `docs/design/design-tokens.md` §3 calls them desktop numbers |
 
+### D21. What the phone's list is, decided before it is drawn
+
+**Decision, in every line a default of the analysis** (2026-12-23, before the stage's first item); the owner was not asked about
+any of them.
+
+| What | Decided | Why |
+|---|---|---|
+| a magnet being fetched | a second list in the snapshot, `fetching`: hash, name, failure | a `TorrentState` with its fields blank would claim a torrent that nobody has opened |
+| a fetch that failed | stays in that list with its sentence until somebody removes it or sends the link again | the phone that asked is seldom connected minutes later |
+| that something was added | a new reply, `added`, to the client that asked | silence meant yes, and nobody knows how long to wait for a no |
+| after a press | the control waits for the snapshot that shows it, five seconds at most; nothing is sent again by itself | the phone draws what the computer says, and a second *Pause* may be of a torrent somebody resumed meanwhile |
+| not current | after five seconds without a snapshot. No rates and no totals then | a rate is of now. The connection itself is given up after ten, as before |
+| order | by name | the contract has none, and rows must not change places |
+| the states | the window's, with its precedence; queued is one of them, and the design's seven have none for it | one torrent must not be two things on two screens |
+| Remove | asks, with data and without | the window asks, and a phone has no file to add it from again |
+| checking a link | in `:wire`, beside the engine's parser and compared with it by a test | the app depends on the contract alone (D20) |
+| a `.torrent` | three mebibytes at most, said before it is sent | the socket takes messages of four from a remote, and hangs up on a longer one |
+| a limit | typed in KiB/s | the window's unit, so that whatever it can set can be shown |
+
+**Dropped:** "a snapshot older than the newest one is not drawn". One connection is one TCP stream, so it cannot happen.
+
+**Left out:** where a torrent is saved is not shown; a magnet being fetched is forgotten when the client closes, as the window's own
+are today.
+
 ## 3. Risks and open questions
 
 **Risk 1 — measured, and it did not happen.** Carrier pinning and compensation hiding a thread
@@ -2079,7 +2103,7 @@ reason to avoid it was not checked.
 add screen in the first version? It is the gesture a phone makes natural, and it is a manifest entry
 and a second way into one screen.
 
-**Open question 9 — the implementer's.** What does a magnet that is still being fetched look like on
+**Open question 9 — settled 2026-12-23, by the analysis of the feature (D21): a second list.** What does a magnet that is still being fetched look like on
 the wire? `TorrentState` has no field for it, and it is worse than the brief thought: the window's own
 fetches are not in the `TorrentSet` at all, so they are not in a snapshot under any description
 (§1.7). Settled by [B-216](../backlog/B-216-the-backend-fetches-a-magnet.md).

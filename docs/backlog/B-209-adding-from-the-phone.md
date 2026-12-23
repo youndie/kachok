@@ -11,18 +11,15 @@ blocked_by: [B-207, B-216]
 
 # B-209 — Adding a magnet and a `.torrent` from the phone
 
-**Provisional.** The analysis of `feature-remote-control` has not been done. It is done just before this
-stage starts, after [B-205](B-205-the-walk-through-pairing.md), and it may change, split or drop this item; the acceptance below is the brief's.
-
-
-The brief counted `addMagnet` among the requests that exist. It is in the contract and the backend
-refuses it always; [B-216](B-216-the-backend-fetches-a-magnet.md) changes that. Whether a link or a file opened on the phone leads here is the
-owner's question (research, Open question 8) and is in no line below.
+Whether a link or a file opened on the phone leads here is the owner's question (research, Open question 8) and is in no line
+below. Where the torrent is saved is not said: it is the computer's own directory.
 
 - AC: a magnet and a `.torrent` both reach the backend's default directory and both lists.
-- AC: text that is not a magnet is not sent, and the phone says what is wrong with it.
+- AC: text that is not a magnet is not sent, and the phone says what is wrong with it. Nor is a file over the contract's limit.
+- AC: a link takes the place of a chosen file, and a file that of a link.
+- AC: the page leads to the list when the backend says `added`, and not before; five seconds without it are "did not answer".
+- AC: what was typed is there after the phone was turned, and after Android closed the app behind the file picker.
 - AC: a duplicate shows the backend's sentence and keeps the input; so does a backend that does not
   answer.
-- AC: the check of a link has no surviving mutant.
 - AC: parity for every `AddTorrent_*`.
 - Anchors: `wire/src/commonMain/kotlin/io/github/youndie/kachok/wire/Protocol.kt`
