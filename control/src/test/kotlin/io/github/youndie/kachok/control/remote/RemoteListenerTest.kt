@@ -203,6 +203,22 @@ class RemoteListenerTest {
         assertEquals(Refusal.CODE_USED, assertIs<Reply.Refused>(present(code)).reason)
     }
 
+    /** One refusal ends it: whoever guesses codes does not get another guess while it is being told goodbye. */
+    @Test
+    fun whatAStrangerSaysAfterItsRefusalIsNotHeard() {
+        val listener = listen()
+        val code = codes.show().value
+        val stranger = listener.client().shake()
+        stranger.send(Request.Pair("ACDEFGHJ", "Pixel", Version.CURRENT))
+        stranger.send(Request.Pair(code, "Pixel", Version.CURRENT))
+        assertEquals(Refusal.CODE_WRONG, stranger.refusal().reason)
+        assertEquals(emptyList(), stranger.untilTheEnd())
+
+        val phone = listener.client().shake()
+        phone.send(Request.Pair(code, "Pixel", Version.CURRENT))
+        phone.expect<Reply.Paired>()
+    }
+
     @Test
     fun aVersionThisSideCannotSpeakIsRefusedAndTheCodeIsStillGood() {
         val listener = listen()
