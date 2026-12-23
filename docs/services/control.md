@@ -88,8 +88,9 @@ one coroutine wrote to all of them in turn, and one asleep held up the rest.
 ### The network listener
 
 `RemoteListener` opens a second socket, on every IPv4 address of this computer, for the phones of the home
-network. No command and no switch opens it yet: that is [B-200](../backlog/B-200-serve-remote-prints-how-to-pair.md)
-and [B-202](../backlog/B-202-the-window-s-section-remote-control.md).
+network. `kachok serve --remote` opens it ([B-200](../backlog/B-200-serve-remote-prints-how-to-pair.md)); the window's
+switch is [B-202](../backlog/B-202-the-window-s-section-remote-control.md)'s. `RemoteAccess` is what both use: the
+devices, the identity and the code of this user's client, under one directory.
 
 | Message | Direction | Carries | Answered by |
 |---|---|---|---|
@@ -243,6 +244,8 @@ started before `D:` answered opened none of ten torrents.
 | `control/src/main/kotlin/io/github/youndie/kachok/control/remote/RemoteDevices.kt` | the paired devices: issuing a token, the first `hello`, revoking, one file each |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/remote/RemoteIdentity.kt` | the instance id and the port, made once |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/remote/RemoteListener.kt` | the network's socket: `pair`, `hello`, one connection a device, revoking (B-199) |
+| `control/src/main/kotlin/io/github/youndie/kachok/control/remote/RemoteAccess.kt` | what one client keeps for its remotes, in one place whichever process it is |
+| `control/src/main/kotlin/io/github/youndie/kachok/control/remote/QrCode.kt` | the QR code: byte mode, level M, versions 1 to 10, which is 213 bytes and eight addresses (B-200) |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/remote/HomeNetwork.kt` | which addresses a phone is given, and what this computer is called |
 | `control/src/test/kotlin/io/github/youndie/kachok/control/remote/RemoteListenerTest.kt` | everything a stranger may try, by a client that may break the protocol; the paired phone beside it |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/Snapshot.kt` | the engine's state as `:wire`'s, shared by the socket and the MCP resource so the two cannot drift |
