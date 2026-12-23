@@ -26,7 +26,7 @@ internal object PairingPrint {
             appendLine("kachok: remotes may connect to ${code.addresses.joinToString(" or ") { "$it:${code.port}" }}")
             appendLine("kachok: to pair a phone, point it at this, or type the address and the code ${code.text}")
             append(picture(QrCode.of(code.link), inColour))
-            appendLine("kachok: the code works once and for ${code.seconds} seconds")
+            appendLine("kachok: the code works once and for ${code.seconds} seconds; kachok remote code shows another")
         }
 
     private fun picture(

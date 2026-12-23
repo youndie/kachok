@@ -73,7 +73,10 @@ class RemoteTest {
                 assertEquals(0, shown.exit, shown.err)
                 assertContains(shown.out, Regex("remotes may connect to 127.0.0.1:\\d+\n"))
                 assertContains(shown.out, Regex("[█▀▄ ]{29,}\n"))
-                assertContains(shown.out, Regex("works once and for 1[12]\\d seconds\n"))
+                assertContains(
+                    shown.out,
+                    Regex("works once and for 1[12]\\d seconds; kachok remote code shows another\n$"),
+                )
                 val second = serve.phone().use { it.pair(Serving.codeIn(shown.out), "iPad") }
 
                 val listed = ask(RemoteQuestion.Devices)

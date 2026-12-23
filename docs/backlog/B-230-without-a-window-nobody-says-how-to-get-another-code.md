@@ -1,7 +1,7 @@
 ---
 id: B-230
 title: "Without a window neither side says how to get another code"
-status: open
+status: done
 priority: P2
 size: S
 stage: remote-1-door
@@ -26,3 +26,15 @@ it worse here: "In kachok, open Settings and find Remote control", on a computer
 - The steps on the phone are the design's words, so changing them is a change to its sample.
 - Anchors: `cli/src/main/kotlin/io/github/youndie/kachok/cli/serve/PairingPrint.kt`,
   `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/pairing/PairingScreens.kt`
+
+## What was done
+
+**The terminal's last line** is "the code works once and for 120 seconds; kachok remote code shows another". `kachok remote
+code` prints the same, so each code says how to get the one after it.
+
+**The phone's steps have a line under them:** "No window there? Run kachok remote code." The owner chose it on 2026-12-23
+over leaving the design's words alone. The design's own file has the line too, and `Pairing_Welcome.png` was drawn again
+from it, by the tool whose picture of the file before was the old reference byte for byte. The screen is at 4.94 % of it.
+
+Not done: *Type it instead* still says that the address and the code are "in kachok's *Settings*, under *Remote control*".
+Whoever gets there has read the steps.

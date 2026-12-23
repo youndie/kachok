@@ -49,8 +49,8 @@ How a phone is let in by a kachok on a computer: by scanning the code it shows, 
 
 A fixture and its golden are `Pairing_<State>`, 390×844. The app is dark only, as the design is.
 
-- [x] **Welcome:** what this app is, in one sentence; where the code is on the computer, in three steps; *Scan the
-  code*, *Type it instead*. When the computer let the phone go, its sentence stands above the steps. When there
+- [x] **Welcome:** what this app is, in one sentence; where the code is on the computer, in three steps, and the
+  command that shows one where kachok has no window; *Scan the code*, *Type it instead*. When the computer let the phone go, its sentence stands above the steps. When there
   still is a pairing, *Keep the old pairing* is under the buttons
 - [x] **Manual:** an address, a code, *Pair*, an arrow back. A sentence says why this and not the scanner, or what
   cannot be read in what was typed
