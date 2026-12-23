@@ -109,7 +109,9 @@ scanner; an *expired* code, which is asked of the computer in
   Barcode UI module to be downloaded", and the app called that a phone without a scanner. It now asks for it when it is
   opened, and says "still fetching" when it is that. On the Pixel it opened.
 - **An equivalent mutant was none.** `?.` made `!!` where nobody answers survived, and was put down as harmless; nothing had
-  asked what pairing with an address says where nobody listens. `BackendClientTest` does now.
+  asked what pairing with an address says where nobody listens. `BackendClientTest` does now. Four are left in
+  what is not drawing: three in `RemoteModel`, where the null is of something that is always there by then, and the default
+  of `Welcome.goesBack`, which the model always says itself.
 - **The serif was too wide by a line's worth.** The design's headline is drawn with the face's optical size 14 whatever
   its height; a face that follows its height was 6.1 % off in *Welcome*, and 4.4 % with 14.
 - **Within tolerance**, 5 %: Welcome 4.4, Manual 2.8, Connecting 1.8, Refused 1.8, Unreachable 3.6.
