@@ -1,11 +1,13 @@
 package io.github.youndie.kachok.control.socket
 
+import io.github.youndie.kachok.control.mcp.McpKeeper
 import io.github.youndie.kachok.control.snapshot
 import io.github.youndie.kachok.engine.hex
 import io.github.youndie.kachok.engine.metainfo.MetainfoParser
 import io.github.youndie.kachok.engine.runtime.RuntimeOptions
 import io.github.youndie.kachok.engine.runtime.TorrentRuntime
 import io.github.youndie.kachok.engine.runtime.TorrentSet
+import io.github.youndie.kachok.engine.storage.DownloadedFiles
 import io.github.youndie.kachok.wire.Reply
 import io.github.youndie.kachok.wire.Request
 import io.github.youndie.kachok.wire.Snapshot
@@ -41,6 +43,12 @@ public class Backend(
     /** Where a torrent added over the wire is saved when the request names nowhere. */
     private val directory: Path,
     private val tick: Duration = 1.seconds,
+    /**
+     * What a client changed, told to whoever keeps the torrent list, as an agent's changes are
+     * ([B-215](../../../../../../../../../../docs/backlog/B-215-what-the-socket-changes-is-kept.md)).
+     * Nothing for `serve`, which has no list.
+     */
+    private val keeper: McpKeeper = McpKeeper.NOTHING,
 ) {
     /**
      * **`encodeDefaults`, and it is not a preference.**
@@ -117,11 +125,17 @@ public class Backend(
     ) {
         when (request) {
             is Request.Pause -> {
-                onTorrent(connection, request, request.infoHash) { it.pause() }
+                onTorrent(connection, request, request.infoHash) {
+                    it.pause()
+                    keeper.paused(request.infoHash, paused = true)
+                }
             }
 
             is Request.Resume -> {
-                onTorrent(connection, request, request.infoHash) { it.resume() }
+                onTorrent(connection, request, request.infoHash) {
+                    it.resume()
+                    keeper.paused(request.infoHash, paused = false)
+                }
             }
 
             is Request.Recheck -> {
@@ -133,7 +147,10 @@ public class Backend(
             }
 
             is Request.Sequential -> {
-                onTorrent(connection, request, request.infoHash) { it.sequential(request.on) }
+                onTorrent(connection, request, request.infoHash) {
+                    it.sequential(request.on)
+                    keeper.sequential(request.infoHash, request.on)
+                }
             }
 
             is Request.Move -> {
@@ -147,7 +164,12 @@ public class Backend(
                         }
                     moved.runtime.restore()
                     moved.runtime.start(scope, paused = moved.paused)
-                    moved.failure?.let { refuse(connection, "move", it) }
+                    val failure = moved.failure
+                    if (failure == null) {
+                        keeper.moved(request.infoHash, moved.runtime.directory)
+                    } else {
+                        refuse(connection, "move", failure)
+                    }
                 }
             }
 
@@ -169,7 +191,10 @@ public class Backend(
             }
 
             is Request.Remove -> {
-                onTorrent(connection, request, request.infoHash) { set.remove(it) }
+                onTorrent(connection, request, request.infoHash) {
+                    set.remove(it)
+                    keeper.removed(request.infoHash)
+                }
             }
 
             is Request.RemoveWithData -> {
@@ -178,13 +203,11 @@ public class Backend(
                     // not somewhere to ask what it was writing.
                     val paths = runtime.paths
                     set.remove(runtime, forgetProgress = true)
-                    paths.forEach { path ->
-                        try {
-                            java.nio.file.Files
-                                .deleteIfExists(path)
-                        } catch (undeletable: java.io.IOException) {
-                            refuse(connection, "removeWithData", "$path was not deleted: ${undeletable.message}")
-                        }
+                    keeper.removed(request.infoHash)
+                    // The one rule for what a removed torrent may take away with it (B-191): its
+                    // files, and the folders of its own that they leave empty.
+                    DownloadedFiles.delete(paths, runtime.directory).forEach { (path, why) ->
+                        refuse(connection, "removeWithData", "$path was not deleted: ${why.message}")
                     }
                 }
             }
@@ -234,14 +257,18 @@ public class Backend(
                 refuse(connection, name, "not a usable torrent: ${malformed.message}")
                 return
             }
+        val saveTo = directory?.let { Path.of(it) } ?: this.directory
         val runtime =
             try {
-                set.add(metainfo, RuntimeOptions(directory = directory?.let { Path.of(it) } ?: this.directory))
+                set.add(metainfo, RuntimeOptions(directory = saveTo))
             } catch (refused: IllegalArgumentException) {
                 // The set refuses a torrent it already has, and one whose files another one owns.
                 refuse(connection, name, refused.message.orEmpty())
                 return
             }
+        // Before its files are looked at, which can take minutes: it is in every snapshot from here on,
+        // and a pause that came before the list had the torrent would be a pause nobody wrote down.
+        keeper.added(metainfo, saveTo, high = emptySet(), sequential = false)
         runtime.restore()
         runtime.start(scope)
     }

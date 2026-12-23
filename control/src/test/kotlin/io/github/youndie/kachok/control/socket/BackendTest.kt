@@ -1,11 +1,18 @@
 package io.github.youndie.kachok.control.socket
 
+import io.github.youndie.kachok.control.mcp.McpKeeper
+import io.github.youndie.kachok.control.store.StoredTorrent
+import io.github.youndie.kachok.control.store.StoredTorrentsKeeper
+import io.github.youndie.kachok.control.store.loadStoredTorrents
 import io.github.youndie.kachok.engine.io.EngineDispatchers
+import io.github.youndie.kachok.engine.runtime.RuntimeOptions
+import io.github.youndie.kachok.engine.runtime.TorrentRuntime
 import io.github.youndie.kachok.engine.runtime.TorrentSet
 import io.github.youndie.kachok.swarm.LocalSwarm
 import io.github.youndie.kachok.wire.Reply
 import io.github.youndie.kachok.wire.Request
 import io.github.youndie.kachok.wire.Snapshot
+import io.github.youndie.kachok.wire.TorrentState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
@@ -99,17 +106,19 @@ class BackendTest {
 
     private fun <T> serving(
         blockMillis: Long = 20,
+        keeper: McpKeeper = McpKeeper.NOTHING,
+        files: List<Pair<String, Int>>? = null,
         body: (LocalSwarm, WebSocketServer, Listening, WebSocket) -> T,
     ): T =
         runBlocking {
-            val local = LocalSwarm.start(delayPerBlockMillis = blockMillis).also { swarm = it }
+            val local = LocalSwarm.start(delayPerBlockMillis = blockMillis, files = files).also { swarm = it }
             val dispatchers = EngineDispatchers()
             val job = SupervisorJob()
             val scope = CoroutineScope(coroutineContext + dispatchers.io + job)
             val set = TorrentSet(dispatchers, scope)
             // A fifth of a second rather than a second: this is a test, and the tick is the only
             // thing between an assertion and waiting for it.
-            val backend = Backend(set, scope, root, tick = 200.milliseconds)
+            val backend = Backend(set, scope, root, tick = 200.milliseconds, keeper = keeper)
             val server = WebSocketServer(onConnection = backend::connected)
             try {
                 server.start()
@@ -336,5 +345,189 @@ class BackendTest {
             listening.awaitSnapshot { it.torrents.isNotEmpty() }
             socket.send(Request.AddTorrent(base64))
             assertContains(listening.awaitRefusal().why, "already has")
+        }
+
+    // ---- what a client changed is there after a restart (B-215)
+
+    private val store: Path get() = root.resolve("list")
+
+    private fun remembered(): StoredTorrent? = loadStoredTorrents(store).singleOrNull()
+
+    private fun await(
+        what: String,
+        until: () -> Boolean,
+    ) {
+        val deadline = System.nanoTime() + 10_000_000_000
+        while (!until()) {
+            assertTrue(System.nanoTime() < deadline, "not within ten seconds: $what")
+            Thread.sleep(20)
+        }
+    }
+
+    private fun add(
+        local: LocalSwarm,
+        listening: Listening,
+        socket: WebSocket,
+        until: (TorrentState) -> Boolean = { true },
+    ): String {
+        socket.send(Request.AddTorrent(Base64.getEncoder().encodeToString(local.torrent)))
+        return listening
+            .awaitSnapshot { it.torrents.singleOrNull()?.let(until) == true }
+            .torrents
+            .single()
+            .infoHash
+    }
+
+    /** The list as the next start of the client opens it, in an engine of its own. */
+    private fun <T> afterARestart(body: (List<TorrentRuntime>) -> T): T =
+        runBlocking {
+            val dispatchers = EngineDispatchers()
+            val job = SupervisorJob()
+            val scope = CoroutineScope(coroutineContext + dispatchers.io + job)
+            val set = TorrentSet(dispatchers, scope)
+            try {
+                loadStoredTorrents(store).forEach { entry ->
+                    val options = RuntimeOptions(directory = Path.of(entry.directory), sequential = entry.sequential)
+                    val runtime = set.add(assertNotNull(entry.metainfo), options)
+                    runtime.restore()
+                    runtime.start(scope, paused = entry.paused)
+                }
+                body(set.torrents)
+            } finally {
+                set.close()
+                job.cancelAndJoin()
+                dispatchers.close()
+            }
+        }
+
+    @Test
+    fun whatAClientAddedPausedAndOrderedIsSoAfterARestart() {
+        serving(keeper = StoredTorrentsKeeper(store)) { local, _, listening, socket ->
+            val hash = add(local, listening, socket)
+            await("the torrent is in the list") { remembered() != null }
+            assertEquals(root.toString(), remembered()?.directory)
+            assertEquals(false, remembered()?.paused)
+            assertEquals(false, remembered()?.sequential)
+
+            socket.send(Request.Pause(hash))
+            await("the pause is in the list") { remembered()?.paused == true }
+            socket.send(Request.Sequential(hash, on = true))
+            await("the order is in the list") { remembered()?.sequential == true }
+        }
+        afterARestart { torrents ->
+            val state = torrents.single().state
+            await("paused, and in order") { state.value.paused && state.value.sequential }
+        }
+        serving(keeper = StoredTorrentsKeeper(store)) { local, _, listening, socket ->
+            val hash = add(local, listening, socket)
+            socket.send(Request.Pause(hash))
+            await("paused") { remembered()?.paused == true }
+            socket.send(Request.Resume(hash))
+            await("resumed") { remembered()?.paused == false }
+        }
+    }
+
+    @Test
+    fun whatAClientMovedIsWhereItIsAfterARestart() {
+        val elsewhere = root.resolve("elsewhere")
+        serving(keeper = StoredTorrentsKeeper(store)) { local, _, listening, socket ->
+            val hash = add(local, listening, socket) { it.isComplete }
+            socket.send(Request.Move(hash, elsewhere.toString()))
+            await("the new directory is in the list") { remembered()?.directory == elsewhere.toString() }
+
+            // Where it is already: a refusal, and the list stays right.
+            socket.send(Request.Move(hash, elsewhere.toString()))
+            assertEquals("move", listening.awaitRefusal().request)
+            assertEquals(elsewhere.toString(), remembered()?.directory)
+        }
+        afterARestart { torrents ->
+            assertEquals(elsewhere, torrents.single().directory)
+            await("its data is there") {
+                torrents
+                    .single()
+                    .state.value.isComplete
+            }
+        }
+    }
+
+    @Test
+    fun aMoveThatFailedIsRefusedInWordsAndNotWrittenDown(): Unit =
+        serving(keeper = StoredTorrentsKeeper(store), files = twoFiles) { local, _, listening, socket ->
+            val hash = add(local, listening, socket) { it.isComplete }
+            // A file where the torrent's folder has to be made, which nothing sees before it is made.
+            val elsewhere = Files.createDirectories(root.resolve("elsewhere"))
+            Files.writeString(elsewhere.resolve("bundle"), "")
+
+            socket.send(Request.Move(hash, elsewhere.toString()))
+
+            val refused = listening.awaitRefusal()
+            assertEquals("move", refused.request)
+            assertTrue(refused.why.isNotBlank())
+            assertEquals(root.toString(), remembered()?.directory)
+            assertTrue(Files.exists(root.resolve("bundle/one.bin")), "the file is where it was")
+        }
+
+    @Test
+    fun whatAClientRemovedIsNotThereAfterARestart(): Unit =
+        serving(keeper = StoredTorrentsKeeper(store)) { local, _, listening, socket ->
+            listOf<(String) -> Request>(Request::Remove, Request::RemoveWithData).forEach { remove ->
+                val hash = add(local, listening, socket)
+                await("the torrent is in the list") { remembered() != null }
+                socket.send(remove(hash))
+                await("the torrent is off the list") { loadStoredTorrents(store).isEmpty() }
+                listening.awaitSnapshot { it.torrents.isEmpty() }
+            }
+            assertEquals(emptyList(), afterARestart { it.toList() })
+        }
+
+    private val twoFiles = LocalSwarm.content().size.let { listOf("one.bin" to it / 2, "two.bin" to it - it / 2) }
+
+    @Test
+    fun removeWithDataTakesTheTorrentsOwnFolderAndNotTheOneItWasSavedInto(): Unit =
+        serving(files = twoFiles) { local, _, listening, socket ->
+            val hash = add(local, listening, socket) { it.isComplete }
+            assertTrue(Files.exists(root.resolve("bundle/one.bin")))
+            socket.send(Request.RemoveWithData(hash))
+            await("the folder is gone") { !Files.exists(root.resolve("bundle")) }
+            assertTrue(Files.exists(root))
+        }
+
+    @Test
+    fun removeWithDataLeavesAFolderWithSomebodyElsesFile(): Unit =
+        serving(files = twoFiles) { local, _, listening, socket ->
+            val hash = add(local, listening, socket) { it.isComplete }
+            val foreign = Files.writeString(root.resolve("bundle/notes.txt"), "mine")
+            socket.send(Request.RemoveWithData(hash))
+            await("both files are gone") {
+                !Files.exists(root.resolve("bundle/one.bin")) && !Files.exists(root.resolve("bundle/two.bin"))
+            }
+            assertEquals("mine", Files.readString(foreign))
+        }
+
+    /** The row goes whatever the disk says; what stayed behind is named, so somebody can go and look. */
+    @Test
+    fun aFileThatCannotBeDeletedIsNamedAndTheTorrentIsOffTheList(): Unit =
+        serving(keeper = StoredTorrentsKeeper(store), files = twoFiles) { local, _, listening, socket ->
+            val hash = add(local, listening, socket) { it.isComplete }
+            await("the torrent is in the list") { remembered() != null }
+            val inTheWay = root.resolve("bundle/one.bin")
+            val windows = System.getProperty("os.name").startsWith("Windows")
+            if (windows) {
+                // The engine has it open, so nothing else can take its name; read-only is enough there.
+                Files.setAttribute(inTheWay, "dos:readonly", true)
+            } else {
+                // In the file's place a directory that is not empty, which is what no system deletes.
+                Files.delete(inTheWay)
+                Files.createDirectory(inTheWay)
+                Files.writeString(inTheWay.resolve("inside"), "")
+            }
+
+            socket.send(Request.RemoveWithData(hash))
+            val refused = listening.awaitRefusal()
+            assertEquals("removeWithData", refused.request)
+            assertContains(refused.why, "$inTheWay was not deleted")
+            assertEquals(emptyList(), loadStoredTorrents(store))
+            assertFalse(Files.exists(root.resolve("bundle/two.bin")), "the other file went all the same")
+            if (windows) Files.setAttribute(inTheWay, "dos:readonly", false)
         }
 }

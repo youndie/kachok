@@ -1,0 +1,27 @@
+Incremental mode: 21 of 64 mutants are on lines changed since 'HEAD~1'.
+Running 21 mutants for :control against jvm (baseline 92569ms, timeout 1388s)
+  jvm: 1 of 21 mutants are never executed by the tests and survive without being run; the rest are verified by 4 test classes on average.
+  21 mutants: 5 killed, 14 timed out, 2 survived, 0 ignored (baseline), 0 errors
+DONE exit 0 seconds 900
+[1/21] SURVIVED Backend.kt:171 replaced "move" with ""
+[2/21] TIMED_OUT Backend.kt:130 replaced 'true' with 'false'
+[3/21] TIMED_OUT Backend.kt:129 removed call to 'pause'
+[4/21] TIMED_OUT Backend.kt:130 removed call to 'paused'
+[5/21] TIMED_OUT Backend.kt:137 replaced 'false' with 'true'
+[6/21] TIMED_OUT Backend.kt:136 removed call to 'resume'
+[7/21] TIMED_OUT Backend.kt:137 removed call to 'paused'
+[8/21] TIMED_OUT Backend.kt:151 removed call to 'sequential'
+[9/21] TIMED_OUT Backend.kt:152 removed call to 'sequential'
+[10/21] KILLED Backend.kt:168 negated '=='
+[11/21] TIMED_OUT Backend.kt:195 removed call to 'remove'
+[12/21] TIMED_OUT Backend.kt:196 removed call to 'removed'
+[13/21] KILLED Backend.kt:210 replaced "removeWithData" with ""
+[14/21] KILLED Backend.kt:210 replaced " was not deleted: " with ""
+[15/21] KILLED Backend.kt:210 removed call to 'refuse'
+[16/21] TIMED_OUT Backend.kt:206 removed call to 'removed'
+[17/21] TIMED_OUT Backend.kt:209 removed call to 'forEach'
+[18/21] KILLED Backend.kt:260 replaced '?.' with '!!'
+[19/21] TIMED_OUT Backend.kt:260 negated '=='
+[20/21] SURVIVED Backend.kt:271 replaced 'false' with 'true'
+[21/21] TIMED_OUT Backend.kt:271 removed call to 'added'
+BUILD SUCCESSFUL in 14m 59s

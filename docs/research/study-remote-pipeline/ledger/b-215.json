@@ -1,0 +1,42 @@
+{
+  "id": "B-215",
+  "kind": "item",
+  "feature": "feature-remote-pairing",
+  "date": "2026-12-23",
+  "commit": "572430dc18c150e6c2795ff6218f36f9b91f0114",
+  "ledger_minutes": 3,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "when an added torrent is written down: before its files are looked at, or after, when a pause could already have come and been lost",
+      "found_by": "implementation",
+      "where": "B-215, writing the adds in Backend",
+      "ended_as": "decision",
+      "changed": "rule in docs/services/control.md"
+    }
+  ],
+  "shows": null,
+  "rounds": null,
+  "pictures_compared": null,
+  "pictures_differing": null,
+  "mutants": 21,
+  "killed": 5,
+  "timed_out": 14,
+  "survived": 2,
+  "equivalent": 0,
+  "tests_added": 2,
+  "defects_found": 0,
+  "mutation_wall_seconds": 900,
+  "notes": {
+    "commit": "the commit of main the item was started from: the change's own id is not known while this is written",
+    "shows": "the item draws no screen",
+    "rounds": "the item draws no screen",
+    "pictures_compared": "the item draws no screen",
+    "pictures_differing": "the item draws no screen",
+    "mutants": "the changed lines of Backend.kt, with -Pmutation.target for the reason in B-196 and the item's own test class",
+    "equivalent": "none; both survivors had a test missing",
+    "tests_added": "one new test and one assertion in a test that was there",
+    "survived": "after the tests: 21 mutants, 17 killed, 4 timed out (raw/b-215/mutation-after-the-tests.txt)",
+    "mutation_wall_seconds": "one run, instrumentation and baseline included; the mutants went one after another in one process, and a second run with six took 367 s"
+  }
+}
