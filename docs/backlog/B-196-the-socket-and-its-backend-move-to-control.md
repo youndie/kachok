@@ -1,7 +1,7 @@
 ---
 id: B-196
 title: "The socket and its backend move from `:cli` to `:control`"
-status: open
+status: wip
 priority: P1
 size: M
 stage: remote-1-door
