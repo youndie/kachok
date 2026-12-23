@@ -587,15 +587,17 @@ class RemoteListenerTest {
                     .map { it.trim().split(Regex(" +")) }
                     .filter { it[1].endsWith(suffix) && it[3] == "0A" }
                     .map { it[1].substringBefore(':') }
-            } else {
-                val netstat = ProcessBuilder("netstat", "-an").redirectErrorStream(true).start()
-                netstat.inputStream
-                    .bufferedReader()
-                    .readLines()
+            } else if (System.getProperty("os.name").startsWith("Windows")) {
+                said("netstat", "-an")
                     .filter { "LISTEN" in it }
                     .flatMap { it.trim().split(Regex(" +")) }
-                    .filter { it.endsWith(":$port") || it.endsWith(".$port") }
+                    .filter { it.endsWith(":$port") }
                     .map { it.dropLast("$port".length + 1) }
+            } else {
+                // Not `netstat`: macOS 27's lists no TCP socket at all when a JVM starts it, and says nothing about it.
+                said("lsof", "-nP", "-Fn", "-iTCP:$port", "-sTCP:LISTEN")
+                    .filter { it.startsWith("n") }
+                    .map { it.removePrefix("n").dropLast("$port".length + 1) }
             }
         return addresses.map {
             when {
@@ -605,6 +607,14 @@ class RemoteListenerTest {
             }
         }
     }
+
+    private fun said(vararg command: String): List<String> =
+        ProcessBuilder(*command)
+            .redirectErrorStream(true)
+            .start()
+            .inputStream
+            .bufferedReader()
+            .readLines()
 
     @Test
     fun aTakenPortIsTheSystemsOwnErrorAndNotAnotherPort() {
