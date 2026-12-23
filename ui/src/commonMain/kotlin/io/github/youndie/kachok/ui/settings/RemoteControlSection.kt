@@ -23,6 +23,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.LayoutBoundsHolder
 import androidx.compose.ui.layout.onVisibilityChanged
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -133,6 +134,8 @@ internal sealed interface RemoteAction {
 @Composable
 internal fun RemoteControlRows(
     state: RemoteSettings,
+    /** What scrolls: a row out of its bounds is still inside the window's, and nobody can see it. */
+    inSight: LayoutBoundsHolder,
     onAction: (RemoteAction) -> Unit,
 ) {
     when (val body = state.body) {
@@ -144,7 +147,7 @@ internal fun RemoteControlRows(
 
         is RemoteBody.Pairing -> {
             AddressRow(body.addresses)
-            if (body.addresses.isEmpty()) NoNetworkRow() else CodeRow(body.code, onAction)
+            if (body.addresses.isEmpty()) NoNetworkRow() else CodeRow(body.code, inSight, onAction)
             PairedDevicesRow("A phone appears here as soon as it is paired.") {
                 if (body.devices.isEmpty()) Text("none yet", style = DEFAULT, color = KachokTheme.colors.textFaint)
             }
@@ -227,12 +230,15 @@ private fun PairedDevicesRow(
 @Composable
 private fun CodeRow(
     code: RemoteCode?,
+    inSight: LayoutBoundsHolder,
     onAction: (RemoteAction) -> Unit,
 ) {
     val scheme = KachokTheme.colors
     Column(
         // Half of it, because the row is taller than a small window has room for.
-        Modifier.onVisibilityChanged(minFractionVisible = 0.5f) { onAction(RemoteAction.CodeSeen(it)) },
+        Modifier.onVisibilityChanged(minFractionVisible = 0.5f, viewportBounds = inSight) {
+            onAction(RemoteAction.CodeSeen(it))
+        },
     ) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = EDGE, vertical = 12.dp).height(IntrinsicSize.Min),

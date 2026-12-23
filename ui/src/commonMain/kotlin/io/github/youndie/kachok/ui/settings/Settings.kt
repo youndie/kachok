@@ -20,9 +20,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.LayoutBoundsHolder
+import androidx.compose.ui.layout.layoutBounds
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -238,7 +241,14 @@ internal fun SettingsScreen(
         // out of reach by scrolling, which is recoverable, but clipped, which is not. It was found
         // by `everyEditableSettingLeavesTheWindow` failing and naming the *wrong* setting: the new
         // row reported its change and *Join the DHT*, last on the screen, reported nothing (B-104).
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
+        val inSight = remember { LayoutBoundsHolder() }
+        Column(
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .layoutBounds(inSight)
+                .verticalScroll(rememberScrollState()),
+        ) {
             state.sections.forEach { section ->
                 Text(
                     section.title,
@@ -247,7 +257,9 @@ internal fun SettingsScreen(
                     modifier = Modifier.padding(start = EDGE, end = EDGE, top = 16.dp, bottom = 6.dp),
                 )
                 section.settings.forEach { SettingRow(it, onChange) }
-                section.remote?.let { RemoteControlRows(it) { action -> onChange(SettingChange.Remote(action)) } }
+                section.remote?.let {
+                    RemoteControlRows(it, inSight) { action -> onChange(SettingChange.Remote(action)) }
+                }
             }
         }
         Footnote(state)

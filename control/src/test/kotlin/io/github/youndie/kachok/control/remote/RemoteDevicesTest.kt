@@ -249,6 +249,16 @@ class RemoteDevicesTest {
         devices.revoke(phone.deviceId)
         assertNull(devices.hello(phone.deviceId, phone.token))
         assertContains(said.single(), "cannot forget")
+        assertEquals(emptyList(), devices.devices.value)
+        assertEquals(listOf("Pixel"), devices.undeleted.value.map { it.name })
+
+        devices.revoke(phone.deviceId)
+        assertEquals(listOf(phone.deviceId), devices.undeleted.value.map { it.id }, "the file is still there")
+        Files.delete(fileOf(phone.deviceId).resolve("inside"))
+        devices.revoke(phone.deviceId)
+        assertEquals(emptyList(), devices.undeleted.value)
+        assertFalse(Files.exists(fileOf(phone.deviceId)))
+        assertEquals(2, said.size, "said of each try that failed")
     }
 
     /** Only where there are permissions to take away; elsewhere a directory cannot be made unreadable like this. */

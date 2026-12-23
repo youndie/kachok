@@ -53,6 +53,7 @@ internal class RemoteControl(
     private val codes: PairingCodes = PairingCodes(),
     private val addresses: () -> List<String> = HomeNetwork::addresses,
     private val zone: ZoneId = ZoneId.systemDefault(),
+    private val time: TimeSource = TimeSource.Monotonic,
     /** Told who answers `kachok remote` while phones may connect, and null when they may not. */
     private val desk: (RemoteDesk?) -> Unit = {},
 ) {
@@ -245,10 +246,10 @@ internal class RemoteControl(
             if (listening == null || !isShown) return
             if (lookedAt.isOlderThan(LOOK_AGAIN)) {
                 here = addresses()
-                lookedAt = TimeSource.Monotonic.markNow()
+                lookedAt = time.markNow()
             }
             if (code?.isUsed == true && usedAt == null) {
-                usedAt = TimeSource.Monotonic.markNow()
+                usedAt = time.markNow()
                 isPairingAnother = false
             }
             when {

@@ -6,6 +6,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -50,7 +51,9 @@ class PairingCodesTest {
     fun aCodeWorksOnce() {
         val code = codes.show()
         assertEquals(code, codes.shown.value)
+        assertFalse(code.isUsed)
         assertNull(codes.use(code.value))
+        assertTrue(code.isUsed)
         assertNull(codes.shown.value, "a used code is not drawn")
         assertEquals(used, refusal(code.value))
     }
@@ -94,6 +97,7 @@ class PairingCodesTest {
     fun aCodeNobodyCanSeeIsCancelled() {
         val code = codes.show()
         codes.cancel()
+        assertFalse(code.isUsed, "it was taken away, and no phone had it")
         assertNull(codes.shown.value)
         assertEquals(expired, refusal(code.value))
     }
