@@ -162,6 +162,17 @@ class RemoteSectionTest {
             assertEquals(listOf("pair another", "ask about 1", "ask about 2"), said)
         }
 
+    /** Whoever lost a phone has turned the switch off, and gets no code, address or new phone for it. */
+    @Test
+    fun withTheSwitchOffAPhoneIsStillThrownOut() =
+        runComposeUiTest {
+            window { RemoteSample.offWithPhones }
+            onNodeWithText("They cannot connect while this is off.").assertIsDisplayed()
+            onNodeWithContentDescription("Revoke iPhone 15").performScrollTo().performClick()
+            assertEquals(listOf("ask about 2"), said)
+            for (gone in listOf("Address", "Pair another device")) onNodeWithText(gone).assertDoesNotExist()
+        }
+
     @Test
     fun aNewCodeIsAskedFor() =
         runComposeUiTest {
