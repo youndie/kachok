@@ -78,8 +78,9 @@ internal class Asked(
     }
 
     /**
-     * The first of its kind that waits is what it is about: a computer does what one phone asks in the order it was
-     * asked. One about nothing that waits is said too: files that could not be deleted are, after the torrent has gone.
+     * It names the kind of request and not its torrent, so of two that wait it is taken for the first. Where that was the
+     * other's, a snapshot or the five seconds settle the one that is left. One about nothing that waits is said too:
+     * files that could not be deleted are, after the torrent has gone.
      */
     fun hear(refused: Reply.Refused) {
         settle(asked.filter { it.request.wireName == refused.request }.take(1))
