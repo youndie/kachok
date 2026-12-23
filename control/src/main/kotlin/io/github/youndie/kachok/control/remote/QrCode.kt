@@ -208,8 +208,12 @@ public class QrCode private constructor(
             } else if (run > 5) {
                 penalty++
             }
-            recent = (recent shl 1 or (if (isDark(at)) 1 else 0)) and 0x7FF
-            if (at >= 10 && (recent == 0b10111010000 || recent == 0b00001011101)) penalty += 40
+            recent = (recent shl 1 or (if (isDark(at)) 1 else 0)) and 0x7FFF
+            // What looks like a finder with light on either side of it, and once when it has both.
+            val isBefore = at >= 10 && recent and 0x7FF == 0b00001011101
+            val isAfter = at >= 10 && recent and 0x7FF == 0b10111010000
+            val isBoth = at >= 14 && recent == 0b000010111010000
+            if (isBefore || (isAfter && !isBoth)) penalty += 40
         }
         return penalty
     }

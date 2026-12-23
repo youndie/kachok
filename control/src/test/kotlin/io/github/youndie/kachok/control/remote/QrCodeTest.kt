@@ -43,23 +43,29 @@ class QrCodeTest {
         assertEquals("a QR code here holds 213 bytes, and this is 214", refused.message)
     }
 
-    /** The same picture as another encoder's, the choice of the mask included. */
+    /**
+     * The same picture as another encoder's, the choice of the mask included: of every length, and four
+     * texts of each, because one text shows one mask of eight.
+     */
     @Test
-    fun itIsDrawnAsTheStandardsOtherReadersDrawIt() {
-        for (length in listOf(1, 14, 27, 60, 84, 100, 122, 150, 180, 213)) {
-            val ours = QrCode.of(text(length))
-            val theirs = Encoder.encode(text(length), ErrorCorrectionLevel.M).matrix
-            assertEquals(theirs.width, ours.size)
-            for (row in 0..<ours.size) {
-                for (column in 0..<ours.size) {
-                    assertEquals(
-                        theirs.get(column, row).toInt() == 1,
-                        ours.isDark(column, row),
-                        "$length: $column, $row",
-                    )
+    fun itIsDrawnAsAnotherEncoderDrawsIt() {
+        val different =
+            (1..213).flatMap { length ->
+                (0..3).mapNotNull { which ->
+                    val text = String(CharArray(length) { 'a' + (it * 7 + it * it * which) % 26 })
+                    val theirs = Encoder.encode(text, ErrorCorrectionLevel.M).matrix
+                    val ours = QrCode.of(text)
+                    val isTheSame =
+                        theirs.width == ours.size &&
+                            (0..<ours.size * ours.size).all { at ->
+                                val column = at % ours.size
+                                val row = at / ours.size
+                                (theirs.get(column, row).toInt() == 1) == ours.isDark(column, row)
+                            }
+                    if (isTheSame) null else "$length/$which"
                 }
             }
-        }
+        assertEquals(emptyList(), different)
     }
 
     @Test
