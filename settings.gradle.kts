@@ -15,6 +15,14 @@ pluginManagement {
                 includeGroupByRegex("io\\.github\\.youndie.*")
             }
         }
+        // The Android plugin is published only here (B-203). Filtered, so that no other plugin waits on it.
+        google {
+            content {
+                includeGroupAndSubgroups("com.android")
+                includeGroupAndSubgroups("com.google")
+                includeGroupAndSubgroups("androidx")
+            }
+        }
         mavenCentral()
         gradlePluginPortal()
     }
@@ -104,3 +112,9 @@ include(":control")
 // A tracker and a seeding peer on localhost, so that both surfaces are tested end to end against
 // the same fake instead of against one each. Test-only: nothing publishes it.
 include(":swarm")
+
+// The phone's app (B-203): a client of `:wire` and of nothing else here, because `:engine` runs on
+// JDK 25 and `:ui` is written against the engine's types. Since AGP 9 the plugin that makes an APK
+// refuses a multiplatform module, so `:remote-android` is the activity that shows it.
+include(":remote")
+include(":remote-android")

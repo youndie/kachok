@@ -60,7 +60,7 @@ which is also the order of work.
 | [B-199](docs/backlog/B-199-the-listener-refuses-everything-unpaired.md) `[ ]` | The network listener refuses everything unpaired | P1 | L | B-196, B-198 |
 | [B-201](docs/backlog/B-201-references-for-the-pairing-screens.md) `[ ]` | References for `RemoteSettings_*` and `Pairing_*` | P1 | S | - |
 | [B-202](docs/backlog/B-202-the-window-s-section-remote-control.md) `[ ]` | The window's settings gain Remote control | P1 | M | B-195, B-199, B-201, B-215 |
-| [B-203](docs/backlog/B-203-the-module-the-phone-s-app-is.md) `[ ]` | The module `remote`: targets, theme, the socket's client, a fixture | P1 | L | B-195, B-197 |
+| [B-203](docs/backlog/B-203-the-module-the-phone-s-app-is.md) `[~]` | The module `remote`: targets, theme, the socket's client, a fixture | P1 | L | B-195, B-197 |
 | [B-204](docs/backlog/B-204-the-phone-is-paired.md) `[ ]` | The phone is paired, by scanning and by typing | P1 | L | B-199, B-201, B-203 |
 | [B-205](docs/backlog/B-205-the-walk-through-pairing.md) `[ ]` | The walk through pairing, on the window, `serve` and a phone | P1 | S | B-200, B-202, B-204, B-217, B-218 |
 | [B-206](docs/backlog/B-206-references-for-the-list-and-what-hangs-off-it.md) `[ ]` | References for `Torrents_*`, `TorrentDetails_*`, `AddTorrent_*`, `RemoteClient_*` | P1 | M | B-205 |

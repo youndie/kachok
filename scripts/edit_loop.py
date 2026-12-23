@@ -20,6 +20,8 @@ EDIT is `--file F --find TEXT --replace TEXT`: TEXT stands once in F, and `{}` i
 number never used before, e.g. `--find 'height(48.dp)' --replace 'height((48 + 0.{}).dp)'`. For
 `pictures` it has to be one that can be seen.
 
+`--module remote` asks the phone's fixtures; without it, the window's.
+
 The file is edited in place, because the loop draws the checkout it lives in, and `viddikRecord` writes
 over the golden. Both are put back, whatever happens; if somebody else changed the file meanwhile, it is
 left alone and said so. A difference is kept as both pictures. Raw files go to docs/research/study-remote-pipeline/raw/ITEM/.
@@ -44,6 +46,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "docs/research/study-remote-pipeline/raw"
+# The module whose fixtures are asked for; `--module` names another before anything reads these three.
 MODULE = "ui"
 LOOP = ROOT / MODULE / "build/viddik/loop"
 SNAPSHOTS = ROOT / MODULE / "src/desktopTest/snapshots"
@@ -294,6 +297,11 @@ def ordinary(item: str, fixture: str) -> int:
     return 0 if answer["status"] == "rendered" else 1
 
 
+def use(module: str) -> None:
+    global MODULE, LOOP, SNAPSHOTS
+    MODULE, LOOP, SNAPSHOTS = module, ROOT / module / "build/viddik/loop", ROOT / module / "src/desktopTest/snapshots"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("mode", choices=("show", "rounds", "ruler", "pictures", "report"))
@@ -302,7 +310,9 @@ def main() -> int:
     parser.add_argument("--find")
     parser.add_argument("--replace")
     parser.add_argument("--rounds", type=int, default=9, help="the first is thrown away (default: 9, eight counted)")
+    parser.add_argument("--module", default=MODULE, choices=("ui", "remote"), help="whose fixtures (default: ui)")
     args = parser.parse_args()
+    use(args.module)
     if args.mode == "report":
         report([Path(n) for n in args.names])
         return 0

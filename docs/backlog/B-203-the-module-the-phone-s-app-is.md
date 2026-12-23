@@ -1,7 +1,7 @@
 ---
 id: B-203
 title: "The module `remote`: targets, theme, the socket's client, a fixture"
-status: open
+status: wip
 priority: P1
 size: L
 stage: remote-1-door

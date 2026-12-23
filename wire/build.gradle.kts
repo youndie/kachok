@@ -1,6 +1,7 @@
 plugins {
     alias(wip.plugins.kotlinMultiplatform)
     alias(wip.plugins.kotlinSerialization)
+    alias(wip.plugins.androidKotlinMultiplatformLibrary)
     id("io.github.youndie.sborka.kmp")
     id("io.github.youndie.sborka.lint")
     // Mutation testing (kaputt, through sborka): nothing is instrumented until `mutationTest` is
@@ -9,10 +10,33 @@ plugins {
 }
 
 kotlin {
-    // JVM now, because the backend is a JVM process and so is every test. `wasmJs` joins it when
-    // the UI does (B-80); nothing here is JVM-specific, which is the point of the module existing
+    // The JVM because the backend is a JVM process. `wasmJs` joins when the UI does (B-80); nothing here is JVM-specific, which is the point of the module existing
     // separately from `:engine` — the engine has sockets in it and a browser has none.
     jvm()
+
+    // The phone's app (B-203). The common tests run a second time here, on this machine's JVM,
+    // against the classes Android gets.
+    android {
+        namespace = "io.github.youndie.kachok.wire"
+        compileSdk {
+            version =
+                release(
+                    libs.versions.android.compileSdk
+                        .get()
+                        .toInt(),
+                ) {
+                    minorApiLevel =
+                        libs.versions.android.compileSdkMinor
+                            .get()
+                            .toInt()
+                }
+        }
+        minSdk =
+            libs.versions.android.minSdk
+                .get()
+                .toInt()
+        withHostTest {}
+    }
 
     sourceSets {
         commonMain.dependencies {
