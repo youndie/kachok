@@ -52,12 +52,11 @@ which is also the order of work.
 
 <!-- BEGIN INDEX -->
 
-## Open (28)
+## Open (27)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
 | [B-175](docs/backlog/B-175-a-piece-waits-on-its-slowest-peer-outside-the-endgame.md) `[~]` | An idle peer takes over a block a slow peer has sat on, before the endgame | P1 | S | B-174 |
-| [B-205](docs/backlog/B-205-the-walk-through-pairing.md) `[ ]` | The walk through pairing, on the window, `serve` and a phone | P1 | S | B-200, B-202, B-204, B-217, B-218 |
 | [B-206](docs/backlog/B-206-references-for-the-list-and-what-hangs-off-it.md) `[ ]` | References for `Torrents_*`, `TorrentDetails_*`, `AddTorrent_*`, `RemoteClient_*` | P1 | M | B-205 |
 | [B-207](docs/backlog/B-207-the-list-on-the-phone.md) `[ ]` | The list on the phone: rows, totals, the stale state, row actions | P1 | L | B-205, B-206, B-215 |
 | [B-209](docs/backlog/B-209-adding-from-the-phone.md) `[ ]` | Adding a magnet and a `.torrent` from the phone | P1 | M | B-207, B-216 |
@@ -85,7 +84,7 @@ which is also the order of work.
 | [B-41](docs/backlog/B-41-android-and-ios-targets.md) `[ ]` | Phase 3: Android and iOS targets on the engine | P3 | XL | B-39 |
 | [B-87](docs/backlog/B-87-a-server-with-a-web-face.md) `[ ]` | Phase 3: a headless server with a web face, installable on a box that is always on | P3 | XL | B-80 |
 
-## Closed (202)
+## Closed (203)
 
 **M0 — The build and its gates**
 
@@ -329,6 +328,7 @@ which is also the order of work.
 - [B-202](docs/backlog/B-202-the-window-s-section-remote-control.md) `[x]` - The window's settings gain Remote control
 - [B-203](docs/backlog/B-203-the-module-the-phone-s-app-is.md) `[x]` - The module `remote`: targets, theme, the socket's client, a fixture
 - [B-204](docs/backlog/B-204-the-phone-is-paired.md) `[x]` - The phone is paired, by scanning and by typing
+- [B-205](docs/backlog/B-205-the-walk-through-pairing.md) `[x]` - The walk through pairing, on the window, `serve` and a phone
 - [B-215](docs/backlog/B-215-what-the-socket-changes-is-kept.md) `[x]` - What a socket's client changes is kept, and what it deletes is gone
 - [B-217](docs/backlog/B-217-serve-remote-is-the-machine-s-one-client.md) `[x]` - `serve --remote` is the machine's one client, and remembers
 - [B-218](docs/backlog/B-218-kachok-remote-lists-revokes-and-shows-a-code.md) `[x]` - `kachok remote` lists the devices, revokes one and shows a new code

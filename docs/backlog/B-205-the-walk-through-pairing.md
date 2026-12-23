@@ -72,8 +72,7 @@ packaged window on Linux, in a network namespace with nothing but loopback.
 
 **A phone asleep for ten minutes with a second one connected.** The computer had lost the sleeping phone within twenty
 seconds, because the app connects only while it can be seen. The other one was "connected now" in each of thirty
-looks. Woken, the first was connected within two seconds. That
-was the window; with `serve --remote` it was the same.
+looks. Woken, the first was connected within two seconds. So it was with the window, and so with `serve --remote`.
 
 **A window takes the engine from a running `serve --remote`.** `serve` ends with "a window was opened and has the
 torrents now". With the window's switch on the phone showed "no answer, still trying" for about three seconds and then
@@ -88,8 +87,8 @@ half a minute *Pair again* was there; *Keep the old pairing* led back from it. A
 network, and Android 16 does not; it was pressed on Android 17 in B-204. **States:** ten of ten, *NoNetwork* and the page
 after them too.
 
-**Firewall.** None stopped anybody: macOS let the window and `serve` listen without a question, and the Linux machine has
-none. **Windows was not walked.**
+**Firewall.** None got in the way, because there was none: macOS's own is switched off on this Mac, and the Linux machine
+has none running. What either says to a kachok that listens was not seen. **Windows was not walked.**
 
 **Not walked with a camera: pairing by scanning, on either side.** The emulators' Play services never fetched the
 scanner, and the owner chose on 2026-12-23 to close the item without a real phone in the walk. A Pixel 6a with

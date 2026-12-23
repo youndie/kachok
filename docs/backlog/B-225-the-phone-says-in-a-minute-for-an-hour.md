@@ -16,8 +16,9 @@ services have not got the scanner yet says:
 
 > The phone is still fetching its scanner. Type in what the computer shows. Or go back and scan in a minute.
 
-On the emulator it said that more than an hour after the app had first asked for it. The phone was on the internet;
-Play services had failed to fetch the module and put the next attempt off by 5 120 seconds. "In a minute" sends
+On an emulator it said that 49 minutes after the app was installed, and at every press before. The phone was on the
+internet; Play services had failed to fetch the module and put the next attempt off, on the other emulator by 5 120
+seconds. "In a minute" sends
 the person back to the same sentence, as often as they believe it.
 
 - Done looks like: after a press that found no scanner a second time, the sentence promises no time and typing is what
