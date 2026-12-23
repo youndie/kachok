@@ -1,4 +1,4 @@
-package io.github.youndie.kachok.cli.serve
+package io.github.youndie.kachok.control.socket
 
 import java.net.HttpURLConnection
 import java.net.URI

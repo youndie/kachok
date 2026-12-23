@@ -60,6 +60,9 @@ subject to the same-origin rule, so without it a page on any site somebody visit
 no default; a client that sends no `Origin` at all is not a page and is allowed. Anyone who can run
 a program as this user can drive this socket, and that is the decision, not an oversight.
 
+The socket and its backend are [control](control.md)'s code since
+[B-196](../backlog/B-196-the-socket-and-its-backend-move-to-control.md); this module opens it and prints where.
+
 ### `kachok mcp`: the engine on stdin/stdout, for an agent
 
 ```
@@ -176,6 +179,7 @@ that are actually encrypted, which is the connection's own answer and not the se
 | `cli/src/test/kotlin/io/github/youndie/kachok/cli/SwarmHost.kt` | the swarm that script points the container at |
 | `cli/src/main/kotlin/io/github/youndie/kachok/cli/Main.kt` | the entry point and the exit codes; takes its streams so a test can read them |
 | `.../cli/Arguments.kt` | the hand-written parser and the usage text |
+| `.../cli/serve/Serve.kt` | `serve`: builds the set, opens the socket and prints where. The socket and what it answers are [control](control.md)'s |
 | `.../cli/mcp/Mcp.kt` | which engine `mcp` ends up on: the running client's, or one built here |
 | `cli/src/test/kotlin/io/github/youndie/kachok/cli/mcp/AttachTest.kt` | a window and an agent as two real things, and the torrent list they share |
 | `.../cli/Download.kt` | what makes this a command: the rendering, the exit codes, the shutdown hook. The wiring itself is the engine's `runtime/TorrentRuntime.kt`, which the desktop window builds too |

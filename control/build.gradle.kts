@@ -11,8 +11,9 @@ plugins {
 
 // How something outside this process reaches the client running inside it (B-117).
 //
-// Two things live here, and they are one thing from a distance: the loopback socket that makes a
-// second launch hand its torrent to the first, and the MCP server an agent drives. They moved out
+// Three things live here, and they are one thing from a distance: the loopback socket that makes a
+// second launch hand its torrent to the first, the MCP server an agent drives, and the socket that
+// speaks `:wire` (B-196). They moved out
 // of the surfaces because after B-117 each surface needs both — the window has to answer MCP, and
 // the headless process has to speak the lock's handshake — and `:ui` may not depend on `:cli`
 // (docs/services/cli.md §1: the UI must be able to replace that module).

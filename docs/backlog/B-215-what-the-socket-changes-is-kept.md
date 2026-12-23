@@ -33,4 +33,4 @@ clicks. Agents had the same one, and [B-133](B-133-sequential-over-mcp-and-the-w
 - AC: a file that cannot be deleted is a `Refused` naming it, and the torrent is still off the list.
 - AC: with no keeper, which is `serve` as it is today, nothing changes.
 - AC, for the study: `b-215.json` is in the ledger before this merges, with every field of the frozen table; the mutants' fields are filled.
-- Anchors: `cli/src/main/kotlin/io/github/youndie/kachok/cli/serve/Backend.kt`, `control/src/main/kotlin/io/github/youndie/kachok/control/mcp/McpKeeper.kt`, `control/src/main/kotlin/io/github/youndie/kachok/control/store/StoredTorrents.kt`
+- Anchors: `control/src/main/kotlin/io/github/youndie/kachok/control/socket/Backend.kt`, `control/src/main/kotlin/io/github/youndie/kachok/control/mcp/McpKeeper.kt`, `control/src/main/kotlin/io/github/youndie/kachok/control/store/StoredTorrents.kt`

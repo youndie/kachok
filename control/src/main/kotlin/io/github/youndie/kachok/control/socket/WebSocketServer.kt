@@ -1,4 +1,4 @@
-package io.github.youndie.kachok.cli.serve
+package io.github.youndie.kachok.control.socket
 
 import java.io.BufferedInputStream
 import java.io.ByteArrayOutputStream
@@ -24,7 +24,7 @@ import kotlin.concurrent.thread
  * allowed: they are already on this machine and already the person
  * ([B-40](../../../../../../../../docs/backlog/B-40-wasmjs-ui-is-a-client-of-the-headless-engine.md)).
  */
-internal class WebSocketServer(
+public class WebSocketServer(
     port: Int = 0,
     /**
      * Origins a browser may connect from. Empty means no browser may — every non-browser client
@@ -35,9 +35,9 @@ internal class WebSocketServer(
 ) : AutoCloseable {
     private val server = ServerSocket(port, BACKLOG, InetAddress.getLoopbackAddress())
 
-    val port: Int get() = server.localPort
+    public val port: Int get() = server.localPort
 
-    fun start() {
+    public fun start() {
         thread(isDaemon = true, name = "kachok-ws-accept") {
             while (!server.isClosed) {
                 val socket =
@@ -204,19 +204,19 @@ internal class WebSocketServer(
     }
 
     /** One connected client. Writes are synchronised: the sampler and the reader both send. */
-    internal class Connection(
+    public class Connection internal constructor(
         private val socket: Socket,
         private val output: java.io.OutputStream,
     ) {
-        var onMessage: (String) -> Unit = {}
-        var onClose: (String?) -> Unit = {}
+        internal var onMessage: (String) -> Unit = {}
+        internal var onClose: (String?) -> Unit = {}
 
-        val isOpen: Boolean get() = !socket.isClosed && socket.isConnected
+        internal val isOpen: Boolean get() = !socket.isClosed && socket.isConnected
 
-        fun sendText(text: String): Unit = send(WebSocket.OPCODE_TEXT, text.encodeToByteArray())
+        internal fun sendText(text: String): Unit = send(WebSocket.OPCODE_TEXT, text.encodeToByteArray())
 
         @Synchronized
-        fun send(
+        internal fun send(
             opcode: Int,
             payload: ByteArray,
         ) {
@@ -224,7 +224,7 @@ internal class WebSocketServer(
         }
 
         @Synchronized
-        fun sendClose(code: Int) {
+        internal fun sendClose(code: Int) {
             WebSocket.writeClose(output, code)
         }
     }
