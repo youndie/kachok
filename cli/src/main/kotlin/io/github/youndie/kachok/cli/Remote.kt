@@ -48,7 +48,7 @@ internal object Remote {
             is RemoteAnswer.Refused, null -> {
                 // Who is paired is on the disk, and is worth knowing before anything is started.
                 if (question is RemoteQuestion.Devices) list(onTheDisk(config), dates, out)
-                err.appendLine("kachok: ${(answer as? RemoteAnswer.Refused)?.why ?: NOBODY}")
+                err.appendLine("kachok: ${answer?.why ?: NOBODY}")
                 return EXIT_FAILED
             }
         }

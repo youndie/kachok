@@ -80,8 +80,8 @@ kachok: to pair a phone, point it at this, or type the address and the code K7Q2
 kachok: the code works once and for 120 seconds
 ```
 
-* **One code a run.** A second phone needs a restart until [B-218](../backlog/B-218-kachok-remote-lists-revokes-and-shows-a-code.md),
-  and so does somebody who took longer than two minutes.
+* **One code a run.** Another one, for a second phone or for somebody who took longer than two minutes, is
+  `kachok remote code`, below.
 * **The QR code** is drawn with half blocks, black on white with its white border, both colours said outright, because a
   terminal may write either way round. Into a file or a journal it goes without colours, light modules drawn. Where
   `stdout` cannot encode a block, as in a container with no locale, the picture is written as UTF-8 all the same.
@@ -104,6 +104,25 @@ does: a phone is still paired after a restart, so its torrents and its limits ha
   where it left `serve`, once the window's own switch is on. Neither turns the other's on.
 * **An agent** that starts `kachok mcp` meanwhile is attached to it, and both see one list.
 * **`SIGINT` and `SIGTERM`** stop the torrents first, for up to ten seconds, so each writes how far it had got.
+
+### `kachok remote`: the phones that are let in
+
+```
+kachok remote              3f2a91c0  Pixel 9, paired 2026-12-23 14:02, connected now
+kachok remote code         a new code and QR code, printed as `serve --remote` prints the first
+kachok remote revoke 3f2a  kachok: Pixel 9 is not let in any more
+```
+
+A second process ([B-218](../backlog/B-218-kachok-remote-lists-revokes-and-shows-a-code.md)), because `serve` runs where
+nobody sits at its terminal. It asks the client that is running, through the single-instance lock, and does nothing
+itself: a record deleted from the disk would leave the phone connected. Whichever client that is answers the same way.
+
+* A device is named by the beginning of its id, as much of it as names one. Eight characters are printed, or more where
+  eight are not enough.
+* Revoking closes the phone's connection at once. A new code replaces the one before it.
+* **Exit code 1**, with a sentence on stderr: no device or more than one begins with that id; the running client lets no
+  remotes in, and where its switch is; it is older than this command; none is running. In the last three the devices the
+  disk has are listed all the same, and nothing is changed.
 
 ### `kachok mcp`: the engine on stdin/stdout, for an agent
 
@@ -223,6 +242,8 @@ that are actually encrypted, which is the connection's own answer and not the se
 | `.../cli/Arguments.kt` | the hand-written parser and the usage text |
 | `cli/src/main/kotlin/io/github/youndie/kachok/cli/Remembered.kt` | what `kachok mcp` and `serve --remote` read at the start and write as they go: the list, the limits, the progress (B-217) |
 | `cli/src/test/kotlin/io/github/youndie/kachok/cli/serve/ServeRemembersTest.kt` | `serve --remote` restarted, refused beside a client, taken over by a window, and stopped by a signal |
+| `cli/src/main/kotlin/io/github/youndie/kachok/cli/Remote.kt` | `remote`: asks the running client and prints what it says (B-218) |
+| `cli/src/test/kotlin/io/github/youndie/kachok/cli/RemoteTest.kt` | `remote` against a `serve --remote` with phones on it, against a client that lets none in, and with nobody running |
 | `.../cli/serve/Serve.kt` | `serve`: builds the set, opens the socket and prints where. The socket and what it answers are [control](control.md)'s |
 | `cli/src/main/kotlin/io/github/youndie/kachok/cli/serve/PairingPrint.kt` | how to pair a phone, as a terminal shows it, the QR code included |
 | `cli/src/test/kotlin/io/github/youndie/kachok/cli/serve/ServeRemoteTest.kt` | `serve --remote` by what it prints: the picture is read by another decoder and a client pairs with what it said |

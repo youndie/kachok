@@ -1,7 +1,7 @@
 ---
 id: B-218
 title: "`kachok remote` lists the devices, revokes one and shows a new code"
-status: open
+status: wip
 priority: P2
 size: S
 stage: remote-1-door
