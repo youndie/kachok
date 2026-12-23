@@ -687,7 +687,7 @@ class RemoteListenerTest {
         phone.frame(RawClient.CONTINUATION, ByteArray(1024 * 1024 + 1))
         phone.untilTheEnd()
         assertEquals(1009, phone.closeCode)
-        assertContains(phone.closeReason, "4194304 bytes")
+        assertEquals("a message may have 4194304 bytes and this one has more", phone.closeReason)
     }
 
     /** One that reads nothing is closed, and the other never waits for it. */
