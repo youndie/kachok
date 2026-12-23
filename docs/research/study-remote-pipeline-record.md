@@ -109,6 +109,10 @@ finding, and the loop's time buys the golden.*
 |---|---|---|---|---|
 | `:control` | `assertEquals("no limit", Rates.describe(0))` in `RatesTest` | 108 killed, 85 survived of 193 | 104 and 89 | the four mutants of `Rates.kt:44` flipped and no other: the run can be believed ([B-194](../backlog/B-194-the-pipeline-study-is-in-the-gate-and-its-ledger-can-fail.md)) |
 | `:wire` | `assertContains(refused.why, "update the client")` in `PairingMessagesTest` | 15 killed of 15 | 14 and 1 | the mutant of `Version.kt:39` flipped and no other: the run can be believed ([B-197](../backlog/B-197-wire-pair-hello-and-why-a-refusal.md)) |
+| `:remote` | the `assertEquals` of `itWaitsTwiceAsLongEachTimeAndNeverLongerThanFifteenSeconds` in `BackendClientTest` | 55 killed, 8 survived of 63 | stopped by hand after 14 | the four mutants of `BackendClient.kt:52` and `:77` flipped: the run can be believed ([B-203](../backlog/B-203-the-module-the-phone-s-app-is.md)) |
+| `:cli` | the assertion about the colours in `ServeRemoteTest` | 43 killed, 8 survived of 51 | 41 and 10 | the two mutants of the colours in `PairingPrint.kt` flipped and no other: the run can be believed ([B-200](../backlog/B-200-serve-remote-prints-how-to-pair.md)) |
+| `:engine`, first | the `assertEquals` of `closedBeforeItIsStartedItOpensNothing` in `LsdSocketTest` | 19 killed of 19 | 12, 3 timed out, 4 survived | **not to be believed**: its two mutants did not survive, four that nothing touched did. Six runs of the tests shared one fixed port and failed each other ([B-222](../backlog/B-222-closing-while-local-discovery-starts-throws.md)) |
+| `:engine`, with a port for each run | the same | 13 killed, 2 timed out, 4 survived of 19 | 11 and 8 | the two mutants of `LsdSocket.kt:114` flipped, and the two that had timed out, which change nothing, survive: the run can be believed |
 
 ## The rulers
 
@@ -162,3 +166,7 @@ For the owner, who alone amends after the window.
    the one a **fresh** loop gives from the same sources (`viddik stop`, `viddikLoop`, `show`). The controls stay.
    The comparison with the record is kept beside, as a count of its own. *With viddik 0.10.1.87 the reason
    for this is gone: the loop's picture is the record's, and the question can be asked as it is frozen.*
+2. **RQ5, the first run** (B-222, 2026-12-23). As written the first `mutationTest` of an item is its count, and that of B-222
+   is false: 17 of 19 killed, some of them by the tests of the neighbouring mutants. The text that would say what is meant:
+   the first run of a module whose positive control did what it must. The ledger of B-222 has the first run, as it is frozen,
+   and the counts of the first believable one in its notes.
