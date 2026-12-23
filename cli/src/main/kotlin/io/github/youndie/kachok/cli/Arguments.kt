@@ -2,6 +2,7 @@ package io.github.youndie.kachok.cli
 
 import io.github.youndie.kachok.cli.serve.McpOptions
 import io.github.youndie.kachok.cli.serve.ServeOptions
+import io.github.youndie.kachok.control.remote.RemoteQuestion
 import io.github.youndie.kachok.engine.peer.Encryption
 import java.nio.file.Path
 
@@ -141,6 +142,16 @@ kachok serve [options]
   --no-dht            stay out of the DHT (BEP 5), which is joined by default
   --all-trackers      ask every tracker, not the first that answers (BEP 12)
 
+kachok remote [code | revoke <id>]
+
+  The phones that may connect to the kachok that is running here, whether that
+  is serve --remote or a window.
+
+  (nothing)           list them, with the id of each
+  code                a new code and QR code, to pair another phone with
+  revoke <id>         let this one in no more; the first characters of the id
+                      are enough
+
 kachok mcp [options]
 
   Runs the engine as a Model Context Protocol server on stdin/stdout, for an
@@ -214,6 +225,20 @@ kachok mcp [options]
             index++
         }
         return ServeOptions(directory, port, peerPort, dht, origins, remote)
+    }
+
+    /** What `remote` asks ([B-218](../../../../../../../docs/backlog/B-218-kachok-remote-lists-revokes-and-shows-a-code.md)). */
+    fun parseRemote(arguments: List<String>): RemoteQuestion {
+        val question =
+            when (arguments.firstOrNull()) {
+                null -> return RemoteQuestion.Devices
+                "code" -> RemoteQuestion.Code
+                "revoke" -> RemoteQuestion.Revoke(value(arguments, 1, "revoke"))
+                else -> throw UsageException("remote does not know '${arguments.first()}'")
+            }
+        val used = if (question is RemoteQuestion.Revoke) 2 else 1
+        arguments.getOrNull(used)?.let { throw UsageException("remote takes nothing after that: '$it'") }
+        return question
     }
 
     /** `mcp`'s options: `serve`'s without the socket, because the pipe is the transport. */

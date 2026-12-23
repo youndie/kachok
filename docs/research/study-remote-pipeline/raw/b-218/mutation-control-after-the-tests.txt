@@ -1,0 +1,63 @@
+Incremental mode: 57 of 443 mutants are on lines changed since 'origin/feat/b-217-serve-remote-remembers'.
+Running 57 mutants for :control against jvm (baseline 6699ms, timeout 100s)
+  jvm: 1 of 57 mutants are never executed by the tests and survive without being run; the rest are verified by 3 test classes on average.
+[1/57] KILLED SingleInstance.kt:176 replaced "the kachok that is running is older than" with ""
+[2/57] SURVIVED SingleInstance.kt:178 replaced "
+[3/57] KILLED SingleInstance.kt:170 negated '=='
+[4/57] KILLED SingleInstance.kt:174 replaced '?.' with '!!'
+[5/57] KILLED SingleInstance.kt:178 removed call to 'write'
+[6/57] SURVIVED SingleInstance.kt:179 removed call to 'flush'
+[7/57] KILLED SingleInstance.kt:174 negated '=='
+[8/57] KILLED SingleInstance.kt:174 replaced "the kachok that is running lets no remot" with ""
+[9/57] KILLED SingleInstance.kt:139 replaced "remote" with ""
+[10/57] KILLED SingleInstance.kt:139 negated '=='
+[11/57] SURVIVED SingleInstance.kt:315 replaced '500' with '499'
+[12/57] SURVIVED SingleInstance.kt:316 replaced '2000' with '2001'
+[13/57] KILLED SingleInstance.kt:312 replaced 'false' with 'true'
+[14/57] SURVIVED SingleInstance.kt:315 replaced '500' with '501'
+[15/57] KILLED SingleInstance.kt:323 negated '=='
+[16/57] KILLED SingleInstance.kt:323 removed '!'
+[17/57] SURVIVED SingleInstance.kt:320 removed call to 'flush'
+[18/57] KILLED SingleInstance.kt:323 replaced "kachok" with ""
+[19/57] KILLED SingleInstance.kt:324 replaced 'true' with 'false'
+[20/57] KILLED SingleInstance.kt:325 negated '=='
+[21/57] KILLED SingleInstance.kt:319 replaced "remote" with ""
+[22/57] KILLED SingleInstance.kt:319 replaced "
+[23/57] SURVIVED SingleInstance.kt:316 replaced '2000' with '1999'
+[24/57] KILLED SingleInstance.kt:319 replaced "
+[25/57] KILLED RemoteAccess.kt:46 replaced "devices" with ""
+[26/57] KILLED RemoteDesk.kt:84 negated '=='
+[27/57] KILLED SingleInstance.kt:332 replaced "the kachok that is running answered some" with ""
+[28/57] KILLED RemoteAccess.kt:46 replaced "remote" with ""
+[29/57] KILLED RemoteDesk.kt:113 replaced '1' with '2'
+[30/57] KILLED RemoteDesk.kt:113 replaced '1' with '0'
+[31/57] KILLED RemoteDesk.kt:91 negated '=='
+[32/57] KILLED RemoteDesk.kt:104 replaced "this computer is on no network a phone c" with ""
+[33/57] KILLED RemoteDesk.kt:113 replaced '+' with '-'
+[34/57] KILLED RemoteDesk.kt:120 replaced return value with false
+[35/57] KILLED RemoteDesk.kt:120 replaced return value with true
+[36/57] KILLED RemoteDesk.kt:122 replaced '||' with '&&'
+[37/57] KILLED RemoteDesk.kt:123 replaced "no device here has an id that begins wit" with ""
+[38/57] KILLED RemoteDesk.kt:123 replaced "'" with ""
+[39/57] KILLED RemoteDesk.kt:126 replaced '1' with '2'
+[40/57] KILLED RemoteDesk.kt:126 replaced '1' with '0'
+[41/57] KILLED RemoteDesk.kt:126 replaced '>' with '>='
+[42/57] KILLED RemoteDesk.kt:126 negated '>'
+[43/57] KILLED RemoteDesk.kt:127 replaced " devices have an id that begins with '" with ""
+[44/57] KILLED RemoteDesk.kt:127 replaced "'; give more of it" with ""
+[45/57] SURVIVED RemoteDesk.kt:151 replaced 'true' with 'false'
+[46/57] SURVIVED RemoteDesk.kt:152 replaced 'true' with 'false'
+[47/57] SURVIVED RemoteDesk.kt:80 replaced return value with emptyList()
+[48/57] SURVIVED RemoteDesk.kt:151 removed call to '<set-ignoreUnknownKeys>'
+[49/57] SURVIVED RemoteDesk.kt:152 removed call to '<set-encodeDefaults>'
+[50/57] KILLED SingleInstance.kt:319 replaced "
+[51/57] KILLED SingleInstance.kt:319 removed call to 'write'
+[52/57] KILLED SingleInstance.kt:325 replaced "the kachok that is running is older than" with ""
+[53/57] KILLED SingleInstance.kt:315 removed call to 'connect'
+[54/57] TIMED_OUT SingleInstance.kt:316 removed call to 'setSoTimeout'
+[55/57] KILLED SingleInstance.kt:330 replaced "the kachok that is running is older than" with ""
+[56/57] KILLED SingleInstance.kt:311 replaced "instance" with ""
+[57/57] KILLED SingleInstance.kt:311 negated '=='
+  57 mutants: 44 killed, 1 timed out, 12 survived, 0 ignored (baseline), 0 errors
+BUILD SUCCESSFUL in 1m 53s
+DONE exit 0 seconds 115

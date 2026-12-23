@@ -52,6 +52,7 @@ says what it is:
 |---|---|---|
 | `open` | one absolute path per line, until it closes | none; the paths appear in the window |
 | `mcp` | JSON-RPC frames, one per line, until either end closes | `kachok/mcp`, then frames |
+| `remote` | one question as JSON, `RemoteQuestion`: the devices, a new code, or revoke one | one answer as JSON, `RemoteAnswer`, a refusal in words included |
 
 A client that is up but has no engine yet — a window between binding the lock in `main` and
 building its `TorrentSet` on the composition — answers `kachok/no-engine` and closes. That is a
@@ -132,6 +133,9 @@ added; a version outside `OLDEST..CURRENT` is refused with which of the two has 
 A `refused` carries a `reason` beside its sentence: `codeExpired`, `codeUsed`, `codeWrong`, `notPaired`, `version`,
 `notForRemote`, or `other`. A word a client does not know, or none at all, reads as `other`. The loopback socket
 sends no other one, and refuses `pair` and `hello` in words.
+
+`SingleInstance.remotes` is the slot a surface fills once its listener is on, as it fills `agents`; while it is empty
+`kachok remote` is told where the switch is ([B-218](../backlog/B-218-kachok-remote-lists-revokes-and-shows-a-code.md)).
 
 ### Who was let in: a code, a token, a device
 
@@ -246,6 +250,8 @@ started before `D:` answered opened none of ten torrents.
 | `control/src/main/kotlin/io/github/youndie/kachok/control/remote/RemoteDevices.kt` | the paired devices: issuing a token, the first `hello`, revoking, one file each |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/remote/RemoteIdentity.kt` | the instance id and the port, made once |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/remote/RemoteListener.kt` | the network's socket: `pair`, `hello`, one connection a device, revoking (B-199) |
+| `control/src/main/kotlin/io/github/youndie/kachok/control/remote/RemoteDesk.kt` | the questions and answers of the lock's word `remote`, and who answers them (B-218) |
+| `control/src/test/kotlin/io/github/youndie/kachok/control/AskAboutRemotesTest.kt` | that word between two ends that are not of one release |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/remote/RemoteAccess.kt` | what one client keeps for its remotes, in one place whichever process it is |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/remote/QrCode.kt` | the QR code: byte mode, level M, versions 1 to 10, which is 213 bytes and eight addresses (B-200) |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/remote/HomeNetwork.kt` | which addresses a phone is given, and what this computer is called |

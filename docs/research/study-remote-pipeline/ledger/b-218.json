@@ -1,0 +1,59 @@
+{
+  "id": "B-218",
+  "kind": "item",
+  "feature": "feature-remote-pairing",
+  "date": "2026-12-23",
+  "commit": "35703db3cf4c172fc0d67d94a32cadfa3042f6f3",
+  "ledger_minutes": 4,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "the form of the command: the item calls it a default and the owner was not asked",
+      "found_by": "implementation",
+      "where": "B-218, writing kachok remote",
+      "ended_as": "line",
+      "changed": "kachok remote, remote code, remote revoke <id>; the item says that the owner was not asked"
+    },
+    {
+      "n": 2,
+      "what": "what names a device to a person: two phones of one model have one name",
+      "found_by": "implementation",
+      "where": "B-218, writing kachok remote",
+      "ended_as": "decision",
+      "changed": "rule in docs/services/cli.md"
+    },
+    {
+      "n": 3,
+      "what": "how the command tells an older client, which hangs up on a word it does not know, from one that lets nobody in",
+      "found_by": "implementation",
+      "where": "B-218, writing kachok remote",
+      "ended_as": "decision",
+      "changed": "rule in docs/services/control.md"
+    }
+  ],
+  "shows": null,
+  "rounds": null,
+  "pictures_compared": null,
+  "pictures_differing": null,
+  "mutants": 134,
+  "killed": 90,
+  "timed_out": 0,
+  "survived": 44,
+  "equivalent": 4,
+  "tests_added": 8,
+  "defects_found": [],
+  "mutation_wall_seconds": 247,
+  "notes": {
+    "commit": "the commit of main the item was started from: the change's own id is not known while this is written",
+    "shows": "the item draws no screen",
+    "rounds": "the item draws no screen",
+    "pictures_compared": "the item draws no screen",
+    "pictures_differing": "the item draws no screen",
+    "mutants": "the first mutationTest of two modules, added up: :cli 77 (69 killed), :control 57 (21 killed), all on the lines the item changed",
+    "timed_out": "none",
+    "equivalent": "two flushes of a stream that keeps nothing back, the line end after the last answer, which the end of the connection stands in for, and the width of a list nobody is on",
+    "tests_added": "eight: four of the desk in :control, where only :cli's tests had reached it, three of the lock's word, and one of two ids that begin alike; three that were there assert whole sentences",
+    "survived": "after the tests: :cli 77 mutants, 67 killed, 5 timed out, 5 survived; :control 57, 44 killed, 1 timed out, 12 survived (raw/b-218)",
+    "mutation_wall_seconds": "166 for :cli and 81 for :control, one after another, instrumentation and baseline included"
+  }
+}

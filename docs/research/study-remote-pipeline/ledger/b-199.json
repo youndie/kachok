@@ -89,7 +89,7 @@
   "survived": 56,
   "equivalent": 16,
   "tests_added": 12,
-  "defects_found": 0,
+  "defects_found": [],
   "mutation_wall_seconds": 2342,
   "notes": {
     "commit": "the commit of main the item was started from: the change's own id is not known while this is written",

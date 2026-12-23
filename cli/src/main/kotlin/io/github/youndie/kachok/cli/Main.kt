@@ -65,6 +65,16 @@ object Cli {
                 }
             }
 
+            "remote" -> {
+                try {
+                    Remote.run(Arguments.parseRemote(arguments.drop(1)), out, err)
+                } catch (usage: UsageException) {
+                    err.appendLine("kachok: ${usage.message}")
+                    err.appendLine(Arguments.USAGE)
+                    Download.EXIT_USAGE
+                }
+            }
+
             null -> {
                 err.appendLine(Arguments.USAGE)
                 Download.EXIT_USAGE
