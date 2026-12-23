@@ -74,31 +74,68 @@ disappears when the process does.
 
 ### The `:wire` socket
 
-The messages and who may connect are [cli](cli.md) §2: they are the contract of `kachok serve`, the one
-thing that opens it. What belongs here is the cut. `WebSocketServer` binds the loopback address, checks
-`Origin` and speaks RFC 6455; `Backend` owns no socket and is handed each connection through
-`Backend.connected`, so a second listener needs no second backend.
+The messages and who may connect to `kachok serve` are [cli](cli.md) §2. What belongs here is the cut.
+`WebSocketServer` checks `Origin` and speaks RFC 6455; `Backend` owns no socket and is handed each connection
+through `Backend.connected`. So one backend stands behind two listeners, and **the listener a connection arrived
+at is who it is**: the loopback one is the person at this computer, the network one asks. An address would not do:
+a proxy or an emulator on this computer makes every stranger a caller from loopback.
 
-**`:wire` has the words for a caller that is not on this machine, and nothing here says them yet**
-([B-197](../backlog/B-197-wire-pair-hello-and-why-a-refusal.md)). The loopback socket refuses both requests in
-words; the listener that answers them is [B-199](../backlog/B-199-the-listener-refuses-everything-unpaired.md)'s.
+Whoever sends hands over the message and goes on; each connection is written from a thread of its own, and of
+snapshots it holds the newest. A client that has not taken what it was sent for five seconds is closed, and so is
+one with 64 answers it did not read. Before [B-199](../backlog/B-199-the-listener-refuses-everything-unpaired.md)
+one coroutine wrote to all of them in turn, and one asleep held up the rest.
+
+### The network listener
+
+`RemoteListener` opens a second socket, on every IPv4 address of this computer, for the phones of the home
+network. No command and no switch opens it yet: that is [B-200](../backlog/B-200-serve-remote-prints-how-to-pair.md)
+and [B-202](../backlog/B-202-the-window-s-section-remote-control.md).
 
 | Message | Direction | Carries | Answered by |
 |---|---|---|---|
 | `pair` | remote → backend | code, device name, version, the device id it had, if any | `paired`: device id, token, backend name, instance id |
-| `hello` | remote → backend | device id, token, version | `welcome`: backend name, version |
+| `hello` | remote → backend | device id, token, version | `welcome`: backend name, version; then snapshots |
+
+* **Until it has said who it is** a connection has five seconds, a request head and messages of 4 KiB, and one of
+  eight places; a ninth takes the place of the oldest. It is told one `refused` and closed, whatever it asked. It
+  has five seconds again after `paired`.
+* **After that** a message may have 4 MiB, which is a `.torrent` of about 150,000 pieces. A longer one closes the
+  connection with 1009 and the limit in words; the size is checked before anything of that size is allocated.
+* **One connection a device.** A newer one closes the older with 4000: a phone that lost its network is back before
+  this side has noticed.
+* **Revoked is closed at once**, with 1008.
+* **A version is checked before the code is spent.** So is whether there is an engine: without one the caller is told
+  to try again in a moment, and the code is still good.
+* **Refused to a remote**, as `notForRemote`: `recheck`, `announce`, `sequential`, `move`, and a `directory` in
+  `addTorrent` or `addMagnet`. They name a place on this computer's disk, or have no control on the phone
+  (research D19).
+* **No page may connect**, of any site: a request with an `Origin` is answered 403.
+* **The port is the caller's and never another one.** A taken one is the system's exception. It is not told to
+  `PortMapper`, which maps the peers' port and has no way to hear of this one.
+* **IPv4 only.** The phone is given IPv4 addresses, and an IPv6 address of this computer may be one the internet
+  reaches.
+* **The addresses to show** are the private IPv4 ones of the interfaces that are up. **The name** is the first label
+  of the host name, or "kachok at" and the address when the name is missing, `localhost` or an address.
+
+**What the token does not protect against.** Nothing is encrypted. Whoever can read the network's traffic (the
+router, or a device that can make itself one) reads the token, the list and every name in it, and may use the token
+from anywhere on that network until the device is revoked. Whoever can alter the traffic sends commands, and one of
+them deletes files. A phone has no way to tell this computer from another that took its address, and gives that one
+its token. The token keeps out the other devices of the home and nothing more. Anybody on the network can also be a
+nuisance: five wrong codes cancel the one on the screen, and somebody who keeps opening connections takes the place
+of a phone that has not said `hello` yet.
 
 `version` is `:wire`'s `Version.CURRENT`, 1. It goes up when an older side can no longer be spoken to, not when a field is
 added; a version outside `OLDEST..CURRENT` is refused with which of the two has to be updated.
 
 A `refused` carries a `reason` beside its sentence: `codeExpired`, `codeUsed`, `codeWrong`, `notPaired`, `version`,
-`notForRemote`, or `other`. A word a client does not know, or none at all, reads as `other`. Every refusal the
-backend sends today is `other`.
+`notForRemote`, or `other`. A word a client does not know, or none at all, reads as `other`. The loopback socket
+sends no other one, and refuses `pair` and `hello` in words.
 
 ### Who was let in: a code, a token, a device
 
 `remote/` keeps what a listener has to know, and opens no socket itself ([B-198](../backlog/B-198-the-devices-codes-tokens-and-revoking.md)).
-Nothing uses it yet.
+The network listener is what asks it.
 
 * **A code** is eight characters of an alphabet without look-alikes; case, spaces and dashes are ignored. One at a
   time, for two minutes by the monotonic clock, used once: checking and spending it are one step under one lock. It is
@@ -195,9 +232,9 @@ started before `D:` answered opened none of ten torrents.
 | `control/src/main/kotlin/io/github/youndie/kachok/control/store/Reopen.kt` | `reopenStored`, the one loop both the window and `kachok mcp` reopen the list with: a failure is that torrent's, and an unreachable one is tried again (B-138) |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/store/StoredTorrents.kt` | the torrent list on the disk, and `StoredTorrentsKeeper`, which writes an agent's changes into it |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/mcp/McpServer.kt` | JSON-RPC 2.0, the twelve tools, the one resource |
-| `control/src/main/kotlin/io/github/youndie/kachok/control/socket/WebSocketServer.kt` | the listener: loopback, `Origin`, one thread a connection |
+| `control/src/main/kotlin/io/github/youndie/kachok/control/socket/WebSocketServer.kt` | one listening socket: `Origin`, the limits of a stranger, a reader and a writer for each connection |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/socket/WebSocket.kt` | the frame codec, RFC 6455's server half |
-| `control/src/main/kotlin/io/github/youndie/kachok/control/socket/Backend.kt` | what a connection is sent, and what it may ask of the `TorrentSet` |
+| `control/src/main/kotlin/io/github/youndie/kachok/control/socket/Backend.kt` | what a connection is sent, and what it may ask of the `TorrentSet`; what a remote may not |
 | `control/src/test/kotlin/io/github/youndie/kachok/control/socket/` | both against the JDK's own client, the backend over a real download on `:swarm` |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/Rates.kt` | a rate as a person writes it — `10 Mbit/s`, `1.5 MB/s`, `off` — and said back in bits and in bytes (B-151) |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/store/StoredLimits.kt` | the client's limits in `limits.properties` beside the torrent list, read by whichever process owns the engine and written on every change (B-151) |
@@ -205,6 +242,9 @@ started before `D:` answered opened none of ten torrents.
 | `control/src/main/kotlin/io/github/youndie/kachok/control/remote/PairingCodes.kt` | the code on the screen, and what is said about one that is not (B-198) |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/remote/RemoteDevices.kt` | the paired devices: issuing a token, the first `hello`, revoking, one file each |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/remote/RemoteIdentity.kt` | the instance id and the port, made once |
+| `control/src/main/kotlin/io/github/youndie/kachok/control/remote/RemoteListener.kt` | the network's socket: `pair`, `hello`, one connection a device, revoking (B-199) |
+| `control/src/main/kotlin/io/github/youndie/kachok/control/remote/HomeNetwork.kt` | which addresses a phone is given, and what this computer is called |
+| `control/src/test/kotlin/io/github/youndie/kachok/control/remote/RemoteListenerTest.kt` | everything a stranger may try, by a client that may break the protocol; the paired phone beside it |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/Snapshot.kt` | the engine's state as `:wire`'s, shared by the socket and the MCP resource so the two cannot drift |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/ConfigDirectory.kt` | where this user's kachok keeps things, on each platform |
 | `control/src/test/kotlin/io/github/youndie/kachok/control/SingleInstanceTest.kt` | a stale file, a stranger on the port, a wrong secret, a holder that yields, a reader holding the file during a takeover |

@@ -6,7 +6,15 @@ import java.io.IOException
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.thread
+import kotlin.concurrent.withLock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
+import kotlin.time.toJavaDuration
 
 /**
  * A WebSocket server on loopback, and nothing else on loopback.
@@ -24,18 +32,49 @@ import kotlin.concurrent.thread
  * allowed: they are already on this machine and already the person
  * ([B-40](../../../../../../../../docs/backlog/B-40-wasmjs-ui-is-a-client-of-the-headless-engine.md)).
  */
-public class WebSocketServer(
-    port: Int = 0,
+public class WebSocketServer internal constructor(
+    private val server: ServerSocket,
     /**
      * Origins a browser may connect from. Empty means no browser may — every non-browser client
      * still can, which is what a `curl` or the JDK's client is.
      */
-    private val allowedOrigins: Set<String> = emptySet(),
+    private val allowedOrigins: Set<String>,
+    /** What a connection may do before it has said who it is; null where nobody is asked. */
+    private val guard: Guard?,
+    /** How long a client may take nothing it is sent. */
+    private val patience: Duration = PATIENCE,
     private val onConnection: (Connection) -> Unit,
 ) : AutoCloseable {
-    private val server = ServerSocket(port, BACKLOG, InetAddress.getLoopbackAddress())
+    /** The loopback socket, where whoever connects is already the person. */
+    public constructor(
+        port: Int = 0,
+        allowedOrigins: Set<String> = emptySet(),
+        onConnection: (Connection) -> Unit,
+    ) : this(
+        server = ServerSocket(port, BACKLOG, InetAddress.getLoopbackAddress()),
+        allowedOrigins = allowedOrigins,
+        guard = null,
+        onConnection = onConnection,
+    )
+
+    /**
+     * What a stranger gets: [time] to say who they are, messages and a request head of [bytes], and
+     * a place among [atOnce].
+     *
+     * **The oldest loses its place and not the newest.** A program that opens connections and says
+     * nothing would otherwise hold every place for as long as it cared to, and a phone needs one for
+     * a few milliseconds.
+     */
+    internal class Guard(
+        val time: Duration = 5.seconds,
+        val bytes: Int = 4 * 1024,
+        val atOnce: Int = 8,
+    )
 
     public val port: Int get() = server.localPort
+
+    private val connections = ConcurrentHashMap.newKeySet<Connection>()
+    private val strangers = ArrayDeque<Connection>()
 
     public fun start() {
         thread(isDaemon = true, name = "kachok-ws-accept") {
@@ -46,21 +85,58 @@ public class WebSocketServer(
                     } catch (closed: IOException) {
                         return@thread
                     }
-                thread(isDaemon = true, name = "kachok-ws-${socket.port}") { serve(socket) }
+                val connection = Connection(socket)
+                connections += connection
+                // Closed between the accept and the line above: nobody would close this one.
+                if (server.isClosed) connection.close()
+                if (guard != null) admit(connection, guard)
+                thread(isDaemon = true, name = "kachok-ws-${socket.port}") {
+                    try {
+                        serve(connection, socket)
+                    } finally {
+                        connection.close()
+                        connections -= connection
+                        proved(connection)
+                        connection.onClose()
+                    }
+                }
             }
         }
     }
 
-    private fun serve(socket: Socket) {
-        socket.use {
-            val input = BufferedInputStream(socket.getInputStream())
-            val output = socket.getOutputStream()
-            val request =
-                try {
-                    readRequest(input)
-                } catch (unreadable: IOException) {
-                    return
+    private fun admit(
+        connection: Connection,
+        guard: Guard,
+    ) {
+        connection.allow(guard.time)
+        synchronized(strangers) {
+            strangers += connection
+            if (strangers.size > guard.atOnce) strangers.removeFirst().close()
+        }
+        Thread.startVirtualThread {
+            while (connection.isStranger) {
+                val left = connection.timeLeft
+                if (left <= Duration.ZERO) {
+                    connection.close()
+                    return@startVirtualThread
                 }
+                Thread.sleep(left.toJavaDuration())
+            }
+        }
+    }
+
+    private fun proved(connection: Connection) {
+        synchronized(strangers) { strangers -= connection }
+    }
+
+    private fun serve(
+        connection: Connection,
+        socket: Socket,
+    ) {
+        val input = BufferedInputStream(socket.getInputStream())
+        try {
+            val output = socket.getOutputStream()
+            val request = readRequest(input)
             val key = request["sec-websocket-key"]
             if (key == null) {
                 // A plain HTTP request that is not an upgrade. Answering with a sentence rather than
@@ -93,14 +169,19 @@ public class WebSocketServer(
             )
             output.flush()
 
-            val connection = Connection(socket, output)
+            connection.startWriting()
+            onConnection(connection)
+            pump(connection, input)
+        } catch (tooLarge: WebSocket.TooLargeException) {
+            // The one protocol error a person can cause, with a torrent of a size nobody expected.
+            connection.finish(MESSAGE_TOO_BIG, tooLarge.message.orEmpty())
             try {
-                onConnection(connection)
-                pump(connection, input)
+                drain(input)
             } catch (ended: IOException) {
-                // A client that went away is the normal way one of these ends.
-                connection.onClose(ended.message)
+                // It hung up, or did not and was hung up on.
             }
+        } catch (ended: IOException) {
+            // A client that went away is the normal way one of these ends.
         }
     }
 
@@ -118,21 +199,21 @@ public class WebSocketServer(
         val assembling = ByteArrayOutputStream()
         var assemblingText = false
         while (true) {
-            val frame = WebSocket.readFrame(input) ?: return
+            val frame = WebSocket.readFrame(input, limit = connection.limit) ?: return
+            // It was told goodbye. What it still says is read, so that the goodbye arrives, and not heard.
+            if (connection.isFinishing && frame.opcode != WebSocket.OPCODE_CLOSE) continue
             when (frame.opcode) {
                 WebSocket.OPCODE_PING -> {
                     connection.send(WebSocket.OPCODE_PONG, frame.payload)
                 }
 
-                WebSocket.OPCODE_PONG -> {
-                    Unit
-                }
+                WebSocket.OPCODE_PONG -> {}
 
                 WebSocket.OPCODE_CLOSE -> {
                     // Echoed, which is what closes a connection cleanly instead of leaving the
                     // browser to time out and report a network error to its console.
-                    connection.sendClose(NORMAL_CLOSURE)
-                    connection.onClose(null)
+                    connection.finish(NORMAL_CLOSURE)
+                    drain(input)
                     return
                 }
 
@@ -144,6 +225,8 @@ public class WebSocketServer(
                 }
 
                 WebSocket.OPCODE_CONTINUATION -> {
+                    val size = assembling.size().toLong() + frame.payload.size
+                    if (size > connection.limit) throw WebSocket.TooLargeException(connection.limit)
                     assembling.write(frame.payload)
                     if (frame.fin) deliver(connection, assembling, assemblingText)
                 }
@@ -155,6 +238,17 @@ public class WebSocketServer(
         }
     }
 
+    /**
+     * What is still on its way from a client that was told goodbye, read and dropped until it hangs
+     * up. Closing over unread bytes resets the connection, and a reset takes the goodbye with it.
+     */
+    private fun drain(input: BufferedInputStream) {
+        val dropped = ByteArray(DROPPED_AT_ONCE)
+        do {
+            val read = input.read(dropped)
+        } while (read >= 0)
+    }
+
     private fun deliver(
         connection: Connection,
         assembling: ByteArrayOutputStream,
@@ -164,14 +258,17 @@ public class WebSocketServer(
         assembling.reset()
         // Binary is not part of this protocol and saying so beats ignoring it: a client sending
         // binary has misunderstood something, and silence is the slowest way to find out.
-        if (text) connection.onMessage(message.decodeToString()) else connection.sendClose(UNSUPPORTED_DATA)
+        if (text) connection.onMessage(message.decodeToString()) else connection.finish(UNSUPPORTED_DATA)
     }
 
     private fun readRequest(input: BufferedInputStream): Map<String, String> {
         val headers = mutableMapOf<String, String>()
         var line = readLine(input) ?: throw IOException("no request line")
+        var size = line.length
         while (true) {
             line = readLine(input) ?: break
+            size += line.length
+            if (guard != null && size > guard.bytes) throw IOException("a request head ran past ${guard.bytes} bytes")
             if (line.isEmpty()) break
             val colon = line.indexOf(':')
             if (colon > 0) {
@@ -195,45 +292,167 @@ public class WebSocketServer(
         }
     }
 
+    /** Nobody new, and everybody who is here is told goodbye. */
     override fun close() {
         try {
             server.close()
         } catch (ignored: IOException) {
             // Closing a socket that is already shut is not news.
         }
+        connections.forEach { it.finish(GOING_AWAY) }
     }
 
-    /** One connected client. Writes are synchronised: the sampler and the reader both send. */
-    public class Connection internal constructor(
+    /**
+     * One connected client, written to from a thread of its own.
+     *
+     * Whoever sends hands over what is to be sent and goes on: one client that stopped reading — a
+     * phone asleep in a pocket — would otherwise hold up the snapshots of all the others. Of
+     * snapshots only the newest is kept, so what waits for a slow client does not grow.
+     */
+    public inner class Connection internal constructor(
         private val socket: Socket,
-        private val output: java.io.OutputStream,
     ) {
+        /** What it says, on the thread that reads it. */
         internal var onMessage: (String) -> Unit = {}
-        internal var onClose: (String?) -> Unit = {}
 
-        internal val isOpen: Boolean get() = !socket.isClosed && socket.isConnected
+        /** Once, when it is over, whoever ended it. */
+        internal var onClose: () -> Unit = {}
+
+        /** The longest message, and the longest frame, that is read from it. */
+        @Volatile
+        internal var limit: Long = guard?.bytes?.toLong() ?: WebSocket.MAX_FRAME
+            private set
+
+        @Volatile
+        internal var isStranger: Boolean = guard != null
+            private set
+
+        /** The address of this computer that it reached. */
+        internal val localAddress: InetAddress get() = socket.localAddress
+
+        @Volatile
+        private var until = TimeSource.Monotonic.markNow()
+
+        internal val timeLeft: Duration get() = -until.elapsedNow()
+
+        private val lock = ReentrantLock()
+        private val changed = lock.newCondition()
+        private val waiting = ArrayDeque<Outgoing>()
+        private var newest: Outgoing? = null
+        private var writingSince: TimeMark? = null
+        private var finishing = false
+
+        internal val isFinishing: Boolean get() = lock.withLock { finishing }
+
+        /** From here on it has [time] to say who it is. */
+        internal fun allow(time: Duration) {
+            until = TimeSource.Monotonic.markNow() + time
+        }
+
+        /** It said who it is: no deadline any more, and messages of [bytes]. */
+        internal fun prove(bytes: Long) {
+            limit = bytes
+            isStranger = false
+            proved(this)
+        }
 
         internal fun sendText(text: String): Unit = send(WebSocket.OPCODE_TEXT, text.encodeToByteArray())
 
-        @Synchronized
         internal fun send(
             opcode: Int,
             payload: ByteArray,
+        ): Unit =
+            lock.withLock {
+                if (finishing) return
+                // Answers to a client that does not read them. It asked for each, so it can stop.
+                if (waiting.size == MAX_WAITING) return close()
+                waiting += Outgoing(opcode, payload)
+                changed.signal()
+            }
+
+        /** The state as it is now, in place of one that has not been sent yet. */
+        internal fun offer(state: ByteArray): Unit =
+            lock.withLock {
+                if (finishing) return
+                if ((writingSince?.elapsedNow() ?: Duration.ZERO) > patience) return close()
+                newest = Outgoing(WebSocket.OPCODE_TEXT, state)
+                changed.signal()
+            }
+
+        /**
+         * A close with its [code], after what was sent before it, and then nothing more in either
+         * direction. A client that does not hang up itself is hung up on [GOODBYE] later.
+         */
+        internal fun finish(
+            code: Int,
+            reason: String = "",
         ) {
-            WebSocket.writeFrame(output, opcode, payload)
+            lock.withLock {
+                if (finishing) return
+                finishing = true
+                waiting += Outgoing(WebSocket.OPCODE_CLOSE, WebSocket.closing(code, reason))
+                changed.signal()
+            }
+            Thread.startVirtualThread {
+                Thread.sleep(GOODBYE.toJavaDuration())
+                close()
+            }
         }
 
-        @Synchronized
-        internal fun sendClose(code: Int) {
-            WebSocket.writeClose(output, code)
+        internal fun close() {
+            try {
+                socket.close()
+            } catch (ignored: IOException) {
+                // Closing a socket that is already shut is not news.
+            }
+            lock.withLock { changed.signalAll() }
         }
+
+        internal fun startWriting() {
+            Thread.ofVirtual().name("kachok-ws-write-${socket.port}").start {
+                try {
+                    val output = socket.getOutputStream()
+                    while (true) {
+                        val next = next() ?: break
+                        WebSocket.writeFrame(output, next.opcode, next.payload)
+                        if (next.opcode == WebSocket.OPCODE_CLOSE) {
+                            socket.shutdownOutput()
+                            break
+                        }
+                    }
+                } catch (gone: IOException) {
+                    close()
+                }
+            }
+        }
+
+        /** What to write next, waiting for it; null once the socket is closed. */
+        private fun next(): Outgoing? =
+            lock.withLock {
+                writingSince = null
+                while (waiting.isEmpty() && newest == null && !socket.isClosed) changed.await()
+                if (socket.isClosed) return null
+                writingSince = TimeSource.Monotonic.markNow()
+                waiting.removeFirstOrNull() ?: newest.also { newest = null }
+            }
     }
+
+    private class Outgoing(
+        val opcode: Int,
+        val payload: ByteArray,
+    )
 
     private companion object {
         const val BACKLOG = 8
         const val MAX_HEADERS = 64
         const val MAX_LINE = 8 * 1024
+        const val MAX_WAITING = 64
+        const val DROPPED_AT_ONCE = 8 * 1024
         const val NORMAL_CLOSURE = 1000
+        const val GOING_AWAY = 1001
         const val UNSUPPORTED_DATA = 1003
+        const val MESSAGE_TOO_BIG = 1009
+        val PATIENCE = 5.seconds
+        val GOODBYE = 1.seconds
     }
 }

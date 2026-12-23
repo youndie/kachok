@@ -1,0 +1,108 @@
+{
+  "id": "B-199",
+  "kind": "item",
+  "feature": "feature-remote-pairing",
+  "date": "2026-12-23",
+  "commit": "35703db3cf4c172fc0d67d94a32cadfa3042f6f3",
+  "ledger_minutes": 5,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "which stranger goes when more than eight are there: the newest is refused, or the oldest gives up its place",
+      "found_by": "implementation",
+      "where": "B-199, writing the listener",
+      "ended_as": "decision",
+      "changed": "rule in docs/services/control.md"
+    },
+    {
+      "n": 2,
+      "what": "the code a connection is closed with, by why it ends: revoked, replaced, too long, going away",
+      "found_by": "implementation",
+      "where": "B-199, writing the listener",
+      "ended_as": "decision",
+      "changed": "rule in docs/services/control.md"
+    },
+    {
+      "n": 3,
+      "what": "the largest message of a paired phone: the item says the largest torrent worth sending and gives no number",
+      "found_by": "implementation",
+      "where": "B-199, writing the listener",
+      "ended_as": "decision",
+      "changed": "rule in docs/services/control.md"
+    },
+    {
+      "n": 4,
+      "what": "whether the five seconds go on after paired or begin again",
+      "found_by": "implementation",
+      "where": "B-199, writing the listener",
+      "ended_as": "decision",
+      "changed": "rule in docs/services/control.md"
+    },
+    {
+      "n": 5,
+      "what": "whether the listener takes IPv6, which the internet may reach",
+      "found_by": "implementation",
+      "where": "B-199, writing the listener",
+      "ended_as": "decision",
+      "changed": "rule in docs/services/control.md"
+    },
+    {
+      "n": 6,
+      "what": "what a phone is told while there is no engine yet, or no more, and whether that costs it the code",
+      "found_by": "implementation",
+      "where": "B-199, writing the listener",
+      "ended_as": "decision",
+      "changed": "rule in docs/services/control.md"
+    },
+    {
+      "n": 7,
+      "what": "what a page of a site is answered at the network port, since no origin was ever named for it",
+      "found_by": "implementation",
+      "where": "B-199, writing the listener",
+      "ended_as": "decision",
+      "changed": "rule in docs/services/control.md"
+    },
+    {
+      "n": 8,
+      "what": "how long a client may take nothing, and how many answers it may leave unread",
+      "found_by": "implementation",
+      "where": "B-199, writing the listener",
+      "ended_as": "decision",
+      "changed": "none: a number in the code, for a client that is broken"
+    },
+    {
+      "n": 9,
+      "what": "a device revoked while its hello is being answered: whoever closes it has to find the connection",
+      "found_by": "implementation",
+      "where": "B-199, writing the listener",
+      "ended_as": "decision",
+      "changed": "none: the registry calls the listener under its own lock"
+    }
+  ],
+  "shows": null,
+  "rounds": null,
+  "pictures_compared": null,
+  "pictures_differing": null,
+  "mutants": 253,
+  "killed": 179,
+  "timed_out": 18,
+  "survived": 56,
+  "equivalent": 16,
+  "tests_added": 12,
+  "defects_found": 0,
+  "mutation_wall_seconds": 2342,
+  "notes": {
+    "commit": "the commit of main the item was started from: the change's own id is not known while this is written",
+    "shows": "the item draws no screen",
+    "rounds": "the item draws no screen",
+    "pictures_compared": "the item draws no screen",
+    "pictures_differing": "the item draws no screen",
+    "mutants": "the first mutationTest of the finished code, on :control's files the item changed, with -Pmutation.target; one more commit of tests came after it",
+    "timed_out": "a mutant that hangs a test is one the tests notice; the baseline of these tests is long, so the time allowed is too",
+    "equivalent": "two of the exact zero of a deadline, two of which opcode is passed over after a goodbye, five of how what is thrown away is read, two of the zero of a wait, two texts nobody is sent, two names of threads, and one assignment that is gone",
+    "tests_added": "twelve: four before the first run had ended, seven after it, one after the second",
+    "survived": "after the tests: 252 mutants, 201 killed, 15 timed out, 36 survived (raw/b-199/mutation-after-the-tests.txt); seven of the 36 are held by one test and one assertion written after that run, shown by breaking three of the lines by hand",
+    "defects_found": "none by a mutant. One assignment that changed nothing was taken out because its mutant lived",
+    "mutation_wall_seconds": "one run, instrumentation and baseline included; another run shared the machine"
+  }
+}

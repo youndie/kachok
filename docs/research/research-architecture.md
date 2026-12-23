@@ -1879,8 +1879,9 @@ pairing the others again.
 **What it does not cover, and has to be said wherever the switch is.** Anyone who can read the
 network's traffic reads the token and the list; anyone who can alter it sends commands, one of which
 deletes files. A token protects against the other devices of a home network, not against its router.
-This follows from cleartext; it is a *hypothesis* about this code until [B-199](../backlog/B-199-the-listener-refuses-everything-unpaired.md)
-states it against what was built.
+This used to be a *hypothesis* about the code; [B-199](../backlog/B-199-the-listener-refuses-everything-unpaired.md)
+built it and it holds: a relay between a phone and the listener reads the token out of the answer to `pair`, and a
+third connection is let in with it (`RemoteListenerTest`). [control](../services/control.md) §2 says it in full.
 
 **Defaults, all of them hypotheses** — taken in the brief, not confirmed by the owner and not
 measured: a code lives two minutes and there is one at a time; a connection has five seconds to say
