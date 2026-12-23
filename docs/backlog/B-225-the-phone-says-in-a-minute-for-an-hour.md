@@ -1,7 +1,7 @@
 ---
 id: B-225
 title: "A scanner that does not arrive is \"still being fetched\" at every press"
-status: open
+status: done
 priority: P2
 size: S
 stage: remote-1-door
@@ -26,3 +26,16 @@ seconds. "In a minute" sends the person back to the same sentence, as often as t
 - AC: a test over a scanner that is being fetched twice in a row sees two different sentences.
 - Anchors: `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/RemoteModel.kt`,
   `remote/src/androidMain/kotlin/io/github/youndie/kachok/remote/pairing/SystemScanner.kt`
+
+## What was done
+
+**The state can be asked for, and it is no answer.** Google's guide, *Manage availability for on-demand Google Play services
+modules* (read 2026-12-23), has `areModulesAvailable`, which says yes or no, and an `InstallStatusListener`, which is told that a
+download runs, was completed, was cancelled or failed, and how many bytes have come. Neither says when the next attempt is,
+and that was what the sentence promised. So nothing more is asked of Play services.
+
+The app remembers instead that it has said "in a minute". Every later press that finds no scanner says "The scanner has still
+not arrived. Type in what the computer shows." An app that was started again says "in a minute" once more: it asks for the
+scanner again when it starts, so that is a new attempt.
+
+Not seen on a phone: the two sentences are held by a test, and nothing else about the page changed.

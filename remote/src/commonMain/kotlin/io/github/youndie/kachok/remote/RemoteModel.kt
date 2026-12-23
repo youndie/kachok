@@ -49,6 +49,9 @@ public class RemoteModel(
     private var pairing: Pairing? = null
     private var doing: Job? = null
 
+    /** Whether the scanner was asked for already and had not come: after that nobody knows when it will. */
+    private var isScannerLate = false
+
     /** Where Cancel, Try again and the system's back lead. */
     private var back: () -> Unit = ::welcome
 
@@ -120,7 +123,14 @@ public class RemoteModel(
                 }
 
                 Scanner.Scan.NotYet -> {
-                    type("The phone is still fetching its scanner. $TYPE_IT Or go back and scan in a minute.")
+                    val said =
+                        if (isScannerLate) {
+                            "The scanner has still not arrived. $TYPE_IT"
+                        } else {
+                            "The phone is still fetching its scanner. $TYPE_IT Or go back and scan in a minute."
+                        }
+                    isScannerLate = true
+                    type(said)
                 }
 
                 Scanner.Scan.NoCamera -> {
