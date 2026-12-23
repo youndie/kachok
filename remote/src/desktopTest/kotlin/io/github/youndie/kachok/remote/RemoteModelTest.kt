@@ -294,10 +294,10 @@ class RemoteModelTest {
             says(Connection.Connecting)
             advanceTimeBy(20.seconds)
             says(Connection.Unanswered)
-            advanceTimeBy(9.seconds)
-            assertEquals(false, shows<RemoteState.Client>().isLost, "lost after 29 s")
-            advanceTimeBy(2.seconds)
-            assertEquals(true, shows<RemoteState.Client>().isLost, "lost after 31 s")
+            advanceTimeBy(9.9.seconds)
+            assertEquals(false, shows<RemoteState.Client>().isLost, "lost after 29.9 s")
+            advanceTimeBy(0.2.seconds)
+            assertEquals(true, shows<RemoteState.Client>().isLost, "lost after 30.1 s")
             says(Connection.Connected("desk", null))
             assertEquals(false, shows<RemoteState.Client>().isLost, "lost once it answered")
             advanceTimeBy(40.seconds)
@@ -335,6 +335,20 @@ class RemoteModelTest {
             backend.answers(PairingAnswer.Paired(Pairing(listOf("192.168.0.21"), 6890, "phone-2", "new", "desk")))
             shows<RemoteState.Client>()
             assertEquals("phone-2", store.read()?.deviceId)
+        }
+
+    /** Where it is not the app's, the system's back leaves the app. */
+    @Test
+    fun theSystemsBackIsTheAppsOnlyWhereThereIsSomewhereToGo(): Unit =
+        phone {
+            assertEquals(false, RemoteState.Starting.goesBack, "while it looks whether it is paired")
+            assertEquals(false, model.state.value.goesBack, "from the first page")
+            press(RemoteAction.TypeInstead)
+            assertEquals(true, model.state.value.goesBack, "from typing")
+            typed("192.168.0.20", "K7Q2-M4XD")
+            assertEquals(true, model.state.value.goesBack, "from connecting")
+            backend.answers(PairingAnswer.Paired(DESK))
+            assertEquals(false, model.state.value.goesBack, "from the computer's page")
         }
 
     @Test
@@ -439,7 +453,8 @@ class RemoteModelTest {
                     }
                 }
             val model = RemoteModel(backend, store, scanner, network, "a phone", backgroundScope)
-            model.setInSight(inSight)
+            // Said by the activity once it is, so a model nobody told anything is out of sight.
+            if (inSight) model.setInSight(true)
             runCurrent()
             Phone(model, backend, store, { opened }, this).body()
         }

@@ -324,6 +324,23 @@ class BackendClientTest {
             }
         }
 
+    /** A newer computer may have more to say to whoever connects. */
+    @Test
+    fun whatIsSaidBeforeTheAnswerIsNotTheAnswer(): Unit =
+        test {
+            computer({
+                readPair()
+                snapshot(1)
+                say(Reply.Paired("phone-1", "secret", "desk", "instance"))
+                readHello()
+                snapshot(2)
+                say(Reply.Welcome("desk", Version.CURRENT))
+                untilHungUp()
+            }) { computer ->
+                assertIs<PairingAnswer.Paired>(client.pair(computer.request("127.0.0.1")))
+            }
+        }
+
     @Test
     fun aRefusedCodeIsTheComputersSentence(): Unit =
         test {
