@@ -1,0 +1,83 @@
+Incremental mode: 77 of 579 mutants are on lines changed since 'origin/feat/b-217-serve-remote-remembers'.
+Running 77 mutants for :cli against jvm (baseline 11747ms, timeout 176s)
+  jvm: 4 of 77 mutants are never executed by the tests and survive without being run; the rest are verified by 3 test classes on average.
+[1/77] KILLED Arguments.kt:236 negated '=='
+[2/77] KILLED Arguments.kt:236 replaced '1' with '2'
+[3/77] KILLED Arguments.kt:237 replaced "remote does not know '" with ""
+[4/77] KILLED Arguments.kt:237 replaced "'" with ""
+[5/77] KILLED Arguments.kt:236 replaced '1' with '0'
+[6/77] KILLED Arguments.kt:236 replaced "revoke" with ""
+[7/77] KILLED Arguments.kt:235 negated '=='
+[8/77] KILLED Arguments.kt:236 replaced "revoke" with ""
+[9/77] KILLED Arguments.kt:234 negated '=='
+[10/77] KILLED Arguments.kt:235 replaced "code" with ""
+[11/77] KILLED Arguments.kt:239 replaced '2' with '3'
+[12/77] KILLED Arguments.kt:239 replaced '2' with '1'
+[13/77] KILLED Arguments.kt:240 replaced "remote takes nothing after that: '" with ""
+[14/77] KILLED Arguments.kt:240 replaced "'" with ""
+[15/77] SURVIVED Main.kt:73 replaced "kachok download <file.torrent | magnet:?" with ""
+[16/77] KILLED Main.kt:74 replaced '2' with '3'
+[17/77] KILLED Arguments.kt:240 replaced '?.' with '!!'
+[18/77] KILLED Main.kt:68 replaced "remote" with ""
+[19/77] KILLED Main.kt:68 negated '=='
+[20/77] KILLED Main.kt:70 replaced '1' with '2'
+[21/77] KILLED Arguments.kt:239 replaced '1' with '2'
+[22/77] KILLED Arguments.kt:239 replaced '1' with '0'
+[23/77] KILLED Main.kt:70 replaced '1' with '0'
+[24/77] KILLED Main.kt:72 replaced "kachok: " with ""
+[25/77] KILLED Remote.kt:51 negated '=='
+[26/77] KILLED Remote.kt:51 replaced "no kachok is running; start its window, " with ""
+[27/77] KILLED Remote.kt:48 negated '=='
+[28/77] KILLED Remote.kt:48 replaced '||' with '&&'
+[29/77] KILLED Remote.kt:45 replaced "kachok: " with ""
+[30/77] KILLED Remote.kt:45 replaced " is not let in any more" with ""
+[31/77] KILLED Remote.kt:51 replaced "kachok: " with ""
+[32/77] KILLED Remote.kt:51 replaced '?.' with '!!'
+[33/77] KILLED Main.kt:74 replaced '2' with '1'
+[34/77] KILLED Remote.kt:33 replaced "yyyy-MM-dd HH:mm" with ""
+[35/77] KILLED Remote.kt:52 replaced '1' with '2'
+[36/77] KILLED Remote.kt:52 replaced '1' with '0'
+[37/77] KILLED Remote.kt:59 replaced return value with emptyList()
+[38/77] KILLED Remote.kt:68 replaced "kachok: no device is paired with this co" with ""
+[39/77] KILLED Remote.kt:55 replaced '0' with '-1'
+[40/77] KILLED Remote.kt:60 replaced 'false' with 'true'
+[41/77] KILLED Remote.kt:52 replaced return value with 0
+[42/77] KILLED Remote.kt:55 replaced '0' with '1'
+[43/77] KILLED Remote.kt:69 replaced return value with ""
+[44/77] KILLED Remote.kt:74 replaced "  " with ""
+[45/77] KILLED Remote.kt:75 replaced "connected now" with ""
+[46/77] KILLED Remote.kt:75 replaced "last connected " with ""
+[47/77] KILLED Remote.kt:74 replaced ", paired " with ""
+[48/77] KILLED Remote.kt:74 replaced ", " with ""
+[49/77] KILLED Remote.kt:82 negated '=='
+[50/77] SURVIVED Remote.kt:82 replaced '8' with '9'
+[51/77] KILLED Remote.kt:82 replaced '8' with '7'
+[52/77] KILLED Remote.kt:82 replaced return value with 0
+[53/77] KILLED Remote.kt:82 replaced '8' with '7'
+[54/77] KILLED Remote.kt:82 replaced return value with 0
+[55/77] KILLED Remote.kt:82 replaced '..' with 'until'
+[56/77] KILLED Remote.kt:83 replaced return value with ""
+[57/77] KILLED Remote.kt:83 negated '=='
+[58/77] KILLED Remote.kt:83 replaced return value with false
+[59/77] SURVIVED Remote.kt:83 replaced return value with true
+[60/77] KILLED Remote.kt:83 replaced return value with 0
+[61/77] KILLED Remote.kt:70 removed call to 'forEach'
+[62/77] KILLED Remote.kt:82 replaced '8' with '9'
+[63/77] SURVIVED Serve.kt:163 replaced "kachok: " with ""
+[64/77] SURVIVED Remote.kt:30 replaced '?.' with '!!'
+[65/77] SURVIVED Remote.kt:30 replaced 'true' with 'false'
+[66/77] SURVIVED Remote.kt:30 negated '=='
+[67/77] SURVIVED Serve.kt:167 replaced "a code was asked for" with ""
+[68/77] KILLED PairingPrint.kt:26 replaced "kachok: remotes may connect to " with ""
+[69/77] KILLED PairingPrint.kt:26 replaced " or " with ""
+[70/77] KILLED PairingPrint.kt:26 replaced ":" with ""
+[71/77] KILLED PairingPrint.kt:26 replaced return value with ""
+[72/77] KILLED PairingPrint.kt:29 replaced "kachok: the code works once and for " with ""
+[73/77] KILLED PairingPrint.kt:29 replaced " seconds" with ""
+[74/77] KILLED Serve.kt:88 replaced return value with 0
+[75/77] KILLED Main.kt:33 replaced return value with 0
+[76/77] KILLED PairingPrint.kt:25 replaced return value with ""
+[77/77] KILLED Serve.kt:127 replaced return value with 0
+  77 mutants: 69 killed, 0 timed out, 8 survived, 0 ignored (baseline), 0 errors
+BUILD SUCCESSFUL in 2m 42s
+DONE exit 0 seconds 166

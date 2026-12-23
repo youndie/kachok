@@ -1,7 +1,7 @@
 ---
 id: B-218
 title: "`kachok remote` lists the devices, revokes one and shows a new code"
-status: wip
+status: done
 priority: P2
 size: S
 stage: remote-1-door
@@ -33,3 +33,17 @@ that and `serve` has a terminal it does not read.
 - AC, for the study: `b-218.json` is in the ledger before this merges, with every field of the frozen table; the mutants' fields are filled.
 - Anchors: `control/src/main/kotlin/io/github/youndie/kachok/control/SingleInstance.kt`, `cli/src/main/kotlin/io/github/youndie/kachok/cli/Arguments.kt`,
   `cli/src/main/kotlin/io/github/youndie/kachok/cli/Main.kt`
+
+## What was built — 2026-12-23
+
+`kachok remote`, `kachok remote code` and `kachok remote revoke <id>`. `SingleInstance` knows the word `remote`; behind it
+`RemoteDesk` answers for whoever holds the lock. `serve --remote` is the one that does today. A window has no listener before
+[B-202](B-202-the-window-s-section-remote-control.md), which gives its `SingleInstance` a `RemoteDesk` and gets this command with it.
+
+- **The form of the command is a default**, as the item says. The owner has not been asked.
+- **A device is named by the beginning of its id**, eight characters or as many as tell them apart. Names are not unique:
+  two phones of one model are called the same.
+- **An older client greets and hangs up**, because it does not know the word. The command tells that apart from a client that
+  answers and lets nobody in, and from none.
+- **The mutants of the first run**: 77 in `:cli`, 8 survivors; 57 in `:control`, 36, because only `:cli`'s tests had reached the
+  desk. It has tests of its own now. After them 5 of 77 and 12 of 57.
