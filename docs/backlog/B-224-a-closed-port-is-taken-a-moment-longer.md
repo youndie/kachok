@@ -1,7 +1,7 @@
 ---
 id: B-224
 title: "A port the client has just closed is taken for a moment longer, and off and on again says so"
-status: open
+status: done
 priority: P1
 size: S
 stage: remote-1-door
@@ -35,6 +35,13 @@ times on two cores of the Linux build machine with eight busy loops on them (JDK
 | `close`, `bind` | 11 of 400, and 5 of 400 the second time | 20 ms |
 | `close`, wait for the accepting thread, `bind` | 0 of 400 | |
 | `close`, `bind`, on the Mac, 2 000 times, not loaded | 0 | |
+
+The same with kachok's own `WebSocketServer`, 400 times, twice in turn with the change and without:
+
+| | taken | the longest `close` |
+|---|---|---|
+| before | 14 of 400, and 14 | 0.8 ms |
+| after | 0 of 400, and 0 | 15 ms |
 
 **A person sees it too.** Off and on again on a busy Linux computer can say that the port is taken when the
 only one who had it was this window, and off and on is what the section offers against a taken port.

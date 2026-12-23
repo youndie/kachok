@@ -1,0 +1,43 @@
+{
+  "id": "B-224",
+  "kind": "item",
+  "feature": "feature-remote-pairing",
+  "date": "2026-12-23",
+  "commit": "026e36eb7a3bf080fd802e77a4e67f4c3f23401d",
+  "ledger_minutes": 4,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "whether the port is free when the listener's close returns",
+      "found_by": "ci",
+      "where": "two runs of B-204's pull request",
+      "ended_as": "item",
+      "changed": "B-224, and a rule in docs/services/control.md"
+    }
+  ],
+  "shows": null,
+  "rounds": null,
+  "pictures_compared": null,
+  "pictures_differing": null,
+  "mutants": 4,
+  "killed": 4,
+  "timed_out": 0,
+  "survived": 0,
+  "equivalent": 0,
+  "tests_added": 2,
+  "defects_found": 0,
+  "mutation_wall_seconds": 20,
+  "notes": {
+    "commit": "the commit of main the item was started from: the change's own id is not known while this is written",
+    "shows": "the item draws no screen",
+    "rounds": "the item draws no screen",
+    "pictures_compared": "the item draws no screen",
+    "pictures_differing": "the item draws no screen",
+    "mutants": "of :control against WebSocketServerTest, as B-220 leaves the module's whole suite without a baseline on this machine. A run before it, on a change that had moved the accepting loop and so had 11 mutants, was stopped after three of them, with two survivors (raw/b-224/mutation-first-run-stopped.txt); the figures are of the run after the tests for those two",
+    "survived": "none after the tests",
+    "equivalent": "none",
+    "tests_added": "for the two survivors: a socket that never started, and a wait of one second told from one of two. Three more came with the change",
+    "defects_found": "none by a mutant: CI found the item",
+    "mutation_wall_seconds": "instrumentation and baseline included, compiled already"
+  }
+}

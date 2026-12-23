@@ -1,0 +1,5 @@
+Running 11 mutants for :control against jvm (baseline 4454ms, timeout 66s)
+  jvm: 1 of 11 mutants are never executed by the tests and survive without being run; the rest are verified by 14 test classes on average.
+[1/11] SURVIVED WebSocketServer.kt:312 replaced '?.' with '!!'
+[2/11] KILLED WebSocketServer.kt:472 replaced '1' with '0'
+[3/11] SURVIVED WebSocketServer.kt:472 replaced '1' with '2'

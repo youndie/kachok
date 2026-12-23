@@ -1,0 +1,13 @@
+a server socket, a thread in accept, close, bind; two cores of the Linux machine with eight busy loops on them, JDK 25.0.5.1
+the first time:
+platform 400 rounds, taken 11, longest 19561 us
+virtual 400 rounds, taken 12, longest 18808 us
+== close, and bind at once
+platform 400 rounds, taken 5, longest 16087 us java.net.BindException: Address already in use
+virtual 400 rounds, taken 2, longest 14163 us java.net.BindException: Address already in use
+== close, wait for the accepting thread, bind
+platform 400 rounds, taken 0, longest 0 us 
+virtual 400 rounds, taken 0, longest 0 us 
+== the Mac, not loaded
+platform 2000 rounds, taken 0
+virtual 2000 rounds, taken 883, longest 6733 us

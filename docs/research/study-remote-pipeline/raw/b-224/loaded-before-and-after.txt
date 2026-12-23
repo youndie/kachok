@@ -1,0 +1,4 @@
+before: taken 14 of 400, the longest close 766 us
+after: taken 0 of 400, the longest close 15096 us
+before: taken 14 of 400, the longest close 527 us
+after: taken 0 of 400, the longest close 12254 us
