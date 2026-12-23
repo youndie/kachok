@@ -49,8 +49,8 @@ What exists and it will be written against:
 | `jvm("desktop")` | viddik's fixtures at 390×844, and running the app on a desk |
 | `ios` | its own stage |
 
-The socket client is Ktor's (*hypothesis*: that it carries a snapshot a second for hours on a phone
-is not checked). The QR code is read by a platform scanner behind one `expect`; typing the code always
+The socket client is Ktor's (*hypothesis*: that it carries a snapshot a second for an hour on a
+phone is not checked). The QR code is read by a platform scanner behind one `expect`; typing the code always
 works, so a phone without a scanner is not shut out.
 
 **The app has to ask for two things a loopback client never did** (research §1.7): a network security

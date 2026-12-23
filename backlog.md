@@ -41,6 +41,10 @@ which is also the order of work.
 | `phase-2-ui` | Phase 2 — UI | Compose desktop in-process: the window, its screens, the installers and the OS integration. |
 | `phase-3-mobile` | Phase 3 — Mobile | Android and iOS targets. Placeholder. |
 | `phase-3-server` | Phase 3 — Server | The headless client as a service on a box that is always on, and the browser build that is its face. Placeholder. |
+| `remote-0-ground` | Remote 0 — The ground | The pipeline study is held by the gate, and the tools it measures are the versions it names. |
+| `remote-1-door` | Remote 1 — The door | A client that accepts remotes refuses everything unpaired; a phone can be paired and revoked; walked. |
+| `remote-2-control` | Remote 2 — The list in a pocket | A paired phone shows the list and does what the toolbar does; walked. Provisional until its feature is analysed. |
+| `remote-3-out` | Remote 3 — Out of the repository | A person can install it; the study has its verdicts; iOS. Provisional. |
 
 ## Marks
 
@@ -48,14 +52,39 @@ which is also the order of work.
 
 <!-- BEGIN INDEX -->
 
-## Open (8)
+## Open (33)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
 | [B-175](docs/backlog/B-175-a-piece-waits-on-its-slowest-peer-outside-the-endgame.md) `[~]` | An idle peer takes over a block a slow peer has sat on, before the endgame | P1 | S | B-174 |
+| [B-194](docs/backlog/B-194-the-pipeline-study-is-in-the-gate-and-its-ledger-can-fail.md) `[ ]` | The pipeline study's freeze is in the gate, and its ledger can fail | P1 | S | - |
+| [B-195](docs/backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) `[ ]` | docs-bootstrap v0.5.0 and viddik 0.10.0, with the edit loop's rulers | P1 | S | - |
+| [B-196](docs/backlog/B-196-the-socket-and-its-backend-move-to-control.md) `[ ]` | The socket and its backend move from `:cli` to `:control` | P1 | M | B-194 |
+| [B-197](docs/backlog/B-197-wire-pair-hello-and-why-a-refusal.md) `[ ]` | `pair`, `hello`, a protocol version, and a refusal a program can read | P1 | S | B-194 |
+| [B-198](docs/backlog/B-198-the-devices-codes-tokens-and-revoking.md) `[ ]` | The devices: codes, tokens and revoking, kept on the disk | P1 | M | B-197 |
+| [B-199](docs/backlog/B-199-the-listener-refuses-everything-unpaired.md) `[ ]` | The network listener refuses everything unpaired | P1 | L | B-196, B-198 |
+| [B-201](docs/backlog/B-201-references-for-the-pairing-screens.md) `[ ]` | References for `RemoteSettings_*` and `Pairing_*` | P1 | S | - |
+| [B-202](docs/backlog/B-202-the-window-s-section-remote-control.md) `[ ]` | The window's settings gain Remote control | P1 | M | B-195, B-199, B-201, B-215 |
+| [B-203](docs/backlog/B-203-the-module-the-phone-s-app-is.md) `[ ]` | The module `remote`: targets, theme, the socket's client, a fixture | P1 | L | B-195, B-197 |
+| [B-204](docs/backlog/B-204-the-phone-is-paired.md) `[ ]` | The phone is paired, by scanning and by typing | P1 | L | B-199, B-201, B-203 |
+| [B-205](docs/backlog/B-205-the-walk-through-pairing.md) `[ ]` | The walk through pairing, on the window, `serve` and a phone | P1 | S | B-200, B-202, B-204, B-217, B-218 |
+| [B-206](docs/backlog/B-206-references-for-the-list-and-what-hangs-off-it.md) `[ ]` | References for `Torrents_*`, `TorrentDetails_*`, `AddTorrent_*`, `RemoteClient_*` | P1 | M | B-205 |
+| [B-207](docs/backlog/B-207-the-list-on-the-phone.md) `[ ]` | The list on the phone: rows, totals, the stale state, row actions | P1 | L | B-205, B-206, B-215 |
+| [B-209](docs/backlog/B-209-adding-from-the-phone.md) `[ ]` | Adding a magnet and a `.torrent` from the phone | P1 | M | B-207, B-216 |
+| [B-211](docs/backlog/B-211-the-walk-through-control.md) `[ ]` | The walk through the list, on the window and a phone | P1 | S | B-208, B-209, B-210 |
+| [B-213](docs/backlog/B-213-the-study-s-verdicts.md) `[ ]` | The pipeline study's verdicts | P1 | S | B-194, B-211 |
+| [B-215](docs/backlog/B-215-what-the-socket-changes-is-kept.md) `[ ]` | What a socket's client changes is kept, and what it deletes is gone | P1 | S | B-196 |
+| [B-216](docs/backlog/B-216-the-backend-fetches-a-magnet.md) `[ ]` | The backend fetches a magnet, and a snapshot shows it being fetched | P1 | M | B-205, B-215 |
 | [B-189](docs/backlog/B-189-the-readme-says-what-an-unsigned-installer-looks-like.md) `[ ]` | The README says what an unsigned installer looks like on first start, platform by platform | P2 | S | B-187 |
+| [B-200](docs/backlog/B-200-serve-remote-prints-how-to-pair.md) `[ ]` | `kachok serve --remote` turns the listener on and prints how to pair | P2 | S | B-199 |
+| [B-208](docs/backlog/B-208-one-torrent-on-the-phone.md) `[ ]` | One torrent's details on the phone | P2 | M | B-207 |
+| [B-210](docs/backlog/B-210-this-client-its-limits-and-forgetting-it.md) `[ ]` | This client, on the phone: its limits, and forgetting it | P2 | M | B-207 |
+| [B-212](docs/backlog/B-212-an-apk-a-person-can-install.md) `[ ]` | An APK a person can install | P2 | M | B-211 |
+| [B-217](docs/backlog/B-217-serve-remote-is-the-machine-s-one-client.md) `[ ]` | `serve --remote` is the machine's one client, and remembers | P2 | M | B-200, B-215 |
+| [B-218](docs/backlog/B-218-kachok-remote-lists-revokes-and-shows-a-code.md) `[ ]` | `kachok remote` lists the devices, revokes one and shows a new code | P2 | S | B-217 |
 | [B-80](docs/backlog/B-80-the-ui-moves-to-commonmain.md) `[~]` | The UI moves to commonMain | P2 | L | B-79 |
 | [B-193](docs/backlog/B-193-the-fixes-edges-that-no-test-pins.md) `[ ]` | The edges of four recent fixes that no test pins down | P3 | M | - |
+| [B-214](docs/backlog/B-214-the-app-on-ios.md) `[ ]` | iOS: targets for `:wire` and `remote`, the app on a simulator, a walk | P3 | L | B-211 |
 | [B-37](docs/backlog/B-37-v2-and-hybrid-torrents.md) `[?]` | v2 and hybrid torrents (BEP 52): SHA-256 piece layers | P3 | L | B-04 |
 | [B-40](docs/backlog/B-40-wasmjs-ui-is-a-client-of-the-headless-engine.md) `[ ]` | The browser build of the UI is a client of the headless engine | P3 | L | B-80 |
 | [B-41](docs/backlog/B-41-android-and-ios-targets.md) `[ ]` | Phase 3: Android and iOS targets on the engine | P3 | XL | B-39 |

@@ -79,10 +79,10 @@ Only the ones nothing answered.
 | n | What | Ended as | Changed |
 |---|---|---|---|
 | 1 | **Decision.** The switch is remembered and the listener starts with the client, before any window is drawn: autostart opens the client hidden in the tray, and that is when a phone needs it | decision | AC of B-202 |
-| 2 | **Decision.** Off keeps the devices and refuses them; on, they connect again. Off is not a way to revoke, and the sentence beside the switch says so | decision | rule; `Off`; AC of B-198 |
-| 3 | **Decision.** Every private IPv4 address of an interface that is up is a candidate, read again each time a code is shown. The QR code carries all of them and the phone tries them together; the text shows each on its line. With none, the section says that the computer is on no network and shows no code. IPv6 is left out: a phone on the same network has IPv4 too | decision | `Pairing`; flow; AC of B-199, B-202, B-204 |
+| 2 | **Decision.** Off keeps the devices and refuses them; on, they connect again. Off is not a way to revoke, and the sentence beside the switch says so | decision | rule; `Off`; AC of B-202 |
+| 3 | **Decision.** Every private IPv4 address of an interface that is up is a candidate, read again each time a code is shown. The QR code carries all of them and the phone tries them together; the text shows each on its line. With none, the section says that the computer is on no network and shows no code. IPv6 is left out: a phone on the same network has IPv4 too | decision | `Pairing`; flow; AC of B-199, B-202, B-203 |
 | 4 | **Decision.** Dark on light with its quiet zone in every kit and skin, and a test decodes the drawn picture back to its text | decision | AC of B-202, B-200 |
-| 5 | **Decision.** While the code is on the screen a new one replaces it at zero; when the section leaves the screen the code is cancelled. A code is good only while somebody can see it | decision | rule; scenario; AC of B-198, B-202 |
+| 5 | **Decision.** While the code is on the screen a new one replaces it at zero; when the section leaves the screen the code is cancelled. A code is good only while somebody can see it | decision | rule; scenario; AC of B-202 |
 | 6 | **Decision.** A used code takes the section to `Devices` by itself, with the new device in it. With devices already there, `Pairing` keeps them under the code | decision | `Pairing`; navigation; AC of B-202 |
 | 7 | **Decision.** The last `hello` that was accepted; while the device is connected the row says so instead of a date. Written on connect and on close, not every second | decision | `Devices`; AC of B-198 |
 | 8 | **Decision.** Off and on again is the retry, and the section says so. `serve --remote` ends with exit code 1 and the system's sentence. Neither takes another port: the phones know this one | decision | `BindFailed`; AC of B-200, B-202 |
@@ -100,7 +100,7 @@ Only the ones nothing answered.
 | 20 | **Decision.** The phone offers "Pair again" when the remembered address has not answered for half a minute. The old pairing stays until the new one is made. Finding the computer by itself is left out of the first version | decision | rule; AC of B-204 |
 | 21 | **Decision** (the brief's own question). The host name's first label; when it is missing, `localhost` or an address, "kachok at" and the address shown | decision | AC of B-199 |
 | 22 | **Decision.** The backend keeps a SHA-256 of the token and compares in constant time. The token is random and long, so it needs no salt | decision | rule; AC of B-198 |
-| 23 | **Decision.** `pair` carries the version too and is refused before the code is used | decision | the contract; AC of B-197 |
+| 23 | **Decision.** `pair` carries the version too and is refused before the code is used | decision | the contract; AC of B-199 |
 | 24 | **Decision.** Only "not paired" deletes the phone's pairing. A version it cannot speak, or a silence, keeps it. The version's sentence says which of the two has to be updated | decision | rule; AC of B-197, B-204 |
 | 25 | **Decision.** Five wrong codes cancel the one that is shown, and the section shows a new one | decision | rule; scenario; AC of B-198 |
 | 26 | **Decision.** "this is not the code on the screen; check it and try again" | decision | scenario; the contract; AC of B-198 |

@@ -1877,8 +1877,8 @@ pairing the others again.
 **What it does not cover, and has to be said wherever the switch is.** Anyone who can read the
 network's traffic reads the token and the list; anyone who can alter it sends commands, one of which
 deletes files. A token protects against the other devices of a home network, not against its router.
-This follows from cleartext; it is a *hypothesis* about this code until the listener's item states it
-against what was built.
+This follows from cleartext; it is a *hypothesis* about this code until [B-199](../backlog/B-199-the-listener-refuses-everything-unpaired.md)
+states it against what was built.
 
 **Defaults, all of them hypotheses** — taken in the brief, not confirmed by the owner and not
 measured: a code lives two minutes and there is one at a time; a connection has five seconds to say
@@ -1928,12 +1928,12 @@ target without an implementation behind it.
 
 | Claim it rests on | State |
 |---|---|
-| Kotlin 2.5.0, Compose Multiplatform 1.13.0, AGP 9.5.3 | read in sborka's catalog at `c04ba8c`; that this build receives that catalog is a *hypothesis* for the module's item |
-| Ktor's WebSocket client, on OkHttp or CIO for Android and Darwin for iOS | the engines are read (§1.7); that one carries a snapshot a second for hours is a *hypothesis* for the module's item |
+| Kotlin 2.5.0, Compose Multiplatform 1.13.0, AGP 9.5.3 | read in sborka's catalog at `c04ba8c`; that this build receives that catalog is a *hypothesis* for [B-203](../backlog/B-203-the-module-the-phone-s-app-is.md) |
+| Ktor's WebSocket client, on OkHttp or CIO for Android and Darwin for iOS | the engines are read (§1.7); that one carries a snapshot a second for an hour is a *hypothesis* for [B-204](../backlog/B-204-the-phone-is-paired.md) |
 | cleartext needs a permission in the network security configuration | read (§1.7). An address typed by a person cannot be named in advance, so it is the `base-config` that has to allow it |
-| `ACCESS_LOCAL_NETWORK` is asked for at run time | read (§1.7), and it depends on the API level the app targets, which the module's item decides |
-| iOS asks for the local network and restricts cleartext | *hypothesis*, for the iOS stage |
-| a QR code can be drawn in the window and the terminal without a new dependency in the run-time image | *hypothesis*, for the listener's and the settings' items |
+| `ACCESS_LOCAL_NETWORK` is asked for at run time | read (§1.7), and it depends on the API level the app targets, [B-203](../backlog/B-203-the-module-the-phone-s-app-is.md) decides which |
+| iOS asks for the local network and restricts cleartext | *hypothesis*, for [B-214](../backlog/B-214-the-app-on-ios.md) |
+| a QR code can be drawn in the window and the terminal without a new dependency in the run-time image | *hypothesis*, for [B-200](../backlog/B-200-serve-remote-prints-how-to-pair.md) and [B-202](../backlog/B-202-the-window-s-section-remote-control.md) |
 | the phone scans through a platform scanner behind one `expect` | *hypothesis*; typing is always there, so the scanner is a convenience |
 | the phone is dark only, in the design's own seed | the design is dark (`docs/design/design-tokens.md` §1). The *window* is not dark only since B-161 and B-162, so its section has to stand in both kits |
 | the calibration's heights do not apply to the phone | `docs/design/design-tokens.md` §3 calls them desktop numbers |
@@ -1997,8 +1997,8 @@ a scenario for the last block of the last piece.
 §1.7 — a snapshot before a word, a thread per connection, an array of a claimed length. A device that
 is on the network and not paired could read the list or take the client's memory, in a window whose
 heap is 64 MB. Mitigation: before a connection has proved itself it is held to a frame of a few
-kilobytes, a few seconds and a small number of its kind, and gets nothing but a refusal; the
-listener's item is accepted by a test that connects from a non-loopback address and tries each.
+kilobytes, a few seconds and a small number of its kind, and gets nothing but a refusal; [B-199](../backlog/B-199-the-listener-refuses-everything-unpaired.md)
+is accepted by a test that connects from a non-loopback address and tries each.
 
 **Risk 9. A sleeping phone stops everybody's snapshots.** Mechanism: §1.7 — blocking writes, one
 coroutine. A phone that sleeps keeps its connection and stops reading; the write blocks when the
@@ -2045,7 +2045,7 @@ dropped rather than done.
 **Open questions 6 to 8 are the owner's**, and nothing is assumed for them:
 
 **Open question 6.** Where does a person get the phone's app, and what signs it? Until it is
-answered, the item that ships an APK has no acceptance anybody can meet.
+answered, [B-212](../backlog/B-212-an-apk-a-person-can-install.md) has no acceptance anybody can meet.
 
 **Open question 7.** Which port does the listener take by default, and may the person change it? The
 brief's `6890` is sample data. It is one above the range peers are listened for on (6881–6889);
@@ -2058,13 +2058,13 @@ and a second way into one screen.
 **Open question 9 — the implementer's.** What does a magnet that is still being fetched look like on
 the wire? `TorrentState` has no field for it, and it is worse than the brief thought: the window's own
 fetches are not in the `TorrentSet` at all, so they are not in a snapshot under any description
-(§1.7). Settled by the item that teaches the backend to fetch one.
+(§1.7). Settled by [B-216](../backlog/B-216-the-backend-fetches-a-magnet.md).
 
 **Open question 10 — the implementer's.** Is the phone's theme `ui`'s `theme` package moved to a
 module both can depend on, or its own? The brief made it depend on whether that package imports the
 engine. It does not (§1.7). It does import a desktop UI kit and a palette library, so sharing means
-taking the Material half apart from them. Settled by the module's item, with the minimum Android
-version.
+taking the Material half apart from them. Settled by [B-203](../backlog/B-203-the-module-the-phone-s-app-is.md),
+with the minimum Android version.
 
 ---
 
@@ -2076,6 +2076,9 @@ the wire codec and the virtual-thread transport (M2), storage (M3), an end-to-en
 seeding (M5), resume (M6), and the measurements that turn this document's hypotheses into numbers
 (M7). Phases 2 and 3 are one stage of placeholders each, so that the questions above are asked
 before their code is written.
+
+The phone remote (D17 to D20) is four stages of its own, `remote-0-ground` to `remote-3-out`. The
+second is analysed and the third is not: its items are provisional until the first feature is walked.
 
 The first thing to nail down is M2's codec, because every scenario in every feature document is
 phrased in its terms — message ids, block sizes, handshake bytes — and the codec is the one part of
