@@ -117,7 +117,9 @@ internal object Serve {
             return
         }
         val code = access.codes.show()
-        PairingPrint.into(out).append(PairingPrint.text(access.link(code, addresses), code, inColour = isTerminal))
+        PairingPrint
+            .into(out)
+            .append(PairingPrint.text(addresses, access.link(code, addresses), code, inColour = isTerminal))
     }
 }
 

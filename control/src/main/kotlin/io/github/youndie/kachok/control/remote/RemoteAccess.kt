@@ -29,9 +29,17 @@ public class RemoteAccess(
     ): RemoteListener =
         RemoteListener.open(identity.port, codes, devices, identity, HomeNetwork.hostName(), scope, backend)
 
-    /** What the QR code of [code] says, for a computer that is at [addresses]. */
+    /**
+     * What the QR code of [code] says, for a computer that is at [addresses]: the first [IN_A_LINK] of
+     * them, which is what a code of the largest size here holds. A computer with more has them from
+     * containers and virtual machines, whose networks the system numbers after its own.
+     */
     public fun link(
         code: PairingCode,
         addresses: List<String>,
-    ): PairingLink = PairingLink(addresses, identity.port, code.value)
+    ): PairingLink = PairingLink(addresses.take(IN_A_LINK), identity.port, code.value)
+
+    private companion object {
+        const val IN_A_LINK = 8
+    }
 }

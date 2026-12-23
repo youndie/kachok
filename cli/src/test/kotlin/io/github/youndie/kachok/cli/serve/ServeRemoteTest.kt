@@ -223,6 +223,17 @@ class ServeRemoteTest {
         }
     }
 
+    /** A machine with containers on it: every bridge is a private address, and a code holds eight. */
+    @Test
+    fun withMoreAddressesThanTheCodeHoldsItCarriesTheFirstAndTheRestArePrinted() {
+        atPort(freePort())
+        val many = List(12) { "172.$it.100.100" }
+        serving(last = "works once", addresses = many) { printed ->
+            assertEquals(many.take(8), scanned(printed).hosts)
+            assertTrue(many.all { "$it:" in printed })
+        }
+    }
+
     @Test
     fun onNoNetworkItSaysSoAndShowsNoCode() {
         atPort(freePort())

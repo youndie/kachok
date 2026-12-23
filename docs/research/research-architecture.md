@@ -1948,7 +1948,7 @@ The scanner is not chosen yet, so what it asks of Android is not known; if it is
 | cleartext needs a permission in the network security configuration | read (§1.7). An address typed by a person cannot be named in advance, so it is the `base-config` that has to allow it |
 | `ACCESS_LOCAL_NETWORK` is asked for at run time | read (§1.7). The app targets 37, so it has to be asked for |
 | iOS asks for the local network and restricts cleartext | *hypothesis*, for [B-214](../backlog/B-214-the-app-on-ios.md) |
-| a QR code can be drawn in the window and the terminal without a new dependency in the run-time image | in the terminal, done in [B-200](../backlog/B-200-serve-remote-prints-how-to-pair.md): three hundred lines of `:control`, no module and no library added, read back by ZXing in the tests. In the window, a *hypothesis* for [B-202](../backlog/B-202-the-window-s-section-remote-control.md) |
+| a QR code can be drawn in the window and the terminal without a new dependency in the run-time image | in the terminal, done in [B-200](../backlog/B-200-serve-remote-prints-how-to-pair.md): under four hundred lines of `:control`, no module and no library added, read back by ZXing in the tests. In the window, a *hypothesis* for [B-202](../backlog/B-202-the-window-s-section-remote-control.md) |
 | the phone scans through a platform scanner behind one `expect` | *hypothesis*; typing is always there, so the scanner is a convenience |
 | the phone is dark only, in the design's own seed | the design is dark (`docs/design/design-tokens.md` §1). The *window* is not dark only since B-161 and B-162, so its section has to stand in both kits |
 | the calibration's heights do not apply to the phone | `docs/design/design-tokens.md` §3 calls them desktop numbers |

@@ -84,7 +84,8 @@ kachok: the code works once and for 120 seconds
 * **The QR code** is drawn with half blocks, black on white with its white border, both colours said outright, because a
   terminal may write either way round. Into a file or a journal it goes without colours, light modules drawn. Where
   `stdout` cannot encode a block, as in a container with no locale, the picture is written as UTF-8 all the same.
-* **What it carries** is `:wire`'s `PairingLink`: `kachok://pair?host=…&host=…&port=…&code=…`, a `host` for each address.
+* **What it carries** is `:wire`'s `PairingLink`: `kachok://pair?host=…&host=…&port=…&code=…`, a `host` for each of
+  the first eight addresses. More than that is a machine with containers on it, and the text has them all.
 * **On no network** it says so, shows no code and serves on: the loopback socket has its clients still.
 * **Exit code 1** when the port is taken, with the port and the system's sentence on stderr. It never takes another one,
   because the phones know this one.

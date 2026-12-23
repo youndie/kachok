@@ -20,12 +20,13 @@ internal object PairingPrint {
      * the other way round too.
      */
     fun text(
+        addresses: List<String>,
         link: PairingLink,
         code: PairingCode,
         inColour: Boolean,
     ): String =
         buildString {
-            appendLine("kachok: remotes may connect to ${link.hosts.joinToString(" or ") { "$it:${link.port}" }}")
+            appendLine("kachok: remotes may connect to ${addresses.joinToString(" or ") { "$it:${link.port}" }}")
             appendLine("kachok: to pair a phone, point it at this, or type the address and the code ${code.text}")
             append(picture(QrCode.of(link.text), inColour))
             appendLine("kachok: the code works once and for ${code.left.inWholeSeconds + 1} seconds")
