@@ -49,5 +49,6 @@ belonged to the other feature.
 - AC: the computer gets another address: the phone offers to pair again, and after it the window has one
   row for this phone.
 - AC: `viddikDesignParity` within tolerance for every `Pairing_*`.
+- AC: `screen-pairing` has the `design:` block that names its five pictures ([B-201](B-201-references-for-the-pairing-screens.md)).
 - AC, for the study: `b-204.json` is in the ledger before this merges, with every field of the frozen table; `shows`, `rounds` and the picture counts are filled.
 - Anchors: `wire/src/commonMain/kotlin/io/github/youndie/kachok/wire/Protocol.kt`; the module itself is [B-203](B-203-the-module-the-phone-s-app-is.md)'s
