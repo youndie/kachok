@@ -1,7 +1,7 @@
 ---
 id: B-231
 title: "The address of a VPN stands before the one a phone can reach"
-status: open
+status: done
 priority: P2
 size: S
 stage: remote-1-door
@@ -32,3 +32,10 @@ Mac and passes with the VPN off.
 - AC: the test above passes on a Mac with the VPN on.
 - Anchors: `control/src/main/kotlin/io/github/youndie/kachok/control/remote/HomeNetwork.kt`,
   `cli/src/test/kotlin/io/github/youndie/kachok/cli/serve/ServeRemoteTest.kt`
+
+## What was done
+
+Addresses of point-to-point interfaces come last; the rest keep the order the system has them in. The first eight are
+what the QR code has room for, so on a computer with many a tunnel is also the first to be left out of it.
+
+A VPN that makes an interface of another kind, as OpenVPN's `tap` does, is not told apart from a network.

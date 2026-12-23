@@ -11,7 +11,8 @@ class HomeNetworkTest {
         vararg addresses: String,
         isUp: Boolean = true,
         isLoopback: Boolean = false,
-    ) = HomeNetwork.Interface(isUp, isLoopback, addresses.map(InetAddress::getByName))
+        isPointToPoint: Boolean = false,
+    ) = HomeNetwork.Interface(isUp, isLoopback, isPointToPoint, addresses.map(InetAddress::getByName))
 
     @Test
     fun aComputerWithTwoNetworksOffersBothAddresses() {
@@ -21,6 +22,16 @@ class HomeNetworkTest {
                 .addressesOf(listOf(of("192.168.0.20", "fe80::1"), of("10.1.2.3", "172.16.0.9", "192.168.0.20"))),
         )
     }
+
+    /** As a Mac with a VPN lists them. The home's keep the order the system has them in. */
+    @Test
+    fun theAddressOfAVpnComesAfterTheHomes() =
+        assertEquals(
+            listOf("192.168.1.105", "10.0.0.7", "172.19.0.1"),
+            HomeNetwork.addressesOf(
+                listOf(of("172.19.0.1", isPointToPoint = true), of("192.168.1.105"), of("10.0.0.7")),
+            ),
+        )
 
     @Test
     fun whatAPhoneCannotReachIsNotOffered() {

@@ -14,18 +14,24 @@ public object HomeNetwork {
     internal class Interface(
         val isUp: Boolean,
         val isLoopback: Boolean,
+        /** A tunnel, as a VPN's is. */
+        val isPointToPoint: Boolean,
         val addresses: List<InetAddress>,
     )
 
     /**
      * The private IPv4 addresses of the interfaces that are up. Read when a code is shown and not
      * kept: a laptop changes networks. None means that no phone can reach this computer.
+     *
+     * A person who types one takes the first, so a tunnel's come last, wherever the system has them. They
+     * are not left out: a phone may be in the same VPN.
      */
     public fun addresses(): List<String> = addressesOf(systemInterfaces())
 
     internal fun addressesOf(interfaces: List<Interface>): List<String> =
         interfaces
             .filter { it.isUp && !it.isLoopback }
+            .sortedBy { it.isPointToPoint }
             .flatMap { it.addresses }
             .filter { it is Inet4Address && it.isSiteLocalAddress }
             .mapNotNull { it.hostAddress }
@@ -34,7 +40,7 @@ public object HomeNetwork {
     private fun systemInterfaces(): List<Interface> =
         try {
             NetworkInterface.getNetworkInterfaces().toList().map {
-                Interface(it.isUp, it.isLoopback, it.inetAddresses.toList())
+                Interface(it.isUp, it.isLoopback, it.isPointToPoint, it.inetAddresses.toList())
             }
         } catch (gone: IOException) {
             // An interface that went away while it was being asked. The next code asks again.
