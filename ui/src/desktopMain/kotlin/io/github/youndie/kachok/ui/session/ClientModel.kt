@@ -41,10 +41,6 @@ import io.github.youndie.kachok.ui.heapUsed
 import io.github.youndie.kachok.ui.main.SortOrder
 import io.github.youndie.kachok.ui.open
 import io.github.youndie.kachok.ui.remove.RemoveState
-import java.nio.file.Files
-import java.nio.file.Path
-import kotlin.coroutines.coroutineContext
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -56,6 +52,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import java.nio.file.Files
+import java.nio.file.Path
+import kotlin.coroutines.coroutineContext
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Everything the window *is*, held where a window is not.

@@ -14,6 +14,13 @@ import io.github.youndie.kachok.ui.settings.RemoteCode
 import io.github.youndie.kachok.ui.settings.RemoteDeviceRow
 import io.github.youndie.kachok.wire.Refusal
 import io.github.youndie.kachok.wire.Reply
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import java.net.ConnectException
 import java.net.InetAddress
 import java.net.InetSocketAddress
@@ -45,13 +52,6 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TestTimeSource
 import kotlin.time.TimeSource
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 
 /**
  * What the section promises, asked by a phone at the port
