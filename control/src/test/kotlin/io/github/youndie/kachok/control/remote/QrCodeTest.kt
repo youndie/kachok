@@ -45,13 +45,13 @@ class QrCodeTest {
 
     /**
      * The same picture as another encoder's, the choice of the mask included: of every length, and four
-     * texts of each, because one text shows one mask of eight.
+     * texts of each, because one text shows one mask of eight. It stops at the fifth that differs.
      */
     @Test
     fun itIsDrawnAsAnotherEncoderDrawsIt() {
         val different =
-            (1..213).flatMap { length ->
-                (0..3).mapNotNull { which ->
+            (1..213).asSequence().flatMap { length ->
+                (0..3).asSequence().mapNotNull { which ->
                     val text = String(CharArray(length) { 'a' + (it * 7 + it * it * which) % 26 })
                     val theirs = Encoder.encode(text, ErrorCorrectionLevel.M).matrix
                     val ours = QrCode.of(text)
@@ -65,7 +65,7 @@ class QrCodeTest {
                     if (isTheSame) null else "$length/$which"
                 }
             }
-        assertEquals(emptyList(), different)
+        assertEquals(emptyList(), different.take(5).toList())
     }
 
     @Test
