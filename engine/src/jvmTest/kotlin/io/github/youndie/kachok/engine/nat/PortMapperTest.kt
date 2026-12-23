@@ -3,6 +3,8 @@ package io.github.youndie.kachok.engine.nat
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.TimeUnit
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -33,6 +35,9 @@ class PortMapperTest {
         val port: Int get() = socket.localPort
         val received = mutableListOf<ByteArray>()
 
+        /** When the first datagram got here, on [System.nanoTime]'s clock. */
+        val firstAt = CompletableFuture<Long>()
+
         init {
             routers += this
             Thread
@@ -43,6 +48,7 @@ class PortMapperTest {
                             val buffer = ByteArray(64)
                             val packet = DatagramPacket(buffer, buffer.size)
                             socket.receive(packet)
+                            firstAt.complete(System.nanoTime())
                             val request = buffer.copyOf(packet.length)
                             synchronized(received) { received += request }
                             answer(request)?.let {
@@ -59,20 +65,36 @@ class PortMapperTest {
         fun close() = socket.close()
     }
 
-    /** A mapper pointed at a fake router, by talking to the loopback on the router's own port. */
+    /**
+     * A mapper pointed at a fake router, by talking to the loopback on the router's own port.
+     *
+     * [searched] is where the UPnP search goes and is never answered, with a short window: these
+     * tests are about the NAT-PMP side, and a real discovery would add three seconds to every one
+     * of them for an answer that is always no. **The local address is named too**, and [onListing]
+     * hears when it is asked for: left at its default, the mapper listed the machine's own adapters
+     * and opened a socket on each, and a test with a clock timed those (B-219).
+     */
     private fun mapperFor(
         router: FakeRouter,
         attempts: Int = 2,
+        searched: FakeRouter = FakeRouter { null },
+        onListing: () -> Unit = {},
     ): PortMapper =
         PortMapper(
             gateway = InetAddress.getLoopbackAddress(),
             timeout = 300.milliseconds,
             attempts = attempts,
             routerPort = router.port,
-            // Pointed at a multicast group nothing is listening on, with a short window: these
-            // tests are about the NAT-PMP side, and a real discovery would add three seconds to
-            // every one of them for an answer that is always no.
-            upnp = UpnpMapper(discoveryTimeout = 50.milliseconds, searchAddress = "239.255.255.251"),
+            upnp =
+                UpnpMapper(
+                    discoveryTimeout = 50.milliseconds,
+                    searchAddress = InetAddress.getLoopbackAddress().hostAddress,
+                    searchPort = searched.port,
+                    localAddresses = {
+                        onListing()
+                        listOf(InetAddress.getLoopbackAddress())
+                    },
+                ),
         )
 
     @Test
@@ -101,20 +123,43 @@ class PortMapperTest {
      * settings that sum is two attempts of two seconds and then a three-second search; the ask is
      * off the opening path for exactly that reason, and this test is what keeps the total from
      * growing into something no launch can hide.
+     *
+     * **It covers the mapper's own waits and not the machine's adapters**: here two attempts of
+     * 300 ms and a search of 50 ms, from one address the test names. Listing the adapters is outside
+     * every one of the mapper's timeouts, and so is making its HTTP client, which is done before the
+     * clock starts. This went red twice on a Windows runner and what took the seconds was not found
+     * (B-219), so the message says where the time went, and what was left out of it.
      */
     @Test
     fun aRouterThatNeverAnswersGivesUpQuicklyAndSaysSo() {
         val silent = FakeRouter { null }
+        val searched = FakeRouter { null }
+        var listedAt = 0L
+        val making = System.nanoTime()
+        val mapper = mapperFor(silent, searched = searched, onListing = { listedAt = System.nanoTime() })
         val started = System.nanoTime()
-        val result = mapperFor(silent).map(6881) as PortMapping.NotMapped
-        val elapsed = (System.nanoTime() - started) / 1_000_000
+        val result = mapper.map(6881) as PortMapping.NotMapped
+        val ended = System.nanoTime()
 
         assertTrue(result.because.contains("does not answer NAT-PMP"), result.because)
         // And it says what the fallback found too, rather than reporting only the first failure.
         assertTrue(result.because.contains("UPnP", ignoreCase = true), result.because)
-        assertTrue(elapsed < 2_000, "gave up after ${elapsed}ms, which is a start-up somebody waits through")
+        // Without this the search could be failing to leave at all, and its wait would be in no clock.
+        val searchedAt = searched.firstAt.get(5, TimeUnit.SECONDS)
+        assertTrue(
+            millis(started, ended) < 2_000,
+            "gave up after ${millis(started, ended)}ms, which is a start-up somebody waits through: " +
+                "NAT-PMP ${millis(started, listedAt)}ms, listing the addresses and opening a socket on each " +
+                "${millis(listedAt, searchedAt)}ms, the UPnP search ${millis(searchedAt, ended)}ms; " +
+                "making the mapper took ${millis(making, started)}ms more and is not counted",
+        )
         assertEquals(2, silent.received.size, "it must retry once before giving up, and not more")
     }
+
+    private fun millis(
+        from: Long,
+        to: Long,
+    ): Long = (to - from) / 1_000_000
 
     /** Somebody else's traffic on the socket is not an answer and not a failure. */
     @Test
