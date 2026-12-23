@@ -1,0 +1,43 @@
+{
+  "id": "B-221",
+  "kind": "item",
+  "feature": "feature-remote-pairing",
+  "date": "2026-12-23",
+  "commit": "acc4d3b43b0d8e2b200c7157b9db8300bcb30f1f",
+  "ledger_minutes": 2,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "whether the lock of the machine's one client is given back when the port is taken",
+      "found_by": "implementation",
+      "where": "B-221, the test",
+      "ended_as": "decision",
+      "changed": "the test asks for the lock again after each refusal"
+    }
+  ],
+  "shows": null,
+  "rounds": null,
+  "pictures_compared": null,
+  "pictures_differing": null,
+  "mutants": 3,
+  "killed": 2,
+  "timed_out": 1,
+  "survived": 0,
+  "equivalent": 0,
+  "tests_added": 0,
+  "defects_found": [],
+  "mutation_wall_seconds": 130,
+  "notes": {
+    "commit": "the commit of main the item was started from: the change's own id is not known while this is written",
+    "shows": "the item draws no screen",
+    "rounds": "the item draws no screen",
+    "pictures_compared": "the item draws no screen",
+    "pictures_differing": "the item draws no screen",
+    "mutants": "of :cli, in Serve; the nine of the run less the six of the branch it stands on",
+    "timed_out": "a mutant after which the command does not return",
+    "survived": "none, so nothing to call equivalent",
+    "tests_added": "none because of a mutant",
+    "defects_found": "none by a mutant",
+    "mutation_wall_seconds": "the run of nine took 299 s and that of the six before it 169"
+  }
+}
