@@ -127,6 +127,35 @@ class BackendClientTest {
             }
         }
 
+    /** A computer that was updated before the phone was says more than the phone knows, and is still read. */
+    @Test
+    fun whatANewerComputerAddsToASnapshotIsPassedOver(): Unit =
+        test {
+            computer({
+                welcome()
+                send(Frame.Text("""{"type":"state","snapshot":{"sequence":4,"addedLater":true},"also":1}"""))
+            }) {
+                val seen =
+                    client
+                        .connection(it.pairing())
+                        .mapNotNull { state -> (state as? Connection.Connected)?.snapshot?.sequence }
+                        .first()
+                assertEquals(4, seen)
+            }
+        }
+
+    /** A desk has no such permission, and nobody there is asked for one. */
+    @Test
+    fun whereThereIsNoSuchPermissionItConnects(): Unit =
+        test {
+            computer({ welcome() }) { computer ->
+                BackendClient(timing = quick).use {
+                    val states = it.connection(computer.pairing()).take(2).toList()
+                    assertEquals(listOf("Connecting", "Connected"), states.names())
+                }
+            }
+        }
+
     @Test
     fun aRefusalIsShownWithItsReasonAndItsSentence(): Unit =
         test {

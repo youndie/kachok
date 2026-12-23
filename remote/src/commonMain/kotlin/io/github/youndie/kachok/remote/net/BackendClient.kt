@@ -56,11 +56,7 @@ public class BackendClient(
     private val http = HttpClient { install(WebSockets) }
     private val dialling = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    private val json =
-        Json {
-            ignoreUnknownKeys = true
-            encodeDefaults = true
-        }
+    private val json = Json { ignoreUnknownKeys = true }
 
     /**
      * Connected for as long as this is collected, and tried again whenever it is not. It ends by itself
