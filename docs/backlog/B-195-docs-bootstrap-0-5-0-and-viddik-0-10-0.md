@@ -1,7 +1,7 @@
 ---
 id: B-195
 title: "docs-bootstrap v0.5.0 and viddik 0.10.0, with the edit loop's rulers"
-status: open
+status: wip
 priority: P1
 size: S
 stage: remote-0-ground

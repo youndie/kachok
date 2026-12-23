@@ -58,7 +58,7 @@ which is also the order of work.
 |---|---|---|---|---|
 | [B-175](docs/backlog/B-175-a-piece-waits-on-its-slowest-peer-outside-the-endgame.md) `[~]` | An idle peer takes over a block a slow peer has sat on, before the endgame | P1 | S | B-174 |
 | [B-194](docs/backlog/B-194-the-pipeline-study-is-in-the-gate-and-its-ledger-can-fail.md) `[ ]` | The pipeline study's freeze is in the gate, and its ledger can fail | P1 | S | - |
-| [B-195](docs/backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) `[ ]` | docs-bootstrap v0.5.0 and viddik 0.10.0, with the edit loop's rulers | P1 | S | - |
+| [B-195](docs/backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) `[~]` | docs-bootstrap v0.5.0 and viddik 0.10.0, with the edit loop's rulers | P1 | S | - |
 | [B-196](docs/backlog/B-196-the-socket-and-its-backend-move-to-control.md) `[ ]` | The socket and its backend move from `:cli` to `:control` | P1 | M | B-194 |
 | [B-197](docs/backlog/B-197-wire-pair-hello-and-why-a-refusal.md) `[ ]` | `pair`, `hello`, a protocol version, and a refusal a program can read | P1 | S | B-194 |
 | [B-198](docs/backlog/B-198-the-devices-codes-tokens-and-revoking.md) `[ ]` | The devices: codes, tokens and revoking, kept on the disk | P1 | M | B-197 |
