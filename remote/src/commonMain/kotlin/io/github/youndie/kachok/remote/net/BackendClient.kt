@@ -36,12 +36,13 @@ import kotlin.time.Duration.Companion.seconds
  * The phone's end of the `:wire` socket
  * ([B-203](../../../../../../../../../../docs/backlog/B-203-the-module-the-phone-s-app-is.md)).
  *
- * It asks for nothing yet: what a person does on the phone is the next stage.
+ * It is let in and it listens. What a person does to the torrents from the phone is the next stage.
  */
 public class BackendClient(
     private val localNetwork: LocalNetwork = LocalNetwork.Open,
     private val timing: Timing = Timing(),
-) : AutoCloseable {
+) : Backend,
+    AutoCloseable {
     /** How long this end waits, for each thing it waits for. */
     public class Timing(
         /** For the whole of connecting and being let in. */
@@ -58,11 +59,7 @@ public class BackendClient(
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    /**
-     * Connected for as long as this is collected, and tried again whenever it is not. It ends by itself
-     * only after a refusal that asking again cannot change.
-     */
-    public fun connection(pairing: Pairing): Flow<Connection> =
+    override fun connection(pairing: Pairing): Flow<Connection> =
         flow {
             var wait = timing.retry
             emit(Connection.Connecting)
@@ -78,13 +75,48 @@ public class BackendClient(
             }
         }
 
+    /**
+     * The new pairing is handed over once the computer has said welcome to it. An answer to `pair` that
+     * got here and nothing after it is no pairing yet, and the caller still has the one it had.
+     */
+    override suspend fun pair(request: PairingRequest): PairingAnswer {
+        if (!localNetwork.ask()) return PairingAnswer.NotPermitted
+        var session: DefaultClientWebSocketSession? = null
+        try {
+            return withTimeoutOrNull(timing.answer) {
+                firstToAnswer(request.hosts, request.port)?.let {
+                    session = it
+                    it.pair(request)
+                }
+            } ?: PairingAnswer.Unanswered
+        } finally {
+            session?.hangUp()
+        }
+    }
+
+    private suspend fun DefaultClientWebSocketSession.pair(request: PairingRequest): PairingAnswer? {
+        val ask = Request.Pair(request.code, request.phone, Version.CURRENT, request.deviceId)
+        val paired =
+            when (val answer = answerTo(ask) { it is Reply.Paired }) {
+                is Reply.Paired -> answer
+                is Reply.Refused -> return PairingAnswer.Refused(answer.why)
+                else -> return null
+            }
+        val pairing = Pairing(request.hosts, request.port, paired.deviceId, paired.token, paired.name)
+        return when (val answer = greet(pairing)) {
+            is Reply.Welcome -> PairingAnswer.Paired(pairing)
+            is Reply.Refused -> PairingAnswer.Refused(answer.why)
+            else -> null
+        }
+    }
+
     /** One connection from its beginning to its end, and what is so after it. */
     private suspend fun FlowCollector<Connection>.attempt(pairing: Pairing): Connection {
         var session: DefaultClientWebSocketSession? = null
         try {
             val answer =
                 withTimeoutOrNull(timing.answer) {
-                    firstToAnswer(pairing)?.let {
+                    firstToAnswer(pairing.hosts, pairing.port)?.let {
                         session = it
                         it.greet(pairing)
                     }
@@ -109,13 +141,18 @@ public class BackendClient(
         }
     }
 
-    /** The answer to `hello`; null when the connection ended without one. */
-    private suspend fun DefaultClientWebSocketSession.greet(pairing: Pairing): Reply? {
-        val hello = Request.Hello(pairing.deviceId, pairing.token, Version.CURRENT)
-        quietly { send(Frame.Text(json.encodeToString<Request>(hello))) } ?: return null
+    private suspend fun DefaultClientWebSocketSession.greet(pairing: Pairing): Reply? =
+        answerTo(Request.Hello(pairing.deviceId, pairing.token, Version.CURRENT)) { it is Reply.Welcome }
+
+    /** The reply that [isAnswer], or a refusal; null when the connection ended without either. */
+    private suspend fun DefaultClientWebSocketSession.answerTo(
+        request: Request,
+        isAnswer: (Reply) -> Boolean,
+    ): Reply? {
+        quietly { send(Frame.Text(json.encodeToString<Request>(request))) } ?: return null
         while (true) {
             val reply = next() ?: return null
-            if (reply is Reply.Welcome || reply is Reply.Refused) return reply
+            if (isAnswer(reply) || reply is Reply.Refused) return reply
         }
     }
 
@@ -160,12 +197,15 @@ public class BackendClient(
      * The others are left to finish and are hung up on then. One that is cancelled half-way is a socket
      * that stays open at the computer's end with nobody to close it.
      */
-    private suspend fun firstToAnswer(pairing: Pairing): DefaultClientWebSocketSession? {
+    private suspend fun firstToAnswer(
+        hosts: List<String>,
+        port: Int,
+    ): DefaultClientWebSocketSession? {
         val first = CompletableDeferred<DefaultClientWebSocketSession?>()
         val asked =
-            pairing.hosts.map { host ->
+            hosts.map { host ->
                 dialling.launch {
-                    val session = quietly { http.webSocketSession(host = host, port = pairing.port) }
+                    val session = quietly { http.webSocketSession(host = host, port = port) }
                     if (session != null && !first.complete(session)) session.hangUp()
                 }
             }

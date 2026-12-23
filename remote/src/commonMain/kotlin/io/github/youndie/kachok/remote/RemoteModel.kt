@@ -1,0 +1,272 @@
+package io.github.youndie.kachok.remote
+
+import io.github.youndie.kachok.remote.net.Backend
+import io.github.youndie.kachok.remote.net.Connection
+import io.github.youndie.kachok.remote.net.LocalNetwork
+import io.github.youndie.kachok.remote.net.Pairing
+import io.github.youndie.kachok.remote.net.PairingAnswer
+import io.github.youndie.kachok.remote.net.PairingRequest
+import io.github.youndie.kachok.remote.pairing.Address
+import io.github.youndie.kachok.remote.pairing.PairingStore
+import io.github.youndie.kachok.remote.pairing.Scanner
+import io.github.youndie.kachok.wire.PairingLink
+import io.github.youndie.kachok.wire.Refusal
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+
+/**
+ * What the phone's app is doing, which is one thing at a time: a new one ends the one before it, and with
+ * it whatever it had open to the computer.
+ *
+ * [scope] has one thread, the one that calls [act].
+ */
+public class RemoteModel(
+    private val backend: Backend,
+    private val store: PairingStore,
+    private val scanner: Scanner,
+    private val localNetwork: LocalNetwork,
+    /** What the computer lists this phone as. */
+    private val phone: String,
+    private val scope: CoroutineScope,
+    /** Without an answer for this long, the address the phone remembers may be another computer's. */
+    private val lostAfter: Duration = 30.seconds,
+) {
+    private val shown = MutableStateFlow<RemoteState>(RemoteState.Starting)
+    public val state: StateFlow<RemoteState> = shown.asStateFlow()
+
+    private val inSight = MutableStateFlow(false)
+    private var pairing: Pairing? = null
+    private var doing: Job? = null
+
+    /** Where Cancel, Try again and the system's back lead. */
+    private var back: () -> Unit = ::welcome
+
+    init {
+        instead {
+            pairing = store.read()
+            if (pairing == null) welcome() else follow()
+        }
+    }
+
+    /** Whether somebody can see the app. Connected while they can and not after. */
+    public fun setInSight(isInSight: Boolean) {
+        inSight.value = isInSight
+    }
+
+    public fun act(action: RemoteAction) {
+        when (action) {
+            RemoteAction.Scan -> scan()
+            RemoteAction.TypeInstead -> type()
+            is RemoteAction.Pair -> pairTyped(action)
+            RemoteAction.Back -> back()
+            RemoteAction.PairAgain -> welcome()
+            RemoteAction.Forget -> client { it.but(isForgetting = true) }
+            RemoteAction.KeepClient -> client { it.but(isForgetting = false) }
+            RemoteAction.ConfirmForget -> forget(said = null)
+            RemoteAction.OpenSettings -> localNetwork.openSettings()
+        }
+    }
+
+    private fun instead(what: suspend CoroutineScope.() -> Unit) {
+        doing?.cancel()
+        doing = scope.launch(block = what)
+    }
+
+    private fun show(state: RemoteState) {
+        doing?.cancel()
+        shown.value = state
+    }
+
+    private fun welcome(said: String? = null) {
+        val isPaired = pairing != null
+        back = { if (isPaired) follow() }
+        show(RemoteState.Welcome(said, goesBack = isPaired))
+    }
+
+    private fun welcome(): Unit = welcome(said = null)
+
+    private fun type(said: String? = null) {
+        back = ::welcome
+        show(RemoteState.Manual(said))
+    }
+
+    private fun scan() {
+        // The scanner is over the app and the first press is not answered yet.
+        if (doing?.isActive == true) return
+        instead {
+            when (val scan = scanner.scan()) {
+                is Scanner.Scan.Read -> {
+                    val link = PairingLink.parse(scan.text)
+                    if (link == null) type("That code is not kachok's. $TYPE_IT") else pair(link, ::welcome)
+                }
+
+                Scanner.Scan.Cancelled -> {
+                    // They are on the page they were on.
+                }
+
+                Scanner.Scan.NoScanner -> {
+                    type("This phone has no scanner for such codes. $TYPE_IT")
+                }
+
+                Scanner.Scan.NoCamera -> {
+                    type("The scanner may not use the camera. $TYPE_IT")
+                }
+            }
+        }
+    }
+
+    private fun pairTyped(typed: RemoteAction.Pair) {
+        val address = Address.parse(typed.address)
+        when {
+            address == null -> type("This is not an address. It looks like 192.168.0.20 or 192.168.0.20:6890.")
+            typed.code.isBlank() -> type("The code is missing. The computer shows it beside the address.")
+            else -> pair(PairingLink(listOf(address.host), address.port, typed.code), ::type)
+        }
+    }
+
+    private fun pair(
+        link: PairingLink,
+        startedFrom: () -> Unit,
+    ) {
+        val others = link.hosts.size - 1
+        val where = "${Address(link.hosts.first(), link.port)}${if (others > 0) " and $others more" else ""}"
+        back = startedFrom
+        show(RemoteState.Connecting(where))
+        instead {
+            val request = PairingRequest(link.hosts, link.port, link.code, phone, pairing?.deviceId)
+            when (val answer = backend.pair(request)) {
+                is PairingAnswer.Paired -> {
+                    // The computer has forgotten the pairing before this one. Cancelled between the two
+                    // lines, the phone would hold a token that opens nothing.
+                    withContext(NonCancellable) {
+                        pairing = answer.pairing
+                        store.write(answer.pairing)
+                    }
+                    follow()
+                }
+
+                is PairingAnswer.Refused -> {
+                    show(RemoteState.Refused(answer.why))
+                }
+
+                PairingAnswer.Unanswered -> {
+                    show(RemoteState.Unreachable(where))
+                }
+
+                PairingAnswer.NotPermitted -> {
+                    show(RemoteState.Unreachable(where, isPermitted = false))
+                }
+            }
+        }
+    }
+
+    private fun type(): Unit = type(said = null)
+
+    /** The page of the computer this phone is paired with, connected while somebody looks at it. */
+    private fun follow() {
+        val paired = pairing ?: return welcome()
+        show(RemoteState.Client(paired.name))
+        instead {
+            inSight.collectLatest { if (it) watch(paired) }
+        }
+    }
+
+    private suspend fun watch(paired: Pairing): Unit =
+        coroutineScope {
+            var losing: Job? = null
+            backend.connection(paired).collect { connection ->
+                if (connection is Connection.Connected) {
+                    losing?.cancel()
+                    losing = null
+                } else if (losing == null) {
+                    losing =
+                        launch {
+                            delay(lostAfter)
+                            client { it.but(isLost = true) }
+                        }
+                }
+                tell(connection)
+            }
+        }
+
+    private fun tell(connection: Connection) {
+        when (connection) {
+            is Connection.Connected -> {
+                client {
+                    RemoteState.Client(
+                        connection.name,
+                        RemoteState.Standing.CONNECTED,
+                        connection.snapshot?.torrents?.size ?: it.torrents,
+                        isForgetting = it.isForgetting,
+                    )
+                }
+            }
+
+            Connection.Connecting -> {
+                client { it.but(standing = RemoteState.Standing.CONNECTING, said = null) }
+            }
+
+            Connection.Unanswered -> {
+                client { it.but(standing = RemoteState.Standing.UNANSWERED, said = null) }
+            }
+
+            Connection.NotPermitted -> {
+                client { it.but(standing = RemoteState.Standing.NOT_PERMITTED, said = null) }
+            }
+
+            is Connection.Refused -> {
+                when (connection.reason) {
+                    Refusal.NOT_PAIRED -> {
+                        forget(connection.why)
+                    }
+
+                    Refusal.VERSION -> {
+                        back = ::follow
+                        show(RemoteState.Refused(connection.why))
+                    }
+
+                    else -> {
+                        client { it.but(standing = RemoteState.Standing.UNANSWERED, said = connection.why) }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun forget(said: String?) {
+        instead {
+            withContext(NonCancellable) {
+                pairing = null
+                store.forget()
+            }
+            welcome(said)
+        }
+    }
+
+    /** Only while it is what is shown: what a connection still says after that is nobody's to read. */
+    private fun client(change: (RemoteState.Client) -> RemoteState.Client) {
+        (shown.value as? RemoteState.Client)?.let { shown.value = change(it) }
+    }
+
+    private fun RemoteState.Client.but(
+        standing: RemoteState.Standing = this.standing,
+        said: String? = this.said,
+        isLost: Boolean = this.isLost,
+        isForgetting: Boolean = this.isForgetting,
+    ) = RemoteState.Client(name, standing, torrents, said, isLost, isForgetting)
+
+    private companion object {
+        const val TYPE_IT = "Type in what the computer shows."
+    }
+}

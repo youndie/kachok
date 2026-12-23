@@ -28,6 +28,8 @@ internal class Computer(
     /** Every `hello` that was read, in order. */
     val hellos: MutableList<Request.Hello> = CopyOnWriteArrayList()
 
+    val pairs: MutableList<Request.Pair> = CopyOnWriteArrayList()
+
     val connections: Int get() = opened.get()
     val openNow: Int get() = opened.get() - closed.get()
 
@@ -55,10 +57,14 @@ internal class Computer(
         }
 
     fun pairing(vararg hosts: String = arrayOf("127.0.0.1")): Pairing =
-        Pairing(hosts.toList(), port, "phone-1", "secret")
+        Pairing(hosts.toList(), port, "phone-1", "secret", "desk")
 
     suspend fun DefaultWebSocketServerSession.readHello() {
         hellos += JSON.decodeFromString<Request>((incoming.receive() as Frame.Text).readText()) as Request.Hello
+    }
+
+    suspend fun DefaultWebSocketServerSession.readPair() {
+        pairs += JSON.decodeFromString<Request>((incoming.receive() as Frame.Text).readText()) as Request.Pair
     }
 
     suspend fun DefaultWebSocketServerSession.welcome() {

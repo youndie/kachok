@@ -43,4 +43,5 @@ android {
 dependencies {
     implementation(projects.remote)
     implementation(libs.androidx.activity.compose)
+    implementation(wip.kotlinx.coroutines.core)
 }
