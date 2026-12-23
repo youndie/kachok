@@ -131,6 +131,24 @@ class FetchesTest {
             assertEquals(null, fetches.states.single().failure)
         }
 
+    /** Its end is a failure of its own, and there is nobody left to tell. */
+    @Test
+    fun oneThatFailsWhileItIsRemovedStaysRemoved() =
+        runTest {
+            val fetches =
+                fetches {
+                    try {
+                        awaitCancellation()
+                    } finally {
+                        throw MetainfoException("the connection broke")
+                    }
+                }
+            fetches.start(link) {}
+            runCurrent()
+            assertTrue(fetches.remove(hash))
+            assertEquals(emptyList(), fetches.states)
+        }
+
     @Test
     fun aFailureIsRemovedToo() =
         runTest {

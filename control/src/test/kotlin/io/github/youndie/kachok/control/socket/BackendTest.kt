@@ -7,6 +7,7 @@ import io.github.youndie.kachok.control.store.StoredTorrentsKeeper
 import io.github.youndie.kachok.control.store.loadStoredTorrents
 import io.github.youndie.kachok.engine.hex
 import io.github.youndie.kachok.engine.io.EngineDispatchers
+import io.github.youndie.kachok.engine.metainfo.Metainfo
 import io.github.youndie.kachok.engine.runtime.RuntimeOptions
 import io.github.youndie.kachok.engine.runtime.TorrentRuntime
 import io.github.youndie.kachok.engine.runtime.TorrentSet
@@ -15,6 +16,7 @@ import io.github.youndie.kachok.wire.Reply
 import io.github.youndie.kachok.wire.Request
 import io.github.youndie.kachok.wire.Snapshot
 import io.github.youndie.kachok.wire.TorrentState
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
@@ -28,6 +30,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Base64
 import java.util.concurrent.CompletionStage
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import kotlin.io.path.deleteRecursively
@@ -132,7 +135,12 @@ class BackendTest {
                     .also { swarm = it }
             val dispatchers = EngineDispatchers()
             val job = SupervisorJob()
-            val scope = CoroutineScope(coroutineContext + dispatchers.io + job)
+            // Nobody waits for what carries a request out, so what broke in it is looked at in the end.
+            val broken = LinkedBlockingQueue<Throwable>()
+            val scope =
+                CoroutineScope(
+                    coroutineContext + dispatchers.io + job + CoroutineExceptionHandler { _, why -> broken += why },
+                )
             val set = TorrentSet(dispatchers, scope)
             // A fifth of a second rather than a second: this is a test, and the tick is the only
             // thing between an assertion and waiting for it.
@@ -155,7 +163,7 @@ class BackendTest {
                         .newWebSocketBuilder()
                         .buildAsync(URI.create("ws://127.0.0.1:${server.port}"), listening)
                         .get(10, TimeUnit.SECONDS)
-                body(local, server, listening, socket)
+                body(local, server, listening, socket).also { assertEquals(emptyList(), broken.toList()) }
             } finally {
                 server.close()
                 set.close()
@@ -552,6 +560,7 @@ class BackendTest {
             val refused = listening.awaitRefusal()
             assertEquals("removeWithData", refused.request)
             assertContains(refused.why, "$inTheWay was not deleted")
+            assertFalse("more" in refused.why, "it is the only one: ${refused.why}")
             assertEquals(emptyList(), loadStoredTorrents(store))
             assertFalse(Files.exists(root.resolve("bundle/two.bin")), "the other file went all the same")
             if (windows) Files.setAttribute(inTheWay, "dos:readonly", false)
@@ -598,7 +607,8 @@ class BackendTest {
             assertEquals(root.toString(), remembered()?.directory)
 
             socket.send(Request.AddMagnet(local.magnet()))
-            assertEquals("this set already has payload.bin", listening.awaitRefusal().why)
+            val refused = listening.awaitRefusal()
+            assertEquals("addMagnet" to "this set already has payload.bin", refused.request to refused.why)
         }
     }
 
@@ -619,7 +629,8 @@ class BackendTest {
                 assertEquals(null, fetch.failure)
             }
             socket.send(Request.AddMagnet(local.magnet()))
-            assertEquals("this magnet is being fetched already", listening.awaitRefusal().why)
+            val refused = listening.awaitRefusal()
+            assertEquals("addMagnet" to "this magnet is being fetched already", refused.request to refused.why)
 
             socket.send(Request.Remove(local.metainfo.infoHash.hex()))
             assertEquals(emptyList(), other.awaitSnapshot { it.fetching.isEmpty() }.torrents)
@@ -644,6 +655,56 @@ class BackendTest {
                 message = "removed, and not refused, until now",
             )
         }
+
+    @Test
+    fun aMagnetIsTakenOffBesideATorrentWithoutARefusal(): Unit =
+        serving { local, _, listening, socket ->
+            add(local, listening, socket) { true }
+            socket.send(Request.AddMagnet(nowhere))
+            listening.awaitSnapshot { it.fetching.singleOrNull()?.failure != null }
+            socket.send(Request.Remove("ab".repeat(20)))
+            // Requests are not answered in turn, so the word against it is given two snapshots to come.
+            var without = 0
+            while (without < 2) {
+                val reply = json.decodeFromString<Reply>(assertNotNull(listening.replies.poll(10, TimeUnit.SECONDS)))
+                assertIs<Reply.State>(reply, "it was refused: $reply")
+                if (reply.snapshot.fetching.isEmpty()) without++
+            }
+        }
+
+    /** It is on both lists for a moment, and what is asked for then is that it is on neither. */
+    @Test
+    fun aMagnetThatIsJustBecomingATorrentIsRemovedAsOne() {
+        val opened = CountDownLatch(1)
+        val goOn = CountDownLatch(1)
+        val removed = LinkedBlockingQueue<String>()
+        val keeper =
+            object : McpKeeper {
+                override fun added(
+                    metainfo: Metainfo,
+                    directory: Path,
+                    high: Set<Int>,
+                    sequential: Boolean,
+                ) {
+                    opened.countDown()
+                    goOn.await(10, TimeUnit.SECONDS)
+                }
+
+                override fun removed(infoHash: String) {
+                    removed += infoHash
+                }
+            }
+        serving(keeper = keeper, serveMetadata = true) { local, _, listening, socket ->
+            val hash = local.metainfo.infoHash.hex()
+            socket.send(Request.AddMagnet(local.magnet()))
+            assertTrue(opened.await(10, TimeUnit.SECONDS), "it was opened")
+            socket.send(Request.Remove(hash))
+            Thread.sleep(300)
+            goOn.countDown()
+            assertEquals(hash, removed.poll(10, TimeUnit.SECONDS))
+            listening.awaitSnapshot { it.torrents.isEmpty() && it.fetching.isEmpty() }
+        }
+    }
 
     @Test
     fun whatIsNotAMagnetIsRefusedAtOnce(): Unit =
