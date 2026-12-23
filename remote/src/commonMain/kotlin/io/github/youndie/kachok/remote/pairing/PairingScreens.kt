@@ -233,7 +233,8 @@ internal fun UnreachableScreen(
 
 /** Also what the page of a paired computer says. */
 internal const val NOT_PERMITTED: String =
-    "This app may not use the local network. Allow it in the phone's settings, and the computer can be asked."
+    "This app may not use the local network. Allow it in the phone's settings, under Permissions, where Android " +
+        "calls it Nearby devices."
 
 private val WHAT_TO_LOOK_AT =
     listOf(

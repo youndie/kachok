@@ -55,7 +55,7 @@ class MainActivity : ComponentActivity() {
             RemoteModel(
                 LoggedBackend(client),
                 AndroidPairingStore(this),
-                SystemScanner(this),
+                SystemScanner(this).apply { fetch() },
                 localNetwork,
                 phoneName(),
                 scope,

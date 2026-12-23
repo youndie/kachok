@@ -62,10 +62,9 @@ where is [remote](../services/remote.md) §5.
 **The stand.** A debug APK in an emulator, Android 16, on a second Mac, and the real window on this one, listening at its
 address in the home network. The emulator itself did not get through to that network, though the Mac it runs on does; why
 was not found. So its connections to the window's address were carried: a redirect inside the emulator, an ssh tunnel
-between the Macs. The app was given, showed and dialled the window's own address, and the window answered; what did
-not happen is a packet of a phone's own on the home network.
+between the Macs. What that could not show was asked of a Pixel 6a with Android 17, over Wi-Fi, below.
 
-What was asked of it there:
+What was asked of the emulator:
 
 | Asked | Seen |
 |---|---|
@@ -79,9 +78,22 @@ What was asked of it there:
 | *Forget this client* | asks, deletes the file, *Welcome*; the window lists the phone still |
 | the computer at another address | *Pair again* after half a minute; afterwards one row in the window |
 
+And of the Pixel, at the window's address with nothing between them:
+
+| Asked | Seen |
+|---|---|
+| typed, in capitals with the dash | connected 1.3 s after *Pair*; the window lists "Pixel 6a", and the connection comes from the phone's own address |
+| the local network refused in Android's question | the page that says so, at once; the button leads to the app's page in the settings, and back leads back |
+| refused twice, so that Android asks no more | the same page, at once |
+
+- **The phone's connection came from another machine's address.** Its Wi-Fi has a proxy set, and OkHttp had taken it, token
+  and all. The client now goes past it, and `BackendClientTest` has a proxy that nobody answers at.
+- **Back from the settings led to somebody else's page of them.** They were opened as a task of their own, and joined the
+  one the person had open. They are opened in the app's now.
+- **Android's question does not say "network".** It asks to "find nearby devices", so the app's sentence names that too.
 - **A scanner is fetched, and at the first press it may not be there.** The emulator's Play services said "waiting for the
   Barcode UI module to be downloaded", and the app called that a phone without a scanner. It now asks for it when it is
-  opened, and says "still fetching" when it is that.
+  opened, and says "still fetching" when it is that. On the Pixel it opened.
 - **The serif was too wide by a line's worth.** The design's headline is drawn with the face's optical size 14 whatever
   its height; a face that follows its height was 6.1 % off in *Welcome*, and 4.4 % with 14.
 - **Within tolerance**, 5 %: Welcome 4.4, Manual 2.8, Connecting 1.8, Refused 1.8, Unreachable 3.6.

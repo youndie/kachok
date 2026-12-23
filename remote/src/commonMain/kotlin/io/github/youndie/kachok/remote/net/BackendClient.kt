@@ -4,7 +4,6 @@ import io.github.youndie.kachok.wire.Refusal
 import io.github.youndie.kachok.wire.Reply
 import io.github.youndie.kachok.wire.Request
 import io.github.youndie.kachok.wire.Version
-import io.ktor.client.HttpClient
 import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
 import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.client.plugins.websocket.webSocketSession
@@ -54,7 +53,7 @@ public class BackendClient(
         public val longestRetry: Duration = 15.seconds,
     )
 
-    private val http = HttpClient { install(WebSockets) }
+    private val http = directClient { install(WebSockets) }
     private val dialling = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private val json = Json { ignoreUnknownKeys = true }

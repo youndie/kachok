@@ -88,6 +88,7 @@ seconds, or `NotPermitted`.
 | `remote/src/androidMain/kotlin/io/github/youndie/kachok/remote/pairing/AndroidPairingStore.kt` | the pairing, sealed |
 | `remote/src/androidMain/kotlin/io/github/youndie/kachok/remote/net/LoggedBackend.kt` | the connection in the phone's log, for who asks |
 | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/net/BackendClient.kt` | the socket's client |
+| `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/net/DirectClient.kt` | the HTTP client that goes past the phone's proxy |
 | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/net/Connection.kt` | the pairing, the states above, and whether the local network is permitted |
 | `remote/src/androidMain/kotlin/io/github/youndie/kachok/remote/net/AndroidLocalNetwork.kt` | that question, asked of Android |
 | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/theme/RemoteTheme.kt` | the design's colours, shapes and headline face |
@@ -106,8 +107,11 @@ iOS is its own stage ([B-214](../backlog/B-214-the-app-on-ios.md)).
 - **Android 8 (API 26) and later.** Compose asks for 24. The design's faces are variable fonts and Android
   applies a font's variations from 26 on, so below it every weight would be the same one.
 - **It targets API 37**, so the app may not open a connection in the local network until a person permits it
-  (`ACCESS_LOCAL_NETWORK`). It is asked for at the first *Pair*, not when the app opens. Refused, the app says so and
-  leads to the system's settings.
+  (`ACCESS_LOCAL_NETWORK`). It is asked for at the first *Pair*, not when the app opens. Android's
+  question speaks of finding nearby devices and not of a network, and so does its settings page. Refused, the app says
+  so at once and leads there; refused twice, Android does not ask again, and the app says the same.
+- **The phone's proxy is never used.** A Wi-Fi network may have one set, and OkHttp takes it by itself, for an address at
+  home too. It would be handed the token, and most could not reach the computer.
 - **The scanner is Google Play services'** (`play-services-code-scanner`, research
   [D20](../research/research-architecture.md#d20-the-phones-app-is-its-own-module-and-depends-on-the-contract-alone)).
   It draws itself and has the camera, so this app asks for none. Those services fetch it: a shop has that done when the

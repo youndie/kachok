@@ -21,6 +21,8 @@ import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
 import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.ProxySelector
 import java.net.ServerSocket
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -48,6 +50,24 @@ class BackendClientTest {
                 assertEquals(true, took < 4.seconds, "it took $took")
             }
         }
+
+    /** A phone's Wi-Fi may have one, and it would be handed the token. */
+    @Test
+    fun thePhonesProxyIsNotAsked() {
+        val before = ProxySelector.getDefault()
+        ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { nobody ->
+            try {
+                ProxySelector.setDefault(ProxySelector.of(InetSocketAddress(nobody.inetAddress, nobody.localPort)))
+                test {
+                    computer({ welcome() }) {
+                        assertEquals("desk", client.connection(it.pairing()).connected().name)
+                    }
+                }
+            } finally {
+                ProxySelector.setDefault(before)
+            }
+        }
+    }
 
     @Test
     fun aComputerThatAnswersAtTwoAddressesIsGreetedOnce(): Unit =
