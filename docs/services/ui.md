@@ -51,7 +51,7 @@ asked for it in a conversation, through the same `TorrentSet` a click goes throu
 listener of [control](control.md) §2 on this window's engine, for as long as the client runs and whether or not its
 window is there: one that starts with the computer, hidden in the tray, answers a paired phone at once. What the
 section shows is [screen-remote-settings](../screens/screen-remote-settings.md). While the switch is on the window
-also answers `kachok remote`.
+also answers `kachok remote`. A torrent a phone adds goes to the folder the settings name at that moment.
 
 ## 2a. Code anchors
 
