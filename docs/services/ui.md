@@ -166,7 +166,7 @@ The colour rule lives outside the composables (`RowColors.kt`) so that "is this 
 | Module | [control](control.md) | the single-instance lock, and the MCP sessions this window answers on it |
 | Module | `:swarm` (test only) | the tracker and seeding peer the end-to-end download runs against |
 | Library | Compose Multiplatform 1.12 + Material 3 | the toolkit and the eight roles the design names |
-| Library | viddik 0.10.0 | `viddikRecord` / `viddikVerify`, the goldens; `viddikLoop`, one fixture after an edit |
+| Library | viddik 0.10.1.87 (reposilite snapshots) | `viddikRecord` / `viddikVerify`, the goldens; `viddikLoop`, one fixture after an edit |
 | Library | AppFrame 0.2.1.35 (reposilite releases) | the title bar the design draws, with the host's own window controls |
 | Library | oldge-core 0.1.1.37 (reposilite snapshots) | the second kit: `OldgeTheme`, its tokens and faces, `OldgeSwitch`, `OldgeButton`, `OldgeText` |
 | Library | MaterialKolor 5.0.1 (`com.materialkolor:material-kolor`, Maven Central) | the Material kit's scheme from a seed, `harmonize` for `warning`; upstream, not the portfolio's `linuxX64` fork |
@@ -271,12 +271,10 @@ LOCAL=1 ./gradlew :ui:viddikLoop                    # once
 ui/build/viddik/loop/viddik show "add - magnet"     # after every edit
 ```
 
-**What it draws here is not the golden** (viddik 0.10.0, [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md)):
-the bundled fonts are not found in its process, so text comes in the system's face and every icon as a
-question mark in a box. Compose reads a `Font(resource = …)` through the context class loader of the
-thread that draws, and falls back without a word when the file is not there. The loop answers `rendered`
-all the same. Good for a layout, not for a width, a glyph
-or a comparison with the design.
+What it draws is the golden, byte for byte, since viddik 0.10.1.87: three fixtures of three
+([B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md)). With 0.10.0 it was not: the bundled fonts
+were not found in its process, and text came in the system's face. A font that is really missing still
+looks like that, in the loop and in `viddikRecord` alike: Compose falls back without a word.
 
 ## 7. Configuration, and where the state lives
 

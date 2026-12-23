@@ -14,7 +14,10 @@ sborka = "0.5.0.162"
 # keeps the processor and the renderer in step. 0.4.0 is on Maven Central under
 # `io.github.youndie.viddik`; everything up to 0.3.3 is on reposilite under `ru.workinprogress` and
 # needs a repository this project does not have.
-viddik = "0.10.0"
+# Since 0.10.1.87 a snapshot from reposilite, which sborka's settings plugin declares for the group: the
+# first build whose edit loop finds this application's fonts (youndie/viddik#100). Back to Central with
+# the release that has it.
+viddik = "0.10.1.87"
 # The window frame: a Compose-drawn title bar with the host's own window controls. The design draws
 # one in its own colours, which is a custom frame whether or not it says so. reposilite's releases
 # get `<head>.<run>` from every push to appframe's main; 0.2.1.35 is the run with appframe#60 and #61,

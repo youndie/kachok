@@ -113,7 +113,7 @@ CI's `./gradlew build` makes the APK, in both of its variants, on every pull req
 | Service | [control](control.md) | the backend it connects to, wherever that is hosted |
 | Library | Ktor client 3.6.0, OkHttp | the WebSocket |
 | Library | Compose Multiplatform 1.13.0, Material 3 | the screens |
-| Library | viddik 0.10.0 | the fixtures |
+| Library | viddik 0.10.1.87 (reposilite snapshots) | the fixtures |
 
 ## 5. Configuration, and where the state lives
 

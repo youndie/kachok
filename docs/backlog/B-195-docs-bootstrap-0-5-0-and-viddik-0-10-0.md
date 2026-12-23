@@ -47,3 +47,6 @@ taken from v0.5.0 already; the checks were not.
   the loop meanwhile, in [ui](../services/ui.md).
 - **Both rulers hold**, on the third attempt; [why the first two do not count](../research/study-remote-pipeline-record.md#the-rulers).
 - The harness is `scripts/edit_loop.py`.
+- **Fixed in viddik 0.10.1.87**, taken the same day: the same three fixtures are the record's, byte for byte
+  ([the record](../research/study-remote-pipeline-record.md#the-loops-picture-is-not-the-records)). The rulers are
+  0.10.0's and were not taken again.
