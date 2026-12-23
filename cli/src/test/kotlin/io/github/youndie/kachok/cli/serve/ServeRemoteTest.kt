@@ -10,6 +10,7 @@ import io.github.youndie.kachok.wire.Reply
 import io.github.youndie.kachok.wire.Request
 import io.github.youndie.kachok.wire.Version
 import kotlinx.serialization.json.Json
+import java.io.BufferedOutputStream
 import java.io.ByteArrayOutputStream
 import java.io.PrintStream
 import java.net.InetAddress
@@ -123,6 +124,7 @@ class ServeRemoteTest {
         val size = lines.first().length - 2 * QrCode.BORDER
         assertTrue(lines.all { it.length == lines.first().length }, "a border all the way round")
         assertEquals(size + 2 * QrCode.BORDER, lines.size * 2 - 1, "a border above and below")
+        assertTrue(lines.last().all { it == if (inColour) ' ' else '▀' }, "nothing is drawn under the border")
 
         fun isDrawn(
             column: Int,
@@ -286,5 +288,13 @@ class ServeRemoteTest {
         assertEquals("█▀▄", written(Charsets.UTF_8).toString(Charsets.UTF_8))
         val console = Charset.forName("IBM866")
         assertEquals("█▀▄", written(console).toString(console))
+    }
+
+    /** What a person is waiting for does not stay in a buffer that nothing after it would empty. */
+    @Test
+    fun whatIsWrittenAsUtf8LeavesTheBufferAtOnce() {
+        val bytes = ByteArrayOutputStream()
+        PairingPrint.into(PrintStream(BufferedOutputStream(bytes), false, Charsets.US_ASCII)).append("█\n")
+        assertEquals("█\n", bytes.toString(Charsets.UTF_8))
     }
 }

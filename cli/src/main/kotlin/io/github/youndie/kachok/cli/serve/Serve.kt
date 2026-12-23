@@ -137,7 +137,7 @@ class ServeOptions(
      */
     val allowedOrigins: Set<String>,
     /** Whether the phones of the home network may connect too, at a port of their own ([RemoteAccess]). */
-    val remote: Boolean = false,
+    val remote: Boolean,
 )
 
 /** `mcp`'s options ([B-108](../../../../../../../../docs/backlog/B-108-an-mcp-server-for-agents.md)). */
