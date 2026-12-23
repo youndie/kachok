@@ -1,0 +1,31 @@
+== 1. a threshold moved: 'at most half' becomes 'at most 0.6'
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+docs/research/study-remote-pipeline.md: THE FROZEN TEXT HAS CHANGED
+  recorded 12620 bytes, sha256 c1d9c4a3663151a2bd4bd68940b07ca632445c5695fbd72a1beab7f94c95097a
+  found    12619 bytes, sha256 e7df3812307e0f6dccdd05a895ff0364c145ca7a6e1428be82def0c9dbd9dc9d
+FAILED: 1 problem(s)
+make: *** [gate] Error 1
+
+== 2. the same, with the record re-made to match and both committed
+record lines re-made: 1
+docs/research/study-remote-pipeline.md@d6e3323: THE FROZEN TEXT HAS CHANGED
+  recorded 12620 bytes, sha256 c1d9c4a3663151a2bd4bd68940b07ca632445c5695fbd72a1beab7f94c95097a
+  found    12619 bytes, sha256 e7df3812307e0f6dccdd05a895ff0364c145ca7a6e1428be82def0c9dbd9dc9d
+docs/research/study-remote-pipeline.md: recorded at 6904212; the same bytes in all 2 commit(s) that held it since
+docs/research/study-remote-pipeline.md: frozen at 6904212, before 4 of the 4 commit(s) adding measurements under docs/research/study-remote-pipeline
+FAILED: 3 problem(s)
+make: *** [gate] Error 1
+
+== 3. three bad records, one at a time
+-- r['gaps'][0]['where']=''
+analysis-remote-pairing, gap 1: `where` is empty
+study_ledger: 1 problem(s); nothing was counted
+make: *** [gate] Error 1
+-- r['gaps'][0]['found_by']='luck'
+analysis-remote-pairing, gap 1: found_by 'luck' is none of brief, research, analysis, implementation, review, ci, walk, user
+study_ledger: 1 problem(s); nothing was counted
+make: *** [gate] Error 1
+-- r['gaps'][1]['what']=r['gaps'][0]['what']
+analysis-remote-pairing, gap 2: counted twice, the same gap is analysis-remote-pairing, gap 1
+study_ledger: 1 problem(s); nothing was counted
+make: *** [gate] Error 1

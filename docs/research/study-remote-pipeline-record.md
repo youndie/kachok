@@ -16,22 +16,17 @@ pins, the answers to what was believed, and the amendments: appended, dated, wit
 <!-- frozen: path=docs/research/study-remote-pipeline.md bytes=12620 sha256=c1d9c4a3663151a2bd4bd68940b07ca632445c5695fbd72a1beab7f94c95097a scope=after-marker -->
 
 The line above was printed by `brief_freeze.py --record`, the script of the `measurement-study` skill
-(research-method 0.1.2), and is checked by the same script:
+(research-method 0.1.2), copied into `scripts/` byte for byte. `make check` runs it twice, since
+[B-194](../backlog/B-194-the-pipeline-study-is-in-the-gate-and-its-ledger-can-fail.md): the text against the
+line, which a changed byte fails, and the line against git's history, which a line re-made to match fails.
+Both were seen failing, and so was the ledger's reader on three bad records:
+[gate-shown-failing.txt](study-remote-pipeline/raw/b-194/gate-shown-failing.txt).
 
-```bash
-python3 <skill>/scripts/brief_freeze.py --brief docs/research/study-remote-pipeline-record.md
-python3 <skill>/scripts/brief_freeze.py --brief docs/research/study-remote-pipeline-record.md \
-  --history --window docs/research/study-remote-pipeline
-```
-
-**It is not in the gate yet.** Putting it there changes the Makefile and the workflow
-(`fetch-depth: 0`), which is [B-194](../backlog/B-194-the-pipeline-study-is-in-the-gate-and-its-ledger-can-fail.md)
-and not part of a documentation branch. Until then the freeze holds because somebody runs those two lines.
-
-**The history check does not survive a squash.** This repository squashes its pull requests. If the
-freeze and the first ledger file arrive on `main` in one commit, nothing on `main` can show which
-came first. The branch shows it: the commit that added the frozen text is an ancestor of the one
-that added the first ledger file.
+**The history check would not have survived a squash.** This repository squashes its pull requests, and the
+freeze and the first ledger file in one commit would leave nothing on `main` to say which came first. The branch
+that carried both was therefore merged with a merge commit (youndie/kachok#178, `535bb82`), and the commit that froze
+the text, `6904212`, is an ancestor of every one that added a record. The check needs the whole history, so
+the workflow's checkout has `fetch-depth: 0`; in a shallow clone it fails rather than passes.
 
 **Owner of amendments after the window:** the repository's owner.
 **Window:** closed on 2026-12-23 by the first file under
@@ -65,7 +60,7 @@ thresholds — 40 % and 20 % for RQ1, half the median for RQ3 — are kept. What
 | docs-bootstrap, the sheet's text | `v0.5.0`, commit `6f8b941500dd7cfd92651169c77b7d3bbd841fda` | `git rev-list -n 1 v0.5.0` in a clone, 2026-12-23 |
 | docs-bootstrap, the checks | `v0.5.0` since 2026-12-23 (youndie/kachok#175); `v0.4.2` before | `.github/workflows/check.yaml` |
 | viddik | `v0.10.0`, commit `7f14e22f612af0db407ae6cf32231dcae65fc012`, since [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md); `0.9.1.81` before | the same way; `gradle/libs.versions.toml` |
-| kaputt | **open** — what sborka's convention pins on the day of the first `mutationTest` | the item that runs it |
+| kaputt | `0.1.0.25`, what sborka `0.5.0.162` pins | the plugin's own line in the run of [B-194](../backlog/B-194-the-pipeline-study-is-in-the-gate-and-its-ledger-can-fail.md)'s control in `:control` |
 | Host of RQ3 and RQ4 | Apple M1, 8 cores, 16 GB, macOS 27.0.1, Gradle 9.8.2 with the configuration cache on; the owner's working machine, never idle | probed by `scripts/edit_loop.py`, [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) |
 | Fixture and composable of the ruler | `list - seven-states`; `TorrentRow`, the gap between its columns | [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md). Not `main - window`: `--component` is a substring and would record seven fixtures against the loop's one |
 | Subject's starting commit | `f118a2e` | `origin/main` on 2026-12-23 |
@@ -100,6 +95,12 @@ unless viddik is fixed before it or the owner amends the text ([proposal 1](#pro
 item that drew a screen exists yet, so nothing is counted. The third question times edit to picture and is
 untouched, though what the loop's time buys here is a layout and not the golden.
 
+## The mutants' positive control
+
+| Module | Assertion removed | Before | After | Verdict |
+|---|---|---|---|---|
+| `:control` | `assertEquals("no limit", Rates.describe(0))` in `RatesTest` | 108 killed, 85 survived of 193 | 104 and 89 | the four mutants of `Rates.kt:44` flipped and no other: the run can be believed ([B-194](../backlog/B-194-the-pipeline-study-is-in-the-gate-and-its-ledger-can-fail.md)) |
+
 ## The rulers
 
 Eight counted rounds each on `list - seven-states`, 2026-12-23, `scripts/edit_loop.py ruler`:
@@ -122,8 +123,10 @@ busy it was before each.
 
 ## Counts so far
 
-From the ledger, on 2026-12-23. **No share is printed**: the frozen text wants the reader that
-computes it to be shown failing first, and that reader is [B-194](../backlog/B-194-the-pipeline-study-is-in-the-gate-and-its-ledger-can-fail.md).
+`scripts/study_ledger.py` prints them, and `make check` runs it: a record with an empty field stops the gate
+instead of being counted. On 2026-12-23, after one sheet, it says that the sheet named 31 of the 41 counted
+gaps that were not known before it, 76 %; without those found by reading the code, 31 of 31. **Not a verdict**:
+no item of the feature is built yet, and what building finds goes into the same denominator.
 
 | Sheet | Rows | Cells marked open | Answers | Ended as | Counted gaps |
 |---|---|---|---|---|---|
