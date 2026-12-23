@@ -52,7 +52,7 @@ which is also the order of work.
 
 <!-- BEGIN INDEX -->
 
-## Open (31)
+## Open (32)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -79,6 +79,7 @@ which is also the order of work.
 | [B-217](docs/backlog/B-217-serve-remote-is-the-machine-s-one-client.md) `[ ]` | `serve --remote` is the machine's one client, and remembers | P2 | M | B-200, B-215 |
 | [B-218](docs/backlog/B-218-kachok-remote-lists-revokes-and-shows-a-code.md) `[ ]` | `kachok remote` lists the devices, revokes one and shows a new code | P2 | S | B-217 |
 | [B-220](docs/backlog/B-220-a-silent-tracker-holds-up-a-stop.md) `[ ]` | A tracker that never answers holds a stop back, and the record waits behind it | P2 | S | - |
+| [B-222](docs/backlog/B-222-closing-while-local-discovery-starts-throws.md) `[ ]` | Closing the client while local discovery is starting throws, and the rest is not closed | P2 | S | - |
 | [B-80](docs/backlog/B-80-the-ui-moves-to-commonmain.md) `[~]` | The UI moves to commonMain | P2 | L | B-79 |
 | [B-193](docs/backlog/B-193-the-fixes-edges-that-no-test-pins.md) `[ ]` | The edges of four recent fixes that no test pins down | P3 | M | - |
 | [B-214](docs/backlog/B-214-the-app-on-ios.md) `[ ]` | iOS: targets for `:wire` and `remote`, the app on a simulator, a walk | P3 | L | B-211 |
