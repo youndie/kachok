@@ -149,6 +149,11 @@ still there after the window restarts; before, it was in the engine and nowhere 
 the lock passes the same keeper over the same list since B-136; one started with `--standalone`
 passes none, because two engines on one list would open the same files twice.
 
+`Backend` is handed one too and tells it the same changes, but for the tiers, which `:wire` has no request
+for ([B-215](../backlog/B-215-what-the-socket-changes-is-kept.md)). `serve` passes none, because it has no list.
+A new torrent is told before its files are looked at: it is in every snapshot from then on, and a pause that
+came first would be written down for a torrent the list does not have.
+
 ### The torrent list, and who opens it
 
 `store/StoredTorrents.kt` is the list on the disk — a `.torrent` copy and a `.properties` file per

@@ -1,7 +1,7 @@
 ---
 id: B-215
 title: "What a socket's client changes is kept, and what it deletes is gone"
-status: open
+status: done
 priority: P1
 size: S
 stage: remote-1-door
@@ -34,3 +34,12 @@ clicks. Agents had the same one, and [B-133](B-133-sequential-over-mcp-and-the-w
 - AC: with no keeper, which is `serve` as it is today, nothing changes.
 - AC, for the study: `b-215.json` is in the ledger before this merges, with every field of the frozen table; the mutants' fields are filled.
 - Anchors: `control/src/main/kotlin/io/github/youndie/kachok/control/socket/Backend.kt`, `control/src/main/kotlin/io/github/youndie/kachok/control/mcp/McpKeeper.kt`, `control/src/main/kotlin/io/github/youndie/kachok/control/store/StoredTorrents.kt`
+
+## What was found — 2026-12-23
+
+- **A torrent is written down before its files are looked at.** Checking what is on the disk can take minutes, and
+  the torrent is in every snapshot meanwhile; a pause that arrived then would have been kept for a torrent the list
+  did not have yet, which is to say lost.
+- **A move that failed is not written down.** The torrent stays where it was, in the engine and in the list.
+- The tiers have no request in `:wire`, so the keeper hears of everything else and not of those.
+MUTANTS

@@ -48,7 +48,10 @@ in-process ([B-40](../backlog/B-40-wasmjs-ui-is-a-client-of-the-headless-engine.
   says which a torrent is — [B-133](../backlog/B-133-sequential-over-mcp-and-the-wire.md)), `move`
   to another directory ([B-134](../backlog/B-134-move-a-torrent-s-data.md)), remove,
   remove with data, add a `.torrent`. A refused one is answered with `Refused`: a sentence, and a `reason`
-  a program can branch on ([control](control.md) §2).
+  a program can branch on ([control](control.md) §2). Remove with data takes the files the torrent wrote and
+  the folders of its own they leave empty, as the window does (B-191). A file that cannot be deleted is named
+  in a `Refused`, and the torrent is off the list all the same.
+* **Nothing is remembered.** What a client adds or changes lasts as long as `serve` does.
 * **Cadence:** the whole state once a second, plus one immediately on connect. Not a delta — a
   delta protocol's failure mode is a client whose numbers drift instead of one briefly behind.
 * **Ordering:** `Snapshot.sequence` counts, and is not a timestamp; two machines' clocks need not
