@@ -136,9 +136,10 @@ public class RemoteListener internal constructor(
         deviceId: String,
         connection: WebSocketServer.Connection,
     ) {
+        // The time first: whoever is told that it has gone reads when.
+        devices.closed(deviceId)
         letIn.update { if (it[deviceId] === connection) it - deviceId else it }
         ids.value = letIn.value.keys
-        devices.closed(deviceId)
     }
 
     private fun closeUnlisted() {

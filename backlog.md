@@ -52,7 +52,7 @@ which is also the order of work.
 
 <!-- BEGIN INDEX -->
 
-## Open (21)
+## Open (20)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -72,13 +72,12 @@ which is also the order of work.
 | [B-193](docs/backlog/B-193-the-fixes-edges-that-no-test-pins.md) `[ ]` | The edges of four recent fixes that no test pins down | P3 | M | - |
 | [B-214](docs/backlog/B-214-the-app-on-ios.md) `[ ]` | iOS: targets for `:wire` and `remote`, the app on a simulator, a walk | P3 | L | B-211 |
 | [B-223](docs/backlog/B-223-the-lock-file-s-test-compares-ports.md) `[ ]` | The lock file's test takes the same port twice for a file nobody wrote | P3 | S | - |
-| [B-229](docs/backlog/B-229-last-connected-is-when-a-phone-came.md) `[ ]` | "Last connected" is when a phone came and not when it was last there | P3 | S | - |
 | [B-37](docs/backlog/B-37-v2-and-hybrid-torrents.md) `[?]` | v2 and hybrid torrents (BEP 52): SHA-256 piece layers | P3 | L | B-04 |
 | [B-40](docs/backlog/B-40-wasmjs-ui-is-a-client-of-the-headless-engine.md) `[ ]` | The browser build of the UI is a client of the headless engine | P3 | L | B-80 |
 | [B-41](docs/backlog/B-41-android-and-ios-targets.md) `[ ]` | Phase 3: Android and iOS targets on the engine | P3 | XL | B-39 |
 | [B-87](docs/backlog/B-87-a-server-with-a-web-face.md) `[ ]` | Phase 3: a headless server with a web face, installable on a box that is always on | P3 | XL | B-80 |
 
-## Closed (210)
+## Closed (211)
 
 **M0 — The build and its gates**
 
@@ -332,6 +331,7 @@ which is also the order of work.
 - [B-226](docs/backlog/B-226-two-phones-of-one-name-are-one-name-in-the-list.md) `[x]` - Which of two phones with one name is thrown out cannot be told
 - [B-227](docs/backlog/B-227-a-phone-is-not-thrown-out-while-the-switch-is-off.md) `[x]` - A phone cannot be thrown out while the switch is off
 - [B-228](docs/backlog/B-228-the-code-is-below-the-edge-when-it-is-asked-for.md) `[x]` - The switch is turned on and the code is below the edge of the window
+- [B-229](docs/backlog/B-229-last-connected-is-when-a-phone-came.md) `[x]` - "Last connected" is when a phone came and not when it was last there
 - [B-230](docs/backlog/B-230-without-a-window-nobody-says-how-to-get-another-code.md) `[x]` - Without a window neither side says how to get another code
 - [B-231](docs/backlog/B-231-a-vpn-s-address-stands-before-the-home-s.md) `[x]` - The address of a VPN stands before the one a phone can reach
 
