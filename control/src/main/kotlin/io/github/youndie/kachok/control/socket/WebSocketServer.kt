@@ -390,7 +390,6 @@ public class WebSocketServer internal constructor(
             lock.withLock {
                 if (finishing) return
                 finishing = true
-                newest = null
                 waiting += Outgoing(WebSocket.OPCODE_CLOSE, WebSocket.closing(code, reason))
                 changed.signal()
             }

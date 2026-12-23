@@ -1,6 +1,10 @@
 package io.github.youndie.kachok.control.socket
 
+import io.github.youndie.kachok.control.remote.RawClient
 import java.net.HttpURLConnection
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.net.Socket
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.WebSocket
@@ -12,8 +16,11 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * The frame codec, checked against an implementation that is not this one.
@@ -175,6 +182,83 @@ class WebSocketServerTest {
         assertEquals(WebSocket.NORMAL_CLOSURE, listening.closed.get(10, TimeUnit.SECONDS))
     }
 
+    // ---- what a client does that no client should
+
+    /** A pong nobody asked for is allowed (RFC 6455 §5.5.3) and means nothing. */
+    @Test
+    fun aPongIsNotAnError() {
+        val received = LinkedBlockingQueue<String>()
+        serve { connection -> connection.onMessage = { received += it } }
+        val socket = connect(Listening())
+        socket.sendPong(java.nio.ByteBuffer.allocate(3)).get(10, TimeUnit.SECONDS)
+        socket.sendText("still here", true).get(10, TimeUnit.SECONDS)
+        assertEquals("still here", received.poll(10, TimeUnit.SECONDS))
+    }
+
+    @Test
+    fun binaryIsRefusedByItsOwnCode() {
+        serve { }
+        val listening = Listening()
+        connect(listening).sendBinary(java.nio.ByteBuffer.allocate(3), true).get(10, TimeUnit.SECONDS)
+        assertEquals(CANNOT_ACCEPT, listening.closed.get(10, TimeUnit.SECONDS))
+    }
+
+    @Test
+    fun aClientThatDoesNotHangUpIsHungUpOn() {
+        val over = CompletableFuture<Unit>()
+        serve { connection ->
+            connection.onClose = { over.complete(Unit) }
+            connection.finish(1000)
+        }
+        RawClient(server!!.port).shake().use { over.get(10, TimeUnit.SECONDS) }
+    }
+
+    /** Sixty-four answers wait for a client that reads none of them, and the next one is the end. */
+    @Test
+    fun aClientThatReadsNoAnswersIsHungUpOn() {
+        Socket().use { socket ->
+            // Never started, so nothing takes away what is waiting.
+            val connection = serve { }.Connection(socket)
+            repeat(64) { connection.sendText("$it") }
+            assertFalse(socket.isClosed, "64 may wait")
+            connection.sendText("one too many")
+            assertTrue(socket.isClosed)
+        }
+    }
+
+    // ---- the state
+
+    @Test
+    fun aStateIsSentOnce() {
+        serve { it.offer("state".encodeToByteArray()) }
+        val listening = Listening()
+        connect(listening)
+        assertEquals("state", listening.next())
+        assertNull(listening.messages.poll(300, TimeUnit.MILLISECONDS))
+    }
+
+    /** What is counted is how long it has been taking one, not how long ago the last one was. */
+    @Test
+    fun aClientThatWasSentNothingForAWhileIsNotASlowOne() {
+        val connected = CompletableFuture<WebSocketServer.Connection>()
+        server =
+            WebSocketServer(
+                ServerSocket(0, 1, InetAddress.getLoopbackAddress()),
+                allowedOrigins = emptySet(),
+                guard = null,
+                patience = 100.milliseconds,
+                onConnection = connected::complete,
+            ).also { it.start() }
+        val listening = Listening()
+        connect(listening)
+        val connection = connected.get(10, TimeUnit.SECONDS)
+        for (state in listOf("one", "two")) {
+            connection.offer(state.encodeToByteArray())
+            assertEquals(state, listening.next())
+            Thread.sleep(300)
+        }
+    }
+
     // ---- the security decision
 
     /**
@@ -250,5 +334,6 @@ class WebSocketServerTest {
 
     private companion object {
         const val HTTP_UPGRADE_REQUIRED = 426
+        const val CANNOT_ACCEPT = 1003
     }
 }

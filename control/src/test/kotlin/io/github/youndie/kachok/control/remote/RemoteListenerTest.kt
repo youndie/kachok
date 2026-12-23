@@ -143,6 +143,13 @@ class RemoteListenerTest {
         await("it is said to be gone") { listener.connected.value.isEmpty() }
     }
 
+    /** A backend that was never started has no next tick, so what arrives was not waited for. */
+    @Test
+    fun aPhoneIsSentTheStateAtOnceAndNotAtTheNextTick() {
+        backend = Backend(set, scope, root)
+        listen().phone().second.expect<Reply.State>()
+    }
+
     @Test
     fun aPairedPhoneNeedsNoCodeAgain() {
         val listener = listen()
