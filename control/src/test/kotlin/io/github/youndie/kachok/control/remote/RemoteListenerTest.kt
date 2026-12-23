@@ -12,6 +12,7 @@ import io.github.youndie.kachok.wire.Version
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.job
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.net.ConnectException
@@ -151,6 +152,24 @@ class RemoteListenerTest {
         again.send(hello(paired))
         again.expect<Reply.Welcome>()
         again.expect<Reply.State>()
+    }
+
+    @Test
+    fun aWordOfANewerPhoneIsSkipped() {
+        val client = listen().client().shake()
+        client.send("""{"type":"pair","code":"${codes.show().value}","name":"Pixel","version":1,"colour":"blue"}""")
+        client.expect<Reply.Paired>()
+    }
+
+    /** The disk refused the record while the phone was in; it is asked once more when the phone leaves. */
+    @Test
+    fun aRecordTheDiskRefusedIsWrittenWhenThePhoneLeaves() {
+        val directory = root.resolve("devices")
+        Files.writeString(directory, "in the way")
+        val (paired, phone) = listen().phone()
+        Files.delete(directory)
+        phone.close()
+        await("the record is on the disk") { directory.resolve("${paired.deviceId}.properties").exists() }
     }
 
     @Test
@@ -332,7 +351,10 @@ class RemoteListenerTest {
 
         val nonsense = listen().client().shake()
         nonsense.send("{not json")
-        assertEquals("?", nonsense.refusal().request)
+        val unread = nonsense.refusal()
+        assertEquals("?", unread.request)
+        assertEquals("not a request this client understands", unread.why)
+        assertContains(nonsense.lastText, "\"reason\":\"other\"", message = "said, and not left to a default")
     }
 
     @Test
@@ -503,6 +525,9 @@ class RemoteListenerTest {
 
     @Test
     fun offMeansThatNothingListensAndEverybodyIsToldGoodbye() {
+        val running =
+            scope.coroutineContext.job.children
+                .count()
         val listener = listen()
         val (_, phone) = listener.phone()
         val port = listener.port
@@ -514,6 +539,10 @@ class RemoteListenerTest {
         assertEquals(emptyList(), listeningOn(port))
         assertFailsWith<ConnectException> { RawClient(port).close() }
         assertNotNull(codes.use(code), "a code nobody can present any more")
+        await("nothing of it goes on") {
+            scope.coroutineContext.job.children
+                .count() <= running
+        }
 
         // The same port again, at once: the phones know no other.
         assertEquals(port, listen(port = port).port)

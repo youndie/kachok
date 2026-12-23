@@ -111,14 +111,11 @@ public class RemoteListener internal constructor(
         Version.refusal(HELLO, request.version)?.let { return refuse(stranger, it) }
         val engine = backend() ?: return refuse(stranger, HELLO, NOT_READY, Refusal.OTHER)
         val device =
-            devices.hello(request.deviceId, request.token)
+            devices.hello(request.deviceId, request.token, letIn = { arrived(it.id, stranger) })
                 ?: return refuse(stranger, HELLO, "this device is no longer paired", Refusal.NOT_PAIRED)
         stranger.prove(MAX_MESSAGE)
         send(stranger, Reply.Welcome(nameFor(stranger), Version.CURRENT))
         engine.connected(stranger, remote = true, onClosed = { left(device.id, stranger) })
-        arrived(device.id, stranger)
-        // Revoked between the check above and the line above: whoever revoked it did not see it here.
-        closeUnlisted()
     }
 
     private fun arrived(

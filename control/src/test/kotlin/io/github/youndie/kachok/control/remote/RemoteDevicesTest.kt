@@ -7,6 +7,7 @@ import java.nio.file.Path
 import java.nio.file.attribute.AclFileAttributeView
 import java.nio.file.attribute.PosixFileAttributeView
 import java.nio.file.attribute.PosixFilePermissions
+import kotlin.concurrent.thread
 import kotlin.io.path.exists
 import kotlin.io.path.fileSize
 import kotlin.io.path.listDirectoryEntries
@@ -19,6 +20,7 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -384,5 +386,27 @@ class RemoteDevicesTest {
     fun aDirectoryThatIsNotThereIsNoDevicesAndNoComplaint() {
         assertEquals(emptyList(), open(root.resolve("nowhere")).devices.value)
         assertEquals(emptyList(), said)
+    }
+
+    /** Or a phone revoked at the moment it says hello would stay connected, seen by nobody. */
+    @Test
+    fun aDeviceIsNotRevokedWhileItIsBeingLetIn() {
+        val devices = open()
+        val phone = devices.issue("Pixel", replaces = null)
+        var revoked = false
+        lateinit var revoking: Thread
+        devices.hello(phone.deviceId, phone.token) { device ->
+            assertEquals(phone.deviceId, device.id)
+            revoking =
+                thread {
+                    devices.revoke(device.id)
+                    revoked = true
+                }
+            revoking.join(200)
+            assertFalse(revoked, "it was revoked before anybody knew whose connection it is")
+        }
+        revoking.join(5_000)
+        assertTrue(revoked)
+        assertEquals(emptyList(), devices.devices.value)
     }
 }

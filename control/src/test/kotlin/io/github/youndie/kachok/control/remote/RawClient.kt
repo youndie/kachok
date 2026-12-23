@@ -31,6 +31,10 @@ internal class RawClient(
     private val input = DataInputStream(socket.getInputStream().buffered())
     private val output = socket.getOutputStream()
 
+    /** What it was told last, as it was written. */
+    var lastText: String = ""
+        private set
+
     /** The code of the close it was sent, once there was one. */
     var closeCode: Int? = null
         private set
@@ -109,7 +113,8 @@ internal class RawClient(
                 val payload = ByteArray(length).also(input::readFully)
                 when (opcode) {
                     TEXT -> {
-                        return json.decodeFromString<Reply>(payload.decodeToString())
+                        lastText = payload.decodeToString()
+                        return json.decodeFromString<Reply>(lastText)
                     }
 
                     CLOSE -> {

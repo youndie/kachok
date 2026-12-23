@@ -1,9 +1,10 @@
 package io.github.youndie.kachok.control.remote
 
+import java.net.Inet4Address
 import java.net.InetAddress
+import java.net.NetworkInterface
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class HomeNetworkTest {
     private fun of(
@@ -38,8 +39,26 @@ class HomeNetworkTest {
     }
 
     @Test
-    fun thisComputersAreAllPrivate() {
-        assertTrue(HomeNetwork.addresses().all { InetAddress.getByName(it).isSiteLocalAddress })
+    fun thisComputersAreTheOnesTheSystemHas() {
+        val all =
+            NetworkInterface
+                .networkInterfaces()
+                .filter { it.isUp && !it.isLoopback }
+                .flatMap { it.inetAddresses() }
+                .toList()
+        assertEquals(
+            all
+                .filterIsInstance<Inet4Address>()
+                .filter { it.isSiteLocalAddress }
+                .map { it.hostAddress }
+                .toSet(),
+            HomeNetwork.addresses().toSet(),
+        )
+    }
+
+    @Test
+    fun thisComputerHasAName() {
+        assertEquals(InetAddress.getLocalHost().hostName, HomeNetwork.hostName())
     }
 
     @Test

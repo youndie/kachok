@@ -98,10 +98,14 @@ public class RemoteDevices(
     /**
      * The device, when [token] is the one it was given; null for a wrong token, for one that was
      * revoked and for one that never was, which are told the same.
+     *
+     * [letIn] is where the caller notes whose connection it is. It is called before a [revoke] can
+     * come between, so whoever closes a revoked device's connection always finds it.
      */
     public fun hello(
         deviceId: String,
         token: String,
+        letIn: (RemoteDevice) -> Unit = {},
     ): RemoteDevice? =
         synchronized(lock) {
             val given = hash(token)
@@ -124,6 +128,7 @@ public class RemoteDevices(
             pending.remove(deviceId)
             records[deviceId] = Record(accepted, given, write(accepted, given))
             waiting?.replaces?.let(::forget)
+            letIn(accepted)
             publish()
             accepted
         }
