@@ -167,7 +167,7 @@ class RemoteSectionTest {
     fun withTheSwitchOffAPhoneIsStillThrownOut() =
         runComposeUiTest {
             window { RemoteSample.offWithPhones }
-            onNodeWithText("They cannot connect while this is off.").assertIsDisplayed()
+            onNodeWithText("They cannot connect while this is off.").performScrollTo().assertIsDisplayed()
             onNodeWithContentDescription("Revoke iPhone 15").performScrollTo().performClick()
             assertEquals(listOf("ask about 2"), said)
             for (gone in listOf("Address", "Pair another device")) onNodeWithText(gone).assertDoesNotExist()

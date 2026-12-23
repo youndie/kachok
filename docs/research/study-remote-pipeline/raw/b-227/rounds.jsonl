@@ -1,0 +1,20 @@
+{"run": "rounds", "date": "2026-12-23T23:30:05+01:00", "host": "Apple M1", "os": "macOS-27.0.1", "cores": 8, "commit": "7ef81eabbb5c7ab45064e474f12fa36455031461", "uncommitted": ["docs/features/feature-remote-pairing.md", "docs/screens/screen-remote-settings.md", "docs/services/cli.md", "docs/services/control.md", "docs/services/ui.md"], "fixtures": 46, "fixture": "RemoteSettings - OffWithPhones-oldge", "configuration_cache": true, "viddik": "0.10.1.87", "gradle": "9.8.2", "edit": "ui/src/commonMain/kotlin/io/github/youndie/kachok/ui/settings/RemoteControlSection.kt: modifier = Modifier.padding(top = (2 + 0.{}).dp))", "load": [10.1796875, 9.04248046875, 7.9912109375], "busy": ["fontd 48%", "Google Chrome 42%", "Google Chrome 37%", "Google Chrome 30%", "Google Chrome 28%", "WindowServer 23%"]}
+{"pair": "show / record", "round": 0, "counted": false, "side": 0, "order": 0, "arm": "show", "ms": 17471, "status": "rendered", "own_ms": 17263, "used_before": 0.39, "load": 13.8}
+{"pair": "show / record", "round": 0, "counted": false, "side": 1, "order": 1, "arm": "record", "ms": 18015, "status": "recorded", "used_before": 0.39, "load": 12.7}
+{"pair": "show / record", "round": 1, "counted": true, "side": 1, "order": 0, "arm": "record", "ms": 19932, "status": "recorded", "used_before": 0.39, "load": 9.4}
+{"pair": "show / record", "round": 1, "counted": true, "side": 0, "order": 1, "arm": "show", "ms": 12730, "status": "rendered", "own_ms": 12608, "used_before": 0.39, "load": 8.7}
+{"pair": "show / record", "round": 2, "counted": true, "side": 0, "order": 0, "arm": "show", "ms": 10970, "status": "rendered", "own_ms": 10859, "used_before": 0.4, "load": 6.6}
+{"pair": "show / record", "round": 2, "counted": true, "side": 1, "order": 1, "arm": "record", "ms": 10044, "status": "recorded", "used_before": 0.4, "load": 6.2}
+{"pair": "show / record", "round": 3, "counted": true, "side": 1, "order": 0, "arm": "record", "ms": 10309, "status": "recorded", "used_before": 0.05, "load": 5.6}
+{"pair": "show / record", "round": 3, "counted": true, "side": 0, "order": 1, "arm": "show", "ms": 8265, "status": "rendered", "own_ms": 8173, "used_before": 0.05, "load": 6.5}
+{"pair": "show / record", "round": 4, "counted": true, "side": 0, "order": 0, "arm": "show", "ms": 9035, "status": "rendered", "own_ms": 8935, "used_before": 0.27, "load": 5.7}
+{"pair": "show / record", "round": 4, "counted": true, "side": 1, "order": 1, "arm": "record", "ms": 13001, "status": "recorded", "used_before": 0.27, "load": 6.3}
+{"pair": "show / record", "round": 5, "counted": true, "side": 1, "order": 0, "arm": "record", "ms": 14603, "status": "recorded", "used_before": 0.26, "load": 7.9}
+{"pair": "show / record", "round": 5, "counted": true, "side": 0, "order": 1, "arm": "show", "ms": 11130, "status": "rendered", "own_ms": 10940, "used_before": 0.26, "load": 7.1}
+{"pair": "show / record", "round": 6, "counted": true, "side": 0, "order": 0, "arm": "show", "ms": 7839, "status": "rendered", "own_ms": 7704, "used_before": 0.39, "load": 7.2}
+{"pair": "show / record", "round": 6, "counted": true, "side": 1, "order": 1, "arm": "record", "ms": 11006, "status": "recorded", "used_before": 0.39, "load": 8.9}
+{"pair": "show / record", "round": 7, "counted": true, "side": 1, "order": 0, "arm": "record", "ms": 10881, "status": "recorded", "used_before": 0.37, "load": 7.8}
+{"pair": "show / record", "round": 7, "counted": true, "side": 0, "order": 1, "arm": "show", "ms": 8901, "status": "rendered", "own_ms": 8805, "used_before": 0.37, "load": 6.8}
+{"pair": "show / record", "round": 8, "counted": true, "side": 0, "order": 0, "arm": "show", "ms": 9656, "status": "rendered", "own_ms": 9554, "used_before": 0.22, "load": 5.8}
+{"pair": "show / record", "round": 8, "counted": true, "side": 1, "order": 1, "arm": "record", "ms": 15553, "status": "recorded", "used_before": 0.22, "load": 5.9}
+{"end": "2026-12-23T23:35:03+01:00", "load": [5.923828125, 7.7294921875, 7.7705078125], "busy": ["java 195%", "java 83%", "Google Chrome 65%", "WindowServer 19%", "Google Chrome Helper (Aperitif) 14%", "java 13%"]}
