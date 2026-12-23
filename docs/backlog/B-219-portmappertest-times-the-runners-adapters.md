@@ -1,7 +1,7 @@
 ---
 id: B-219
 title: "PortMapperTest's clock times the runner's network adapters, and fails on Windows"
-status: wip
+status: done
 priority: P2
 size: S
 stage: m9-swarm
@@ -63,3 +63,37 @@ is no more than a suggestion.
 - Anchors: `engine/src/jvmTest/kotlin/io/github/youndie/kachok/engine/nat/PortMapperTest.kt`,
   `engine/src/jvmMain/kotlin/io/github/youndie/kachok/engine/nat/UpnpMapper.kt`,
   `.github/workflows/ci.yml`.
+
+## Findings — 2026-12-23
+
+**The hypothesis is refuted, and what took the seconds was not found.** Measured on `windows-latest`,
+on a branch deleted since, with the test as it stood on `main` and a clock on each phase:
+
+| Runs | How | Adapters listed | Total |
+|---|---|---|---|
+| 15 fresh JVMs on one runner | the calls alone, 18 interfaces of which 2 addresses are routable | 14–18 ms, and 6–7 ms for the first socket; `getByInetAddress` under 1 ms | — |
+| 6 runners | `ci.yml`'s five `check` tasks with `--rerun-tasks` | 1–3 ms | 755–812 ms |
+| 12 runners | exactly `ci.yml`'s command | 1–5 ms | 750–872 ms |
+
+The waits were the 606–609 ms and 50–53 ms they are set to be in all eighteen, and what varied was making
+the `HttpClient` inside `UpnpMapper`: 90–206 ms, on the test's clock because the mapper was made after
+it started. It is the only phase that varied and that is not proof: none of the eighteen was slow.
+Both red runs came some 13 seconds after the suite started, in a job whose compilation was in the
+cache; the twelve runs repeat that and did not repeat the failure.
+
+**So the test times less and says more.** The adapters are the test's own and the mapper is made before
+the clock starts, which leaves the mapper's waits. If the lost seconds were in either, they cannot fail
+it again; if they were in the waits themselves — a runner that stood still — they can, and the message
+now names NAT-PMP, the listing and opening, the search, and the making that is not counted.
+
+**`discoveryTimeout` stays what it was: how long the mapper listens once every search has left.** The
+listing and the opening come on top of it, unbounded. Counted from the start it would bound them, and
+leave a machine with slow adapters no window to hear its router in, which reports a router as absent;
+the ask is off the opening path, so nobody waits for the difference.
+`UpnpMapperTest.aSlowListingDoesNotUseUpTheWindow` has a listing longer than the window, and goes red
+when the deadline is moved above it.
+
+- `PortMapperTest` alone ran twenty times in a row on one `windows-latest` runner, seven tests each,
+  none failed. The making of the mapper was added to the message after that.
+- Four other tests of `:engine` turned out to fail on the Linux build machine on a clean `main`:
+  [B-220](B-220-a-silent-tracker-holds-up-a-stop.md).

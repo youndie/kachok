@@ -1,0 +1,31 @@
+{
+  "id": "B-219",
+  "kind": "item",
+  "feature": "feature-download",
+  "date": "2026-12-23",
+  "commit": "419e46df42e6d81a788cec6f1a062358199cd771",
+  "ledger_minutes": 2,
+  "gaps": [],
+  "shows": null,
+  "rounds": null,
+  "pictures_compared": null,
+  "pictures_differing": null,
+  "mutants": 0,
+  "killed": 0,
+  "timed_out": 0,
+  "survived": 0,
+  "equivalent": 0,
+  "tests_added": 0,
+  "defects_found": [],
+  "mutation_wall_seconds": 161,
+  "notes": {
+    "shows": "the item draws no screen",
+    "rounds": "the item draws no screen",
+    "pictures_compared": "the item draws no screen",
+    "pictures_differing": "the item draws no screen",
+    "commit": "the commit of main the item was started from: the change's own id is not known while this is written",
+    "mutants": "the change of product code is a comment, so mutationTest answered '0 of 6707 mutants are on lines changed since origin/main'",
+    "tests_added": "because of a surviving mutant; the item's own new test is aSlowListingDoesNotUseUpTheWindow, and moving the deadline above the listing by hand turns it red and no other of the class",
+    "mutation_wall_seconds": "beside a full build and another test run on the same machine, so an upper bound"
+  }
+}

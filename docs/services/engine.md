@@ -472,7 +472,10 @@ them. Nothing is read from the environment by this module; that is [cli](cli.md)
   the default gateway; one unbound socket let Windows send it through a `169.254` adapter and the
   router was never found. A refused `AddPortMapping` is then checked with
   `GetSpecificPortMappingEntry`, because a netis router answers the first one with 501 and maps the
-  port anyway ([B-139](../backlog/B-139-upnp-searches-every-interface.md)).
+  port anyway ([B-139](../backlog/B-139-upnp-searches-every-interface.md)). The window it
+  listens in opens once every search has left: listing the adapters is on top of it and bounded by
+  nothing, because a window that had to cover a slow listing would leave no time to hear the router
+  ([B-219](../backlog/B-219-portmappertest-times-the-runners-adapters.md)).
 * **A magnet fetch asks every source and keeps dialling.** Every tracker in the link on its own
   coroutine, the DHT when the caller passes one, and at most twenty dials open at once, each one that
   ends replaced by the next peer not yet tried; the trackers are asked again halfway through the

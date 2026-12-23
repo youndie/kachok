@@ -126,14 +126,16 @@ class PortMapperTest {
      *
      * **It covers the mapper's own waits and not the machine's adapters**: here two attempts of
      * 300 ms and a search of 50 ms, from one address the test names. Listing the adapters is outside
-     * every one of the mapper's timeouts, and on a Windows runner it was inside this clock (B-219).
-     * The message says where the time went, so that the next red run does not have to be guessed at.
+     * every one of the mapper's timeouts, and so is making its HTTP client, which is done before the
+     * clock starts. This went red twice on a Windows runner and what took the seconds was not found
+     * (B-219), so the message says where the time went, and what was left out of it.
      */
     @Test
     fun aRouterThatNeverAnswersGivesUpQuicklyAndSaysSo() {
         val silent = FakeRouter { null }
         val searched = FakeRouter { null }
         var listedAt = 0L
+        val making = System.nanoTime()
         val mapper = mapperFor(silent, searched = searched, onListing = { listedAt = System.nanoTime() })
         val started = System.nanoTime()
         val result = mapper.map(6881) as PortMapping.NotMapped
@@ -148,7 +150,8 @@ class PortMapperTest {
             millis(started, ended) < 2_000,
             "gave up after ${millis(started, ended)}ms, which is a start-up somebody waits through: " +
                 "NAT-PMP ${millis(started, listedAt)}ms, listing the addresses and opening a socket on each " +
-                "${millis(listedAt, searchedAt)}ms, the UPnP search ${millis(searchedAt, ended)}ms",
+                "${millis(listedAt, searchedAt)}ms, the UPnP search ${millis(searchedAt, ended)}ms; " +
+                "making the mapper took ${millis(making, started)}ms more and is not counted",
         )
         assertEquals(2, silent.received.size, "it must retry once before giving up, and not more")
     }

@@ -82,7 +82,7 @@ which is also the order of work.
 | [B-212](docs/backlog/B-212-an-apk-a-person-can-install.md) `[ ]` | An APK a person can install | P2 | M | B-211 |
 | [B-217](docs/backlog/B-217-serve-remote-is-the-machine-s-one-client.md) `[ ]` | `serve --remote` is the machine's one client, and remembers | P2 | M | B-200, B-215 |
 | [B-218](docs/backlog/B-218-kachok-remote-lists-revokes-and-shows-a-code.md) `[ ]` | `kachok remote` lists the devices, revokes one and shows a new code | P2 | S | B-217 |
-| [B-219](docs/backlog/B-219-portmappertest-times-the-runners-adapters.md) `[~]` | PortMapperTest's clock times the runner's network adapters, and fails on Windows | P2 | S | - |
+| [B-220](docs/backlog/B-220-a-silent-tracker-holds-up-a-stop.md) `[ ]` | A tracker that never answers holds a stop back, and the record waits behind it | P2 | S | - |
 | [B-80](docs/backlog/B-80-the-ui-moves-to-commonmain.md) `[~]` | The UI moves to commonMain | P2 | L | B-79 |
 | [B-193](docs/backlog/B-193-the-fixes-edges-that-no-test-pins.md) `[ ]` | The edges of four recent fixes that no test pins down | P3 | M | - |
 | [B-214](docs/backlog/B-214-the-app-on-ios.md) `[ ]` | iOS: targets for `:wire` and `remote`, the app on a simulator, a walk | P3 | L | B-211 |
@@ -91,7 +91,7 @@ which is also the order of work.
 | [B-41](docs/backlog/B-41-android-and-ios-targets.md) `[ ]` | Phase 3: Android and iOS targets on the engine | P3 | XL | B-39 |
 | [B-87](docs/backlog/B-87-a-server-with-a-web-face.md) `[ ]` | Phase 3: a headless server with a web face, installable on a box that is always on | P3 | XL | B-80 |
 
-## Closed (185)
+## Closed (186)
 
 **M0 — The build and its gates**
 
@@ -198,6 +198,7 @@ which is also the order of work.
 - [B-128](docs/backlog/B-128-ties-among-equally-rare-pieces.md) `[x]` - Rarest-first breaks ties by index, which keeps every client of a swarm in lock step
 - [B-129](docs/backlog/B-129-a-piece-can-be-verified-twice.md) `[x]` - Four clients recorded taking 40.9 MiB of a 40.0 MiB torrent
 - [B-139](docs/backlog/B-139-upnp-searches-every-interface.md) `[x]` - UPnP finds the router on a machine with several adapters, and a refusal is checked against the router's table
+- [B-219](docs/backlog/B-219-portmappertest-times-the-runners-adapters.md) `[x]` - PortMapperTest's clock times the runner's network adapters, and fails on Windows
 - [B-95](docs/backlog/B-95-the-dial-loop-only-runs-when-something-else-happens.md) `[x]` - The client stops dialling: there is no periodic top-up, and a dial in flight is dialled again
 - [B-96](docs/backlog/B-96-the-handshake-read-has-no-deadline.md) `[x]` - A peer that accepts the connection and then says nothing is never given up on
 - [B-97](docs/backlog/B-97-the-announce-never-says-how-many-peers-it-wants.md) `[x]` - The announce never says how many peers it wants, and only one tracker is ever asked
