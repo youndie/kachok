@@ -1,7 +1,7 @@
 ---
 id: B-221
 title: "`serve` on a taken `--ws-port` prints a stack trace"
-status: open
+status: done
 priority: P3
 size: S
 stage: remote-1-door
@@ -25,3 +25,9 @@ behaviour, so it is here.
   sentence, nothing on stdout, and exits with 1.
 - AC: a test holds the port and reads both streams, and fails when the socket is opened outside the `try` again.
 - Anchors: `cli/src/main/kotlin/io/github/youndie/kachok/cli/serve/Serve.kt`
+
+## What was done
+
+The socket is opened inside the `try`, so the sentence is the one for every other failure, and the engine and the
+single-instance lock are given back as in any other end. `ServeRemoteTest.aTakenWsPortIsOneLineAndNothingIsServed` holds the
+port, with `--remote` and without.
