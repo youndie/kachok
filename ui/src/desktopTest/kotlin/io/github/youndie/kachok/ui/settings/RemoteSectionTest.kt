@@ -2,6 +2,7 @@ package io.github.youndie.kachok.ui.settings
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -12,6 +13,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -41,6 +43,7 @@ import io.github.youndie.oldge.theme.OldgeSkin
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 /**
  * Each press of the section, and the code as a phone's camera has it
@@ -112,6 +115,56 @@ class RemoteSectionTest {
             remote = null
             waitForIdle()
             assertEquals(listOf("seen", "not seen", "seen", "not seen"), said, "the settings were closed")
+        }
+
+    /**
+     * The whole window at the size it was found in, the switch at its lower edge: one press, and all of
+     * the code is there. Off and on again are two more presses at one place.
+     */
+    @Test
+    fun whatTheSwitchBringsIsInSightAndTheSwitchStaysUnderThePointer() =
+        for (brought in listOf(RemoteSample.pairing, RemoteSample.devices)) {
+            runComposeUiTest {
+                var remote by mutableStateOf(RemoteSettings())
+                var isOn by mutableStateOf(false)
+                setContent {
+                    KachokTheme {
+                        Box(Modifier.requiredSize(1200.dp, 860.dp)) {
+                            MainWindow(
+                                MainWindowState(
+                                    torrents = emptyList(),
+                                    status = designStatus,
+                                    settings = settingsOf(preferences.copy(remoteControl = isOn), remote = remote),
+                                ),
+                                onSetting = { if (it is SettingChange.Toggled) isOn = it.on },
+                            )
+                        }
+                    }
+                }
+                val switch = onNodeWithContentDescription("Allow phones to control this client")
+
+                fun turn(on: Boolean) {
+                    val pressedAt = switch.getBoundsInRoot()
+                    switch.performClick()
+                    waitForIdle()
+                    assertEquals(on, isOn)
+                    assertEquals(pressedAt.top, switch.getBoundsInRoot().top, "nothing moves before the port answers")
+                    remote = if (on) brought else RemoteSettings()
+                    waitForIdle()
+                }
+
+                switch.performScrollTo()
+                val lowest = switch.getBoundsInRoot().top
+                turn(on = true)
+                val last = if (brought === RemoteSample.pairing) "Show a new code" else "Revoke iPhone 15"
+                onNodeWithContentDescription(last).assertIsDisplayed()
+                val rest = switch.getBoundsInRoot().top
+                assertTrue(rest < lowest, "it was at the edge")
+                turn(on = false)
+                assertEquals(rest, switch.getBoundsInRoot().top, "off")
+                turn(on = true)
+                assertEquals(rest, switch.getBoundsInRoot().top, "and on")
+            }
         }
 
     /** The row is there before there is a code: it is what asks for one. */
