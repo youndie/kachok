@@ -8,6 +8,7 @@ import io.github.youndie.kachok.engine.runtime.RuntimeOptions
 import io.github.youndie.kachok.engine.runtime.TorrentRuntime
 import io.github.youndie.kachok.engine.runtime.TorrentSet
 import io.github.youndie.kachok.engine.storage.DownloadedFiles
+import io.github.youndie.kachok.wire.Refusal
 import io.github.youndie.kachok.wire.Reply
 import io.github.youndie.kachok.wire.Request
 import io.github.youndie.kachok.wire.Snapshot
@@ -16,6 +17,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.encodeToJsonElement
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import java.nio.file.Path
 import java.util.Base64
 import kotlin.time.Duration
@@ -75,14 +79,31 @@ public class Backend(
         java.util.concurrent.atomic
             .AtomicLong()
 
-    /** A client that has just connected; called on the thread that will read it. */
-    public fun connected(connection: WebSocketServer.Connection) {
-        connection.onMessage = { text -> handle(connection, text) }
-        connection.onClose = { clients.remove(connection) }
+    @Volatile
+    private var stopping = false
+
+    /**
+     * A client that has just connected, or one that has just said who it is; called on the thread
+     * that will read it.
+     *
+     * A [remote] is a person who is not at this computer: what names a place on its disk, and what
+     * the first version draws no control for, is refused to it (research D19). [onClosed] is called
+     * once, when the connection has ended.
+     */
+    public fun connected(
+        connection: WebSocketServer.Connection,
+        remote: Boolean = false,
+        onClosed: () -> Unit = {},
+    ) {
+        connection.onMessage = { text -> handle(connection, remote, text) }
+        connection.onClose = {
+            clients.remove(connection)
+            onClosed()
+        }
         clients += connection
         // Straight away, rather than up to a tick later: a client that has just connected and
         // sees an empty window for a second cannot tell that from a backend with nothing in it.
-        connection.sendText(json.encodeToString<Reply>(Reply.State(snapshot())))
+        connection.offer(encoded(Reply.State(snapshot())))
     }
 
     /** Sends every client the state once a [tick], for as long as [scope] lives. */
@@ -91,20 +112,23 @@ public class Backend(
             while (scope.isActive) {
                 delay(tick)
                 if (clients.isEmpty()) continue
-                val text = json.encodeToString<Reply>(Reply.State(snapshot()))
-                clients.toList().forEach { connection ->
-                    try {
-                        if (connection.isOpen) connection.sendText(text) else clients.remove(connection)
-                    } catch (gone: java.io.IOException) {
-                        clients.remove(connection)
-                    }
-                }
+                val state = encoded(Reply.State(snapshot()))
+                clients.forEach { it.offer(state) }
             }
         }
     }
 
+    /**
+     * The engine is about to close. Whatever is asked from here on is refused in words: a request
+     * handed to a set that is closing is one nobody answers.
+     */
+    public fun stop() {
+        stopping = true
+    }
+
     private fun handle(
         connection: WebSocketServer.Connection,
+        remote: Boolean,
         text: String,
     ) {
         val request =
@@ -116,11 +140,40 @@ public class Backend(
                 refuse(connection, "?", "not a request this backend understands: ${unreadable.message}")
                 return
             }
-        scope.launch { carryOut(connection, request) }
+        when {
+            stopping -> {
+                refuse(connection, json.nameOf(request), STOPPING)
+            }
+
+            remote && !request.isForARemote() -> {
+                refuse(
+                    connection,
+                    json.nameOf(request),
+                    NOT_FOR_A_REMOTE,
+                    Refusal.NOT_FOR_REMOTE,
+                )
+            }
+
+            else -> {
+                scope.launch { carryOut(connection, remote, request) }
+            }
+        }
     }
+
+    /** Every request is named here, so that a new one is a decision and does not slip through. */
+    private fun Request.isForARemote(): Boolean =
+        when (this) {
+            is Request.Pause, is Request.Resume, is Request.SetLimits -> true
+            is Request.Remove, is Request.RemoveWithData -> true
+            is Request.AddTorrent -> directory == null
+            is Request.AddMagnet -> directory == null
+            is Request.Recheck, is Request.Announce, is Request.Sequential, is Request.Move -> false
+            is Request.Pair, is Request.Hello -> true
+        }
 
     private suspend fun carryOut(
         connection: WebSocketServer.Connection,
+        remote: Boolean,
         request: Request,
     ) {
         when (request) {
@@ -232,14 +285,14 @@ public class Backend(
                 )
             }
 
-            // Nobody has to say who they are here: this socket is on loopback, and whoever reached it
-            // is already the person. The listener that asks is B-199's.
+            // Nobody has to say who they are on loopback, where whoever connects is already the person;
+            // and a remote that gets here has said it. The one that asks is `RemoteListener`.
             is Request.Pair -> {
-                refuse(connection, "pair", NOTHING_TO_PAIR)
+                refuse(connection, "pair", if (remote) ALREADY_KNOWN else NOTHING_TO_PAIR)
             }
 
             is Request.Hello -> {
-                refuse(connection, "hello", NOTHING_TO_PAIR)
+                refuse(connection, "hello", if (remote) ALREADY_KNOWN else NOTHING_TO_PAIR)
             }
         }
     }
@@ -291,20 +344,24 @@ public class Backend(
         connection: WebSocketServer.Connection,
         request: String,
         why: String,
-    ) {
-        try {
-            connection.sendText(json.encodeToString<Reply>(Reply.Refused(request, why)))
-        } catch (gone: java.io.IOException) {
-            // The only way this fails is a client that went away between asking and being told no,
-            // and there is nobody left to tell. Not silence for its own sake: a line on stderr per
-            // refusal to a departed client is a log that fills when somebody reloads a page.
-            clients.remove(connection)
-        }
-    }
+        reason: Refusal = Refusal.OTHER,
+    ): Unit = connection.sendText(json.encodeToString<Reply>(Reply.Refused(request, why, reason)))
+
+    private fun encoded(reply: Reply): ByteArray = json.encodeToString<Reply>(reply).encodeToByteArray()
 
     private fun snapshot(): Snapshot = set.snapshot(sampled.incrementAndGet())
 
     private companion object {
         const val NOTHING_TO_PAIR = "this socket is for programs on this computer and pairs with nobody"
+        const val ALREADY_KNOWN = "this connection has already said who it is"
+        const val NOT_FOR_A_REMOTE = "not available to a remote"
+        const val STOPPING = "the client is closing and does nothing more"
     }
 }
+
+/** The request's name in the contract, which is what a client compares. */
+internal fun Json.nameOf(request: Request): String =
+    encodeToJsonElement<Request>(request)
+        .jsonObject
+        .getValue("type")
+        .jsonPrimitive.content

@@ -47,7 +47,10 @@ internal object WebSocket {
      * if one is not: an unmasked frame from a browser means something is rewriting the stream, and
      * accepting it is how a proxy gets taught to cache a WebSocket.
      */
-    fun readFrame(input: InputStream): Frame? {
+    fun readFrame(
+        input: InputStream,
+        limit: Long = MAX_FRAME,
+    ): Frame? {
         val first = input.read()
         if (first < 0) return null
         val second = input.readByteOrThrow()
@@ -66,7 +69,8 @@ internal object WebSocket {
             // frames later.
             if (length < 0) throw ProtocolException("a frame claimed a negative length")
         }
-        if (length > MAX_FRAME) throw ProtocolException("a frame claimed $length bytes")
+        // Before a byte of it is allocated: the number is a stranger's.
+        if (length > limit) throw TooLargeException(limit)
         val mask = ByteArray(MASK_BYTES).also { input.readFully(it) }
         val payload = ByteArray(length.toInt()).also { input.readFully(it) }
         // Unmasking is the same operation as masking; the key repeats every four bytes.
@@ -111,19 +115,11 @@ internal object WebSocket {
         output.flush()
     }
 
-    /** A close with a status code, which is what a browser shows in its console instead of "went away". */
-    fun writeClose(
-        output: OutputStream,
+    /** A close's payload: a status code, which a browser shows in its console instead of "went away". */
+    fun closing(
         code: Int,
-        reason: String = "",
-    ) {
-        val bytes = reason.encodeToByteArray()
-        val payload = ByteArray(2 + bytes.size)
-        payload[0] = (code shr 8).toByte()
-        payload[1] = code.toByte()
-        bytes.copyInto(payload, 2)
-        writeFrame(output, OPCODE_CLOSE, payload)
-    }
+        reason: String,
+    ): ByteArray = byteArrayOf((code shr 8).toByte(), code.toByte()) + reason.encodeToByteArray()
 
     class Frame(
         val fin: Boolean,
@@ -131,9 +127,13 @@ internal object WebSocket {
         val payload: ByteArray,
     )
 
-    class ProtocolException(
+    open class ProtocolException(
         message: String,
     ) : java.io.IOException(message)
+
+    class TooLargeException(
+        limit: Long,
+    ) : ProtocolException("a message may have $limit bytes and this one has more")
 
     private fun InputStream.readByteOrThrow(): Int {
         val value = read()
@@ -160,5 +160,5 @@ internal object WebSocket {
      * length a client can make this process allocate. A `.torrent` of a hundred thousand pieces is
      * two megabytes of base64.
      */
-    private const val MAX_FRAME = 16L * 1024 * 1024
+    const val MAX_FRAME: Long = 16L * 1024 * 1024
 }

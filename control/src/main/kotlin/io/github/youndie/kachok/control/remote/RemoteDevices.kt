@@ -237,7 +237,7 @@ public class RemoteDevices(
 
     internal companion object {
         /** As long as a connection has to say `hello` after it was given its token. */
-        private val PENDING = 5.seconds
+        internal val PENDING = 5.seconds
         private const val ID_BYTES = 16
         private const val TOKEN_BYTES = 32
         private const val HASH_CHARACTERS = 64
