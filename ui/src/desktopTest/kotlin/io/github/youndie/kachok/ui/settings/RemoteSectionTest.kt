@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
@@ -20,6 +21,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import com.google.zxing.BinaryBitmap
 import com.google.zxing.RGBLuminanceSource
@@ -38,6 +40,7 @@ import io.github.youndie.kachok.ui.theme.oldge.OldgeKit
 import io.github.youndie.oldge.theme.OldgeSkin
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 
 /**
  * Each press of the section, and the code as a phone's camera has it
@@ -202,6 +205,19 @@ class RemoteSectionTest {
             val devices = (RemoteSample.devices.body as RemoteBody.Devices).devices
             window { RemoteSettings(RemoteSample.devices.body, revoking = devices.first()) }
             onNodeWithText("paired 2026-12-20, connected now").assertIsDisplayed()
+        }
+
+    /** What tells two phones of one name apart is in that line, so it is not cut where the dialog ends. */
+    @Test
+    fun theQuestionShowsAllOfWhatTellsAPhoneApart() =
+        runComposeUiTest {
+            val alike = RemoteDeviceRow("1", "Pixel 8", "2026-12-23 21:50, a2c91da5", "2026-12-23 21:50")
+            window { RemoteSettings(RemoteSample.devices.body, revoking = alike) }
+            val line =
+                onNodeWithText("paired ${alike.paired}, last connected ${alike.lastConnected}").fetchSemanticsNode()
+            val laidOut = mutableListOf<TextLayoutResult>()
+            assertEquals(true, line.config[SemanticsActions.GetTextLayoutResult].action?.invoke(laidOut))
+            assertFalse(laidOut.single().hasVisualOverflow, "cut")
         }
 
     /**

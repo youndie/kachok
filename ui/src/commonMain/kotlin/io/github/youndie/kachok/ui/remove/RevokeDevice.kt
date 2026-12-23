@@ -74,7 +74,6 @@ internal fun RevokeDeviceDialog(
                     if (device.isConnected) "connected now" else "last connected ${device.lastConnected}",
                 style = MonoSmall.copy(fontSize = 11.sp),
                 color = scheme.textMuted,
-                maxLines = 1,
             )
         }
         Text(
