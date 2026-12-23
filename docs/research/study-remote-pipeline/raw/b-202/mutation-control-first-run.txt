@@ -1,0 +1,15 @@
+Incremental mode: 9 of 363 mutants are on lines changed since 'origin/main'.
+Running 9 mutants for :control against jvm (baseline 100169ms, timeout 1502s)
+  jvm: 0 of 9 mutants are never executed by the tests and survive without being run; the rest are verified by 9 test classes on average.
+[1/9] KILLED PairingCodes.kt:98 replaced 'true' with 'false'
+[2/9] KILLED PairingCodes.kt:32 replaced 'false' with 'true'
+[3/9] KILLED RemoteDevices.kt:174 removed call to '<set-value>'
+[4/9] KILLED RemoteDevices.kt:163 replaced '?.' with '!!'
+[5/9] KILLED RemoteDevices.kt:163 negated '=='
+[6/9] KILLED RemoteDevices.kt:163 negated '=='
+[7/9] KILLED RemoteDevices.kt:168 replaced "cannot forget a paired device, and it wi" with ""
+[8/9] TIMED_OUT Backend.kt:316 replaced '?.' with '!!'
+[9/9] KILLED Backend.kt:316 negated '=='
+  9 mutants: 8 killed, 1 timed out, 0 survived, 0 ignored (baseline), 0 errors
+BUILD SUCCESSFUL in 7m 26s
+DONE exit 0 seconds 448
