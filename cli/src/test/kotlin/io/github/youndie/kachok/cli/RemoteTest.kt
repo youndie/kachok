@@ -13,7 +13,10 @@ import io.github.youndie.kachok.wire.Version
 import java.nio.file.Files
 import java.time.ZoneId
 import java.time.ZoneOffset
+import kotlin.io.path.copyTo
 import kotlin.io.path.exists
+import kotlin.io.path.listDirectoryEntries
+import kotlin.io.path.name
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
 import kotlin.test.AfterTest
@@ -23,7 +26,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
-import kotlin.test.assertTrue
 
 /** `kachok remote`, by what it prints and what becomes of the phone (B-218). */
 class RemoteTest {
@@ -141,6 +143,24 @@ class RemoteTest {
         assertFalse(config.resolve("remote/instance.properties").exists(), "nothing is made by asking")
     }
 
+    /** Eight characters are printed, and more where eight name two: what is printed is what `revoke` takes. */
+    @Test
+    fun idsThatBeginAlikeArePrintedAsFarAsTheyDiffer() {
+        paired("Pixel")
+        val kept = config.resolve("remote/devices")
+        val file = kept.listDirectoryEntries().single()
+        val id = file.name.removeSuffix(".properties")
+        val twin = id.take(10) + (if (id[10] == '0') '1' else '0') + id.drop(11)
+        file.copyTo(kept.resolve("$twin.properties"))
+        val printed =
+            ask(RemoteQuestion.Devices)
+                .out
+                .trimEnd()
+                .lines()
+                .map { it.substringBefore(' ') }
+        assertEquals(setOf(id.take(11), twin.take(11)), printed.toSet())
+    }
+
     @Test
     fun aClientThatLetsNoRemotesInSaysWhereTheSwitchIs() {
         paired("Pixel")
@@ -167,7 +187,7 @@ class RemoteTest {
         )) {
             val err = Text()
             assertEquals(2, Cli.run(listOf("remote") + line, Text(), err))
-            assertTrue(err.toString().startsWith("kachok: $why\n"), err.toString().lines().first())
+            assertEquals("kachok: $why\n${Arguments.USAGE}\n", err.toString())
         }
     }
 }

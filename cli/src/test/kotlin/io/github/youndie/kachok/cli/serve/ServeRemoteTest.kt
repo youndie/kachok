@@ -180,7 +180,10 @@ class ServeRemoteTest {
     fun onNoNetworkItSaysSoAndShowsNoCode() {
         atPort(freePort())
         serving(last = "no network", addresses = emptyList()) { printed ->
-            assertContains(printed, "no code to show")
+            assertContains(
+                printed,
+                "\nkachok: this computer is on no network a phone could reach it by, so there is no code to show\n",
+            )
             assertFalse("the code " in printed)
         }
     }
