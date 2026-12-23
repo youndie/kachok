@@ -1928,12 +1928,24 @@ and the app can be run on a desk. It depends on `:wire` and on nothing else here
 **`:wire` gains an `android` target when `remote` exists and `ios` at its stage**, by D7's rule: no
 target without an implementation behind it.
 
+**What [B-203](../backlog/B-203-the-module-the-phone-s-app-is.md) decided** (2026-12-23), when the module was made:
+
+| What | Decided | Why |
+|---|---|---|
+| modules | two: `remote`, and `remote-android` with the activity and the manifest | AGP 9's application plugin refuses a multiplatform module |
+| the oldest Android | 8.0, API 26 | Compose 1.13 asks for 24 (read in `ui-android` 1.13.1's manifest). The design's faces are variable fonts, and Android applies their variations from 26 on |
+| the target | API 37 | it is what the artefacts are compiled against, and what a shop will ask for. The price is the permission above, asked for at run time |
+| Ktor's engine | OkHttp, on the desk too | what the tests talk through is then what a phone does; the Android engine has no WebSockets |
+| the theme | its own, thirty lines | sharing means taking `ui`'s Material half apart from oldge-ui, MaterialKolor and the seeded scheme for eight colours, a radius and a face. A test compares the colours with the design's document |
+
+The scanner is not chosen yet, so what it asks of Android is not known; if it is more than 26, this row moves.
+
 | Claim it rests on | State |
 |---|---|
-| Kotlin 2.5.0, Compose Multiplatform 1.13.0, AGP 9.5.3 | read in sborka's catalog at `c04ba8c`; that this build receives that catalog is a *hypothesis* for [B-203](../backlog/B-203-the-module-the-phone-s-app-is.md) |
+| Kotlin 2.5.0, Compose Multiplatform 1.13.0, AGP 9.5.3 | verified: [B-203](../backlog/B-203-the-module-the-phone-s-app-is.md) built with them, once `pluginManagement` named Google's repository |
 | Ktor's WebSocket client, on OkHttp or CIO for Android and Darwin for iOS | the engines are read (§1.7); that one carries a snapshot a second for an hour is a *hypothesis* for [B-204](../backlog/B-204-the-phone-is-paired.md) |
 | cleartext needs a permission in the network security configuration | read (§1.7). An address typed by a person cannot be named in advance, so it is the `base-config` that has to allow it |
-| `ACCESS_LOCAL_NETWORK` is asked for at run time | read (§1.7), and it depends on the API level the app targets, [B-203](../backlog/B-203-the-module-the-phone-s-app-is.md) decides which |
+| `ACCESS_LOCAL_NETWORK` is asked for at run time | read (§1.7). The app targets 37, so it has to be asked for |
 | iOS asks for the local network and restricts cleartext | *hypothesis*, for [B-214](../backlog/B-214-the-app-on-ios.md) |
 | a QR code can be drawn in the window and the terminal without a new dependency in the run-time image | *hypothesis*, for [B-200](../backlog/B-200-serve-remote-prints-how-to-pair.md) and [B-202](../backlog/B-202-the-window-s-section-remote-control.md) |
 | the phone scans through a platform scanner behind one `expect` | *hypothesis*; typing is always there, so the scanner is a convenience |
@@ -2062,7 +2074,7 @@ the wire? `TorrentState` has no field for it, and it is worse than the brief tho
 fetches are not in the `TorrentSet` at all, so they are not in a snapshot under any description
 (§1.7). Settled by [B-216](../backlog/B-216-the-backend-fetches-a-magnet.md).
 
-**Open question 10 — the implementer's.** Is the phone's theme `ui`'s `theme` package moved to a
+**Open question 10 — settled 2026-12-23: its own (D20).** Is the phone's theme `ui`'s `theme` package moved to a
 module both can depend on, or its own? The brief made it depend on whether that package imports the
 engine. It does not (§1.7). It does import a desktop UI kit and a palette library, so sharing means
 taking the Material half apart from them. Settled by [B-203](../backlog/B-203-the-module-the-phone-s-app-is.md),

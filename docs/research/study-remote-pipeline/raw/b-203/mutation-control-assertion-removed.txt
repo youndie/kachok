@@ -1,0 +1,18 @@
+The positive control of :remote. BackendClientTest.itWaitsTwiceAsLongEachTimeAndNeverLongerThanFifteenSeconds lost its assertEquals; everything else is the commit the second run had.
+Lines 52 and 77, all killed in that run, survive here. Stopped by hand after 14 of 63, when that was shown.
+Running 63 mutants for :remote against desktop (baseline 9339ms, timeout 140s)
+  desktop: 0 of 63 mutants are never executed by the tests and survive without being run; the rest are verified by 8 test classes on average.
+[1/63] SURVIVED BackendClient.kt:52 replaced '1' with '2'
+[2/63] SURVIVED BackendClient.kt:52 replaced '1' with '0'
+[3/63] KILLED BackendClient.kt:72 replaced '&&' with '||'
+[4/63] SURVIVED BackendClient.kt:77 replaced '2' with '3'
+[5/63] KILLED BackendClient.kt:59 removed call to '<set-ignoreUnknownKeys>'
+[6/63] KILLED BackendClient.kt:69 replaced 'true' with 'false'
+[7/63] KILLED BackendClient.kt:87 replaced '?.' with '!!'
+[8/63] KILLED BackendClient.kt:108 replaced '?.' with '!!'
+[9/63] SURVIVED BackendClient.kt:77 replaced '2' with '1'
+[10/63] KILLED BackendClient.kt:68 removed call to 'emit'
+[11/63] KILLED BackendClient.kt:114 replaced '1' with '2'
+[12/63] KILLED BackendClient.kt:114 replaced '1' with '0'
+[13/63] KILLED BackendClient.kt:56 removed call to 'install'
+[14/63] KILLED BackendClient.kt:59 replaced 'true' with 'false'

@@ -125,7 +125,7 @@ gate: docs-gate
 	if [ -n "$$mk" ]; then \
 		echo "outside ui/theme/material/, these name MaterialKolor:"; echo "$$mk"; exit 1; \
 	fi
-	@# The UI's goldens, on the machine that recorded them — **and the condition is the machine, not
+	@# The UI's goldens and the phone's, on the machine that recorded them — **and the condition is the machine, not
 	@# the directory**. This used to ask whether `snapshots/` exists, which is true everywhere the
 	@# repository is checked out: the first CI run on Linux therefore compared macOS pictures against
 	@# a Linux rasteriser, and got as far as Gradle refusing to start on the runner's Java 17 before
@@ -135,7 +135,7 @@ gate: docs-gate
 	@# `LOCAL=1` is the prefer-wsl hook's own escape: a target that must run here and not on the
 	@# build machine.
 	@if [ "$$(uname -s)" = "Darwin" ] && [ -d ui/src/desktopTest/snapshots ]; then \
-		LOCAL=1 ./gradlew --quiet --console=plain :ui:viddikVerify; \
+		LOCAL=1 ./gradlew --quiet --console=plain :ui:viddikVerify :remote:viddikVerify; \
 	fi
 
 report: docs-report

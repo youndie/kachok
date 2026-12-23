@@ -1,0 +1,12 @@
+{"run": "rounds", "date": "2026-12-23T15:27:05+01:00", "host": "Apple M1", "os": "macOS-27.0.1", "cores": 8, "commit": "e99c6f41bd09e73e769e40cbd54503760006d0ed", "uncommitted": [], "fixtures": 1, "fixture": "app - start", "configuration_cache": true, "viddik": "0.10.0", "gradle": "9.8.2", "edit": "remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/theme/RemoteTheme.kt: RoundedCornerShape((4 + 0.{}).dp)", "load": [1.72314453125, 11.24462890625, 36.17333984375], "busy": []}
+{"pair": "show / record", "round": 0, "counted": false, "side": 0, "order": 0, "arm": "show", "ms": 6895, "status": "rendered", "own_ms": 6730, "used_before": 0.12, "load": 3.4}
+{"pair": "show / record", "round": 0, "counted": false, "side": 1, "order": 1, "arm": "record", "ms": 8082, "status": "recorded", "used_before": 0.12, "load": 3.7}
+{"pair": "show / record", "round": 1, "counted": true, "side": 1, "order": 0, "arm": "record", "ms": 7301, "status": "recorded", "used_before": 0.32, "load": 3.6}
+{"pair": "show / record", "round": 1, "counted": true, "side": 0, "order": 1, "arm": "show", "ms": 6917, "status": "rendered", "own_ms": 6827, "used_before": 0.32, "load": 3.4}
+{"pair": "show / record", "round": 2, "counted": true, "side": 0, "order": 0, "arm": "show", "ms": 6013, "status": "rendered", "own_ms": 5928, "used_before": 0.07, "load": 3.2}
+{"pair": "show / record", "round": 2, "counted": true, "side": 1, "order": 1, "arm": "record", "ms": 6741, "status": "recorded", "used_before": 0.07, "load": 2.9}
+{"pair": "show / record", "round": 3, "counted": true, "side": 1, "order": 0, "arm": "record", "ms": 7037, "status": "recorded", "used_before": 0.43, "load": 2.9}
+{"pair": "show / record", "round": 3, "counted": true, "side": 0, "order": 1, "arm": "show", "ms": 5246, "status": "rendered", "own_ms": 5147, "used_before": 0.43, "load": 2.9}
+{"pair": "show / record", "round": 4, "counted": true, "side": 0, "order": 0, "arm": "show", "ms": 5414, "status": "rendered", "own_ms": 5314, "used_before": 0.19, "load": 2.7}
+{"pair": "show / record", "round": 4, "counted": true, "side": 1, "order": 1, "arm": "record", "ms": 7732, "status": "recorded", "used_before": 0.19, "load": 2.7}
+{"end": "2026-12-23T15:28:31+01:00", "load": [2.677734375, 9.35400390625, 33.08740234375], "busy": ["java 102%", "java 100%"]}

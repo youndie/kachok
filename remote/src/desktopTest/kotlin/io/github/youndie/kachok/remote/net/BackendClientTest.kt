@@ -1,0 +1,350 @@
+package io.github.youndie.kachok.remote.net
+
+import io.github.youndie.kachok.wire.Refusal
+import io.github.youndie.kachok.wire.Reply
+import io.github.youndie.kachok.wire.Version
+import io.ktor.server.websocket.DefaultWebSocketServerSession
+import io.ktor.websocket.Frame
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.currentTime
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeout
+import java.net.InetAddress
+import java.net.ServerSocket
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.measureTime
+
+/** The phone's end of the socket, against a server on this machine. */
+class BackendClientTest {
+    private val quick = BackendClient.Timing(retry = 20.milliseconds)
+
+    @Test
+    fun theFirstAddressThatAnswersIsUsed(): Unit =
+        test {
+            computer({ welcome() }) {
+                // 192.0.2.1 is an address nobody has (RFC 5737). Asked first and alone it would take
+                // the whole of the time there is for an answer.
+                val took =
+                    measureTime {
+                        val connected = client.connection(it.pairing("192.0.2.1", "127.0.0.1")).connected()
+                        assertEquals("desk", connected.name)
+                        assertEquals(null, connected.snapshot)
+                    }
+                assertEquals(true, took < 4.seconds, "it took $took")
+            }
+        }
+
+    @Test
+    fun aComputerThatAnswersAtTwoAddressesIsGreetedOnce(): Unit =
+        test {
+            computer({
+                welcome()
+                awaitCancellation()
+            }) { computer ->
+                client
+                    .connection(computer.pairing("127.0.0.1", "localhost"))
+                    .mapNotNull { state ->
+                        (state as? Connection.Connected)?.let {
+                            delay(500.milliseconds)
+                            computer.openNow to computer.hellos.size
+                        }
+                    }.first()
+                    .let { assertEquals(1 to 1, it, "open and greeted") }
+            }
+        }
+
+    @Test
+    fun itSaysWhichPhoneItIsAndWhichVersionItSpeaks(): Unit =
+        test {
+            computer({ welcome() }) {
+                client.connection(it.pairing()).connected()
+                val hello = it.hellos.first()
+                assertEquals(
+                    listOf("phone-1", "secret", Version.CURRENT),
+                    listOf(hello.deviceId, hello.token, hello.version),
+                )
+            }
+        }
+
+    @Test
+    fun anOlderSnapshotIsDroppedAndOneOfANewConnectionIsNot(): Unit =
+        test {
+            computer({ connection ->
+                welcome()
+                if (connection == 1) listOf(5L, 3L, 5L, 6L).forEach { snapshot(it) } else snapshot(1)
+            }) {
+                val seen =
+                    client
+                        .connection(it.pairing())
+                        .mapNotNull { state -> (state as? Connection.Connected)?.snapshot?.sequence }
+                        .take(3)
+                        .toList()
+                assertEquals(listOf(5L, 6L, 1L), seen)
+            }
+        }
+
+    @Test
+    fun aConnectionThatEndedIsTriedAgain(): Unit =
+        test {
+            computer({ welcome() }) {
+                val states = client.connection(it.pairing()).take(4).toList()
+                assertEquals(listOf("Connecting", "Connected", "Connecting", "Connected"), states.names())
+            }
+        }
+
+    @Test
+    fun whatItDoesNotKnowIsSkipped(): Unit =
+        test {
+            computer({
+                readHello()
+                send(Frame.Text("""{"type":"somethingNewer","of":1}"""))
+                send(Frame.Binary(fin = true, data = byteArrayOf(1, 2)))
+                snapshot(7)
+                say(Reply.Welcome("desk", Version.CURRENT))
+                send(Frame.Text("not even json"))
+                snapshot(8)
+            }) {
+                val seen =
+                    client
+                        .connection(it.pairing())
+                        .filterIsInstance<Connection.Connected>()
+                        .take(2)
+                        .toList()
+                assertEquals(listOf(null, 8L), seen.map { connected -> connected.snapshot?.sequence })
+            }
+        }
+
+    /** A computer that was updated before the phone was says more than the phone knows, and is still read. */
+    @Test
+    fun whatANewerComputerAddsToASnapshotIsPassedOver(): Unit =
+        test {
+            computer({
+                welcome()
+                send(Frame.Text("""{"type":"snapshot","snapshot":{"sequence":4,"addedLater":true},"also":1}"""))
+            }) {
+                val seen =
+                    client
+                        .connection(it.pairing())
+                        .mapNotNull { state -> (state as? Connection.Connected)?.snapshot?.sequence }
+                        .first()
+                assertEquals(4, seen)
+            }
+        }
+
+    /** A desk has no such permission, and nobody there is asked for one. */
+    @Test
+    fun whereThereIsNoSuchPermissionItConnects(): Unit =
+        test {
+            computer({ welcome() }) { computer ->
+                BackendClient(timing = quick).use {
+                    val states = it.connection(computer.pairing()).take(2).toList()
+                    assertEquals(listOf("Connecting", "Connected"), states.names())
+                }
+            }
+        }
+
+    @Test
+    fun aRefusalIsShownWithItsReasonAndItsSentence(): Unit =
+        test {
+            computer({ refuse(Refusal.OTHER) }) {
+                val states = client.connection(it.pairing()).take(3).toList()
+                assertEquals(listOf("Connecting", "Refused", "Refused"), states.names(), "and it is tried again")
+                val refused = assertIs<Connection.Refused>(states[1])
+                assertEquals(Refusal.OTHER to "because", refused.reason to refused.why)
+            }
+        }
+
+    @Test
+    fun aRefusalThatAskingAgainCannotChangeIsTheEnd(): Unit =
+        test {
+            for (final in listOf(Refusal.NOT_PAIRED, Refusal.VERSION)) {
+                computer({ refuse(final) }) {
+                    assertEquals(listOf("Connecting", "Refused"), client.connection(it.pairing()).toList().names())
+                    delay(200.milliseconds)
+                    assertEquals(1, it.connections)
+                }
+            }
+        }
+
+    @Test
+    fun nobodyListeningIsUnanswered(): Unit =
+        test {
+            val free = ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { it.localPort }
+            val states = client.connection(Pairing(listOf("127.0.0.1"), free, "phone-1", "secret")).take(3).toList()
+            assertEquals(listOf("Connecting", "Unanswered", "Unanswered"), states.names())
+        }
+
+    @Test
+    fun aComputerThatSaysNothingIsUnansweredWhenTheTimeIsUp(): Unit =
+        test(BackendClient.Timing(answer = 300.milliseconds)) {
+            // One takes the connection and never speaks; the other lets it as far as `hello`.
+            ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { silent ->
+                val pairing = Pairing(listOf("127.0.0.1"), silent.localPort, "phone-1", "secret")
+                assertEquals(
+                    listOf("Connecting", "Unanswered"),
+                    client
+                        .connection(pairing)
+                        .take(2)
+                        .toList()
+                        .names(),
+                )
+            }
+            computer({
+                readHello()
+                awaitCancellation()
+            }) {
+                assertEquals(
+                    listOf("Connecting", "Unanswered"),
+                    client
+                        .connection(it.pairing())
+                        .take(2)
+                        .toList()
+                        .names(),
+                )
+            }
+        }
+
+    @Test
+    fun aComputerThatHangsUpInsteadOfAnsweringIsUnanswered(): Unit =
+        test {
+            computer({ readHello() }) {
+                assertEquals(
+                    listOf("Connecting", "Unanswered"),
+                    client
+                        .connection(it.pairing())
+                        .take(2)
+                        .toList()
+                        .names(),
+                )
+            }
+        }
+
+    @Test
+    fun aConnectionThatWentSilentIsGivenUp(): Unit =
+        test(BackendClient.Timing(silence = 300.milliseconds)) {
+            computer({
+                welcome()
+                snapshot(1)
+                awaitCancellation()
+            }) {
+                val states = client.connection(it.pairing()).take(4).toList()
+                assertEquals(listOf("Connecting", "Connected", "Connected", "Connecting"), states.names())
+            }
+        }
+
+    @Test
+    fun whoeverStopsListeningHangsUp(): Unit =
+        test {
+            computer({
+                welcome()
+                for (more in incoming) continue
+            }) {
+                client.connection(it.pairing()).connected()
+                while (it.openNow > 0) delay(10.milliseconds)
+            }
+        }
+
+    @Test
+    fun aPhoneThatDoesNotPermitItAsksNobodyAndConnectsOnceItDoes(): Unit =
+        test(isPermitted = { asked -> asked > 2 }) {
+            computer({ welcome() }) {
+                val states = client.connection(it.pairing()).take(3).toList()
+                assertEquals(listOf("Connecting", "NotPermitted", "NotPermitted"), states.names())
+                assertEquals(0, it.connections)
+                client.connection(it.pairing()).connected()
+            }
+        }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun itWaitsTwiceAsLongEachTimeAndNeverLongerThanFifteenSeconds(): Unit =
+        runTest {
+            val asked = mutableListOf<Long>()
+            BackendClient(
+                localNetwork = {
+                    asked += currentTime
+                    false
+                },
+            ).use { it.connection(Pairing(emptyList(), 1, "", "")).take(8).toList() }
+            assertEquals(listOf(0L, 1_000, 3_000, 7_000, 15_000, 30_000, 45_000), asked)
+        }
+
+    @Test
+    fun afterAConnectionThatWasOneTheWaitBeginsAgain(): Unit =
+        test(BackendClient.Timing(retry = 100.milliseconds)) {
+            computer({ welcome() }) {
+                // Doubled each time, the sixth would come after 3.1 s.
+                val took =
+                    measureTime {
+                        client
+                            .connection(it.pairing())
+                            .filterIsInstance<Connection.Connected>()
+                            .take(6)
+                            .toList()
+                    }
+                assertEquals(true, took < 2.seconds, "it took $took")
+            }
+        }
+
+    private class Bench(
+        val client: BackendClient,
+    )
+
+    private fun test(
+        timing: BackendClient.Timing = quick,
+        isPermitted: (Int) -> Boolean = { true },
+        body: suspend Bench.(CoroutineScope) -> Unit,
+    ): Unit =
+        runBlocking {
+            var asked = 0
+            BackendClient({ isPermitted(++asked) }, timing).use { client ->
+                withTimeout(10.seconds) { Bench(client).body(this) }
+            }
+        }
+
+    private suspend fun computer(
+        script: suspend ComputerScript.(Int) -> Unit,
+        act: suspend (Computer) -> Unit,
+    ) {
+        lateinit var computer: Computer
+        computer = Computer { number -> ComputerScript(computer, this).script(number) }
+        computer.use { act(it) }
+    }
+
+    private suspend fun kotlinx.coroutines.flow.Flow<Connection>.connected(): Connection.Connected =
+        filterIsInstance<Connection.Connected>().first()
+
+    private fun List<Connection>.names(): List<String?> = map { it::class.simpleName }
+
+    /** What a connection's script may say. */
+    private class ComputerScript(
+        private val computer: Computer,
+        private val session: DefaultWebSocketServerSession,
+    ) : DefaultWebSocketServerSession by session {
+        suspend fun readHello(): Unit = with(computer) { session.readHello() }
+
+        suspend fun welcome(): Unit = with(computer) { session.welcome() }
+
+        suspend fun say(reply: Reply): Unit = with(computer) { session.say(reply) }
+
+        suspend fun snapshot(sequence: Long): Unit = with(computer) { session.snapshot(sequence) }
+
+        suspend fun refuse(reason: Refusal) {
+            readHello()
+            say(Reply.Refused("hello", "because", reason))
+        }
+    }
+}

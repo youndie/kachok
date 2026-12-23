@@ -1,7 +1,7 @@
 ---
 id: B-203
 title: "The module `remote`: targets, theme, the socket's client, a fixture"
-status: open
+status: done
 priority: P1
 size: L
 stage: remote-1-door
@@ -42,3 +42,25 @@ written against the engine's types, and `:wire` has `jvm()` alone.
 - AC, for the study: `b-203.json` is in the ledger before this merges, with every field of the frozen table; if the module cannot have mutation testing, `notes` says so.
 - Anchors: `settings.gradle.kts`, `wire/build.gradle.kts`, `ui/build.gradle.kts`,
   `ui/src/commonMain/kotlin/io/github/youndie/kachok/ui/theme/`, `.github/workflows/ci.yml`
+
+## What was built — 2026-12-23
+
+Two modules, because AGP 9's application plugin refuses a multiplatform one: `:remote`, with the client, the theme and the
+fixture, and `:remote-android`, with the activity and the manifest. `:wire` has its `android` target.
+[remote](../services/remote.md) describes them; what was decided is in research D20.
+
+- **The app was started** on Android 8.0 (API 26) and Android 17 (API 37.2), in emulators on a Mac, and on a desk. It
+  shows its name on all three. On Android 8 the status bar's clock was black on the dark app: the default follows the
+  phone's own light or dark, and the app is dark on both. It is said in the activity now. The API 37.2 image draws
+  no bars at all, so there it was not seen.
+- **An address that answers second was left connected.** Cancelling Ktor's client half-way through a handshake does not
+  close the socket it is opening: the computer kept a phone it would never hear from. A test that counts the
+  connections at the computer's end found it, before any mutant did. The losers are left to finish and are hung up on.
+- **Five things had no answer in a document** and have one in [remote](../services/remote.md) §2: how long it waits before
+  it tries again, which refusals end the trying, what a connection that goes silent is, what happens to an address that
+  answers second, and what is done with a reply it cannot read.
+- **The mutants of the first run**: 65, 13 survivors. Two of them were a setting of the encoder that changed nothing, and
+  it is gone. Three asked for the two tests there are now. After them: 63 and eight, each with its reason in the pull
+  request.
+- **Every build of the repository now needs an Android SDK.** CI's `ubuntu-latest` has one. The `windows` job builds
+  `:wire`, so it needs it too.

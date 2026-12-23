@@ -1,0 +1,76 @@
+{
+  "id": "B-203",
+  "kind": "item",
+  "feature": "feature-remote-pairing",
+  "date": "2026-12-23",
+  "commit": "35703db3cf4c172fc0d67d94a32cadfa3042f6f3",
+  "ledger_minutes": 4,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "how long the phone waits before it tries again, and whether the wait grows",
+      "found_by": "implementation",
+      "where": "B-203, writing the client",
+      "ended_as": "decision",
+      "changed": "rule in docs/services/remote.md"
+    },
+    {
+      "n": 2,
+      "what": "which refusals end the trying, since the same question would get the same answer",
+      "found_by": "implementation",
+      "where": "B-203, writing the client",
+      "ended_as": "decision",
+      "changed": "rule in docs/services/remote.md"
+    },
+    {
+      "n": 3,
+      "what": "when a connection that says nothing is over: a phone that changed networks is told nothing",
+      "found_by": "implementation",
+      "where": "B-203, writing the client",
+      "ended_as": "decision",
+      "changed": "rule in docs/services/remote.md"
+    },
+    {
+      "n": 4,
+      "what": "what happens to an address that answers second",
+      "found_by": "implementation",
+      "where": "B-203, writing the client",
+      "ended_as": "decision",
+      "changed": "rule in docs/services/remote.md"
+    },
+    {
+      "n": 5,
+      "what": "what the phone does with a reply it cannot read, a newer computer's among them",
+      "found_by": "implementation",
+      "where": "B-203, writing the client",
+      "ended_as": "decision",
+      "changed": "rule in docs/services/remote.md"
+    }
+  ],
+  "shows": {
+    "rendered": 1
+  },
+  "rounds": "raw/b-203/rounds.jsonl",
+  "pictures_compared": 1,
+  "pictures_differing": 0,
+  "mutants": 65,
+  "killed": 52,
+  "timed_out": 0,
+  "survived": 13,
+  "equivalent": 3,
+  "tests_added": 2,
+  "defects_found": 0,
+  "mutation_wall_seconds": 486,
+  "notes": {
+    "commit": "the commit of main the item was started from: the change's own id is not known while this is written",
+    "shows": "one, of the one fixture; the ten of the rounds are in their own file",
+    "rounds": "five, the first discarded; the counted ones favour the loop by a median of 5714 ms against 7169, and their 95 % interval has zero in it",
+    "pictures_compared": "both controls behaved: a visible edit was reported, two records were the same bytes",
+    "pictures_differing": "none. This module's font is a compose resource, which the loop finds; :ui's differed in B-195 for want of that",
+    "mutants": "the module's positive control is raw/b-203/mutation-control-assertion-removed.txt: one assertion less and four killed mutants live. The counts are of the first mutationTest of the finished code; another module's run shared the machine, so the wall time is an upper bound",
+    "equivalent": "two of a setting of the encoder that changed nothing and is gone, one of the snapshots' first number, which a backend starts at one",
+    "survived": "after the tests: 63 mutants, 55 killed, 8 survived (raw/b-203/mutation-after-the-tests.txt). Of the 13: three equivalent, three now tested, five the length of a default wait, two of close(), where either call alone ends the connecting",
+    "defects_found": "none by a mutant. The socket left open at an address that answered second was found by a test before the first run",
+    "mutation_wall_seconds": "one run, instrumentation and baseline included"
+  }
+}
