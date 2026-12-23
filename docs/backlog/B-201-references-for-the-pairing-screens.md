@@ -1,7 +1,7 @@
 ---
 id: B-201
 title: "References for `RemoteSettings_*` and `Pairing_*`"
-status: question
+status: done
 priority: P1
 size: S
 stage: remote-1-door
@@ -23,8 +23,11 @@ Two screens are to be held to a design that does not exist. Their states and sam
 
 - AC: ten PNGs, named after their states, at those sizes, where the parity check reads them, and a
   `design:` block in both documents that names them.
-- AC: every sentence the two documents list for a state is in its picture, and the QR code in the picture
-  can be read.
+  *The blocks moved to B-202 and B-204, each with its document: `main` refuses a draft.*
+- AC: every sentence the two documents list for a state is in its picture, but for three that the canvas's
+  notes and the screen documents describe and nothing draws (below), and the QR code in the picture can be
+  read. *This used to say "every sentence", with no exception. It cannot hold: when the design was reworked the
+  owner had those three moved from the pictures to the canvas's notes. The owner's decision of 2026-12-23.*
 - AC: the fonts are the window's three families.
 - Anchors: `docs/design/design-tokens.md`,
   `ui/src/desktopTest/kotlin/io/github/youndie/kachok/ui/settings/SettingsSheet.kt`
@@ -43,15 +46,13 @@ kotlin-fullstack 0.11.3 with no warning. Older versions of that script do not re
   [B-202](B-202-the-window-s-section-remote-control.md), `screen-pairing` in [B-204](B-204-the-phone-is-paired.md). `references` is the
   directory above, and a state's stem is its picture's name.
 
-## Question for the owner
-
-The second criterion asks for every sentence the two documents list for a state in that state's picture. Three are in none:
+## Three sentences without a picture — the owner's decision, 2026-12-23
 
 1. `RemoteSettings_Pairing`: on no network, a sentence in place of the code and the QR code.
 2. `Pairing_Unreachable`: when the phone itself may not use the local network, a sentence about that and a way to the system's
    settings, in place of the three rows.
 3. `Pairing_Refused`: a refusal for a version, which says which of the two has to be updated.
 
-The canvas describes all three in its notes and leaves them undrawn. Either that is enough and this item is done, or each gets a
-picture and with it a state the documents do not have. The first two change what is drawn; the third is another sentence in the
-same frame.
+Asked whether each needs a picture, the owner closed the item without them. They are laid out as the state they belong to is
+drawn. **What it costs:** the parity check has nothing to hold these three to, so [B-202](B-202-the-window-s-section-remote-control.md)
+and [B-204](B-204-the-phone-is-paired.md) hold them with goldens and tests alone.

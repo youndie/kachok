@@ -40,6 +40,7 @@ with light skins, so this is a section and not the page the brief had in mind.
 - AC: a test decodes the QR code from the drawn picture, in the Material kit and in a light skin.
 - AC: `viddikDesignParity` within tolerance for every `RemoteSettings_*`, goldens in both kits.
 - AC: `docs/services/ui.md` §2 and `screen-remote-settings` describe it without the word *target*.
+- AC: `screen-remote-settings` has the `design:` block that names its five pictures ([B-201](B-201-references-for-the-pairing-screens.md)).
 - AC, for the study: `b-202.json` is in the ledger before this merges, with every field of the frozen table; `shows`, `rounds` and the picture counts are filled.
 - Anchors: `ui/src/commonMain/kotlin/io/github/youndie/kachok/ui/settings/Settings.kt`,
   `ui/src/desktopMain/kotlin/io/github/youndie/kachok/ui/session/ClientModel.kt`,
