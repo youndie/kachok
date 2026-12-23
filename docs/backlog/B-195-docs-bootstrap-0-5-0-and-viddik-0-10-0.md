@@ -1,7 +1,7 @@
 ---
 id: B-195
 title: "docs-bootstrap v0.5.0 and viddik 0.10.0, with the edit loop's rulers"
-status: wip
+status: done
 priority: P1
 size: S
 stage: remote-0-ground
@@ -30,3 +30,20 @@ taken from v0.5.0 already; the checks were not.
 - AC: the open pins in `docs/research/study-remote-pipeline-record.md` are filled.
 - AC, for the study: `b-195.json` is in the ledger before this merges, with every field of the frozen table; `rounds` names the rulers' files.
 - Anchors: `.github/workflows/check.yaml`, `gradle/libs.versions.toml`, `ui/build.gradle.kts`
+
+## Findings — 2026-12-23
+
+- **docs-bootstrap was at v0.5.0 already**: youndie/kachok#175 moved every active `uses:` line. The commented
+  one, for a repository of documents alone, is left.
+- **Six goldens are recorded again, and not because of viddik.** `main - empty`, `main - narrow` and four of
+  `main - window…` failed `viddikVerify` on a clean `main` with 0.9.1.81, with the pixel counts they have under
+  0.10.0: [B-184](B-184-the-toolbar-loses-re-announce-and-settings-is-a-gear.md) redrew the toolbar, and
+  youndie/kachok#153 recorded the second kit's goldens only. Nothing in CI draws, so `make check` was red on the Mac
+  and nowhere else. The other 25 match 0.10.0 without a pixel changed.
+- **`viddikLoop` answers `rendered` and draws without this application's fonts.** Three fixtures of three
+  differ from the record; it is not an old picture. What was seen, how far the cause was followed and what
+  it does to the study's fourth question are in
+  [the record](../research/study-remote-pipeline-record.md#the-loops-picture-is-not-the-records); how to use
+  the loop meanwhile, in [ui](../services/ui.md).
+- **Both rulers hold**, on the third attempt; [why the first two do not count](../research/study-remote-pipeline-record.md#the-rulers).
+- The harness is `scripts/edit_loop.py`.

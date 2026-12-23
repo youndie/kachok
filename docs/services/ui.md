@@ -3,7 +3,7 @@ id: ui
 title: ui (Compose Multiplatform desktop application)
 type: service
 module: ui
-tech_stack: [Kotlin 2.4 JVM, JDK 25, Compose Multiplatform 1.12, Material 3, viddik 0.4]
+tech_stack: [Kotlin 2.4 JVM, JDK 25, Compose Multiplatform 1.12, Material 3, viddik 0.10]
 owner: unassigned
 depends_on:
   - engine
@@ -166,7 +166,7 @@ The colour rule lives outside the composables (`RowColors.kt`) so that "is this 
 | Module | [control](control.md) | the single-instance lock, and the MCP sessions this window answers on it |
 | Module | `:swarm` (test only) | the tracker and seeding peer the end-to-end download runs against |
 | Library | Compose Multiplatform 1.12 + Material 3 | the toolkit and the eight roles the design names |
-| Library | viddik 0.4 | `viddikRecord` / `viddikVerify`, the goldens |
+| Library | viddik 0.10.0 | `viddikRecord` / `viddikVerify`, the goldens; `viddikLoop`, one fixture after an edit |
 | Library | AppFrame 0.2.1.35 (reposilite releases) | the title bar the design draws, with the host's own window controls |
 | Library | oldge-core 0.1.1.37 (reposilite snapshots) | the second kit: `OldgeTheme`, its tokens and faces, `OldgeSwitch`, `OldgeButton`, `OldgeText` |
 | Library | MaterialKolor 5.0.1 (`com.materialkolor:material-kolor`, Maven Central) | the Material kit's scheme from a seed, `harmonize` for `warning`; upstream, not the portfolio's `linuxX64` fork |
@@ -258,8 +258,25 @@ Recording and checking the goldens, which must happen on the machine that has th
 were recorded with:
 
 ```bash
-LOCAL=1 ./gradlew :ui:viddikRecord
+LOCAL=1 ./gradlew :ui:viddikRecord --component "add - magnet" --force
 ```
+
+Without `--component` it records all of them. The name is a substring, so `main - window` records the
+six `main - window-…` as well: look at `git status` before a commit.
+
+One fixture after each edit, without recording it:
+
+```bash
+LOCAL=1 ./gradlew :ui:viddikLoop                    # once
+ui/build/viddik/loop/viddik show "add - magnet"     # after every edit
+```
+
+**What it draws here is not the golden** (viddik 0.10.0, [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md)):
+the bundled fonts are not found in its process, so text comes in the system's face and every icon as a
+question mark in a box. Compose reads a `Font(resource = …)` through the context class loader of the
+thread that draws, and falls back without a word when the file is not there. The loop answers `rendered`
+all the same. Good for a layout, not for a width, a glyph
+or a comparison with the design.
 
 ## 7. Configuration, and where the state lives
 

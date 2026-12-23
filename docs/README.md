@@ -100,6 +100,22 @@ mutant that cannot change the behaviour; the first run's survivors are listed in
 [B-193](backlog/B-193-the-fixes-edges-that-no-test-pins.md). `FileSetTest` fails on macOS with or
 without kaputt (APFS allocates the fresh file), so on a Mac leave it out with `-Pmutation.tests`.
 
+## The edit loop, timed
+
+`scripts/edit_loop.py` is the harness of the [pipeline study](research/study-remote-pipeline.md)'s third
+and fourth questions: `viddikLoop` against `viddikRecord`, by one clock outside both, and the two pictures
+byte for byte. An item that draws a screen looks at its fixtures through it:
+
+```bash
+scripts/edit_loop.py show b-202 "<fixture>"      # writes the answer down, says when a round is due
+scripts/edit_loop.py rounds b-202 "<fixture>" --rounds 1 --file F --find TEXT --replace 'TEXT{}'
+scripts/edit_loop.py pictures b-202 "<fixture>" --file F --find TEXT --replace 'TEXT{}'
+scripts/edit_loop.py report docs/research/study-remote-pipeline/raw/b-202/rounds.jsonl
+```
+
+It edits the file in place and puts it back, the goldens too. On the Mac only. A round waits until half
+the machine is free, because beside another repository's tests two identical commands were seconds apart.
+
 ## Coverage map
 
 The list below is **checked** against the files on disk: a document missing here, or an entry with

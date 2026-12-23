@@ -63,20 +63,62 @@ thresholds — 40 % and 20 % for RQ1, half the median for RQ3 — are kept. What
 | Row | Pin | Where it came from |
 |---|---|---|
 | docs-bootstrap, the sheet's text | `v0.5.0`, commit `6f8b941500dd7cfd92651169c77b7d3bbd841fda` | `git rev-list -n 1 v0.5.0` in a clone, 2026-12-23 |
-| docs-bootstrap, the checks | `v0.4.2` until [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) moves it | `.github/workflows/check.yaml` |
-| viddik | `v0.10.0`, commit `7f14e22f612af0db407ae6cf32231dcae65fc012`; `0.9.1.81` until [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) moves it | the same way; `gradle/libs.versions.toml` |
+| docs-bootstrap, the checks | `v0.5.0` since 2026-12-23 (youndie/kachok#175); `v0.4.2` before | `.github/workflows/check.yaml` |
+| viddik | `v0.10.0`, commit `7f14e22f612af0db407ae6cf32231dcae65fc012`, since [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md); `0.9.1.81` before | the same way; `gradle/libs.versions.toml` |
 | kaputt | **open** — what sborka's convention pins on the day of the first `mutationTest` | the item that runs it |
-| Host of RQ3 and RQ4 | **open** — the machine the goldens are recorded on, probed when the ruler is run | [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) |
-| Fixture and composable of the ruler | **open** | [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) |
+| Host of RQ3 and RQ4 | Apple M1, 8 cores, 16 GB, macOS 27.0.1, Gradle 9.8.2 with the configuration cache on; the owner's working machine, never idle | probed by `scripts/edit_loop.py`, [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) |
+| Fixture and composable of the ruler | `list - seven-states`; `TorrentRow`, the gap between its columns | [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md). Not `main - window`: `--component` is a substring and would record seven fixtures against the loop's one |
 | Subject's starting commit | `f118a2e` | `origin/main` on 2026-12-23 |
 
 ## What was believed, answered
 
 | Belief | Answered by | Answer |
 |---|---|---|
-| the loop's picture is byte-identical to the record's on this machine | [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) | — |
-| `viddikLoop` works in `:ui` as built here | [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) | — |
+| the loop's picture is byte-identical to the record's on this machine | [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) | **No.** Three fixtures of three differ, and two records of the same sources do not. [Below](#the-loops-picture-is-not-the-records) |
+| `viddikLoop` works in `:ui` as built here | [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) | It starts, sees every edit and answers `rendered`; what it draws lacks this application's fonts |
 | `mutationTest` runs in every module named | [B-196](../backlog/B-196-the-socket-and-its-backend-move-to-control.md), the first to change one | — |
+
+## The loop's picture is not the record's
+
+Found by [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) on 2026-12-23, viddik 0.10.0.
+`list - seven-states`, `add - magnet` and `main - window` were drawn by both from the same sources: three
+differences. Both controls did what they must: two records gave the same bytes, and the record from before
+a visible edit was reported as different. The pairs are in
+[raw/b-195/](study-remote-pipeline/raw/b-195/).
+
+**It is not an old picture.** An edit shows in the next one. What differs is the letters: the loop draws the
+text in the system's face and every icon as a question mark in a box. Compose 1.13.0 opens a
+`Font(resource = …)` through the context class loader of the thread that draws (`DesktopFont_desktopKt.typefaceResource`
+in `ui-skiko-desktop-1.13.0.jar`, read with `javap`), and falls back to a system face without a word when
+the file is not there. Reading the icon font through the application's own class instead brought the icons
+back and left the text as it was, which had not been changed. *Which* thread draws in the loop, and what
+its loader is, was not established: that is viddik's to find.
+
+**What it does to the study.** The frozen text has a difference red "whatever its cause turns out to be". So
+the first item that draws a screen makes the fourth question red without one old picture having been seen,
+unless viddik is fixed before it or the owner amends the text ([proposal 1](#proposed-and-not-applied)). No comparison of an
+item that drew a screen exists yet, so nothing is counted. The third question times edit to picture and is
+untouched, though what the loop's time buys here is a layout and not the golden.
+
+## The rulers
+
+Eight counted rounds each on `list - seven-states`, 2026-12-23, `scripts/edit_loop.py ruler`:
+
+| Pair | Medians, ms | Second minus first, 95 % |
+|---|---|---|
+| show / show | 10 582 and 11 099 | −892 … +492 |
+| record / record | 13 465 and 13 087 | −1 142 … +324 |
+
+Neither tells a command from itself, which is all a ruler is asked. What it says beside that: on this
+machine a difference under about a second is not visible in eight rounds. The loop's and the record's
+medians are not compared here: they were not taken in the same rounds, and RQ3's own begin with the first
+item that draws a screen.
+
+Two earlier runs are void and kept. `ruler-void-seven-fixtures.jsonl` timed `main - window`, for which
+`--component` records seven fixtures. `ruler-void-busy.jsonl` ran beside another repository's tests, the
+load average ending at 85; there show against show lay outside its interval (+100 … +3 616 ms). After it, and
+before the third, the harness was made to start a round only when half the machine is free, and to write how
+busy it was before each.
 
 ## Counts so far
 
@@ -97,3 +139,13 @@ other feature waits for that feature's sheet.
 ## Amendments
 
 None.
+
+### Proposed, and not applied
+
+For the owner, who alone amends after the window.
+
+1. **RQ4, the comparison** (B-195, 2026-12-23). As written it asks whether the loop's picture is the
+   record's, which is refuted before it is asked, and the answer would say nothing about old pictures. The
+   text that asks the question in its title: after the last edit the picture `show` gives is compared with
+   the one a **fresh** loop gives from the same sources (`viddik stop`, `viddikLoop`, `show`). The controls stay.
+   The comparison with the record is kept beside, as a count of its own.
