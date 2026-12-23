@@ -39,7 +39,11 @@ jobs:
     if: github.event_name == 'push' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
+      # The whole history: the gate asks git whether the pipeline study was frozen before its first
+      # record (`brief_freeze.py --history`), and a shallow clone cannot say.
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       # The Python this repository declares; the action's own default is older. Renovate's
       # github-actions manager does not read this input — the regex manager in renovate.json moves it.

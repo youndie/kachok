@@ -20,11 +20,17 @@ than generalities: which file, which behaviour, what the user sees.
 - What this item deliberately does **not** cover.
 
 - AC: an observable result. "The owner does A and sees B", not "A is implemented".
+- AC, for a command: what the user sees when it is refused and when the server does not answer.
+- AC, for the last item of a feature: the walk through it on the running application, as each kind of
+  user, and the items it opened.
+- AC, for the study, on an item of the phone remote: `b-nn.json` is in
+  `docs/research/study-remote-pipeline/ledger/` before this merges, with every field of the frozen table.
 - Anchors: paths to the files this will touch (`repo/path/File.ext`).
 
 <!--
 Links:
   · "related" — an ordinary link in the text: [B-12](B-12-some-slug.md)
   · "blocks"  — the blocked_by field above; the index reads it
-After editing: python3 scripts/backlog_index.py
+After editing: make fix, which regenerates the index (with copies of the checks in scripts/:
+python3 scripts/backlog_index.py); then make check
 -->
