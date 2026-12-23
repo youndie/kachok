@@ -50,9 +50,11 @@ class LsdSocketTest {
      * machine here it is held, through WSL's port mirroring, by the reference client running on
      * Windows. Binding it would make this a check that reports "unavailable" for ever, which is a
      * check that never runs wearing the face of one that passes.
+     *
+     * The port is this run's too: two runs on one machine would each find the other's socket open.
      */
     private val testGroup = "239.192.152.199"
-    private val testPort = 16_771
+    private val testPort = DatagramSocket(0).use { it.localPort }
 
     private fun socket(cookie: String): LsdSocket =
         LsdSocket(
