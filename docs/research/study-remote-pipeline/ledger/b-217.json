@@ -1,0 +1,75 @@
+{
+  "id": "B-217",
+  "kind": "item",
+  "feature": "feature-remote-pairing",
+  "date": "2026-12-23",
+  "commit": "35703db3cf4c172fc0d67d94a32cadfa3042f6f3",
+  "ledger_minutes": 4,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "what the switch is called in the sentence a second client is refused with: no window has one yet",
+      "found_by": "implementation",
+      "where": "B-217, writing serve --remote's memory",
+      "ended_as": "decision",
+      "changed": "the sentence names Remote control, and says \"or stop it first\" for the client of today"
+    },
+    {
+      "n": 2,
+      "what": "that an instance which cannot be claimed is also a configuration directory nobody can write to, which the sentence does not say",
+      "found_by": "implementation",
+      "where": "B-217, writing serve --remote's memory",
+      "ended_as": "line",
+      "changed": "none: the sentence of kachok mcp has the same gap since B-136, and B-217's findings say so"
+    },
+    {
+      "n": 3,
+      "what": "whether an agent started meanwhile is attached: the lock offers what its holder answers",
+      "found_by": "implementation",
+      "where": "B-217, writing serve --remote's memory",
+      "ended_as": "decision",
+      "changed": "rule in docs/services/cli.md"
+    },
+    {
+      "n": 4,
+      "what": "what a signal does now that there is something to write down",
+      "found_by": "implementation",
+      "where": "B-217, writing serve --remote's memory",
+      "ended_as": "decision",
+      "changed": "rule in docs/services/cli.md"
+    },
+    {
+      "n": 5,
+      "what": "which limits it starts with when none were kept: serve's, which are none, or those of kachok mcp",
+      "found_by": "implementation",
+      "where": "B-217, writing serve --remote's memory",
+      "ended_as": "decision",
+      "changed": "the limits of the first run are used, as kachok mcp does; a commit of its own"
+    }
+  ],
+  "shows": null,
+  "rounds": null,
+  "pictures_compared": null,
+  "pictures_differing": null,
+  "mutants": 71,
+  "killed": 49,
+  "timed_out": 5,
+  "survived": 17,
+  "equivalent": 2,
+  "tests_added": 1,
+  "defects_found": 0,
+  "mutation_wall_seconds": 290,
+  "notes": {
+    "commit": "the commit of main the item was started from: the change's own id is not known while this is written",
+    "shows": "the item draws no screen",
+    "rounds": "the item draws no screen",
+    "pictures_compared": "the item draws no screen",
+    "pictures_differing": "the item draws no screen",
+    "mutants": "the first mutationTest of :cli on the lines the item changed, against the tests of serve and of kachok mcp; the item changed no code of another module. Two runs before it gave no number: the baseline failed on the build machine, once on ShutdownTest, which fails there on main as well",
+    "timed_out": "a mutant that hangs a test is one the tests notice",
+    "equivalent": "two null checks: of the list where it is there whenever that line is reached, and of a lock that was looked at one step before in the same chain",
+    "tests_added": "one, for an entry of the list that cannot be read: seven of the survivors were about saying so",
+    "survived": "after the test: 71 mutants, 46 killed, 15 timed out, 10 survived (raw/b-217/mutation-after-the-tests.txt)",
+    "mutation_wall_seconds": "one run, instrumentation and baseline included"
+  }
+}

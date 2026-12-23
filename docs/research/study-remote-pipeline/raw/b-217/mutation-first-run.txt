@@ -1,0 +1,76 @@
+Incremental mode: 71 of 516 mutants are on lines changed since 'origin/feat/b-200-serve-remote'.
+Running 71 mutants for :cli against jvm (baseline 32468ms, timeout 487s)
+  jvm: 6 of 71 mutants are never executed by the tests and survive without being run; the rest are verified by 5 test classes on average.
+[1/71] SURVIVED Remembered.kt:114 replaced '10000' with '10001'
+[2/71] SURVIVED Remembered.kt:114 replaced '10000' with '9999'
+[3/71] KILLED Remembered.kt:115 removed call to 'forEach'
+[4/71] KILLED Remembered.kt:116 removed call to 'forEach'
+[5/71] TIMED_OUT Mcp.kt:153 replaced return value with 0
+[6/71] TIMED_OUT Mcp.kt:113 replaced return value with 0
+[7/71] KILLED Mcp.kt:125 replaced '?.' with '!!'
+[8/71] KILLED Mcp.kt:147 replaced '?.' with '!!'
+[9/71] TIMED_OUT Mcp.kt:93 replaced return value with 0
+[10/71] KILLED Mcp.kt:121 replaced '?.' with '!!'
+[11/71] KILLED Mcp.kt:151 negated '=='
+[12/71] KILLED Mcp.kt:151 removed '!'
+[13/71] TIMED_OUT Mcp.kt:121 negated '=='
+[14/71] KILLED Mcp.kt:125 negated '=='
+[15/71] SURVIVED Remembered.kt:73 negated '=='
+[16/71] SURVIVED Remembered.kt:73 replaced return value with false
+[17/71] KILLED Remembered.kt:116 removed call to 'awaitStopped'
+[18/71] KILLED Remembered.kt:35 replaced "torrents" with ""
+[19/71] KILLED Remembered.kt:74 removed call to 'reopenStored'
+[20/71] KILLED Serve.kt:63 replaced "kachok: another kachok is running here, " with ""
+[21/71] KILLED Remembered.kt:61 removed call to 'reopen'
+[22/71] SURVIVED Remembered.kt:73 removed call to 'forEach'
+[23/71] KILLED Serve.kt:66 replaced '1' with '2'
+[24/71] KILLED Serve.kt:66 replaced '1' with '0'
+[25/71] TIMED_OUT Mcp.kt:81 replaced return value with 0
+[26/71] SURVIVED Mcp.kt:151 replaced ", remembering in " with ""
+[27/71] KILLED Serve.kt:66 replaced return value with 0
+[28/71] KILLED Serve.kt:117 replaced "kachok: a window was opened and has the " with ""
+[29/71] KILLED Serve.kt:153 replaced '0' with '1'
+[30/71] KILLED Serve.kt:153 replaced '0' with '-1'
+[31/71] SURVIVED Remembered.kt:73 replaced return value with true
+[32/71] KILLED Remembered.kt:115 removed call to 'stop'
+[33/71] KILLED Remembered.kt:46 replaced "resume" with ""
+[34/71] KILLED Remembered.kt:48 negated '=='
+[35/71] KILLED Serve.kt:86 replaced '?.' with '!!'
+[36/71] KILLED Serve.kt:94 replaced '?.' with '!!'
+[37/71] KILLED Serve.kt:94 negated '=='
+[38/71] KILLED Serve.kt:98 replaced '?.' with '!!'
+[39/71] KILLED Serve.kt:98 negated '=='
+[40/71] SURVIVED Serve.kt:108 replaced '1' with '2'
+[41/71] SURVIVED Serve.kt:108 replaced '1' with '0'
+[42/71] KILLED Serve.kt:116 replaced '?.' with '!!'
+[43/71] KILLED Serve.kt:159 replaced '?.' with '!!'
+[44/71] KILLED Serve.kt:161 negated '=='
+[45/71] KILLED Serve.kt:116 replaced '?.' with '!!'
+[46/71] KILLED Serve.kt:120 replaced '?.' with '!!'
+[47/71] KILLED Serve.kt:161 removed '!'
+[48/71] KILLED Serve.kt:161 removed call to 'stop'
+[49/71] SURVIVED Serve.kt:164 replaced '?.' with '!!'
+[50/71] SURVIVED Serve.kt:164 replaced '?.' with '!!'
+[51/71] KILLED Serve.kt:145 replaced "kachok: remotes cannot connect to port " with ""
+[52/71] KILLED Serve.kt:145 replaced ": " with ""
+[53/71] KILLED Serve.kt:147 replaced '1' with '2'
+[54/71] KILLED Serve.kt:147 replaced '1' with '0'
+[55/71] KILLED Serve.kt:147 replaced return value with 0
+[56/71] SURVIVED Remembered.kt:73 replaced " " with ""
+[57/71] SURVIVED Remembered.kt:73 removed call to 'report'
+[58/71] SURVIVED Remembered.kt:105 replaced "kachok: " with ""
+[59/71] SURVIVED Serve.kt:113 replaced '15' with '16'
+[60/71] SURVIVED Serve.kt:113 replaced '15' with '14'
+[61/71] SURVIVED Serve.kt:150 replaced '?.' with '!!'
+[62/71] KILLED Serve.kt:61 negated '=='
+[63/71] KILLED Serve.kt:68 replaced return value with 0
+[64/71] KILLED Serve.kt:59 removed '!'
+[65/71] KILLED Serve.kt:59 replaced return value with 0
+[66/71] KILLED Mcp.kt:81 negated '=='
+[67/71] KILLED Mcp.kt:81 removed '!'
+[68/71] KILLED Serve.kt:120 replaced '?.' with '!!'
+[69/71] KILLED Serve.kt:137 negated '=='
+[70/71] KILLED Serve.kt:124 replaced return value with 0
+[71/71] KILLED Serve.kt:85 replaced return value with 0
+  71 mutants: 49 killed, 5 timed out, 17 survived, 0 ignored (baseline), 0 errors
+BUILD SUCCESSFUL in 4m 50s

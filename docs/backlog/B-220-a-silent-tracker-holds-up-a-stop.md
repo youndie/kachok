@@ -21,6 +21,10 @@ Their torrent's only tracker is `http://127.0.0.1:1/annc`. That machine is WSL 2
 a closed port of the loopback is not refused: `curl` to ports 1, 9, 1234 and 54321 each ran out its
 eight seconds. Everywhere else the refusal is instant, and the tests lean on it without saying so.
 
+A fifth, of `:cli`, fails there for some of the time, on `main` (`c641dcd`) too:
+`ShutdownTest.anInterruptedDownloadTellsTheTrackerAndLeavesAUsableRecord`, "the client did not stop" in thirty seconds.
+Some of the time the port refuses as elsewhere, and all five pass.
+
 **What it shows about the client, read from the code and not measured.** `Session.shutDown` and
 `Session.pause` announce `stopped` first and only then close the peers, flush the disk and write the
 resume record. `HttpTrackerClient` gives a connection 15 seconds and a request 30, and `announce` asks
