@@ -1,7 +1,7 @@
 ---
 id: B-222
 title: "Closing the client while local discovery is starting throws, and the rest is not closed"
-status: open
+status: done
 priority: P2
 size: S
 stage: m9-swarm
@@ -40,3 +40,22 @@ opened its socket closes nothing, and the socket opened a moment later stays, wi
 - Anchors: `engine/src/jvmMain/kotlin/io/github/youndie/kachok/engine/nat/LsdSocket.kt`,
   `engine/src/jvmMain/kotlin/io/github/youndie/kachok/engine/runtime/TorrentSet.kt`,
   `cli/src/test/kotlin/io/github/youndie/kachok/cli/mcp/RememberTest.kt`
+
+## What was built — 2026-12-23
+
+`LsdSocket` keeps its socket, its two jobs and whether it is closed behind one lock. A `start` that finds itself closed when
+its socket is open closes that socket and says "closed before it was open", which `TorrentSet.localDiscovery` then carries.
+`close` is for good: nothing starts the same `LsdSocket` twice.
+
+- **The second way was the common one.** On the class as it was, two hundred closes at moments spread over a start left the
+  socket open in the first round, every time it was tried. The exception CI saw needs `close` inside the few instructions that add
+  the jobs.
+- **Whether a socket is open is asked of the port**: a second socket that does not offer to share it cannot be bound.
+- **Left as it was**: a socket that cannot be bound is not closed by `start` either. It holds a descriptor and no port.
+- **Two of the mutants became tests.** A `start` that refuses for no reason passed for a machine without multicast. And a closed
+  `LsdSocket` could leave its announcer running: with nothing to announce it never touches the socket, so only the cancel in
+  `close` ends it.
+- **The first counts of the mutants were false, and the positive control showed it.** The tests had one fixed port, six runs of
+  them went at a time, and each took the others' open socket for its own: mutants that change nothing were killed. Each run
+  has a port of its own now. After the tests: 19 mutants on the changed lines, 15 killed. The other four change nothing: a buffer
+  one byte longer or shorter than any announcement, and two that forget what is already closed.

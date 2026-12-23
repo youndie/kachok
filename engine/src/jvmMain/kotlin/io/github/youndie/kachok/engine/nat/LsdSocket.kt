@@ -59,8 +59,12 @@ internal class LsdSocket(
     private val groupPort: Int = Lsd.PORT,
 ) : AutoCloseable {
     private val group = InetAddress.getByName(groupAddress)
+
+    /** [start] runs in a coroutine of the set and [close] in whoever closes the client: these three are both's. */
+    private val guard = Any()
     private var socket: MulticastSocket? = null
-    private var jobs = mutableListOf<Job>()
+    private val jobs = mutableListOf<Job>()
+    private var closed = false
 
     /**
      * Starts announcing and listening, or returns the reason it could not.
@@ -97,49 +101,71 @@ internal class LsdSocket(
             } catch (unavailable: IOException) {
                 return unavailable.message ?: "the multicast socket could not be opened"
             }
-        socket = opened
-
-        jobs +=
-            scope.launch(dispatchers) {
-                while (isActive) {
-                    held().forEach { infoHash ->
-                        val datagram = Lsd.announce(infoHash, listenPort, cookie)
-                        try {
-                            opened.send(DatagramPacket(datagram, datagram.size, InetSocketAddress(group, groupPort)))
-                        } catch (gone: IOException) {
-                            return@launch
-                        }
-                    }
-                    delay(interval)
-                }
+        synchronized(guard) {
+            if (!closed) {
+                socket = opened
+                jobs += announcing(opened, scope, listenPort, held)
+                jobs += hearing(opened, scope, onPeer)
+                return null
             }
-
-        jobs +=
-            scope.launch(dispatchers) {
-                val buffer = ByteArray(RECEIVE_BUFFER)
-                while (isActive) {
-                    val packet = DatagramPacket(buffer, buffer.size)
-                    try {
-                        opened.receive(packet)
-                    } catch (closed: IOException) {
-                        return@launch
-                    }
-                    val text = String(buffer, 0, packet.length, Charsets.ISO_8859_1)
-                    val heard = Lsd.parse(text, cookie) ?: continue
-                    // The address is the datagram's sender and the port is the one it named. They
-                    // are different things: the sender's port is whatever the socket bound, and a
-                    // peer that dialled us from it is not a peer anybody can dial back.
-                    onPeer(heard.infoHash, PeerAddress(packet.address.hostAddress, heard.port))
-                }
-            }
-        return null
+        }
+        // Closed while it was being opened: nobody else knows of this socket, and nobody would close it.
+        opened.close()
+        return "closed before it was open"
     }
 
+    private fun announcing(
+        opened: MulticastSocket,
+        scope: CoroutineScope,
+        listenPort: Int,
+        held: () -> List<InfoHash>,
+    ): Job =
+        scope.launch(dispatchers) {
+            while (isActive) {
+                held().forEach { infoHash ->
+                    val datagram = Lsd.announce(infoHash, listenPort, cookie)
+                    try {
+                        opened.send(DatagramPacket(datagram, datagram.size, InetSocketAddress(group, groupPort)))
+                    } catch (gone: IOException) {
+                        return@launch
+                    }
+                }
+                delay(interval)
+            }
+        }
+
+    private fun hearing(
+        opened: MulticastSocket,
+        scope: CoroutineScope,
+        onPeer: (InfoHash, PeerAddress) -> Unit,
+    ): Job =
+        scope.launch(dispatchers) {
+            val buffer = ByteArray(RECEIVE_BUFFER)
+            while (isActive) {
+                val packet = DatagramPacket(buffer, buffer.size)
+                try {
+                    opened.receive(packet)
+                } catch (closed: IOException) {
+                    return@launch
+                }
+                val text = String(buffer, 0, packet.length, Charsets.ISO_8859_1)
+                val heard = Lsd.parse(text, cookie) ?: continue
+                // The address is the datagram's sender and the port is the one it named. They
+                // are different things: the sender's port is whatever the socket bound, and a
+                // peer that dialled us from it is not a peer anybody can dial back.
+                onPeer(heard.infoHash, PeerAddress(packet.address.hostAddress, heard.port))
+            }
+        }
+
+    /** For good: a [start] that comes after this, or is under way, leaves nothing open. */
     override fun close() {
-        jobs.forEach { it.cancel() }
-        jobs.clear()
-        socket?.close()
-        socket = null
+        synchronized(guard) {
+            closed = true
+            jobs.forEach { it.cancel() }
+            jobs.clear()
+            socket?.close()
+            socket = null
+        }
     }
 
     /**

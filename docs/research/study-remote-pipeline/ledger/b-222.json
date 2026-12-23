@@ -1,0 +1,32 @@
+{
+  "id": "B-222",
+  "kind": "item",
+  "feature": "feature-download",
+  "date": "2026-12-23",
+  "commit": "2ae5656420a0b37558230751e4ef32a814179ed6",
+  "ledger_minutes": 6,
+  "gaps": [],
+  "shows": null,
+  "rounds": null,
+  "pictures_compared": null,
+  "pictures_differing": null,
+  "mutants": 19,
+  "killed": 17,
+  "timed_out": 0,
+  "survived": 2,
+  "equivalent": 0,
+  "tests_added": 2,
+  "defects_found": [],
+  "mutation_wall_seconds": 213,
+  "notes": {
+    "commit": "the commit of main the item was started from: the change's own id is not known while this is written",
+    "shows": "the item draws no screen",
+    "rounds": "the item draws no screen",
+    "pictures_compared": "the item draws no screen",
+    "pictures_differing": "the item draws no screen",
+    "mutants": "the first mutationTest of :engine, on the lines of LsdSocket the item changed and against LsdSocketTest, as the study is frozen. It is false: six runs of the tests shared a fixed port and failed each other, which the module's positive control showed. The first run that can be believed: 19 mutants, 13 killed, 2 timed out, 4 survived; two of the survivors and both that timed out cannot change the behaviour (raw/b-222). The item is not of the remote; it was taken into the loop because it reddened a run of B-215",
+    "tests_added": "an assertion in the item's own test, for both survivors of the first run, and a test for a survivor of the first believable one",
+    "survived": "after the tests: 19 mutants, 15 killed, 4 survived, and none of the four changes the behaviour (raw/b-222/mutation-after-the-tests.txt)",
+    "mutation_wall_seconds": "instrumentation and baseline included"
+  }
+}

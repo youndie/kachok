@@ -1,0 +1,26 @@
+The first run that can be believed. The two timeouts are of mutants that change nothing.
+Incremental mode: 19 of 60 mutants are on lines changed since 'origin/main'.
+Running 19 mutants for :engine against jvm (baseline 36911ms, timeout 553s)
+  jvm: 0 of 19 mutants are never executed by the tests and survive without being run; the rest are verified by 3 test classes on average.
+[1/19] KILLED LsdSocket.kt:152 negated '=='
+[2/19] KILLED LsdSocket.kt:67 replaced 'false' with 'true'
+[3/19] KILLED LsdSocket.kt:105 removed '!'
+[4/19] KILLED LsdSocket.kt:114 replaced "closed before it was open" with ""
+[5/19] KILLED LsdSocket.kt:114 replaced return value with ""
+[6/19] KILLED LsdSocket.kt:104 removed call to 'synchronized'
+[7/19] KILLED LsdSocket.kt:113 removed call to 'close'
+[8/19] TIMED_OUT LsdSocket.kt:143 replaced '1500' with '1501'
+[9/19] TIMED_OUT LsdSocket.kt:143 replaced '1500' with '1499'
+[10/19] KILLED LsdSocket.kt:151 replaced '0' with '1'
+[11/19] KILLED LsdSocket.kt:151 replaced '0' with '-1'
+[12/19] KILLED LsdSocket.kt:163 replaced 'true' with 'false'
+[13/19] SURVIVED LsdSocket.kt:164 removed call to 'cancel'
+[14/19] KILLED LsdSocket.kt:166 replaced '?.' with '!!'
+[15/19] KILLED LsdSocket.kt:163 removed call to '<set-closed>'
+[16/19] SURVIVED LsdSocket.kt:164 removed call to 'forEach'
+[17/19] SURVIVED LsdSocket.kt:165 removed call to 'clear'
+[18/19] SURVIVED LsdSocket.kt:167 removed call to '<set-socket>'
+[19/19] KILLED LsdSocket.kt:162 removed call to 'synchronized'
+  19 mutants: 13 killed, 2 timed out, 4 survived, 0 ignored (baseline), 0 errors
+BUILD SUCCESSFUL in 6m 11s
+DONE exit 0 seconds 373
