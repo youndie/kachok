@@ -3,7 +3,7 @@
   "kind": "walk",
   "feature": "feature-remote-pairing",
   "date": "2026-12-23",
-  "commit": "026e36eb7a3bf080fd802e77a4e67f4c3f23401d",
+  "commit": "8c5eac12a26dc2c386fab34228ce33c7828de548",
   "ledger_minutes": 9,
   "gaps": [
     {
@@ -102,6 +102,6 @@
     "commit": "the commit of main the record was written on; what was walked is the branch of B-204 at 458f099, whose pairing code is the same",
     "minutes": "21:14 to 22:12 by the clock. B-224 and the feature document were worked on in the same time, so it is not what a walk alone takes",
     "controls_pressed": "not pressed: Open the phone's settings, which the walk's Android 16 never draws; it was pressed on Android 17 in B-204",
-    "scanner": "x"
+    "scanner": "pairing by scanning was not walked with a camera, on either side: the emulators' Play services never fetched the scanner, and the owner chose to close the item without a real phone. The window's code had been scanned by a Pixel 6a in B-204; the terminal's code by no camera"
   }
 }

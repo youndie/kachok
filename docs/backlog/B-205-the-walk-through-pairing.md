@@ -1,7 +1,7 @@
 ---
 id: B-205
 title: "The walk through pairing, on the window, `serve` and a phone"
-status: open
+status: done
 priority: P1
 size: S
 stage: remote-1-door
@@ -42,7 +42,7 @@ next feature copies this one's mistakes, so it starts after this.
 
 ## The walk of 2026-12-23
 
-From 21:14 to 21:52, by one agent, with ten minutes of it spent waiting for a phone to sleep and some of the rest on
+From 21:14 to 22:12, by one agent, with twice ten minutes of it spent waiting for a phone to sleep and some of the rest on
 [B-224](B-224-a-closed-port-is-taken-a-moment-longer.md), which CI found meanwhile.
 
 **The stand.** The window and `kachok serve --remote` of B-204's branch on macOS, one configuration directory for both,
@@ -55,7 +55,7 @@ packaged window on Linux, in a network namespace with nothing but loopback.
 | Asked | In the window | In `serve --remote` |
 |---|---|---|
 | pair by typing | the computer's page within 2 s; the code's row gives way to the device's | the same; the terminal says nothing |
-| pair by scanning | @SCANWIN@ | @SCANSERVE@ |
+| pair by scanning | **not walked with a camera**, see below | **not walked with a camera**, see below |
 | a wrong code | "this is not the code on the screen; check it and try again"; the code on the screen is still good | the same |
 | one that was replaced | "this code has expired; show a new one" | not asked: there is one that ran out |
 | one that ran out in view | a new one stands there at zero; the old one is "expired" | the terminal stays as it was; the code is "expired" |
@@ -72,7 +72,8 @@ packaged window on Linux, in a network namespace with nothing but loopback.
 
 **A phone asleep for ten minutes with a second one connected.** The computer had lost the sleeping phone within twenty
 seconds, because the app connects only while it can be seen. The other one was "connected now" in each of thirty
-looks. Woken, the first was connected within two seconds.
+looks. Woken, the first was connected within two seconds. That
+was the window; with `serve --remote` it was the same.
 
 **A window takes the engine from a running `serve --remote`.** `serve` ends with "a window was opened and has the
 torrents now". With the window's switch on the phone showed "no answer, still trying" for about three seconds and then
@@ -89,6 +90,11 @@ after them too.
 
 **Firewall.** None stopped anybody: macOS let the window and `serve` listen without a question, and the Linux machine has
 none. **Windows was not walked.**
+
+**Not walked with a camera: pairing by scanning, on either side.** The emulators' Play services never fetched the
+scanner, and the owner chose on 2026-12-23 to close the item without a real phone in the walk. A Pixel 6a with
+Android 17 had scanned the *window's* code by its camera an hour earlier, in B-204. The code `serve --remote` prints in a
+terminal has been read by a test and by no camera. So the acceptance is met but for scanning.
 
 **Not asked:** a phone that is really on the network by itself, except where the table says so; two phones of different
 makes.
