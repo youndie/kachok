@@ -80,6 +80,26 @@ class RemoteModelTest {
     }
 
     @Test
+    fun aScannerThatDoesNotArriveIsNotPromisedForAMinuteTwice(): Unit =
+        phone(scans = Scan.NotYet) {
+            val said =
+                List(3) {
+                    press(RemoteAction.Scan)
+                    val said = shows<RemoteState.Manual>().said
+                    press(RemoteAction.Back)
+                    said
+                }
+            assertEquals(
+                listOf(
+                    "The phone is still fetching its scanner. Type in what the computer shows. Or go back and scan in a minute.",
+                    "The scanner has still not arrived. Type in what the computer shows.",
+                    "The scanner has still not arrived. Type in what the computer shows.",
+                ),
+                said,
+            )
+        }
+
+    @Test
     fun aScannerThatWasClosedLeavesThePersonWhereTheyWere(): Unit =
         phone(scans = Scan.Cancelled) {
             press(RemoteAction.Scan)

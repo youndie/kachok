@@ -79,7 +79,8 @@ again, and what was typed is gone: a code is good for minutes.
 - ***Scan the code*** opens the scanner of Google Play services over the app. A code of kachok's leads to
   *Connecting*. A scanner put away leaves the person where they were.
 - **No scanner, one that is still being fetched, a camera it may not use, and a code that is not kachok's** each lead
-  to *Manual*, with a sentence saying which.
+  to *Manual*, with a sentence saying which. That a scanner may be there in a minute is said once: at the next press that
+  finds none, no time is named.
 - ***Pair*** takes `192.168.0.20` and `192.168.0.20:6890`; without a port it is 6890. Capitals, the dash and spaces in
   the code do not matter.
 - ***Connecting*** ends within five seconds: in the page of the computer, in *Refused* or in *Unreachable*. *Cancel*
