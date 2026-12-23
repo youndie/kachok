@@ -52,12 +52,11 @@ which is also the order of work.
 
 <!-- BEGIN INDEX -->
 
-## Open (33)
+## Open (32)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
 | [B-175](docs/backlog/B-175-a-piece-waits-on-its-slowest-peer-outside-the-endgame.md) `[~]` | An idle peer takes over a block a slow peer has sat on, before the endgame | P1 | S | B-174 |
-| [B-194](docs/backlog/B-194-the-pipeline-study-is-in-the-gate-and-its-ledger-can-fail.md) `[ ]` | The pipeline study's freeze is in the gate, and its ledger can fail | P1 | S | - |
 | [B-196](docs/backlog/B-196-the-socket-and-its-backend-move-to-control.md) `[ ]` | The socket and its backend move from `:cli` to `:control` | P1 | M | B-194 |
 | [B-197](docs/backlog/B-197-wire-pair-hello-and-why-a-refusal.md) `[ ]` | `pair`, `hello`, a protocol version, and a refusal a program can read | P1 | S | B-194 |
 | [B-198](docs/backlog/B-198-the-devices-codes-tokens-and-revoking.md) `[ ]` | The devices: codes, tokens and revoking, kept on the disk | P1 | M | B-197 |
@@ -90,7 +89,7 @@ which is also the order of work.
 | [B-41](docs/backlog/B-41-android-and-ios-targets.md) `[ ]` | Phase 3: Android and iOS targets on the engine | P3 | XL | B-39 |
 | [B-87](docs/backlog/B-87-a-server-with-a-web-face.md) `[ ]` | Phase 3: a headless server with a web face, installable on a box that is always on | P3 | XL | B-80 |
 
-## Closed (187)
+## Closed (188)
 
 **M0 — The build and its gates**
 
@@ -319,6 +318,7 @@ which is also the order of work.
 
 **Remote 0 — The ground**
 
+- [B-194](docs/backlog/B-194-the-pipeline-study-is-in-the-gate-and-its-ledger-can-fail.md) `[x]` - The pipeline study's freeze is in the gate, and its ledger can fail
 - [B-195](docs/backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) `[x]` - docs-bootstrap v0.5.0 and viddik 0.10.0, with the edit loop's rulers
 
 <!-- END INDEX -->

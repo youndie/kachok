@@ -1,7 +1,7 @@
 ---
 id: B-194
 title: "The pipeline study's freeze is in the gate, and its ledger can fail"
-status: open
+status: done
 priority: P1
 size: S
 stage: remote-0-ground
@@ -35,3 +35,25 @@ field reads like a full one.
   into a survivor.
 - Anchors: `Makefile`, `.github/workflows/check.yaml`, `docs/research/study-remote-pipeline-record.md`,
   `docs/templates/backlog-item.md`
+
+## Iteration 1 — 2026-12-23
+
+Done, on the branch: `scripts/brief_freeze.py`, the skill's script byte for byte;
+`scripts/study_ledger.py`, the reader, whose `--control` refuses each of the three bad records and
+which then prints the first feature's counts; and the mutation control in `:control`. With
+`assertEquals("no limit", Rates.describe(0))` taken out of `RatesTest`, four mutants of `Rates.kt:44`
+that were killed survive, and no other verdict moves (`docs/research/study-remote-pipeline/raw/b-194/`).
+
+Not done: the lines in the `Makefile`, `fetch-depth: 0` in the workflow, the template and the record
+document. The edit of the gate waits for the owner's permission.
+
+## Iteration 2 — 2026-12-23
+
+The owner allowed the edit of the gate, and it is in: four lines of `make gate`, `fetch-depth: 0` on the `check`
+job, the frozen text without line-ending conversion in `.gitattributes`, and v0.5.0's item template with the
+ledger's line.
+
+- The gate was shown failing in a clone: on a moved threshold, on the same with its record re-made and both
+  committed, and on each of three bad records (`docs/research/study-remote-pipeline/raw/b-194/gate-shown-failing.txt`).
+- The reader now keeps apart the pictures of an item that drew no screen: [B-195](B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md)
+  compared three fixtures to check a belief, and they would have been counted for the fourth question.

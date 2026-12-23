@@ -85,6 +85,8 @@ help:
 
 check: gate report
 
+STUDY := $(DOCS)/research/study-remote-pipeline
+
 # Blocking. Checks of this repository's own are recipe lines of `gate`, so that CI, which runs
 # `make check`, runs them too: the generated application icon, and on a mac the UI's goldens.
 gate: docs-gate
@@ -93,6 +95,14 @@ gate: docs-gate
 	@# runner the script writes the other two and compares those, and the container nobody can
 	@# rebuild there is checked on the mac. Both machines run the same command.
 	$(PY) scripts/make_icon.py --check
+	@# The pipeline study's questions and thresholds were frozen before its first number (B-194). The
+	@# first line fails on a changed byte, the second on a freeze re-made to match one: it asks git
+	@# which came first, so it needs the whole history. Then the reader of the ledger, shown refusing
+	@# its bad records before it is believed about the real ones.
+	$(PY) scripts/brief_freeze.py --brief $(STUDY)-record.md
+	$(PY) scripts/brief_freeze.py --brief $(STUDY)-record.md --history --window $(STUDY)
+	$(PY) scripts/study_ledger.py --control
+	$(PY) scripts/study_ledger.py
 	@# The screens draw through the kit, and only the Material kit may name Material (B-159). A
 	@# screen that reads `MaterialTheme` directly draws the same thing under the Material kit and the
 	@# wrong thing under any other — nothing else would notice until somebody switched kits. A file
