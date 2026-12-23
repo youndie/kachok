@@ -25,7 +25,9 @@ import java.net.ServerSocket
 import java.net.Socket
 import java.nio.file.Files
 import java.nio.file.Path
+import java.time.Instant
 import java.time.ZoneOffset
+import java.time.temporal.ChronoUnit
 import kotlin.io.path.createDirectories
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.writeText
@@ -125,6 +127,20 @@ class RemoteControlTest {
         what: String,
         expected: (List<RemoteDeviceRow>) -> Boolean,
     ): List<RemoteDeviceRow> = body<RemoteBody.Listening>(what) { expected(it.devices) }.devices
+
+    /** A phone let in on another day, as it is found on the disk. */
+    private fun remember(
+        id: String,
+        name: String,
+        paired: Instant,
+    ) {
+        val at = paired.toEpochMilli()
+        root
+            .resolve("remote/devices")
+            .createDirectories()
+            .resolve("${id.padEnd(32, '0')}.properties")
+            .writeText("name=$name\npairedAt=$at\nlastConnectedAt=$at\ntokenSha256=${"ab".repeat(32)}\n")
+    }
 
     private fun assertNobodyAnswers() {
         await("nothing listens") { remote.settings.value.body == RemoteBody.Nothing }
@@ -272,6 +288,39 @@ class RemoteControlTest {
         assertNotEquals(first.text, pairing.code?.text)
         phone().pair(assertNotNull(pairing.code).text)
         assertEquals(2, body<RemoteBody.Devices>("both are in") { it.devices.size == 2 }.devices.size)
+    }
+
+    /** One model, one day, both here: the row and the question are all a person has to go by. */
+    @Test
+    fun twoPhonesOfOneNameNeverHaveTheSameWords() {
+        val noon = Instant.parse("2026-12-23T12:00:00Z")
+        remember("a1", "Pixel 8", noon)
+        remember("a2", "Pixel 8", noon.plusSeconds(60))
+        remember("b1", "Pixel 9", noon)
+        remember("c1", "Pixel 8", noon.plus(1, ChronoUnit.DAYS))
+        remember("d1", "iPhone 15", noon)
+        remember("d2", "iPhone 15", noon.plusSeconds(59))
+        remote.turn(true)
+        remote.shown()
+        val rows = devices("everybody is listed") { it.size == 6 }.associate { it.id.take(2) to it.paired }
+        assertEquals(
+            mapOf(
+                "a1" to "2026-12-23 12:00",
+                "a2" to "2026-12-23 12:01",
+                "b1" to "2026-12-23",
+                "c1" to "2026-12-24",
+                "d1" to "2026-12-23 12:00, d1000000",
+                "d2" to "2026-12-23 12:00, d2000000",
+            ),
+            rows,
+        )
+        remote.act(RemoteAction.AskToRevoke("a2".padEnd(32, '0')))
+        await("a question") { remote.settings.value.revoking != null }
+        assertEquals(
+            "2026-12-23 12:01",
+            remote.settings.value.revoking
+                ?.paired,
+        )
     }
 
     /** Asked for and then not wanted: the settings open again on the phones. */

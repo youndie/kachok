@@ -55,6 +55,8 @@ A fixture and its golden are `RemoteSettings_<State>`, 744×912, in the Material
   phones there already
 - [x] **Devices:** the switch on, the addresses, and a row for each phone: its name, the day it was paired, "connected
   now" or when it last was, *Revoke*; *Pair another device* above them
+  Of two with one name that were paired on one day, each has the time beside the day, and the beginning of its id too when
+  the minute is the same. So has the question *Revoke* asks
 - [x] **RevokeDialog:** the devices behind a dialog that names the phone and says what revoking does; *Revoke* and
   *Cancel*
 - [x] **BindFailed:** the switch on, the port, the system's own error word for word, and that turning the switch off

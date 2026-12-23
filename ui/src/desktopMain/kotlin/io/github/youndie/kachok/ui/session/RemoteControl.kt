@@ -301,25 +301,44 @@ internal class RemoteControl(
                     ?.connected
                     ?.value
                     .orEmpty()
-            val listed =
-                access.devices.devices.value
-                    .map { it.row(isConnected = it.id in connected) }
-            return listed +
-                access.devices.undeleted.value
-                    .map { it.row(problem = UNDELETED) }
+            val listed = access.devices.devices.value
+            val undeleted = access.devices.undeleted.value
+            val everybody = listed + undeleted
+            return listed.map { it.row(everybody, isConnected = it.id in connected) } +
+                undeleted.map { it.row(everybody, problem = UNDELETED) }
         }
 
         private fun RemoteDevice.row(
+            everybody: List<RemoteDevice>,
             isConnected: Boolean = false,
             problem: String? = null,
         ) = RemoteDeviceRow(
             id = id,
             name = name,
-            paired = DAY.format(Instant.ofEpochMilli(pairedAtMillis).atZone(zone)),
+            paired = pairedWhen(this, everybody),
             lastConnected = MINUTE.format(Instant.ofEpochMilli(lastConnectedAtMillis).atZone(zone)),
             isConnected = isConnected,
             problem = problem,
         )
+
+        /** The day, and as much more as it takes to tell this phone from the others of its name. */
+        private fun pairedWhen(
+            device: RemoteDevice,
+            everybody: List<RemoteDevice>,
+        ): String {
+            val namesakes = everybody.filter { it.name == device.name && it.id != device.id }
+
+            fun isEnough(precision: DateTimeFormatter) =
+                namesakes.none { it.paired(precision) == device.paired(precision) }
+            return when {
+                isEnough(DAY) -> device.paired(DAY)
+                isEnough(MINUTE) -> device.paired(MINUTE)
+                else -> "${device.paired(MINUTE)}, ${device.id.take(ID_SHOWN)}"
+            }
+        }
+
+        private fun RemoteDevice.paired(precision: DateTimeFormatter): String =
+            precision.format(Instant.ofEpochMilli(pairedAtMillis).atZone(zone))
     }
 
     private companion object {
@@ -333,6 +352,9 @@ internal class RemoteControl(
 
         const val UNDELETED =
             "Its record could not be deleted, so a restart will let it in again. Revoke it once more to try again."
+
+        /** As much of it as `kachok remote` prints. */
+        const val ID_SHOWN = 8
 
         val DAY: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
         val MINUTE: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")

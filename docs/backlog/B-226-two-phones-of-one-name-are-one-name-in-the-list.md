@@ -1,7 +1,7 @@
 ---
 id: B-226
 title: "Which of two phones with one name is thrown out cannot be told"
-status: open
+status: done
 priority: P2
 size: S
 stage: remote-1-door
@@ -29,3 +29,18 @@ nowhere in the window.
   revoked there is the feature's own.
 - Anchors: `ui/src/commonMain/kotlin/io/github/youndie/kachok/ui/settings/RemoteControlSection.kt`,
   `ui/src/commonMain/kotlin/io/github/youndie/kachok/ui/remove/RevokeDevice.kt`
+
+## What was done
+
+**A row says the day, and more only where the day is not enough.** Among phones of one name, the first of these that no
+other has: the day; the day and the minute; the minute and the first eight characters of the id, which is what `kachok remote`
+prints. A list without namesakes looks as the design has it.
+
+**The question was one line, and the longer words did not fit it.** It breaks into two now.
+
+Each was taken out again to see its test fail: `RemoteControlTest.twoPhonesOfOneNameNeverHaveTheSameWords` without the
+minute and without the id, `RemoteSectionTest.theQuestionShowsAllOfWhatTellsAPhoneApart` with the question on one line. `:ui`
+has no mutation testing.
+
+*Revoke* is still called by the phone's name alone to a screen reader, so two of a name have two buttons it reads alike; the
+row before each of them tells them apart.
