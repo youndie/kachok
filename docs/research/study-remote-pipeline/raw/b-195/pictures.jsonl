@@ -10,3 +10,9 @@
 {"what": "positive control: the picture before an edit against the record after it", "fixture": "list - seven-states", "same": false, "expected": false}
 {"what": "the loop's picture against the record's", "fixture": "add - magnet", "same": false, "expected": true}
 {"what": "the loop's picture against the record's", "fixture": "main - window", "same": false, "expected": true}
+{"date": "2026-12-23T14:08:16+01:00", "host": "Apple M1", "os": "macOS-27.0.1", "cores": 8, "commit": "572430dc18c150e6c2795ff6218f36f9b91f0114", "uncommitted": ["gradle/libs.versions.toml"], "fixtures": 31, "fixture": "list - seven-states", "configuration_cache": true, "viddik": "0.10.1.87", "gradle": "9.8.2"}
+{"what": "the loop's picture against the record's", "fixture": "list - seven-states", "same": true, "expected": true}
+{"what": "negative control: two records of the same sources", "fixture": "list - seven-states", "same": true, "expected": true}
+{"what": "positive control: the picture before an edit against the record after it", "fixture": "list - seven-states", "same": false, "expected": false}
+{"what": "the loop's picture against the record's", "fixture": "add - magnet", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "main - window", "same": true, "expected": true}

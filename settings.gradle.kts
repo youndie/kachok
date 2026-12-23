@@ -46,7 +46,8 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
  * claims from every other repository, so a group-wide filter here and a module filter below would
  * leave `oldge-core` resolvable from nowhere.
  *
- * `io.github.youndie.viddik` is a different group and stays on Maven Central, where it is.
+ * `io.github.youndie.viddik` is a different group, and no filter here claims it: sborka's settings plugin
+ * finds its snapshots on reposilite, and a release on Maven Central.
  *
  * **oldge-ui, from reposilite's snapshots ([B-160](docs/backlog/B-160-oldge-ui-is-a-kit-the-window-can-wear.md)).**
  * The second kit's library is published there and nowhere else; the owner chose that over waiting

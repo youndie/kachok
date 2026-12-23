@@ -59,7 +59,7 @@ thresholds — 40 % and 20 % for RQ1, half the median for RQ3 — are kept. What
 |---|---|---|
 | docs-bootstrap, the sheet's text | `v0.5.0`, commit `6f8b941500dd7cfd92651169c77b7d3bbd841fda` | `git rev-list -n 1 v0.5.0` in a clone, 2026-12-23 |
 | docs-bootstrap, the checks | `v0.5.0` since 2026-12-23 (youndie/kachok#175); `v0.4.2` before | `.github/workflows/check.yaml` |
-| viddik | `v0.10.0`, commit `7f14e22f612af0db407ae6cf32231dcae65fc012`, since [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md); `0.9.1.81` before | the same way; `gradle/libs.versions.toml` |
+| viddik | `0.10.1.87`, a snapshot of commit `c7eb0f6b9b7c30629f171bc5063762b1f4fb6d0d`, since 2026-12-23 and before any item drew a screen: `v0.10.0` with [the fonts found](#the-loops-picture-is-not-the-records). `v0.10.0`, commit `7f14e22f612af0db407ae6cf32231dcae65fc012`, in [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) and its rulers; `0.9.1.81` before | the same way; `gradle/libs.versions.toml` |
 | kaputt | `0.1.0.25`, what sborka `0.5.0.162` pins | the plugin's own line in the run of [B-194](../backlog/B-194-the-pipeline-study-is-in-the-gate-and-its-ledger-can-fail.md)'s control in `:control` |
 | Host of RQ3 and RQ4 | Apple M1, 8 cores, 16 GB, macOS 27.0.1, Gradle 9.8.2 with the configuration cache on; the owner's working machine, never idle | probed by `scripts/edit_loop.py`, [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) |
 | Fixture and composable of the ruler | `list - seven-states`; `TorrentRow`, the gap between its columns | [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md). Not `main - window`: `--component` is a substring and would record seven fixtures against the loop's one |
@@ -69,8 +69,8 @@ thresholds — 40 % and 20 % for RQ1, half the median for RQ3 — are kept. What
 
 | Belief | Answered by | Answer |
 |---|---|---|
-| the loop's picture is byte-identical to the record's on this machine | [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) | **No.** Three fixtures of three differ, and two records of the same sources do not. [Below](#the-loops-picture-is-not-the-records) |
-| `viddikLoop` works in `:ui` as built here | [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) | It starts, sees every edit and answers `rendered`; what it draws lacks this application's fonts |
+| the loop's picture is byte-identical to the record's on this machine | [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) | **No** with viddik 0.10.0: three fixtures of three differ, and two records of the same sources do not. **Yes** with 0.10.1.87, the same three. [Below](#the-loops-picture-is-not-the-records) |
+| `viddikLoop` works in `:ui` as built here | [B-195](../backlog/B-195-docs-bootstrap-0-5-0-and-viddik-0-10-0.md) | It starts, sees every edit and answers `rendered`; with 0.10.0 what it draws lacks this application's fonts, with 0.10.1.87 it does not |
 | `mutationTest` runs in every module named | [B-196](../backlog/B-196-the-socket-and-its-backend-move-to-control.md), the first to change one | — |
 
 ## The loop's picture is not the record's
@@ -89,11 +89,17 @@ the file is not there. Reading the icon font through the application's own class
 back and left the text as it was, which had not been changed. *Which* thread draws in the loop, and what
 its loader is, was not established: that is viddik's to find.
 
+**Found and fixed the same day** (youndie/viddik#100, in 0.10.1.87). The thread is AWT's event thread, and its
+loader stayed that of the loop's first render, which is closed when that render ends. The three fixtures were
+compared again on this machine: three of three are the same bytes, both controls did what they must. The rows
+are the last in `raw/b-195/pictures.jsonl`; the pairs beside it are 0.10.0's.
+
 **What it does to the study.** The frozen text has a difference red "whatever its cause turns out to be". So
 the first item that draws a screen makes the fourth question red without one old picture having been seen,
 unless viddik is fixed before it or the owner amends the text ([proposal 1](#proposed-and-not-applied)). No comparison of an
 item that drew a screen exists yet, so nothing is counted. The third question times edit to picture and is
-untouched, though what the loop's time buys here is a layout and not the golden.
+untouched, though what the loop's time buys here is a layout and not the golden. *This held for 0.10.0. viddik was fixed
+before the first such item, so a difference from here on is a finding, and the loop's time buys the golden.*
 
 ## The mutants' positive control
 
@@ -151,4 +157,5 @@ For the owner, who alone amends after the window.
    record's, which is refuted before it is asked, and the answer would say nothing about old pictures. The
    text that asks the question in its title: after the last edit the picture `show` gives is compared with
    the one a **fresh** loop gives from the same sources (`viddik stop`, `viddikLoop`, `show`). The controls stay.
-   The comparison with the record is kept beside, as a count of its own.
+   The comparison with the record is kept beside, as a count of its own. *With viddik 0.10.1.87 the reason
+   for this is gone: the loop's picture is the record's, and the question can be asked as it is frozen.*
