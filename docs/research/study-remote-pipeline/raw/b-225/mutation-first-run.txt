@@ -1,0 +1,14 @@
+Incremental mode: 8 of 286 mutants are on lines changed since 'origin/main'.
+Running 8 mutants for :remote against desktop (baseline 3401ms, timeout 51s)
+  desktop: 0 of 8 mutants are never executed by the tests and survive without being run; the rest are verified by 4 test classes on average.
+[1/8] KILLED RemoteModel.kt:53 replaced 'false' with 'true'
+[2/8] KILLED RemoteModel.kt:128 replaced "The scanner has still not arrived. " with ""
+[3/8] KILLED RemoteModel.kt:128 replaced "Type in what the computer shows." with ""
+[4/8] KILLED RemoteModel.kt:130 replaced "The phone is still fetching its scanner." with ""
+[5/8] KILLED RemoteModel.kt:130 replaced "Type in what the computer shows." with ""
+[6/8] KILLED RemoteModel.kt:130 replaced " Or go back and scan in a minute." with ""
+[7/8] KILLED RemoteModel.kt:132 replaced 'true' with 'false'
+[8/8] KILLED RemoteModel.kt:110 removed call to 'instead'
+  8 mutants: 8 killed, 0 timed out, 0 survived, 0 ignored (baseline), 0 errors
+[Incubating] Problems report is available at: file:///home/youndie/kachok-loop/build/reports/problems/problems-report.html
+MUTDONE 0 144 s
