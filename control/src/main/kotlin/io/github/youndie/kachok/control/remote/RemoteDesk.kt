@@ -87,7 +87,7 @@ public class RemoteDesk private constructor(
     public constructor(
         access: RemoteAccess,
         listener: RemoteListener,
-        addresses: () -> List<String> = HomeNetwork::addresses,
+        addresses: () -> List<String>,
     ) : this(access.devices, Open(access, listener, addresses))
 
     /**

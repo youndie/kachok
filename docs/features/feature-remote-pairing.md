@@ -49,7 +49,9 @@ do, which is why revocation is part of the feature (research D19).
 * It is remembered: a client that starts with it on listens, hidden in the tray included.
 * With it off nothing listens beyond loopback: `serve` keeps its loopback socket, and the window
   opens no socket that speaks this contract at all.
-* Off is not a way to revoke. The devices stay paired and connect again when it is turned on.
+* Off is not a way to revoke. The devices stay paired and connect again when it is turned on. One is
+  revoked while it is off all the same, in the window and with `kachok remote revoke`, and with no client
+  running at all.
 * The switch is the window's and `--remote` is one run of `serve`'s; neither writes the other.
 * A window that takes the engine from a `serve --remote` ends that phone's connection. With its switch
   on the phone is back by itself; with it off the phone sees what off always looks like.
@@ -219,6 +221,15 @@ phone and a computer together show, and what the last walk through it found is i
 * **Automated:** `control RemoteListenerTest#aRevokedPhoneIsClosedAtOnceAndToldSoAtItsNextHello`,
   `ui RemoteControlTest#revokingAsksFirstAndThenHangsUp` and
   `remote RemoteModelTest#revokedOnTheComputerThePhoneIsBackAtPairingWithNothingKept`
+
+### Scenario: A lost phone is thrown out without letting it in
+* **Given:** a paired phone that was lost, and the switch turned off.
+* **When:** the device is revoked, and the switch is turned on again.
+* **Then:** the phone's first attempt is answered `Refused` with "this device is no longer paired".
+* **Automated:** `ui RemoteControlTest#aPhoneIsRevokedWhileTheSwitchIsOff` and
+  `#theCommandRevokesWhileTheSwitchHasNeverBeenOn`, `control
+  RemoteDeskTest#whileNobodyMayConnectAPhoneIsRevokedAndNothingElseIsAnswered`, and
+  `cli RemoteTest#whileNothingRunsTheDevicesAreReadAndOneIsRevoked`
 
 ### Scenario: Off means off
 * **Given:** accepting remotes turned off.

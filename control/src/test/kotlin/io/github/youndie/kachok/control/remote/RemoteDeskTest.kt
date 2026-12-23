@@ -114,6 +114,7 @@ class RemoteDeskTest {
     @Test
     fun aRecordThatCannotBeDeletedIsNotCalledRevoked() {
         val phone = paired("Pixel")
+        val other = paired("iPad")
         val desk = RemoteDesk(RemoteAccess.devicesIn(root))
         val record = kept.resolve("$phone.properties")
         record.deleteExisting()
@@ -123,6 +124,7 @@ class RemoteDeskTest {
             "the record of Pixel could not be deleted, so the next kachok that starts lets it in again",
             assertIs<RemoteAnswer.Refused>(desk.answer(RemoteQuestion.Revoke(phone))).why,
         )
+        assertEquals("iPad", assertIs<RemoteAnswer.Revoked>(desk.answer(RemoteQuestion.Revoke(other))).device.name)
     }
 
     @Test
