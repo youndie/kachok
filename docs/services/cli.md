@@ -77,7 +77,7 @@ restart, at the same port.
 ```
 kachok: remotes may connect to 192.168.0.20:6890 or 10.0.0.7:6890
 kachok: to pair a phone, point it at this, or type the address and the code K7Q2-M4XD
-kachok: the code works once and for 120 seconds
+kachok: the code works once and for 120 seconds; kachok remote code shows another
 ```
 
 * **One code a run.** Another one, for a second phone or for somebody who took longer than two minutes, is

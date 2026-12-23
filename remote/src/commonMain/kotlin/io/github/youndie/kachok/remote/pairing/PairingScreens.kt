@@ -99,6 +99,8 @@ internal fun WelcomeScreen(
                 }
             }
         }
+        // `kachok serve --remote` has no settings, and the code it printed is over after two minutes (B-230).
+        Body(named("No window there? Run *kachok\u00A0remote\u00A0code*."), Modifier.padding(top = 16.dp))
     }
 }
 

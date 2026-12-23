@@ -1,0 +1,48 @@
+{
+  "id": "B-230",
+  "kind": "item",
+  "feature": "feature-remote-pairing",
+  "date": "2026-12-23",
+  "commit": "acc4d3b43b0d8e2b200c7157b9db8300bcb30f1f",
+  "ledger_minutes": 3,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "whether what the terminal prints for a new code says how to get the one after it",
+      "found_by": "implementation",
+      "where": "B-230, the last line of the code",
+      "ended_as": "decision",
+      "changed": "the same line is printed by serve and by kachok remote code"
+    },
+    {
+      "n": 2,
+      "what": "whether Type it instead has to name the command as well",
+      "found_by": "implementation",
+      "where": "B-230, the second page of pairing",
+      "ended_as": "line",
+      "changed": "left out: whoever is there has read the steps"
+    }
+  ],
+  "shows": {
+    "rendered": 2
+  },
+  "rounds": "raw/b-230/rounds.jsonl",
+  "pictures_compared": 3,
+  "pictures_differing": 0,
+  "mutants": 6,
+  "killed": 6,
+  "timed_out": 0,
+  "survived": 0,
+  "equivalent": 0,
+  "tests_added": 0,
+  "defects_found": [],
+  "mutation_wall_seconds": 169,
+  "notes": {
+    "commit": "the commit of main the item was started from: the change's own id is not known while this is written",
+    "rounds": "a build of another project ran on the same machine during the third and the fourth counted round (busy and load in the raw file); the rounds are kept, and the interval of this item includes zero",
+    "mutants": "of :cli; :remote has none on the lines of this item, which are of a composable",
+    "survived": "none, so nothing to call equivalent",
+    "tests_added": "none because of a mutant; the item changed the expression RemoteTest reads the last line by",
+    "defects_found": "none by a mutant"
+  }
+}
