@@ -60,6 +60,14 @@ subject to the same-origin rule, so without it a page on any site somebody visit
 no default; a client that sends no `Origin` at all is not a page and is allowed. Anyone who can run
 a program as this user can drive this socket, and that is the decision, not an oversight.
 
+#### `serve --remote` *(target — not built)*
+
+*Drafted 2026-12-23 for the phone remote.* The option turns the network listener on. The command then
+prints the address, the pairing code, and the same content as a QR code drawn in the terminal; a
+paired phone needs none of it again. Without the option `serve` is what is described above, loopback
+and `--origin` included. The socket's code leaves this module for [control](control.md) §2, and
+nothing about the contract above changes with it.
+
 ### `kachok mcp`: the engine on stdin/stdout, for an agent
 
 ```

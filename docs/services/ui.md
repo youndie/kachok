@@ -46,6 +46,12 @@ else about that surface — the tools, the frames, the refusals — is [control]
 [cli](cli.md) §2. What it means here is that a row can appear in this window because an agent was
 asked for it in a conversation, through the same `TorrentSet` a click goes through.
 
+**And it will answer a phone, when it is told to** *(target — not built, drafted 2026-12-23)*. The
+settings gain a section that turns the network listener on, shows a pairing code and lists the paired
+devices: [screen-remote-settings](../screens/screen-remote-settings.md). The listener is
+[control](control.md)'s and is handed this window's `TorrentSet` the way the MCP server is. Off, which
+is the default, the window opens no socket for it at all.
+
 ## 2a. Code anchors
 
 | File | What is there |

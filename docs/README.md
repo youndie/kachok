@@ -9,6 +9,8 @@ top to bottom.
                      │
 [ Feature (business + BDD) ]
                      │
+[ Screen (what the phone and its settings show) ]
+                     │
                      ▼
            [ Service / module (ownership, how it is built, quirks) ]
 ```
@@ -17,12 +19,15 @@ top to bottom.
 |---|---|---|---|
 | Research | `research/` | *why* it is built this way; what is verified, what is a hypothesis | the JDK, the artefacts and the specifications each fact names |
 | Feature | `features/` | *what* the client does; BDD scenarios as acceptance criteria | this repository |
+| Screen | `screens/` | what a person sees: the fixed list of states, how one leads to another, the sample data | the brief until the code exists, then this repository |
 | Service | `services/` | what each Gradle module owns, how it is built, its quirks | this repository |
 
-There is no `screens/` layer in phase 1 — the client is a command line, and its surface is
-described in the `cli` service document and the CLI feature — and no `api/` layer, because the
-client exposes no HTTP API. Phase 2 adds `screens/` with the Compose UI. A missing directory is a
-valid answer; a renamed one is not — the checkers look for these names.
+`screens/` arrived with the phone remote and holds its six screens, one of them a section of the window's
+settings. The rest of the desktop window is not in it: it is described by [feature-ui](features/feature-ui.md) and the [ui](services/ui.md)
+document, and drawn from `docs/design/`. There is no `api/` layer, because the client exposes no HTTP
+API; the socket it does expose is in the [cli](services/cli.md) and [control](services/control.md)
+documents. A missing directory is a valid answer; a renamed one is not — the checkers look for these
+names.
 
 **Backlog** — [backlog.md](../backlog.md): the index and the decisions; the items themselves are
 one file each in [`backlog/`](backlog/), cited as
@@ -112,7 +117,7 @@ person — the machine only guards the membership.
 - [x] [study-remote-pipeline](research/study-remote-pipeline.md) — a pre-registration, frozen: what an analysis sheet, a feature's walk, viddik's edit loop and surviving mutants are worth on the phone remote
 - [x] [study-remote-pipeline-record](research/study-remote-pipeline-record.md) — that study's freeze record, what it changed against its draft, its pins and its amendments
 
-### Features (4)
+### Features (6)
 
 Getting a torrent in:
 - [x] [feature-metainfo](features/feature-metainfo.md) — bencode, `.torrent` and magnet parsing, the info hash over the original bytes; one scenario still target, in M8
@@ -126,9 +131,25 @@ Surviving:
 Watching it happen:
 - [x] [feature-ui](features/feature-ui.md) — the desktop window on the design's screens, built on one rule: it may not say more than the engine knows
 
-### Services (4/4)
+Letting a phone in (drafts: described, not built):
+- [ ] [feature-remote-pairing](features/feature-remote-pairing.md) — a phone is allowed in by a code shown on the computer, keeps a token of its own, and can be shut out
+- [ ] [feature-remote-control](features/feature-remote-control.md) — the list and the toolbar on that phone; not analysed yet
+
+### Screens / Flows (6)
+
+All six are drafts of the phone remote.
+
+- [ ] [screen-remote-settings](screens/screen-remote-settings.md) — the window's settings section: the switch, the code, the devices
+- [ ] [screen-pairing](screens/screen-pairing.md) — the phone before it is paired: scan, type, refused, unreachable
+- [ ] [screen-torrents](screens/screen-torrents.md) — the list, live, and what it looks like when it is not
+- [ ] [screen-torrent-details](screens/screen-torrent-details.md) — one torrent's files, peers and trackers, read-only
+- [ ] [screen-add-torrent](screens/screen-add-torrent.md) — a magnet link or a `.torrent`, checked before it is sent
+- [ ] [screen-remote-client](screens/screen-remote-client.md) — the three limits, and forgetting this client
+
+### Services (5/5)
 
 - [x] [engine](services/engine.md) — the multiplatform engine: one dispatcher on virtual threads, a pool of 16 KiB direct buffers, one writer; today three value classes and the layout the backlog builds
 - [x] [cli](services/cli.md) — the headless client: argument parsing, the JVM flags, the phase-1 distribution; today a skeleton that exits with code 2
 - [x] [ui](services/ui.md) — the phase-2 desktop window on the same engine: the design's nine columns, seven states and four bars, with goldens compared against the design itself
 - [x] [control](services/control.md) — the ways in that are not a window: the single-instance lock, and the MCP server an agent drives over it from whichever process is holding the engine
+- [ ] [remote](services/remote.md) — the phone's app; a module that does not exist yet, drafted ahead of it

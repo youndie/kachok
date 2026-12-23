@@ -68,6 +68,33 @@ the same sentence [cli](cli.md) §2 carries for the WebSocket, with the secret n
 and every scheme for noticing that — a pid, a heartbeat — is a new way to be wrong. A bound port
 disappears when the process does.
 
+### The socket a remote connects to *(target — nothing here is built)*
+
+*Drafted 2026-12-23 for the phone remote. Today this socket is `kachok serve`'s, in `:cli`, on
+loopback only ([cli](cli.md) §2). It moves here so that the window can host it too (research
+[D17](../research/research-architecture.md#d17-a-phone-is-a-client-of-wire-and-the-socket-moves-to-control)),
+and learns to ask who is calling ([feature-remote-pairing](../features/feature-remote-pairing.md)).*
+
+One WebSocket, `:wire`'s JSON, and a tier: who the connection has proved to be.
+
+| Message | Direction | Tier | Carries | Answer | Refused when | State |
+|---|---|---|---|---|---|---|
+| `pair` | remote → backend | anyone who can reach the port | code, device name | `paired`: device id, token, backend name | the code expired or was used; accepting remotes is off | new |
+| `hello` | remote → backend | anyone who can reach the port | device id, token, protocol version | `welcome`: backend name, protocol version; then snapshots | not paired; revoked; a version this backend cannot speak | new |
+| `snapshot` | backend → remote | paired device; loopback, with an allowed origin for a page | `Snapshot`, once a second and once on welcome | — | — | exists |
+| `pause`, `resume` | remote → backend | paired device; loopback | info hash | the next snapshot | unknown torrent | exists |
+| `remove`, `removeWithData` | remote → backend | paired device; loopback | info hash | the next snapshot | unknown torrent | exists |
+| `addTorrent` | remote → backend | paired device; loopback | the bytes as base64; a remote names no directory | the next snapshot | already in the list; not a torrent | exists |
+| `addMagnet` | remote → backend | paired device; loopback | the link; no directory | the next snapshot | already in the list; not a magnet | in the contract, always refused today |
+| `setLimits` | remote → backend | paired device; loopback | the limits; null leaves one as it is | the next snapshot | a negative value | exists |
+| `recheck`, `announce`, `sequential`, `move` | remote → backend | loopback only | as today | as today | from a paired device: "not available to a remote" | exists, newly restricted |
+
+* A refusal is `Reply.Refused`: the request's name and a sentence. Never silence.
+* A connection that has said neither `pair` nor `hello` within five seconds is closed.
+* A connection from loopback is what it is today: `--origin` for a page, no token.
+* The devices, one record each, and the instance id are kept in a directory of their own under the
+  configuration directory, readable by the user alone. A pairing code is kept nowhere but in memory.
+
 ### The MCP server
 
 The tool set, the resource and the rules of the transport are [cli](cli.md) §2, which is where a
