@@ -242,12 +242,19 @@ internal fun SettingsScreen(
         // by `everyEditableSettingLeavesTheWindow` failing and naming the *wrong* setting: the new
         // row reported its change and *Join the DHT*, last on the screen, reported nothing (B-104).
         val inSight = remember { LayoutBoundsHolder() }
+        val scroll = rememberScrollState()
+        val place = rememberPlaceOfTheSwitch(scroll, state.remote?.body)
+        val change = { change: SettingChange ->
+            if (change is SettingChange.Toggled && change.key == SettingKey.RemoteControl) place.pressed(change.on)
+            onChange(change)
+        }
         Column(
             Modifier
                 .weight(1f)
                 .fillMaxWidth()
                 .layoutBounds(inSight)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(scroll)
+                .then(place.room),
         ) {
             state.sections.forEach { section ->
                 Text(
@@ -256,9 +263,14 @@ internal fun SettingsScreen(
                     color = scheme.textFaint,
                     modifier = Modifier.padding(start = EDGE, end = EDGE, top = 16.dp, bottom = 6.dp),
                 )
-                section.settings.forEach { SettingRow(it, onChange) }
-                section.remote?.let {
-                    RemoteControlRows(it, inSight) { action -> onChange(SettingChange.Remote(action)) }
+                val remote = section.remote
+                if (remote == null) {
+                    section.settings.forEach { SettingRow(it, change) }
+                } else {
+                    Column(place.section) {
+                        section.settings.forEach { SettingRow(it, change) }
+                        RemoteControlRows(remote, inSight) { change(SettingChange.Remote(it)) }
+                    }
                 }
             }
         }
