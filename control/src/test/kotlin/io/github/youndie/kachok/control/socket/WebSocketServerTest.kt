@@ -310,8 +310,15 @@ class WebSocketServerTest {
         val closing = accepting(slow)
         val took = measureTime { closing.close() }
         assertFalse(slow.hasLeft)
-        assertTrue(took in 900.milliseconds..5.seconds, "$took")
+        assertTrue(took >= 900.milliseconds && took < 2.seconds, "$took")
         leaves.countDown()
+    }
+
+    @Test
+    fun oneThatNeverStartedLetsGoOfItsPortAllTheSame() {
+        val socket = ServerSocket(0, 1, InetAddress.getLoopbackAddress())
+        WebSocketServer(socket, allowedOrigins = emptySet(), guard = null, onConnection = {}).close()
+        assertTrue(socket.isClosed)
     }
 
     /** Whoever interrupts the thread that closes it still sees that it was interrupted. */
