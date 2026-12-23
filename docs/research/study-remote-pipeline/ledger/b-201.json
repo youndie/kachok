@@ -1,0 +1,53 @@
+{
+  "id": "B-201",
+  "kind": "item",
+  "feature": "feature-remote-pairing",
+  "date": "2026-12-23",
+  "commit": "2ae5656420a0b37558230751e4ef32a814179ed6",
+  "ledger_minutes": 3,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "where a design: block goes when the two screen documents are drafts of an open branch, which main refuses",
+      "found_by": "implementation",
+      "where": "B-201, taking the canvas in",
+      "ended_as": "decision",
+      "changed": "B-201: the block lands with each document, in B-202 and in B-204"
+    },
+    {
+      "n": 2,
+      "what": "three sentences the documents list have no picture and cannot have one without a new state: no network, the local network not permitted, a refusal for a version",
+      "found_by": "implementation",
+      "where": "B-201, taking the canvas in",
+      "ended_as": "line",
+      "changed": "B-201: written up as a question for the owner"
+    }
+  ],
+  "shows": null,
+  "rounds": null,
+  "pictures_compared": null,
+  "pictures_differing": null,
+  "mutants": null,
+  "killed": null,
+  "timed_out": null,
+  "survived": null,
+  "equivalent": null,
+  "tests_added": null,
+  "defects_found": [],
+  "mutation_wall_seconds": null,
+  "notes": {
+    "commit": "the commit of main the item was started from: the change's own id is not known while this is written",
+    "shows": "the item draws no fixture",
+    "rounds": "the item draws no fixture",
+    "pictures_compared": "the item draws no fixture",
+    "pictures_differing": "the item draws no fixture",
+    "mutants": "the item adds pictures and no code",
+    "killed": "the item adds pictures and no code",
+    "timed_out": "the item adds pictures and no code",
+    "survived": "the item adds pictures and no code",
+    "equivalent": "the item adds pictures and no code",
+    "tests_added": "the item adds pictures and no code",
+    "mutation_wall_seconds": "the item adds pictures and no code",
+    "defects_found": "the item adds pictures and no code"
+  }
+}

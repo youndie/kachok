@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Type the address and the code</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #0F1513">
+<div style="padding: 8px 12px 0"><button type="button" aria-label="Back" style="box-sizing: border-box; width: 48px; height: 48px; margin: 0; padding: 0; border: 0; border-radius: 4px; background: transparent; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 960 960" fill="#BEC9C6" aria-hidden="true" style="flex: none; display: block"><path d="M330 516 506 692Q517 703 517 718Q517 732 506 743Q495 754 480 754Q466 754 455 743L217 505Q212 500 210 493Q207 487 207 480Q207 473 210 466Q212 460 217 455L455 217Q466 206 481 206Q495 206 506 217Q517 228 517 242Q517 257 506 268L330 444H732Q747 444 758 454Q768 465 768 480Q768 495 758 506Q747 516 732 516Z"></path></svg></button></div>
+<div style="padding: 0 24px">
+<h1 style="margin: 12px 0 0; font: 600 28px/34px 'Source Serif 4'; color: #DDE4E1">Type it in</h1>
+<p style="margin: 12px 0 0; font: 400 16px/24px Archivo; color: #BEC9C6">The address and the code are on the computer, in kachok's <span style="color: #DDE4E1; font-weight: 500">Settings</span>, under <span style="color: #DDE4E1; font-weight: 500">Remote control</span>.</p>
+<div style="margin-top: 28px; display: flex; flex-direction: column; gap: 24px">
+<div>
+<label for="address" style="display: block; font: 500 14px/20px Archivo; color: #BEC9C6">Address</label>
+<input id="address" type="text" value="192.168.0.20:6890" style="box-sizing: border-box; display: block; width: 100%; height: 52px; margin: 8px 0 0; padding: 0 14px; border: 1px solid #3A4442; border-radius: 4px; background: transparent; font: 400 18px 'JetBrains Mono'; color: #DDE4E1">
+<div style="margin-top: 8px; font: 400 14px/20px Archivo; color: #889390">Without a port, the usual one is tried.</div>
+</div>
+<div>
+<label for="code" style="display: block; font: 500 14px/20px Archivo; color: #BEC9C6">Code</label>
+<input id="code" type="text" value="K7Q2-M4XD" style="box-sizing: border-box; display: block; width: 100%; height: 52px; margin: 8px 0 0; padding: 0 14px; border: 1px solid #3A4442; border-radius: 4px; background: transparent; font: 400 18px 'JetBrains Mono'; color: #DDE4E1">
+<div style="margin-top: 8px; font: 400 14px/20px Archivo; color: #889390">Capitals and the dash do not matter.</div>
+</div>
+<button type="button" style="box-sizing: border-box; width: 100%; margin: 0; padding: 0 16px; border-radius: 4px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 0; background: #4FD9C2; color: #00382F; font: 600 16px Archivo; height: 52px">Pair</button>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
