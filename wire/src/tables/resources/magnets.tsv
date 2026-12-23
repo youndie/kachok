@@ -35,3 +35,5 @@ a parameter without a name	magnet:?=urn:btih:0123456789abcdef0123456789abcdef012
 not hexadecimal	magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef0123456g	refused
 not base32	magnet:?xt=urn:btih:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA1	refused
 the key in capitals	magnet:?XT=urn:btih:0123456789abcdef0123456789abcdef01234567	refused
+a broken escape after no name	magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&=%zz	0123456789abcdef0123456789abcdef01234567
+a broken escape with no equals sign	magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&%zz	0123456789abcdef0123456789abcdef01234567

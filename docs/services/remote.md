@@ -42,7 +42,8 @@ when it is not, the socket is closed.
 | State | When |
 |---|---|
 | `Connecting` | at first, and after a connection that was one has ended |
-| `Connected(name, snapshot)` | let in; `snapshot` is null until the first one comes |
+| `Connected(name, snapshot, line)` | let in; `snapshot` is null until the first one comes, and `line` sends a request |
+| `Answered(reply)` | not a state: `added` or `refused`, to something this phone asked for |
 | `Unanswered` | nobody took the connection, or somebody did and said nothing in five seconds, or hung up |
 | `Refused(reason, why)` | it answered and did not let this phone in; `why` is its sentence, for the person |
 | `NotPermitted` | this phone does not let the app reach the local network, so nobody was asked |
@@ -77,12 +78,32 @@ seconds, or `NotPermitted`.
 - **Thirty seconds without an answer**, from when the last connection ended or the app was opened, and it offers to pair
   again: a home router gives addresses out anew, and the phone cannot tell that from a computer that is off.
 
+### The list, and what is asked for
+
+The rules are here since [B-232](../backlog/B-232-what-the-phone-knows-and-says.md); nothing draws them until
+[B-207](../backlog/B-207-the-list-on-the-phone.md). They were decided in
+[D21](../research/research-architecture.md#d21-what-the-phones-list-is-decided-before-it-is-drawn).
+
+- **A row is in the state the window's is**, and has its percentage. `wire/src/tables/resources/torrent-states.tsv` goes through
+  both sides' tests.
+- **Rows are by name**, the magnets among them. The totals are the sum over the torrents.
+- **The phone draws what a snapshot says, never what it asked for.** A request is in `waiting` until a snapshot shows its
+  effect, a refusal comes, five seconds pass or the connection ends. After the last two the page says "The computer did not
+  answer.", and takes that back when a later snapshot shows that it was done.
+- **One request at a time for each torrent**, and one of a kind for those that name none. Nothing is sent again by itself.
+- **Five seconds without a snapshot and the list is not of now**: no rates, no totals, no commands. The connection is given
+  up five seconds later.
+- **Back in sight** the last list is there at once, without rates and commands. It is said to be out of date after one second.
+- **A link is checked before it is sent**, by `MagnetCheck` in `:wire`. The engine's parser goes through the same table,
+  `magnets.tsv`. A `.torrent` may have three mebibytes (`AddTorrent.MAX_BYTES`).
+
 ## 2a. Code anchors
 
 | File | What is there |
 |---|---|
 | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/RemoteApp.kt` | the app |
 | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/RemoteModel.kt` | what it is doing, and what follows from each press and each answer |
+| `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/list/` | a snapshot as rows and totals, and the requests that are waited for |
 | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/pairing/` | the pairing's screens, how an address is read, and what the scanner and the store are asked |
 | `remote/src/androidMain/kotlin/io/github/youndie/kachok/remote/pairing/SystemScanner.kt` | the scanner of Google Play services |
 | `remote/src/androidMain/kotlin/io/github/youndie/kachok/remote/pairing/AndroidPairingStore.kt` | the pairing, sealed |

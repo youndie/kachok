@@ -52,7 +52,7 @@ which is also the order of work.
 
 <!-- BEGIN INDEX -->
 
-## Open (22)
+## Open (21)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -62,7 +62,6 @@ which is also the order of work.
 | [B-209](docs/backlog/B-209-adding-from-the-phone.md) `[ ]` | Adding a magnet and a `.torrent` from the phone | P1 | M | B-207, B-216 |
 | [B-211](docs/backlog/B-211-the-walk-through-control.md) `[ ]` | The walk through the list, on the window and a phone | P1 | S | B-208, B-209, B-210 |
 | [B-213](docs/backlog/B-213-the-study-s-verdicts.md) `[ ]` | The pipeline study's verdicts | P1 | S | B-194, B-211 |
-| [B-232](docs/backlog/B-232-what-the-phone-knows-and-says.md) `[ ]` | What the phone knows and says: requests, rows and rules, with nothing drawn | P1 | M | B-215 |
 | [B-189](docs/backlog/B-189-the-readme-says-what-an-unsigned-installer-looks-like.md) `[ ]` | The README says what an unsigned installer looks like on first start, platform by platform | P2 | S | B-187 |
 | [B-208](docs/backlog/B-208-one-torrent-on-the-phone.md) `[ ]` | One torrent's details on the phone | P2 | M | B-207 |
 | [B-210](docs/backlog/B-210-this-client-its-limits-and-forgetting-it.md) `[ ]` | This client, on the phone: its limits, and forgetting it | P2 | M | B-207 |
@@ -79,7 +78,7 @@ which is also the order of work.
 | [B-41](docs/backlog/B-41-android-and-ios-targets.md) `[ ]` | Phase 3: Android and iOS targets on the engine | P3 | XL | B-39 |
 | [B-87](docs/backlog/B-87-a-server-with-a-web-face.md) `[ ]` | Phase 3: a headless server with a web face, installable on a box that is always on | P3 | XL | B-80 |
 
-## Closed (213)
+## Closed (214)
 
 **M0 — The build and its gates**
 
@@ -341,6 +340,7 @@ which is also the order of work.
 **Remote 2 — The list in a pocket**
 
 - [B-216](docs/backlog/B-216-the-backend-fetches-a-magnet.md) `[x]` - The backend fetches a magnet, and a snapshot shows it being fetched
+- [B-232](docs/backlog/B-232-what-the-phone-knows-and-says.md) `[x]` - What the phone knows and says: requests, rows and rules, with nothing drawn
 
 <!-- END INDEX -->
 
