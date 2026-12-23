@@ -57,7 +57,7 @@
   "survived": 97,
   "equivalent": 35,
   "tests_added": 5,
-  "defects_found": 1,
+  "defects_found": ["a pattern like a finder's with light on both sides was counted twice, so twelve texts of 852 had another mask than another encoder's. The codes could be read all the same"],
   "mutation_wall_seconds": 1078,
   "notes": {
     "commit": "the commit of main the item was started from: the change's own id is not known while this is written",
