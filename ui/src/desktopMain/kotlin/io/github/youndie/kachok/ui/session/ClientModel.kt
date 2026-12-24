@@ -6,6 +6,7 @@ import io.github.youndie.kachok.control.Fetches
 import io.github.youndie.kachok.control.SingleInstance
 import io.github.youndie.kachok.control.addOrSayWhy
 import io.github.youndie.kachok.control.begin
+import io.github.youndie.kachok.control.expectItsFiles
 import io.github.youndie.kachok.control.mcp.McpServer
 import io.github.youndie.kachok.control.socket.Backend
 import io.github.youndie.kachok.control.store.StoredTorrent
@@ -328,6 +329,7 @@ internal class ClientModel(
                         torrents,
                         fetches,
                         open = { stored, metainfo ->
+                            set.expectItsFiles(metainfo, Path.of(stored.directory))
                             open(
                                 set,
                                 metainfo,

@@ -345,7 +345,7 @@ public class TorrentRuntime internal constructor(
             // Until B-110 nothing gave the connections one, and this client never uploaded a block.
             val storage = FileStorage(PieceLayout(metainfo), files, pool)
             val besideFiles = options.directory.resolve(resumeName(metainfo))
-            val resumePath = resumeDirectory?.resolve("${metainfo.infoHash.hex()}.resume") ?: besideFiles
+            val resumePath = resumeDirectory?.let { resumePath(it, metainfo) } ?: besideFiles
             val session =
                 Session(
                     metainfo = metainfo,
@@ -518,6 +518,12 @@ public class TorrentRuntime internal constructor(
             val pieces = ((blocks + perPiece - 1) / perPiece).toInt()
             return pieces.coerceIn(MIN_STARTED_PIECES, MAX_STARTED_PIECES)
         }
+
+        /** The record of [metainfo] in a set's own [directory] for them. */
+        internal fun resumePath(
+            directory: Path,
+            metainfo: Metainfo,
+        ): Path = directory.resolve("${metainfo.infoHash.hex()}.resume")
 
         /**
          * `payload.bin.2b3a91c4.resume` — the torrent's name and eight hex of its info hash.

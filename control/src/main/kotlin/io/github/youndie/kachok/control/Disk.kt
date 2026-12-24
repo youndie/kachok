@@ -10,6 +10,7 @@ import java.nio.file.DirectoryNotEmptyException
 import java.nio.file.FileAlreadyExistsException
 import java.nio.file.FileSystemException
 import java.nio.file.NoSuchFileException
+import java.nio.file.Path
 
 /**
  * [TorrentSet.add], whose failure is a sentence when it is the disk's: which torrent, which folder and why
@@ -27,6 +28,24 @@ public fun TorrentSet.addOrSayWhy(
     } catch (failed: IOException) {
         throw IOException("${metainfo.name} cannot be saved in ${options.directory}: ${failed.inWords()}", failed)
     }
+
+/**
+ * For a torrent of the list, before it is opened again: with its disk not there it waits like one that cannot be
+ * opened ([B-250](../../../../../../../../../docs/backlog/B-250-a-disk-that-is-not-mounted-is-downloaded-to-again.md)).
+ *
+ * Not in [addOrSayWhy]: somebody who adds a torrent wants it downloaded, whatever was here before.
+ *
+ * @throws IOException when it was open in [directory] and has none of its files there.
+ */
+public fun TorrentSet.expectItsFiles(
+    metainfo: Metainfo,
+    directory: Path,
+) {
+    if (!hasLostItsFiles(metainfo, directory)) return
+    throw IOException(
+        "none of its files is in $directory. If its disk is connected, remove the torrent and add it anew to download it",
+    )
+}
 
 /**
  * What the disk said, for somebody to read.

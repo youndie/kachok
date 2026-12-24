@@ -615,6 +615,22 @@ public class TorrentSet(
     }
 
     /**
+     * Whether [metainfo] has been open in [directory] and none of its files is there now. [add] would make them all
+     * again and download into them.
+     *
+     * Then it is most likely the disk that is not there: one that did not come up on Linux leaves its mount point, an
+     * empty folder of the system's disk ([B-250](../../../../../../../../docs/backlog/B-250-a-disk-that-is-not-mounted-is-downloaded-to-again.md)).
+     * A set without a directory for its records cannot tell: they are beside the files and went with them.
+     */
+    public fun hasLostItsFiles(
+        metainfo: Metainfo,
+        directory: Path,
+    ): Boolean =
+        resumeDirectory != null &&
+            Files.exists(TorrentRuntime.resumePath(resumeDirectory, metainfo)) &&
+            FileSet.pathsIn(directory, metainfo).all { Files.notExists(it) }
+
+    /**
      * Stops one torrent and forgets it. The set stays open; the others keep running.
      *
      * With [forgetProgress] its resume record goes too — what a removal *with the data* wants,

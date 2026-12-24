@@ -2,6 +2,7 @@ package io.github.youndie.kachok.engine.runtime
 
 import io.github.youndie.kachok.engine.bencode.BDictionary
 import io.github.youndie.kachok.engine.bencode.BInteger
+import io.github.youndie.kachok.engine.bencode.BList
 import io.github.youndie.kachok.engine.bencode.BString
 import io.github.youndie.kachok.engine.bencode.Bencode
 import io.github.youndie.kachok.engine.hex
@@ -54,7 +55,11 @@ class TorrentSetResumeDirectoryTest {
         root.deleteRecursively()
     }
 
-    private fun metainfo(tracker: String = "http://127.0.0.1:1/annc"): Metainfo {
+    private fun metainfo(
+        tracker: String = "http://127.0.0.1:1/annc",
+        name: String = "film.mkv",
+        files: List<String> = emptyList(),
+    ): Metainfo {
         val digest = MessageDigest.getInstance("SHA-1")
         val pieces = (content.size + PeerWire.BLOCK_SIZE - 1) / PeerWire.BLOCK_SIZE
         val hashes = ByteArray(pieces * Metainfo.HASH_SIZE)
@@ -65,11 +70,21 @@ class TorrentSetResumeDirectoryTest {
             digest.update(content, from, to - from)
             digest.digest().copyInto(hashes, index * Metainfo.HASH_SIZE)
         }
+        val halves =
+            files.map {
+                BDictionary(
+                    mapOf(
+                        BString("length") to BInteger(content.size.toLong() / files.size),
+                        BString("path") to BList(listOf(BString(it))),
+                    ),
+                )
+            }
+        val size = if (files.isEmpty()) "length" to BInteger(content.size.toLong()) else "files" to BList(halves)
         val info =
             BDictionary(
                 mapOf(
-                    BString("length") to BInteger(content.size.toLong()),
-                    BString("name") to BString("film.mkv"),
+                    BString(size.first) to size.second,
+                    BString("name") to BString(name),
                     BString("piece length") to BInteger(PeerWire.BLOCK_SIZE.toLong()),
                     BString("pieces") to BString(hashes),
                 ),
@@ -180,6 +195,37 @@ class TorrentSetResumeDirectoryTest {
             val forgotten = running(set, scope)
             set.remove(forgotten, forgetProgress = true)
             assertFalse(Files.exists(forgotten.resumePath), "the record outlived the data it vouched for")
+        }
+
+    /** What tells a disk that is not there from a torrent that is new: it has a record (B-250). */
+    @Test
+    fun aTorrentWithARecordAndNoFileHasLostItsFiles() {
+        withSet(records) { set, scope ->
+            onDisk()
+            assertFalse(set.hasLostItsFiles(metainfo(), downloads), "its file is there")
+            stopped(running(set, scope))
+            assertFalse(set.hasLostItsFiles(metainfo(), downloads), "its file is there, and a record")
+            val elsewhere = root.resolve("elsewhere")
+            assertTrue(set.hasLostItsFiles(metainfo(), elsewhere), "nothing of it is there")
+            val another = metainfo(name = "another.mkv")
+            assertFalse(set.hasLostItsFiles(another, elsewhere), "a new torrent has no file yet")
+        }
+        withSet(resumeDirectory = null) { set, _ ->
+            assertFalse(set.hasLostItsFiles(metainfo(), root.resolve("elsewhere")), "nothing says that it was open")
+        }
+    }
+
+    /** One of several that is gone is downloaded again (B-240), and the torrent is opened for that. */
+    @Test
+    fun oneFileThatIsLeftIsEnough(): Unit =
+        withSet(records) { set, _ ->
+            val two = metainfo(files = listOf("a", "b"))
+            Files.createDirectories(records)
+            Files.createFile(records.resolve("${two.infoHash.hex()}.resume"))
+            assertTrue(set.hasLostItsFiles(two, downloads))
+            Files.createDirectories(downloads.resolve("film.mkv"))
+            Files.createFile(downloads.resolve("film.mkv").resolve("b"))
+            assertFalse(set.hasLostItsFiles(two, downloads))
         }
 
     /** The tracker takes the connection and says nothing, for the thirty seconds a request has. */
