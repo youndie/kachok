@@ -52,14 +52,13 @@ which is also the order of work.
 
 <!-- BEGIN INDEX -->
 
-## Open (22)
+## Open (21)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
 | [B-175](docs/backlog/B-175-a-piece-waits-on-its-slowest-peer-outside-the-endgame.md) `[~]` | An idle peer takes over a block a slow peer has sat on, before the endgame | P1 | S | B-174 |
 | [B-213](docs/backlog/B-213-the-study-s-verdicts.md) `[ ]` | The pipeline study's verdicts | P1 | S | B-194, B-211 |
 | [B-240](docs/backlog/B-240-a-file-that-is-gone-is-seeded-as-zeros.md) `[ ]` | A torrent whose file was deleted is complete, and seeds zeros | P1 | S | - |
-| [B-247](docs/backlog/B-247-an-add-the-disk-refuses-closes-the-window.md) `[ ]` | Adding a torrent that the disk refuses closes the window | P1 | S | - |
 | [B-189](docs/backlog/B-189-the-readme-says-what-an-unsigned-installer-looks-like.md) `[ ]` | The README says what an unsigned installer looks like on first start, platform by platform | P2 | S | B-187 |
 | [B-220](docs/backlog/B-220-a-silent-tracker-holds-up-a-stop.md) `[ ]` | A tracker that never answers holds a stop back, and the record waits behind it | P2 | S | - |
 | [B-235](docs/backlog/B-235-a-torrent-that-cannot-be-opened-cannot-be-removed.md) `[ ]` | A remembered torrent that cannot be opened cannot be removed | P2 | S | - |
@@ -79,7 +78,7 @@ which is also the order of work.
 | [B-41](docs/backlog/B-41-android-and-ios-targets.md) `[ ]` | Phase 3: Android and iOS targets on the engine | P3 | XL | B-39 |
 | [B-87](docs/backlog/B-87-a-server-with-a-web-face.md) `[ ]` | Phase 3: a headless server with a web face, installable on a box that is always on | P3 | XL | B-80 |
 
-## Closed (228)
+## Closed (229)
 
 **M0 — The build and its gates**
 
@@ -189,6 +188,7 @@ which is also the order of work.
 - [B-139](docs/backlog/B-139-upnp-searches-every-interface.md) `[x]` - UPnP finds the router on a machine with several adapters, and a refusal is checked against the router's table
 - [B-219](docs/backlog/B-219-portmappertest-times-the-runners-adapters.md) `[x]` - PortMapperTest's clock times the runner's network adapters, and fails on Windows
 - [B-222](docs/backlog/B-222-closing-while-local-discovery-starts-throws.md) `[x]` - Closing the client while local discovery is starting throws, and the rest is not closed
+- [B-247](docs/backlog/B-247-an-add-the-disk-refuses-closes-the-window.md) `[x]` - Adding a torrent that the disk refuses closes the window
 - [B-251](docs/backlog/B-251-a-test-waits-for-a-moment-of-a-download.md) `[x]` - A test waits for a moment in the middle of a download
 - [B-95](docs/backlog/B-95-the-dial-loop-only-runs-when-something-else-happens.md) `[x]` - The client stops dialling: there is no periodic top-up, and a dial in flight is dialled again
 - [B-96](docs/backlog/B-96-the-handshake-read-has-no-deadline.md) `[x]` - A peer that accepts the connection and then says nothing is never given up on

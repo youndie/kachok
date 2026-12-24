@@ -129,6 +129,14 @@ toolbar ── Add torrent ──▶ file chooser ──▶ MetainfoParser ─�
 * **Automated:** `ui AddFromTest#aMagnetSaysWhatItCannotSayYet` and
   `#aMagnetWithoutADisplayNameIsNamedByItsHash`
 
+### Scenario: A torrent that cannot be saved comes back to its dialog
+* **Given:** a folder with the name of the torrent's file in the place the dialog saves to.
+* **When:** *Add* is pressed.
+* **Then:** the dialog is there again with the torrent, the folder and the reason, *Add* can be pressed, the client runs on and has
+  not remembered the torrent. With the folder gone the next press adds it.
+* **Automated:** `ui AnAddThatIsRefusedTest#theDiskRefusesAndTheNextTryWorks`; the set's refusal is
+  `#theSetRefusesAndTheClientGoesOn`, a magnet's is `#aMagnetSaysItInItsRow`, and the golden is `add_failed.png`
+
 ### Scenario: A magnet becomes a torrent and downloads it
 * **Given:** a local swarm whose peer serves the `info` dictionary over BEP 9 on a socket, and a
   magnet naming its hash and its tracker.

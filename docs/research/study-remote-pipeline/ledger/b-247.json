@@ -1,0 +1,53 @@
+{
+  "id": "B-247",
+  "kind": "item",
+  "feature": "feature-remote-control",
+  "date": "2026-12-24",
+  "commit": "86b94f62f30a1f9d47cbfadd75f55dd3f009cc31",
+  "ledger_minutes": 3,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "where a window says that an addition failed",
+      "found_by": "implementation",
+      "where": "B-247, reading ClientModel.run",
+      "ended_as": "decision",
+      "changed": "docs/features/feature-ui.md"
+    },
+    {
+      "n": 2,
+      "what": "what becomes of a torrent the application was started with, when it cannot be opened",
+      "found_by": "implementation",
+      "where": "B-247, looking for other callers of open",
+      "ended_as": "decision",
+      "changed": "docs/backlog/B-247"
+    }
+  ],
+  "shows": null,
+  "rounds": null,
+  "pictures_compared": 0,
+  "pictures_differing": 0,
+  "mutants": null,
+  "killed": null,
+  "timed_out": null,
+  "survived": null,
+  "equivalent": null,
+  "tests_added": 6,
+  "defects_found": [],
+  "mutation_wall_seconds": null,
+  "notes": {
+    "commit": "the commit of main the item was started from: the change's own id is not known while this is written",
+    "shows": "no reference: the dialog's new state has a golden only",
+    "rounds": "no reference",
+    "pictures_compared": "none",
+    "pictures_differing": "none",
+    "mutants": "no line of a module with mutation testing: seven changes were made by hand, of which one lived until its test was corrected (docs/backlog/B-247)",
+    "killed": "no line of a module with mutation testing: seven changes were made by hand",
+    "timed_out": "no line of a module with mutation testing: seven changes were made by hand",
+    "survived": "no line of a module with mutation testing: seven changes were made by hand",
+    "equivalent": "no line of a module with mutation testing: seven changes were made by hand",
+    "mutation_wall_seconds": "no line of a module with mutation testing: seven changes were made by hand",
+    "tests_added": "AnAddThatIsRefusedTest",
+    "defects_found": "none"
+  }
+}

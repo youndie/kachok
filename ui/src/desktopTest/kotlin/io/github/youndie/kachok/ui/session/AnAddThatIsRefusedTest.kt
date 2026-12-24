@@ -137,7 +137,14 @@ class AnAddThatIsRefusedTest {
             model.accepted.trySend(asked())
             // Tried when the next one, which can be saved, is in the list.
             model.accepted.trySend(asked().savingTo(root.resolve("elsewhere").toString()))
-            waitUntil(timeoutMillis = TIMEOUT) { model.set?.torrents?.size == 1 }
+            waitUntil(timeoutMillis = TIMEOUT) {
+                model.engine.value
+                    ?.samples
+                    ?.size == 1
+            }
+            // And one round of the loop after that, which begins with what is waiting for the dialog.
+            val before = model.engine.value
+            waitUntil(timeoutMillis = TIMEOUT) { model.engine.value !== before }
             assertEquals(open, model.pending.value)
             model.pending.value = null
             returned()
