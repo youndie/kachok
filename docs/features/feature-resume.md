@@ -48,6 +48,9 @@ checked, and nothing else. Anything it does not vouch for is re-hashed at start-
 * A piece is not taken from the record when its file was not there, or ended before the piece does, at the moment the torrent
   was opened ([B-240](../backlog/B-240-a-file-that-is-gone-is-seeded-as-zeros.md)). The record is written anew without it before
   anything is hashed. The other pieces are taken and are not read.
+* **A torrent of the list with a record and none of its files is not opened** ([B-250](../backlog/B-250-a-disk-that-is-not-mounted-is-downloaded-to-again.md)): most likely its
+  disk is not there. It has a row that says so and is tried again. Somebody who deleted the files and wants them back removes it from the
+  list and adds it anew.
 * Clean shutdown order: stop announcing (`event=stopped`), close peers, `force()` every file,
   write the record, exit. `SIGINT` starts that sequence with a bounded timeout.
 
@@ -138,6 +141,14 @@ start ── read <name>.resume ──▶ hash check of unverified pieces on the
 * **Then:** it has the first piece, which is not read, and the record on the disk says the same. A client that ends right there says it
   again at its next start, when the file is in its place and full of zeros.
 * **Automated:** `AFileThatIsGoneTest#aDeletedFileTakesItsPiecesAndNoOthers`, `AFileThatIsGoneTest#aClientThatEndedRightAfterDoesNotForget`
+
+### Scenario: A torrent whose disk is not mounted is not downloaded again
+* **Given:** a torrent of the list that was open, and its folder is there without any of its files.
+* **When:** the client is started.
+* **Then:** nothing is made in the folder, and the torrent is in the list with "None of its files is in" and the folder. With the files back it is
+  opened, and nothing is downloaded.
+* **Automated:** `cli RememberTest#aTorrentWhoseFilesAreGoneWaitsAndIsNotDownloadedAgain`,
+  `ui ATorrentThatIsNotOpenTest#oneWhoseFilesAreGoneIsNotMadeAnew`, `engine TorrentSetResumeDirectoryTest#oneFileThatIsLeftIsEnough`
 
 ### Scenario: A file cut short keeps what is before the cut
 * **Given:** the same torrent.

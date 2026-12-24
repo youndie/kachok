@@ -269,7 +269,9 @@ the window's settings.
 ([B-138](../backlog/B-138-one-missing-drive-does-not-cost-the-list.md)). `reopenStored` opens each
 remembered torrent on its own; a refusal from the set is reported, and anything else — a drive that
 has not woken up yet — is reported once and tried again every thirty seconds, then every five
-minutes, while the torrent is still in the list. It used to stop at the first exception: a client
+minutes, while the torrent is still in the list. One that has a resume record and none of its files is such a failure too, made by
+`expectItsFiles`: its folder may be the empty mount point of a disk that did not come up
+([B-250](../backlog/B-250-a-disk-that-is-not-mounted-is-downloaded-to-again.md)). It used to stop at the first exception: a client
 started before `D:` answered opened none of ten torrents.
 
 ## 2a. Code anchors

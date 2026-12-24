@@ -43,7 +43,7 @@ public fun TorrentSet.expectItsFiles(
 ) {
     if (!hasLostItsFiles(metainfo, directory)) return
     throw IOException(
-        "none of its files is in $directory. If its disk is connected, remove the torrent and add it anew to download it",
+        "None of its files is in $directory. If its disk is connected, remove the torrent and add it anew to download it",
     )
 }
 

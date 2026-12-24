@@ -180,7 +180,7 @@ class RememberTest {
 
         val without = Running()
         val listed = without.awaitListed(hash)
-        assertContains(listed, "not open: none of its files is in $root.")
+        assertContains(listed, "not open: None of its files is in $root.")
         assertContains(listed, "kachok tries again until it can be opened.")
         without.stop()
         assertFalse(Files.exists(payload), "it was made again")
