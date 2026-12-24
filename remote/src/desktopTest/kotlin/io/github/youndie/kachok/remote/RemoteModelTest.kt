@@ -1,5 +1,6 @@
 package io.github.youndie.kachok.remote
 
+import io.github.youndie.kachok.remote.RemoteState.Over
 import io.github.youndie.kachok.remote.RemoteState.Standing
 import io.github.youndie.kachok.remote.list.RowState
 import io.github.youndie.kachok.remote.list.TorrentList
@@ -240,14 +241,14 @@ class RemoteModelTest {
             assertEquals(1, backend.connected, "connected")
             says(connected("desk again", null))
             shows<RemoteState.Client>().let { assertEquals("desk again" to Standing.CONNECTED, it.name to it.standing) }
-            assertNull(shows<RemoteState.Client>().torrents)
+            assertNull(shows<RemoteState.Client>().list)
             says(
                 connected(
                     "desk again",
                     Snapshot(listOf(TorrentState("a", "a", 1, 1), TorrentState("b", "b", 1, 1))),
                 ),
             )
-            assertEquals(2, shows<RemoteState.Client>().torrents)
+            assertEquals(2, list().rows.size)
             model.setInSight(false)
             runCurrent()
             assertEquals(0, backend.connected, "connected after it was put away")
@@ -260,7 +261,7 @@ class RemoteModelTest {
             says(connected("desk", Snapshot(listOf(TorrentState("a", "a", 1, 1)))))
             says(Connection.Connecting)
             says(connected("desk", null))
-            assertEquals(1, shows<RemoteState.Client>().torrents)
+            assertEquals(1, list().rows.size)
         }
 
     @Test
@@ -615,15 +616,77 @@ class RemoteModelTest {
             assertNull(shows<RemoteState.Client>().answer)
         }
 
+    // ---- what stands over the list (B-207)
+
+    @Test
+    fun whatIsOverTheListClosesWithBackAndWithWhatItAskedFor(): Unit =
+        listed(torrent("one")) {
+            assertEquals(false, model.state.value.goesBack)
+            press(RemoteAction.OpenActions("one"))
+            assertEquals("actions one", over())
+            assertEquals(true, model.state.value.goesBack)
+            press(RemoteAction.AskToRemove("one", withData = true))
+            assertEquals("removing one with data", over())
+            press(RemoteAction.Back)
+            assertNull(over())
+            assertEquals("desk", shows<RemoteState.Client>().name, "still on the list")
+
+            press(RemoteAction.AskToRemove("one", withData = false))
+            assertEquals("removing one", over())
+            press(RemoteAction.Ask(Request.Remove("one")))
+            assertNull(over(), "it was asked for")
+            assertEquals(listOf("remove one"), waiting())
+        }
+
+    @Test
+    fun itClosesWhenItsTorrentLeavesTheListAndNotWhenAnotherDoes(): Unit =
+        listed(torrent("one"), torrent("two")) {
+            for (opened in listOf(RemoteAction.OpenActions("one"), RemoteAction.AskToRemove("one", withData = true))) {
+                snapshot(torrent("one"), torrent("two"))
+                press(opened)
+                snapshot(torrent("one"))
+                assertNotNull(over(), "another one left")
+                snapshot(torrent("two"))
+                assertNull(over(), "its own left")
+            }
+        }
+
+    /** The magnet's torrent has its hash, so what was open over the one is of the other. */
+    @Test
+    fun itStaysWhenAMagnetBecomesATorrent(): Unit =
+        listed {
+            says(connected("desk", Snapshot(fetching = listOf(FetchState("one")))))
+            press(RemoteAction.OpenActions("one"))
+            snapshot(torrent("one"))
+            assertEquals("actions one", over())
+        }
+
+    @Test
+    fun withTheConnectionGoneItStaysAndCannotBeConfirmed(): Unit =
+        listed(torrent("one")) {
+            press(RemoteAction.AskToRemove("one", withData = true))
+            says(Connection.Unanswered)
+            assertEquals("removing one with data", over())
+            press(RemoteAction.Ask(Request.RemoveWithData("one")))
+            assertEquals("removing one with data", over(), "nothing was asked for")
+            assertEquals(emptyList(), waiting())
+        }
+
+    @Test
+    fun thePageSaysWhereTheComputerIs(): Unit =
+        phone(paired = Pairing(listOf("192.168.0.20", "10.0.0.7"), 6891, "phone-1", "secret", "desk")) {
+            assertEquals("192.168.0.20:6891", shows<RemoteState.Client>().address)
+        }
+
     @Test
     fun forgettingAsksFirst(): Unit =
         phone(paired = DESK) {
             press(RemoteAction.Forget)
-            assertEquals(true, shows<RemoteState.Client>().isForgetting, "asks")
+            assertEquals(Over.Forgetting, shows<RemoteState.Client>().over, "asks")
             says(connected("desk", null))
-            assertEquals(true, shows<RemoteState.Client>().isForgetting, "asks still, after the computer spoke")
-            press(RemoteAction.KeepClient)
-            assertEquals(false, shows<RemoteState.Client>().isForgetting, "asks after it was kept")
+            assertEquals(Over.Forgetting, shows<RemoteState.Client>().over, "asks still, after the computer spoke")
+            press(RemoteAction.Back)
+            assertNull(shows<RemoteState.Client>().over, "asks after it was kept")
             assertEquals("phone-1", store.read()?.deviceId)
             press(RemoteAction.Forget)
             press(RemoteAction.ConfirmForget)
@@ -684,6 +747,14 @@ class RemoteModelTest {
         fun list(): TorrentList = assertNotNull(shows<RemoteState.Client>().list)
 
         fun waiting(): List<String> = shows<RemoteState.Client>().waiting.map { it.inWords() }
+
+        fun over(): String? =
+            when (val over = shows<RemoteState.Client>().over) {
+                null -> null
+                is Over.Actions -> "actions ${over.infoHash}"
+                is Over.Removing -> "removing ${over.infoHash}${if (over.withData) " with data" else ""}"
+                Over.Forgetting -> "forgetting"
+            }
 
         private fun Request.inWords(): String {
             val torrent =

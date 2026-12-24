@@ -22,15 +22,14 @@ design:
 
 # Screen: Pairing, on the phone
 
-How a phone is let in by a kachok on a computer: by scanning the code it shows, or by typing it. After it, until
-[B-207](../backlog/B-207-the-list-on-the-phone.md), one page stands in for the list of torrents.
+How a phone is let in by a kachok on a computer: by scanning the code it shows, or by typing it. After it comes
+[screen-torrents](screen-torrents.md).
 
 ## 0a. Code anchors
 
 | What | File |
 |---|---|
 | The five states | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/pairing/PairingScreens.kt` |
-| The page after them, and the question before forgetting | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/ClientScreen.kt` |
 | What can be shown and what can be pressed | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/RemoteState.kt` |
 | What decides all of it | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/RemoteModel.kt` |
 | How a typed address is read | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/pairing/Address.kt` |
@@ -60,9 +59,6 @@ A fixture and its golden are `Pairing_<State>`, 390×844. The app is dark only, 
   again*. When it is the phone that does not let the app ask, it says that instead and *Open the phone's settings*
   leads there. Android's own word for it is *Nearby devices*, so the sentence has that too
 
-The page after them has no artboard: the computer's name, how the connection stands, how many torrents there are,
-*Forget this client*. Its fixtures are `Client_<State>`.
-
 ## 2. API integration
 
 `pair`, and `hello` straight after it on the same connection. The messages are [control](../services/control.md) §2;
@@ -83,16 +79,16 @@ again, and what was typed is gone: a code is good for minutes.
   finds none, no time is named.
 - ***Pair*** takes `192.168.0.20` and `192.168.0.20:6890`; without a port it is 6890. Capitals, the dash and spaces in
   the code do not matter.
-- ***Connecting*** ends within five seconds: in the page of the computer, in *Refused* or in *Unreachable*. *Cancel*
+- ***Connecting*** ends within five seconds: in [the list](screen-torrents.md), in *Refused* or in *Unreachable*. *Cancel*
   hangs up.
 - ***Try again*, *Cancel*, the arrow and the system's back** lead to where it was started from, with what was typed
   still there.
-- **On the computer's page** the phone is connected while the app can be seen, and not after.
+- **On the list** the phone is connected while the app can be seen, and not after.
 - **After thirty seconds without an answer** that page offers *Pair again*. The old pairing is kept until there is a
   new one, and the computer then has one row for this phone and not two.
 - **"this device is no longer paired"** deletes the pairing and leads to *Welcome* with that sentence. Nothing else the
   computer says does: a version it does not speak leads to *Refused*, and the pairing is there afterwards.
-- ***Forget this client*** asks. *Forget* deletes the pairing from the phone; the computer still lists it until it is
+- **The sliders on the list** ask whether to forget the computer. *Forget* deletes the pairing from the phone; the computer still lists it until it is
   revoked there.
 
 ## 5. Quirks

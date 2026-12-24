@@ -1,5 +1,6 @@
 package io.github.youndie.kachok.remote
 
+import io.github.youndie.kachok.remote.RemoteState.Over
 import io.github.youndie.kachok.remote.list.Answer
 import io.github.youndie.kachok.remote.list.Asked
 import io.github.youndie.kachok.remote.list.TorrentList
@@ -85,15 +86,30 @@ public class RemoteModel(
     public fun act(action: RemoteAction) {
         when (action) {
             RemoteAction.Scan -> scan()
+
             RemoteAction.TypeInstead -> type()
+
             is RemoteAction.Pair -> pairTyped(action)
-            RemoteAction.Back -> back()
+
+            RemoteAction.Back -> if (isUnderSomething()) open(null) else back()
+
             RemoteAction.PairAgain -> welcome()
-            RemoteAction.Forget -> client { it.but(isForgetting = true) }
-            RemoteAction.KeepClient -> client { it.but(isForgetting = false) }
+
+            RemoteAction.Forget -> open(Over.Forgetting)
+
             RemoteAction.ConfirmForget -> forget(said = null)
+
             RemoteAction.OpenSettings -> localNetwork.openSettings()
+
+            // The page it leads to is B-209.
+            RemoteAction.Add -> Unit
+
+            is RemoteAction.OpenActions -> open(Over.Actions(action.infoHash))
+
+            is RemoteAction.AskToRemove -> open(Over.Removing(action.infoHash, action.withData))
+
             is RemoteAction.Ask -> ask(action.request)
+
             RemoteAction.Dismiss -> asked.dismiss()
         }
     }
@@ -209,7 +225,7 @@ public class RemoteModel(
         val paired = pairing ?: return welcome()
         snapshot = null
         asked.dismiss()
-        show(RemoteState.Client(paired.name))
+        show(RemoteState.Client(paired.name, "${Address(paired.hosts.first(), paired.port)}"))
         instead {
             inSight.collectLatest { if (it) watch(paired) }
         }
@@ -285,19 +301,38 @@ public class RemoteModel(
     }
 
     private fun ask(request: Request) {
-        if (isCurrent) line?.let { asked.ask(it, request) }
+        val line = line.takeIf { isCurrent } ?: return
+        asked.ask(line, request)
+        open(null)
     }
+
+    private fun isUnderSomething() = (shown.value as? RemoteState.Client)?.over != null
+
+    private fun open(over: Over?): Unit = client { it.but(over = over) }
 
     private fun showList() {
         client {
+            val list = snapshot?.list(isCurrent)
             it.but(
-                list = snapshot?.list(isCurrent),
+                over = it.over?.takeIf { over -> over.isOf(list) },
+                list = list,
                 takesCommands = isCurrent && line != null,
                 isOutOfDate = isOutOfDate,
                 waiting = asked.waiting,
                 answer = asked.answer,
             )
         }
+    }
+
+    /** False once the torrent it is about has gone. */
+    private fun Over.isOf(list: TorrentList?): Boolean {
+        val infoHash =
+            when (this) {
+                is Over.Actions -> infoHash
+                is Over.Removing -> infoHash
+                Over.Forgetting -> return true
+            }
+        return list?.rows.orEmpty().any { it.infoHash == infoHash }
     }
 
     private fun tell(connection: Connection) {
@@ -307,7 +342,6 @@ public class RemoteModel(
                     it.but(
                         name = connection.name,
                         standing = RemoteState.Standing.CONNECTED,
-                        torrents = connection.snapshot?.torrents?.size ?: it.torrents,
                         said = null,
                         isLost = false,
                     )
@@ -367,10 +401,9 @@ public class RemoteModel(
     private fun RemoteState.Client.but(
         name: String = this.name,
         standing: RemoteState.Standing = this.standing,
-        torrents: Int? = this.torrents,
         said: String? = this.said,
         isLost: Boolean = this.isLost,
-        isForgetting: Boolean = this.isForgetting,
+        over: Over? = this.over,
         list: TorrentList? = this.list,
         takesCommands: Boolean = this.takesCommands,
         isOutOfDate: Boolean = this.isOutOfDate,
@@ -378,11 +411,11 @@ public class RemoteModel(
         answer: Answer? = this.answer,
     ) = RemoteState.Client(
         name,
+        address,
         standing,
-        torrents,
         said,
         isLost,
-        isForgetting,
+        over,
         list,
         takesCommands,
         isOutOfDate,

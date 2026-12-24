@@ -42,6 +42,7 @@ class TorrentListTest {
                 ).list(isCurrent = true).rows.single()
             assertEquals(says to percent, row.state.name.lowercase() to (row.percent?.toString() ?: "-"), line)
             assertEquals("writer loop failed".takeIf { error == "yes" }, row.why, line)
+            assertTrue(row.isNamed, line)
         }
     }
 
@@ -77,6 +78,7 @@ class TorrentListTest {
         val (nameless, failed) = Snapshot(fetching = fetching).list(isCurrent = true).rows
         assertEquals(listOf("ab12…cd34", RowState.METADATA, null), listOf(nameless.name, nameless.state, nameless.why))
         assertEquals(listOf(null, null, null), listOf(nameless.percent, nameless.rates, nameless.torrent))
+        assertEquals(false to true, nameless.isNamed to failed.isNamed)
         assertEquals(listOf("arch", RowState.ERROR, "no peer answered"), listOf(failed.name, failed.state, failed.why))
     }
 

@@ -117,7 +117,7 @@ internal class Asked(
 private val Request.about: Any
     get() = torrent ?: this::class
 
-private val Request.torrent: String?
+internal val Request.torrent: String?
     get() =
         when (this) {
             is Request.Pause -> infoHash

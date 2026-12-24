@@ -29,6 +29,18 @@ class FiguresTest {
         assertEquals("63.0 MiB", Figures.bytes((63.0 * mib).toLong()))
     }
 
+    /** The phone writes them again, and its figures go through the same table (B-207). */
+    @Test
+    fun aByteSizeIsWrittenAsThePhoneWritesIt() {
+        val table =
+            checkNotNull(javaClass.getResource("/figures.tsv"))
+                .readText()
+                .lines()
+                .filter { it.isNotEmpty() && !it.startsWith("#") }
+                .associate { line -> line.split('\t').let { (bytes, written) -> bytes.toLong() to written } }
+        assertEquals(table, table.mapValues { Figures.bytes(it.key) })
+    }
+
     /** `63.0 MiB`, not `63 MiB`: three figures means the zero is drawn. */
     @Test
     fun aRoundSizeKeepsItsThirdFigure() {

@@ -1,12 +1,5 @@
 package io.github.youndie.kachok.remote.pairing
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.StartOffset
-import androidx.compose.animation.core.StartOffsetType
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,18 +19,11 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -62,6 +48,7 @@ import io.github.youndie.kachok.remote.theme.RemoteColours
 import io.github.youndie.kachok.remote.theme.Ring
 import io.github.youndie.kachok.remote.theme.Ruled
 import io.github.youndie.kachok.remote.theme.Said
+import io.github.youndie.kachok.remote.theme.Travelling
 import io.github.youndie.kachok.remote.theme.named
 
 @Composable
@@ -180,7 +167,7 @@ internal fun ConnectingScreen(
         Ring(Glyphs.Link, RemoteColours.primary, Ink.rule)
         Headline("Connecting to the computer", Modifier.padding(top = 24.dp))
         Where(state.where)
-        Travelling(Modifier.padding(top = 20.dp))
+        Travelling("Connecting", Modifier.padding(top = 20.dp))
         Body("If there is no answer in five seconds, this stops by itself.", Modifier.padding(top = 20.dp))
     }
 }
@@ -233,8 +220,7 @@ internal fun UnreachableScreen(
     }
 }
 
-/** Also what the page of a paired computer says. */
-internal const val NOT_PERMITTED: String =
+private const val NOT_PERMITTED =
     "This app may not use the local network. Allow it in the phone's settings, under Permissions, where Android " +
         "calls it Nearby devices."
 
@@ -253,40 +239,3 @@ private fun Where(address: String) {
         LocalRemoteType.current.address.copy(color = RemoteColours.onSurface),
     )
 }
-
-/** Nobody knows how long: a piece of the bar goes along its track, and starts where the design drew it. */
-@Composable
-private fun Travelling(modifier: Modifier = Modifier) {
-    val start by rememberInfiniteTransition().animateFloat(
-        initialValue = -PIECE,
-        targetValue = 1f,
-        animationSpec =
-            infiniteRepeatable(
-                tween(ONCE_MILLIS, easing = LinearEasing),
-                initialStartOffset =
-                    StartOffset((ONCE_MILLIS * (DRAWN_AT + PIECE) / (1f + PIECE)).toInt(), StartOffsetType.FastForward),
-            ),
-    )
-    Box(
-        modifier
-            .fillMaxWidth()
-            .height(4.dp)
-            .clip(androidx.compose.foundation.shape.CircleShape)
-            .semantics {
-                contentDescription = "Connecting"
-                progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
-            }.drawBehind {
-                drawRect(Ink.rule)
-                drawRoundRect(
-                    RemoteColours.primary,
-                    Offset(size.width * start, 0f),
-                    Size(size.width * PIECE, size.height),
-                    CornerRadius(size.height / 2),
-                )
-            },
-    )
-}
-
-private const val PIECE = 0.38f
-private const val DRAWN_AT = 0.24f
-private const val ONCE_MILLIS = 1_400

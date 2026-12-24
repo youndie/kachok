@@ -18,9 +18,8 @@ publishes:
 The phone's app: the screens, the state behind them and the socket's client. It talks to a kachok that runs
 on a computer.
 
-**Today it is paired and stays connected**: [screen-pairing](../screens/screen-pairing.md), and after it one page
-that says whose computer it is and how many torrents that has. The list itself is
-[B-207](../backlog/B-207-the-list-on-the-phone.md)'s.
+**Today it is paired, shows the list, and pauses, resumes and removes**: [screen-pairing](../screens/screen-pairing.md) and
+[screen-torrents](../screens/screen-torrents.md). A torrent's page, adding and the limits are the backlog's.
 
 It has no engine, no sockets to peers and no torrent state of its own, and it depends on nothing in this
 repository but `:wire`: `:engine` runs on JDK 25 and `:ui`'s common code is written against the engine's types,
@@ -80,9 +79,7 @@ seconds, or `NotPermitted`.
 
 ### The list, and what is asked for
 
-The rules are here since [B-232](../backlog/B-232-what-the-phone-knows-and-says.md); nothing draws them until
-[B-207](../backlog/B-207-the-list-on-the-phone.md). They were decided in
-[D21](../research/research-architecture.md#d21-what-the-phones-list-is-decided-before-it-is-drawn).
+The rules, decided in [D21](../research/research-architecture.md#d21-what-the-phones-list-is-decided-before-it-is-drawn).
 
 - **A row is in the state the window's is**, and has its percentage. `wire/src/tables/resources/torrent-states.tsv` goes through
   both sides' tests.
@@ -94,6 +91,9 @@ The rules are here since [B-232](../backlog/B-232-what-the-phone-knows-and-says.
 - **Five seconds without a snapshot and the list is not of now**: no rates, no totals, no commands. The connection is given
   up five seconds later.
 - **Back in sight** the last list is there at once, without rates and commands. It is said to be out of date after one second.
+- **What is open over the list belongs to a torrent**, and closes when that torrent leaves the list. A magnet and the torrent it
+  becomes have one hash, so it stays then.
+- **A figure is written as the window writes it**; `figures.tsv`, beside the table of the states, goes through both sides' tests.
 - **A link is checked before it is sent**, by `MagnetCheck` in `:wire`. The engine's parser goes through the same table,
   `magnets.tsv`. A `.torrent` may have three mebibytes (`AddTorrent.MAX_BYTES`).
 
@@ -103,7 +103,7 @@ The rules are here since [B-232](../backlog/B-232-what-the-phone-knows-and-says.
 |---|---|
 | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/RemoteApp.kt` | the app |
 | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/RemoteModel.kt` | what it is doing, and what follows from each press and each answer |
-| `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/list/` | a snapshot as rows and totals, and the requests that are waited for |
+| `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/list/` | a snapshot as rows and totals, the requests that are waited for, and the page that draws both |
 | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/pairing/` | the pairing's screens, how an address is read, and what the scanner and the store are asked |
 | `remote/src/androidMain/kotlin/io/github/youndie/kachok/remote/pairing/SystemScanner.kt` | the scanner of Google Play services |
 | `remote/src/androidMain/kotlin/io/github/youndie/kachok/remote/pairing/AndroidPairingStore.kt` | the pairing, sealed |
@@ -112,7 +112,7 @@ The rules are here since [B-232](../backlog/B-232-what-the-phone-knows-and-says.
 | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/net/DirectClient.kt` | the HTTP client that goes past the phone's proxy |
 | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/net/Connection.kt` | the pairing, the states above, and whether the local network is permitted |
 | `remote/src/androidMain/kotlin/io/github/youndie/kachok/remote/net/AndroidLocalNetwork.kt` | that question, asked of Android |
-| `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/theme/RemoteTheme.kt` | the design's colours, shapes and headline face |
+| `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/theme/` | the design's colours, shapes, faces and glyphs, and what several pages are made of |
 | `remote/src/desktopTest/kotlin/io/github/youndie/kachok/remote/` | the client against a socket on this machine, the theme against the design's document, and the fixtures |
 | `remote-android/src/main/` | the activity, the manifest, the network security configuration |
 
@@ -191,6 +191,8 @@ It has no name and no address in it.
 
 - **`androidResources` is off by default** in the multiplatform Android plugin. With it off the APK has no fonts,
   and the build is green.
+- **Archivo has no Cyrillic, so a name is drawn in two faces** (`inBothScripts`): `onest_cyrillic.ttf` is the window's
+  own file, copied ([ui](ui.md) §3). JetBrains Mono has its contextual alternates off, as on the canvas; on, they redraw `://`.
 - **The theme is said again and not shared with the window.** `ui`'s theme package brings two kits, a seeded
   scheme and the libraries of both. `RemoteThemeTest` reads
   [design-tokens](../design/design-tokens.md) and compares.

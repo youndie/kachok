@@ -3,25 +3,43 @@ package io.github.youndie.kachok.remote
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import io.github.youndie.kachok.remote.RemoteState.Over
 import io.github.youndie.kachok.remote.RemoteState.Standing
+import io.github.youndie.kachok.remote.list.Answer
+import io.github.youndie.kachok.remote.list.Row
+import io.github.youndie.kachok.remote.list.RowState
+import io.github.youndie.kachok.remote.list.TorrentList
+import io.github.youndie.kachok.remote.list.list
+import io.github.youndie.kachok.wire.FetchState
+import io.github.youndie.kachok.wire.Request
+import io.github.youndie.kachok.wire.Snapshot
+import io.github.youndie.kachok.wire.TorrentState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -50,7 +68,7 @@ class RemoteAppTest {
                         pressed.clear()
                         button(name).performClick()
                         waitForIdle()
-                        "$name: ${pressed.map { it::class.simpleName }}"
+                        "$name: ${pressed.map { it.inWords() }}"
                     }
                 }
             assertEquals(
@@ -62,10 +80,16 @@ class RemoteAppTest {
                     listOf("Try again: [Back]"),
                     listOf("Try again: [Back]"),
                     listOf("Try again: [Back]", "Open the phone's settings: [OpenSettings]"),
-                    listOf("Forget this client: [Forget]"),
-                    listOf("Pair again: [PairAgain]", "Forget this client: [Forget]"),
-                    listOf("Open the phone's settings: [OpenSettings]"),
-                    listOf("Forget: [ConfirmForget]", "Keep it: [KeepClient]"),
+                    listOf("desk: forgetting it: [Forget]", "Add a torrent: [Add]"),
+                    listOf("Pair again: [PairAgain]", "desk: forgetting it: [Forget]"),
+                    listOf("Open settings: [OpenSettings]"),
+                    listOf("Dismiss: [Dismiss]"),
+                    listOf("Pause: [Ask Pause]", "Remove: [AskToRemove]", "Remove with data: [AskToRemove withData]"),
+                    listOf("Resume: [Ask Resume]"),
+                    listOf("Remove: [AskToRemove]"),
+                    listOf("Remove and delete: [Ask RemoveWithData]", "Cancel: [Back]"),
+                    listOf("Remove: [Ask Remove]"),
+                    listOf("Forget: [ConfirmForget]", "Keep it: [Back]"),
                 ),
                 asked,
             )
@@ -89,7 +113,7 @@ class RemoteAppTest {
             field("Address").assertTextEquals("192.168.0.20")
             field("Code").assertTextEquals("k7q2m4xd")
 
-            for (page in listOf(RemoteState.Client("desk"), RemoteState.Manual())) show(page)
+            for (page in listOf(client(), RemoteState.Manual())) show(page)
             field("Address").assertTextEquals("192.168.0.20")
             field("Code").assertTextEquals("")
         }
@@ -114,15 +138,144 @@ class RemoteAppTest {
             onNodeWithText("This app may not use the local network", substring = true).assertIsDisplayed()
         }
 
+    /** A tap and a long press both, until a torrent has a page of its own (B-208). */
     @Test
-    fun theTorrentsAreCountedWhileTheComputerIsThere(): Unit =
+    fun aRowOpensWhatCanBeDoneToItsTorrent(): Unit =
         app {
-            for ((count, words) in listOf(0 to "0 torrents", 1 to "1 torrent", 2 to "2 torrents")) {
-                show(RemoteState.Client("desk", Standing.CONNECTED, count))
-                onNodeWithText(words).assertIsDisplayed()
+            show(client(list = LISTED))
+            onNodeWithText("one.iso").performClick()
+            waitForIdle()
+            onNodeWithText("ab12…cd34").performTouchInput { longClick() }
+            waitForIdle()
+            assertEquals(listOf("one", MAGNET), pressed.map { (it as RemoteAction.OpenActions).infoHash })
+        }
+
+    /** Nothing is asked for that cannot be sent, and nothing twice. */
+    @Test
+    fun whatCannotBeAskedForCannotBePressed(): Unit =
+        app {
+            val removing = Over.Removing("one", withData = true)
+            val pages =
+                listOf(
+                    client(takesCommands = false) to "Add a torrent",
+                    client(Over.Actions("one"), takesCommands = false) to "Pause",
+                    client(Over.Actions("one"), takesCommands = false) to "Remove with data",
+                    client(Over.Actions("one"), waiting = listOf(Request.Pause("one"))) to "Pause",
+                    client(Over.Actions("one"), waiting = listOf(Request.Pause("one"))) to "Remove",
+                    client(removing, takesCommands = false) to "Remove and delete",
+                    client(removing, waiting = listOf(Request.Remove("one"))) to "Remove and delete",
+                )
+            for ((page, name) in pages) {
+                show(page)
+                button(name).assertIsNotEnabled()
             }
-            show(RemoteState.Client("desk", Standing.CONNECTING, 2))
-            onAllNodesWithText("2 torrents").assertCountEquals(0)
+            show(client(Over.Actions("one"), waiting = listOf(Request.Pause("two"))))
+            button("Pause").assertIsEnabled()
+        }
+
+    @Test
+    fun theStateOfARowIsSaidInWords(): Unit =
+        app {
+            val said =
+                mapOf(
+                    RowState.METADATA to "Getting the metadata",
+                    RowState.DOWNLOADING to "Downloading",
+                    RowState.CHECKING to "Checking",
+                    RowState.SEEDING to "Seeding",
+                    RowState.QUEUED to "Waiting for its turn",
+                    RowState.PAUSED to "Paused",
+                    RowState.ERROR to "Error",
+                )
+            assertEquals(RowState.entries.toSet(), said.keys)
+            for ((state, words) in said) {
+                show(client(list = TorrentList(listOf(Row("one", "one.iso", true, state, 42, null, null, null)), null)))
+                // A row that failed has its sentence there, and the word is its glyph's.
+                val name = if (state == RowState.ERROR) hasContentDescription(words) else hasText(words)
+                onNode(name, useUnmergedTree = true).assertExists()
+            }
+        }
+
+    @Test
+    fun aRequestOnItsWayIsSaidInThePlaceOfTheState(): Unit =
+        app {
+            val said =
+                listOf(
+                    Request.Pause("one") to "Pause sent",
+                    Request.Resume("one") to "Resume sent",
+                    Request.Remove("one") to "Removal sent",
+                    Request.RemoveWithData("one") to "Removal sent",
+                )
+            show(client(list = LISTED))
+            onNodeWithText("Downloading").assertIsDisplayed()
+            for ((request, words) in said) {
+                show(client(list = LISTED, waiting = listOf(request)))
+                onNodeWithText(words).assertIsDisplayed()
+                onAllNodesWithText("Downloading").assertCountEquals(0)
+            }
+        }
+
+    /** The one place where all of a magnet's hash and all of its sentence are. */
+    @Test
+    fun aMagnetsSheetHasItsWholeHashAndSentence(): Unit =
+        app {
+            show(client(Over.Actions(MAGNET)))
+            onNodeWithText(MAGNET).assertIsDisplayed()
+            onNodeWithText("no peer answered").assertIsDisplayed()
+            onAllNodesWithText("Pause").assertCountEquals(0)
+            onAllNodesWithText("Remove with data").assertCountEquals(0)
+        }
+
+    @Test
+    fun whatIsSaidOverTheListIsWhatIsSo(): Unit =
+        app {
+            val unanswered = client(standing = Standing.UNANSWERED, isOutOfDate = true)
+            val pages =
+                listOf(
+                    client() to null,
+                    client(isOutOfDate = true) to "Not connected",
+                    client(list = null, isOutOfDate = true) to null,
+                    unanswered to "Not connected",
+                    client(standing = Standing.NOT_PERMITTED, isOutOfDate = true) to "This phone may not reach",
+                    client(list = null, standing = Standing.NOT_PERMITTED) to "This phone may not reach",
+                    client(isLost = true, isOutOfDate = true) to "has not answered for a while",
+                )
+            for ((page, words) in pages) {
+                show(page)
+                for (band in listOf("Not connected", "This phone may not reach", "has not answered for a while")) {
+                    onAllNodesWithText(band, substring = true).assertCountEquals(if (band == words) 1 else 0)
+                }
+            }
+        }
+
+    /** Where trying again is of no use, nothing says that it is being tried. */
+    @Test
+    fun beforeThereIsAListABarSaysThatItIsOnItsWay(): Unit =
+        app {
+            val pages =
+                listOf(
+                    client(list = null) to 1,
+                    client(list = null, standing = Standing.UNANSWERED) to 1,
+                    client(list = null, standing = Standing.NOT_PERMITTED) to 0,
+                    client(list = null, standing = Standing.UNANSWERED, isLost = true) to 0,
+                    client(list = LISTED) to 0,
+                )
+            for ((page, bars) in pages) {
+                show(page)
+                onAllNodesWithContentDescription("Connecting").assertCountEquals(bars)
+            }
+        }
+
+    /** Pressed beside a sheet, it closes; pressed on it, nothing happens. */
+    @Test
+    fun aPressBesideASheetClosesIt(): Unit =
+        app {
+            show(client(Over.Actions("one")))
+            onNodeWithText("Downloading").performTouchInput { click() }
+            waitForIdle()
+            assertEquals(emptyList(), pressed.toList())
+            onRoot().performTouchInput { click(Offset(20f, 20f)) }
+            waitForIdle()
+            assertEquals(listOf<RemoteAction>(RemoteAction.Back), pressed.toList())
         }
 
     private fun app(body: suspend ComposeUiTest.() -> Unit): Unit =
@@ -136,23 +289,55 @@ class RemoteAppTest {
         waitForIdle()
     }
 
+    /** By what it says, or by what is said of its glyph. */
     private fun ComposeUiTest.button(name: String): SemanticsNodeInteraction =
-        if (name ==
-            "Back"
-        ) {
-            onNodeWithContentDescription(name)
-        } else {
-            onNode(
-                hasClickAction() and
-                    androidx.compose.ui.test
-                        .hasText(name),
-            )
-        }
+        onNode(hasClickAction() and (hasText(name) or hasContentDescription(name)))
 
     private fun ComposeUiTest.field(name: String): SemanticsNodeInteraction =
         onNode(hasSetTextAction() and hasContentDescription(name))
 
+    private fun RemoteAction.inWords(): String =
+        listOfNotNull(
+            this::class.simpleName,
+            (this as? RemoteAction.Ask)?.request?.let { it::class.simpleName },
+            (this as? RemoteAction.AskToRemove)?.let { "withData".takeIf { withData } },
+        ).joinToString(" ")
+
     private companion object {
+        const val MAGNET = "ab1200000000000000000000000000000000cd34"
+
+        val LISTED: TorrentList =
+            Snapshot(
+                listOf(
+                    TorrentState("one", "one.iso", totalLength = 10, pieceCount = 1),
+                    TorrentState("two", "two.iso", totalLength = 10, pieceCount = 1, paused = true),
+                ),
+                fetching = listOf(FetchState(MAGNET, failure = "no peer answered")),
+            ).list(isCurrent = true)
+
+        fun client(
+            over: Over? = null,
+            standing: Standing = Standing.CONNECTED,
+            isLost: Boolean = false,
+            list: TorrentList? = LISTED,
+            takesCommands: Boolean = true,
+            isOutOfDate: Boolean = false,
+            waiting: List<Request> = emptyList(),
+            answer: Answer? = null,
+        ) = RemoteState.Client(
+            "desk",
+            "192.168.0.20:6890",
+            standing,
+            said = null,
+            isLost,
+            over,
+            list,
+            takesCommands,
+            isOutOfDate,
+            waiting,
+            answer,
+        )
+
         val PAGES: List<Pair<RemoteState, List<String>>> =
             listOf(
                 RemoteState.Welcome() to listOf("Scan the code", "Type it instead"),
@@ -162,11 +347,16 @@ class RemoteAppTest {
                 RemoteState.Refused("no") to listOf("Try again"),
                 RemoteState.Unreachable("a") to listOf("Try again"),
                 RemoteState.Unreachable("a", isPermitted = false) to listOf("Try again", "Open the phone's settings"),
-                RemoteState.Client("desk") to listOf("Forget this client"),
-                RemoteState.Client("desk", Standing.UNANSWERED, isLost = true) to
-                    listOf("Pair again", "Forget this client"),
-                RemoteState.Client("desk", Standing.NOT_PERMITTED) to listOf("Open the phone's settings"),
-                RemoteState.Client("desk", isForgetting = true) to listOf("Forget", "Keep it"),
+                client(list = LISTED) to listOf("desk: forgetting it", "Add a torrent"),
+                client(standing = Standing.UNANSWERED, isLost = true) to listOf("Pair again", "desk: forgetting it"),
+                client(standing = Standing.NOT_PERMITTED) to listOf("Open settings"),
+                client(answer = Answer("no torrent here")) to listOf("Dismiss"),
+                client(Over.Actions("one")) to listOf("Pause", "Remove", "Remove with data"),
+                client(Over.Actions("two")) to listOf("Resume"),
+                client(Over.Actions(MAGNET)) to listOf("Remove"),
+                client(Over.Removing("one", withData = true)) to listOf("Remove and delete", "Cancel"),
+                client(Over.Removing("one", withData = false)) to listOf("Remove"),
+                client(Over.Forgetting) to listOf("Forget", "Keep it"),
             )
     }
 }

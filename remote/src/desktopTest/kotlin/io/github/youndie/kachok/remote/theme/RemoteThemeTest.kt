@@ -2,6 +2,10 @@ package io.github.youndie.kachok.remote.theme
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -17,6 +21,32 @@ class RemoteThemeTest {
                 .associate { (role, hex) -> role to hex }
         assertEquals(theirs, ours.mapValues { "%06X".format(it.value.toArgb() and 0xFFFFFF) })
     }
+
+    /** Archivo has no Cyrillic. What stands between two words of it is Archivo's. */
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun aNameInCyrillicIsInTheFaceThatHasIt(): Unit =
+        runComposeUiTest {
+            lateinit var name: AnnotatedString
+            var cyrillic: FontFamily? = null
+            var features: String? = null
+            setContent {
+                RemoteTheme {
+                    name = inBothScripts("The Й: лекции 2026")
+                    cyrillic = LocalRemoteType.current.cyrillic
+                    features = LocalRemoteType.current.figure.fontFeatureSettings
+                }
+            }
+            waitForIdle()
+            assertEquals(
+                "\"calt\" 0",
+                features,
+                "JetBrains Mono redraws :// with its alternates, and the canvas has none",
+            )
+            assertEquals("The Й: лекции 2026", name.text)
+            assertEquals(listOf("Й", "лекции"), name.spanStyles.map { name.text.substring(it.start, it.end) })
+            assertEquals(listOf(cyrillic, cyrillic), name.spanStyles.map { it.item.fontFamily })
+        }
 
     private val ours: Map<String, Color> =
         mapOf(

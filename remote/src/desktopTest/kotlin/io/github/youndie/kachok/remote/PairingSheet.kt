@@ -2,7 +2,6 @@ package io.github.youndie.kachok.remote
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
-import io.github.youndie.kachok.remote.RemoteState.Standing
 import io.github.youndie.kachok.remote.pairing.ManualScreen
 import io.github.youndie.kachok.remote.theme.RemoteTheme
 import io.github.youndie.viddik.annotations.ViddikScreenshot
@@ -45,20 +44,6 @@ internal fun PairingNotScanned(): Unit = Typed("That code is not kachok's. Type 
 @Composable
 internal fun PairingNotPermitted(): Unit = Sheet(RemoteState.Unreachable(WHERE, isPermitted = false))
 
-/** The page that stands in for the list, which has no artboard. */
-@ViddikScreenshot(name = "Connected", group = "Client", width = 390, height = 844)
-@Composable
-internal fun ClientConnected(): Unit = Sheet(RemoteState.Client(NAME, Standing.CONNECTED, torrents = 7))
-
-@ViddikScreenshot(name = "Lost", group = "Client", width = 390, height = 844)
-@Composable
-internal fun ClientLost(): Unit = Sheet(RemoteState.Client(NAME, Standing.UNANSWERED, isLost = true))
-
-@ViddikScreenshot(name = "NotPermitted", group = "Client", width = 390, height = 844)
-@Composable
-internal fun ClientNotPermitted(): Unit = Sheet(RemoteState.Client(NAME, Standing.NOT_PERMITTED))
-
-private const val NAME = "study-pc"
 private const val WHERE = "192.168.0.20:6890"
 
 @Composable

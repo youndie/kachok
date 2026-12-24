@@ -23,6 +23,8 @@ public class Rates(
 public class Row(
     public val infoHash: String,
     public val name: String,
+    /** False when [name] is the two ends of [infoHash], for want of another. */
+    public val isNamed: Boolean,
     public val state: RowState,
     /** Rounded down, so that a hundred is all of it. Of the pieces while it is being checked. Null when there is no whole. */
     public val percent: Int?,
@@ -67,6 +69,7 @@ private fun TorrentState.row(isCurrent: Boolean): Row {
     return Row(
         infoHash = infoHash,
         name = name,
+        isNamed = true,
         state = state,
         percent =
             if (state == RowState.CHECKING) {
@@ -85,6 +88,7 @@ private fun FetchState.row(): Row =
         infoHash = infoHash,
         // The window's: the two ends of the hash, where the link gave no name.
         name = name ?: "${infoHash.take(ENDS)}…${infoHash.takeLast(ENDS)}",
+        isNamed = name != null,
         state = if (failure == null) RowState.METADATA else RowState.ERROR,
         percent = null,
         rates = null,

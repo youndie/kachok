@@ -10,6 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import io.github.youndie.kachok.remote.list.ListScreen
 import io.github.youndie.kachok.remote.pairing.ConnectingScreen
 import io.github.youndie.kachok.remote.pairing.ManualScreen
 import io.github.youndie.kachok.remote.pairing.RefusedScreen
@@ -42,7 +43,7 @@ internal fun RemoteApp(
             is RemoteState.Connecting -> ConnectingScreen(state, onAction)
             is RemoteState.Refused -> RefusedScreen(state, onAction)
             is RemoteState.Unreachable -> UnreachableScreen(state, onAction)
-            is RemoteState.Client -> ClientScreen(state, onAction)
+            is RemoteState.Client -> ListScreen(state, onAction)
         }
     }
 }
