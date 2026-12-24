@@ -39,6 +39,7 @@ import androidx.compose.ui.window.rememberWindowState
 import io.github.youndie.appframe.AppFrame
 import io.github.youndie.appframe.TitleBarStyle
 import io.github.youndie.kachok.control.SingleInstance
+import io.github.youndie.kachok.control.addOrSayWhy
 import io.github.youndie.kachok.control.configDirectory
 import io.github.youndie.kachok.control.mcp.McpServer
 import io.github.youndie.kachok.control.store.torrentsDirectory
@@ -102,6 +103,7 @@ import io.github.youndie.kachok.ui.settings.SettingKey
 import io.github.youndie.kachok.ui.theme.KachokTheme
 import io.github.youndie.kachok.wire.FetchState
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
@@ -436,6 +438,9 @@ internal class Pending(
         shown.files
             .mapIndexedNotNull { at, file -> at.takeIf { !file.wanted } }
             .toSet()
+
+    /** Back in the dialog, with what came of it (B-247). */
+    fun failed(reason: String): Pending = Pending(metainfo, magnet, shown.failed(reason))
 
     fun directory(): java.nio.file.Path =
         java.nio.file.Path
@@ -1161,6 +1166,10 @@ internal class EngineSnapshot(
     val lifecycle: Lifecycle,
 )
 
+/**
+ * Adds a torrent, looks at its files and starts it. One that cannot be opened whole is not in the set when this throws,
+ * so the next try is not refused as a second one.
+ */
 internal suspend fun open(
     set: TorrentSet,
     metainfo: Metainfo,
@@ -1177,11 +1186,17 @@ internal suspend fun open(
     paused: Boolean = false,
     /** Files fetched first, restored with the torrent (B-106); the add dialog has no tick for it. */
     high: Set<Int> = emptySet(),
-): TorrentRuntime =
-    set.add(metainfo, preferences.runtimeOptions(unwanted, sequential, high)).also {
-        it.restore()
-        it.start(scope, paused)
+): TorrentRuntime {
+    val runtime = set.addOrSayWhy(metainfo, preferences.runtimeOptions(unwanted, sequential, high))
+    try {
+        runtime.restore()
+    } catch (failed: Exception) {
+        withContext(NonCancellable) { set.remove(runtime) }
+        throw failed
     }
+    runtime.start(scope, paused)
+    return runtime
+}
 
 /** Every session has answered its tracker, closed its peers, flushed and written its record. */
 internal suspend fun allStopped(set: TorrentSet): Boolean =
@@ -1203,7 +1218,7 @@ private fun chooseTorrent(directory: String): Pending? {
  * Shared by the file chooser, the drop target and `⌘O`: three gestures that arrive at one path, and
  * three copies of this would be three places for the error handling to differ.
  */
-private fun torrentAt(
+internal fun torrentAt(
     path: Path,
     directory: String,
 ): Pending? =
