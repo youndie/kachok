@@ -1,6 +1,7 @@
 package io.github.youndie.kachok.control.socket
 
 import io.github.youndie.kachok.control.Fetches
+import io.github.youndie.kachok.control.begin
 import io.github.youndie.kachok.control.mcp.McpKeeper
 import io.github.youndie.kachok.control.snapshot
 import io.github.youndie.kachok.engine.hex
@@ -327,7 +328,7 @@ public class Backend(
                 return
             }
         connection.sendText(json.encodeToString<Reply>(Reply.Added(metainfo.infoHash.hex())))
-        begin(runtime)
+        set.begin(runtime, scope)
     }
 
     private fun open(
@@ -340,11 +341,6 @@ public class Backend(
         // and a pause that came before the list had the torrent would be a pause nobody wrote down.
         keeper.added(metainfo, saveTo, high = emptySet(), sequential = false)
         return runtime
-    }
-
-    private suspend fun begin(runtime: TorrentRuntime) {
-        runtime.restore()
-        runtime.start(scope)
     }
 
     /** What the swarm says comes later, and is in the snapshot for everybody. */
@@ -367,7 +363,7 @@ public class Backend(
                     // Handed to a set that is closing, it would be a torrent nobody runs.
                     if (!stopping) {
                         val runtime = open(metainfo, request.directory)
-                        scope.launch { begin(runtime) }
+                        scope.launch { set.begin(runtime, scope) }
                     }
                 }
         when {

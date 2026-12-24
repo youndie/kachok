@@ -46,6 +46,7 @@ the DHT included. `serve` and the window each make one for their backend.
 the metadata is here only the magnet's row can say so.
 
 **A torrent is started after it has left the list.** Its files are looked at first, which can take minutes, and it is in the
-snapshot's torrents all that time.
+snapshot's torrents all that time. One that is removed meanwhile has its files closed under whoever reads them; that ended in a
+stack trace on stderr, for a torrent from a file too, and is nothing now.
 
 No version is raised: an older client does not know `fetching` and reads past it, and gets `added` only for what it asked.
