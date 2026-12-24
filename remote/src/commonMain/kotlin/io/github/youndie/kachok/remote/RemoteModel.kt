@@ -123,8 +123,15 @@ public class RemoteModel(
         }
     }
 
-    /** What came of [FilePicker.open], if anything was chosen. */
+    /** Opened elsewhere on the phone. Any page in a browser can do that, so it is only put into the field. */
+    public fun open(link: String) {
+        open(null)
+        change(adding ?: Adding(), Adding(TextFieldState(link)).left())
+    }
+
+    /** What came of [FilePicker.open], if anything was chosen, or a file opened elsewhere on the phone. */
     public fun choose(file: TorrentFile) {
+        open(null)
         val before = adding ?: Adding()
         change(before, before.chose(file))
     }

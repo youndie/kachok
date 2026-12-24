@@ -1014,6 +1014,52 @@ class RemoteModelTest {
             assertEquals("a.torrent", adding()?.file?.name)
         }
 
+    // ---- a link or a file opened elsewhere on the phone (B-238)
+
+    @Test
+    fun aLinkOpenedElsewhereIsOnThePageAndNotSent(): Unit =
+        listed(torrent("a")) {
+            press(RemoteAction.Open("a"))
+            press(RemoteAction.OpenActions("a"))
+            model.open(MAGNET)
+            assertEquals(MAGNET, "${adding()?.link?.text}")
+            assertNull(shows<RemoteState.Client>().over)
+            assertEquals(emptyList(), sent)
+            press(RemoteAction.Back)
+            assertNotNull(shows<RemoteState.Client>().details, "it was over the torrent's page")
+        }
+
+    @Test
+    fun theSecondOneTakesThePlaceOfTheFirst(): Unit =
+        listed(torrent("a")) {
+            model.open(MAGNET)
+            press(RemoteAction.Send)
+            says(Connection.Answered(Reply.Refused("addMagnet", "this set already has it")))
+            model.open("https://example.org")
+            assertEquals("https://example.org", "${adding()?.link?.text}")
+            assertEquals(true, adding()?.isJudged)
+            assertNull(answer())
+            model.choose(TorrentFile("a.torrent", ByteArray(1)))
+            assertEquals("a.torrent", adding()?.file?.name)
+            model.open(MAGNET)
+            assertNull(adding()?.file)
+
+            press(RemoteAction.Back)
+            press(RemoteAction.OpenActions("a"))
+            model.choose(TorrentFile("b.torrent", ByteArray(1)))
+            assertNull(shows<RemoteState.Client>().over)
+        }
+
+    @Test
+    fun aLinkWaitsForThePairing(): Unit =
+        phone(inSight = false) {
+            model.open(MAGNET)
+            typed("192.168.0.20", "K7Q2-M4XD")
+            backend.answers(PairingAnswer.Paired(DESK))
+            assertEquals(MAGNET, "${adding()?.link?.text}")
+            assertEquals(emptyList(), sent)
+        }
+
     @Test
     fun forgettingAsksFirst(): Unit =
         phone(paired = DESK) {
