@@ -1,6 +1,7 @@
 package io.github.youndie.kachok.cli.mcp
 
 import io.github.youndie.kachok.cli.serve.McpOptions
+import io.github.youndie.kachok.control.Fetches
 import io.github.youndie.kachok.control.SingleInstance
 import io.github.youndie.kachok.control.mcp.McpServer
 import io.github.youndie.kachok.engine.hex
@@ -157,7 +158,9 @@ class AttachTest {
             val set = TorrentSet(dispatchers, scope, SetOptions(dht = false))
             val instance = assertNotNull(SingleInstance.claim(config, emptyList()), "the lock was not bound")
             instance.agents =
-                SingleInstance.McpSessions { write -> McpServer(set, scope, root, dispatchers, write = write) }
+                SingleInstance.McpSessions { write ->
+                    McpServer(set, scope, root, Fetches.of(set, scope, dispatchers), write = write)
+                }
             try {
                 body(set, local)
             } finally {

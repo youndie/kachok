@@ -137,7 +137,7 @@ The third way in, and the one built for a program rather than a person
 ([B-108](../backlog/B-108-an-mcp-server-for-agents.md)): a Model Context Protocol server on the
 pipe an agent runtime opened when it launched this process. **A third protocol adapter on the same
 engine, not a second backend** — every tool is one of the calls the WebSocket already makes on the
-same `TorrentSet`, and the one resource is the socket's snapshot, without the magnets the socket is fetching.
+same `TorrentSet`, and the one resource is the socket's snapshot.
 
 **Which engine is underneath it depends on what is already running**
 ([B-117](../backlog/B-117-one-client-for-the-window-and-the-agent.md)). Before asking for one of
@@ -201,7 +201,10 @@ opens the same list.
   person something the client does not do — which is how this was found.
 
 * **Resource:** `kachok://snapshot`, `application/json` — the `Snapshot` the socket sends once a
-  second, read on demand. Its `fetching` is empty until [B-234](../backlog/B-234-every-fetch-is-in-one-list.md).
+  second, read on demand, with the magnets of every client in its `fetching`.
+* **A magnet is in the list while `add_torrent` waits for its torrent** ([B-234](../backlog/B-234-every-fetch-is-in-one-list.md)).
+  `list_torrents` says so in a line of its own, `remove_torrent` takes it off, and the call then answers that it was taken off. One
+  the swarm had nothing for stays, with the sentence the call was refused with.
 * **Every refusal is a sentence**, with `isError` set: which torrent, which path, what was wrong.
   The thing on the other end shows the words to a person and has nowhere to look up a code. A
   method the server does not know is a JSON-RPC error frame, and a line that is not JSON is too;

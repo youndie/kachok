@@ -181,6 +181,39 @@ class WindowFromTest {
         assertTrue(nothing.pause.disabledBecause!!.contains("no torrent selected"))
     }
 
+    /** A magnet (B-234): it can be taken off the list and nothing else. */
+    @Test
+    fun aRowWithoutATorrentCanOnlyBeRemoved() {
+        for (row in listOf(magnetRow("arch", "ab", selected = true), magnetRow("arch", "ab", true, selected = true))) {
+            val bar = window(listOf(row)).toolbar
+            assertEquals(ToolbarCommand.Remove, bar.remove.command)
+            assertEquals("There is no torrent here, so there is nothing to pause.", bar.pause.disabledBecause)
+            assertNull(bar.resume.command)
+            assertNull(bar.recheck.command)
+        }
+    }
+
+    /** What could not be opened comes first: that torrent was somebody's already. */
+    @Test
+    fun theBannerSaysWhyAMagnetIsNoTorrent() {
+        fun banner(
+            unopenable: Pair<String, String>? = null,
+            unfetched: Pair<String, String>? = "arch" to "no peer answered",
+        ) = windowOf(
+            rows = listOf(row()),
+            rates = Rates(),
+            listenPort = 6881,
+            dhtNodes = null,
+            heapUsedBytes = 0,
+            heapMaxBytes = 1,
+            unopenable = unopenable,
+            unfetched = unfetched,
+        ).let { it.degradedSummary to it.degradedDetail }
+        assertEquals("arch could not be fetched." to "no peer answered", banner())
+        assertEquals("iso could not be opened." to "no such file", banner(unopenable = "iso" to "no such file"))
+        assertEquals(null to "", banner(unfetched = null))
+    }
+
     /** A degraded session gets a banner; a healthy one gets none. */
     @Test
     fun theBannerAppearsOnlyWhenSomethingIsDegraded() {

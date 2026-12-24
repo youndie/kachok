@@ -1,10 +1,11 @@
 package io.github.youndie.kachok.control.mcp
 
+import io.github.youndie.kachok.control.Fetches
 import io.github.youndie.kachok.control.Rates
+import io.github.youndie.kachok.control.begin
 import io.github.youndie.kachok.control.onTheWire
 import io.github.youndie.kachok.control.snapshot
 import io.github.youndie.kachok.engine.hex
-import io.github.youndie.kachok.engine.io.EngineDispatchers
 import io.github.youndie.kachok.engine.metainfo.MagnetParser
 import io.github.youndie.kachok.engine.metainfo.Metainfo
 import io.github.youndie.kachok.engine.metainfo.MetainfoParser
@@ -17,11 +18,18 @@ import io.github.youndie.kachok.engine.session.FilePriority
 import io.github.youndie.kachok.engine.session.SessionState
 import io.github.youndie.kachok.engine.storage.DownloadedFiles
 import io.github.youndie.kachok.engine.wire.PeerWire
+import io.github.youndie.kachok.wire.FetchState
 import io.github.youndie.kachok.wire.Snapshot
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
 import kotlinx.coroutines.joinAll
@@ -77,11 +85,10 @@ public class McpServer(
     private val scope: CoroutineScope,
     /** Where a torrent is saved when the tool call names nowhere. */
     private val directory: Path,
-    private val dispatchers: EngineDispatchers,
+    /** Where a magnet is until it is a torrent; the host's other clients see it there ([Fetches]). */
+    private val fetches: Fetches,
     /** Told what an agent changed, so a host that keeps a torrent list can keep it ([McpKeeper]). */
     private val keeper: McpKeeper = McpKeeper.NOTHING,
-    /** Trackers added to every magnet, off unless the host names some (B-135). */
-    private val extraTrackers: List<String> = emptyList(),
     /** One frame, with no newline in it; the caller appends the newline and flushes. */
     private val write: (String) -> Unit,
 ) {
@@ -239,7 +246,7 @@ public class McpServer(
         ) {
             return error(id, RESOURCE_NOT_FOUND, "no such resource: $uri; there is only $SNAPSHOT_URI")
         }
-        val text = json.encodeToString(Snapshot.serializer(), set.snapshot(sequence.incrementAndGet()))
+        val text = json.encodeToString(Snapshot.serializer(), set.snapshot(sequence.incrementAndGet(), fetches.states))
         return result(
             id,
             buildJsonObject {
@@ -323,17 +330,28 @@ public class McpServer(
                 ?.toSet()
                 .orEmpty()
         val sequential = arguments["sequential"]?.jsonPrimitive?.booleanOrNull ?: false
-        val metainfo = if (source.startsWith(MAGNET_SCHEME)) fromMagnet(source) else fromFile(source)
-        val runtime =
-            try {
+
+        // On the client's scope and not on the call's: an agent that leaves does not take its torrent along.
+        fun add(metainfo: Metainfo): Deferred<Unit> {
+            val runtime =
                 set.add(metainfo, RuntimeOptions(directory = saveTo, highFiles = high, sequential = sequential))
-            } catch (refused: IllegalArgumentException) {
-                // The set refuses a torrent it already has, and one whose files another one owns.
-                throw Refusal(refused.message.orEmpty())
+            // Before its files are looked at, as the socket does it (B-216): it is in every list from here on.
+            keeper.added(metainfo, saveTo, high, sequential)
+            return scope.async { set.begin(runtime, scope) }
+        }
+        val metainfo =
+            if (source.startsWith(MAGNET_SCHEME)) {
+                fromMagnet(source, ::add)
+            } else {
+                fromFile(source).also {
+                    try {
+                        add(it)
+                    } catch (refused: IllegalArgumentException) {
+                        // The set refuses a torrent it already has, and one whose files another one owns.
+                        throw Refusal(refused.message.orEmpty())
+                    }.await()
+                }
             }
-        runtime.restore()
-        runtime.start(scope)
-        keeper.added(metainfo, saveTo, high, sequential)
         return Outcome(
             "Added ${metainfo.name}: ${human(metainfo.totalLength)} in ${metainfo.pieceCount} pieces, " +
                 "${metainfo.files.size} file(s), saving to $saveTo, ${orderWords(sequential)}." +
@@ -344,25 +362,35 @@ public class McpServer(
         )
     }
 
-    private suspend fun fromMagnet(source: String): Metainfo {
+    /** The torrent of a magnet, once it is open and its files are looked at. Every client sees the magnet until then. */
+    private suspend fun fromMagnet(
+        source: String,
+        add: (Metainfo) -> Deferred<Unit>,
+    ): Metainfo {
         val link =
             try {
                 MagnetParser.parse(source)
             } catch (malformed: IllegalArgumentException) {
                 throw Refusal("not a usable magnet link: ${malformed.message}")
             }
-        return try {
-            fetchMetainfo(
-                link = link,
-                scope = scope,
-                dispatchers = dispatchers,
-                listenPort = set.listenPort,
-                dht = set.dhtForLookups,
-                extraTrackers = extraTrackers,
-            )
-        } catch (unavailable: IllegalArgumentException) {
-            throw Refusal("the swarm did not hand over the torrent for that magnet: ${unavailable.message}")
-        }
+        val opened = CompletableDeferred<Pair<Metainfo, Deferred<Unit>>>()
+        val fetching =
+            try {
+                fetches.start(link) { opened.complete(it to add(it)) }
+            } catch (refused: IllegalArgumentException) {
+                throw Refusal(refused.message.orEmpty())
+            }
+        val failure =
+            try {
+                fetching.await()
+            } catch (cancelled: CancellationException) {
+                currentCoroutineContext().ensureActive()
+                throw Refusal("the magnet was taken off the list before its torrent came")
+            }
+        if (failure != null) throw Refusal("that magnet did not become a torrent: $failure")
+        val (metainfo, started) = opened.await()
+        started.await()
+        return metainfo
     }
 
     private fun fromFile(source: String): Metainfo {
@@ -383,21 +411,24 @@ public class McpServer(
 
     private fun listTorrents(): Outcome {
         val torrents = set.torrents
-        if (torrents.isEmpty()) return Outcome("No torrents. add_torrent adds one.")
+        val magnets = fetches.states
+        if (torrents.isEmpty() && magnets.isEmpty()) return Outcome("No torrents. add_torrent adds one.")
         return Outcome(
-            torrents.joinToString("\n") { runtime ->
-                val state = runtime.state.value.onTheWire()
-                val percent = if (state.pieceCount == 0) 0 else state.completedPieces * PERCENT / state.pieceCount
-                "${state.infoHash}  ${state.name}  ${stateWord(
-                    state.paused,
-                    state.isComplete,
-                    state.sessionError,
-                    state.queued,
-                )}  " +
-                    "$percent%  down ${human(state.downBytesPerSecond)}/s  up ${human(state.upBytesPerSecond)}/s  " +
-                    "peers ${state.connectedPeers}/${state.knownPeers}" + if (state.sequential) "  in order" else ""
-            },
+            (torrents.map(::inOneLine) + magnets.map(::inOneLine)).joinToString("\n"),
         )
+    }
+
+    private fun inOneLine(magnet: FetchState): String =
+        "${magnet.infoHash}  ${magnet.name ?: "a magnet without a name"}  " +
+            (magnet.failure?.let { "no torrent: $it" } ?: "a magnet, asking the swarm for its torrent")
+
+    private fun inOneLine(runtime: TorrentRuntime): String {
+        val state = runtime.state.value.onTheWire()
+        val percent = if (state.pieceCount == 0) 0 else state.completedPieces * PERCENT / state.pieceCount
+        val word = stateWord(state.paused, state.isComplete, state.sessionError, state.queued)
+        return "${state.infoHash}  ${state.name}  $word  " +
+            "$percent%  down ${human(state.downBytesPerSecond)}/s  up ${human(state.upBytesPerSecond)}/s  " +
+            "peers ${state.connectedPeers}/${state.knownPeers}" + if (state.sequential) "  in order" else ""
     }
 
     private fun torrentStatus(arguments: JsonObject): Outcome {
@@ -508,6 +539,11 @@ public class McpServer(
         withTimeoutOrNull(SETTLE_SECONDS.seconds) { state.first(what) } != null
 
     private suspend fun remove(arguments: JsonObject): Outcome {
+        val hash = arguments.string("info_hash").orEmpty().lowercase()
+        // One that has become a torrent meanwhile is removed as one.
+        if (fetches.remove(hash) && set.torrents.none { it.metainfo.infoHash.hex() == hash }) {
+            return Outcome("Took the magnet off the list; there was no torrent of it yet.")
+        }
         val runtime = runtimeFor(arguments)
         val deleteData = arguments["delete_data"]?.jsonPrimitive?.booleanOrNull ?: false
         val name = runtime.metainfo.name

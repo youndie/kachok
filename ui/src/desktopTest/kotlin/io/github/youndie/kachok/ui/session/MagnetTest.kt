@@ -1,5 +1,6 @@
 package io.github.youndie.kachok.ui.session
 
+import io.github.youndie.kachok.engine.hex
 import io.github.youndie.kachok.engine.io.EngineDispatchers
 import io.github.youndie.kachok.engine.metainfo.MagnetParser
 import io.github.youndie.kachok.engine.runtime.RuntimeOptions
@@ -56,20 +57,21 @@ class MagnetTest {
     @Test
     fun aMagnetIsARowBeforeItIsATorrent() {
         val link = MagnetParser.parse("magnet:?xt=urn:btih:${"ab".repeat(HASH_BYTES)}&dn=archlinux.iso")
-        val row = magnetRow(link)
+        val row = magnetRow(link.displayName, link.infoHash.hex())
         assertEquals(TorrentState.Metadata, row.state)
         assertEquals("archlinux.iso", row.name)
         assertEquals(Figures.DASH, row.size)
         assertEquals(Figures.DASH, row.ratio)
         assertEquals(Figures.DASH, row.eta)
         assertNull(row.progress, "an indeterminate bar, not a percentage of nothing")
+        assertEquals(TorrentState.Error, magnetRow(link.displayName, link.infoHash.hex(), hasFailed = true).state)
     }
 
     /** And with no `dn`, the info hash is what the name column falls back to. */
     @Test
     fun aMagnetWithNoNameShowsItsHashWhereTheNameGoes() {
         val link = MagnetParser.parse("magnet:?xt=urn:btih:${"ab".repeat(HASH_BYTES)}")
-        assertEquals("abab…abab", magnetRow(link).name)
+        assertEquals("abab…abab", magnetRow(link.displayName, link.infoHash.hex()).name)
     }
 
     @Test
@@ -83,7 +85,7 @@ class MagnetTest {
             try {
                 val link = MagnetParser.parse(magnetFor(local))
                 // The row a person sees while this is happening.
-                assertEquals(TorrentState.Metadata, magnetRow(link).state)
+                assertEquals(TorrentState.Metadata, magnetRow(link.displayName, link.infoHash.hex()).state)
 
                 val metainfo =
                     withTimeout(30.seconds) {

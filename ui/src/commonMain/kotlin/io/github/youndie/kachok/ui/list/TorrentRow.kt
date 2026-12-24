@@ -105,6 +105,8 @@ public data class TorrentRowModel(
     public val eta: String,
     public val state: TorrentState,
     public val selected: Boolean = false,
+    /** False for a magnet and for one that could not be opened: there is nothing to pause or to check. */
+    public val isTorrent: Boolean = true,
 )
 
 /**

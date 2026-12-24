@@ -2,6 +2,7 @@ package io.github.youndie.kachok.ui.session
 
 import io.github.youndie.kachok.wire.Reply
 import io.github.youndie.kachok.wire.Request
+import io.github.youndie.kachok.wire.Snapshot
 import io.github.youndie.kachok.wire.Version
 import kotlinx.serialization.json.Json
 import java.net.ServerSocket
@@ -85,6 +86,18 @@ internal class PhoneSocket(
         val paired = assertIs<Reply.Paired>(offer(code))
         assertIs<Reply.Welcome>(hello(paired))
         return paired
+    }
+
+    /** What the computer last said there is, once it answers [until]. */
+    fun awaitSnapshot(until: (Snapshot) -> Boolean): Snapshot {
+        while (true) {
+            val reply = json.decodeFromString<Reply>(assertNotNull(told.poll(10, TimeUnit.SECONDS), "no snapshot"))
+            if (reply is Reply.State && until(reply.snapshot)) return reply.snapshot
+        }
+    }
+
+    fun send(request: Request) {
+        socket.sendText(json.encodeToString<Request>(request), true).get(10, TimeUnit.SECONDS)
     }
 
     override fun close() {

@@ -2,6 +2,7 @@ package io.github.youndie.kachok.cli.mcp
 
 import io.github.youndie.kachok.cli.Remembered
 import io.github.youndie.kachok.cli.serve.McpOptions
+import io.github.youndie.kachok.control.Fetches
 import io.github.youndie.kachok.control.SingleInstance
 import io.github.youndie.kachok.control.configDirectory
 import io.github.youndie.kachok.control.mcp.McpKeeper
@@ -124,16 +125,11 @@ internal object Mcp {
                 )
             val keeper = remembered?.keeper ?: McpKeeper.NOTHING
 
+            // One for every agent, as the set is: what one of them fetches the others see.
+            val fetches = Fetches.of(set, scope, dispatchers, options.extraTrackers)
+
             fun server(write: (String) -> Unit) =
-                McpServer(
-                    set,
-                    scope,
-                    options.directory,
-                    dispatchers,
-                    keeper = keeper,
-                    extraTrackers = options.extraTrackers,
-                    write = write,
-                )
+                McpServer(set, scope, options.directory, fetches, keeper = keeper, write = write)
             val server =
                 server { frame ->
                     // The frame and its newline in one append, then a flush: a client reads a line at
