@@ -299,6 +299,7 @@ internal class ClientModel(
                         keeper = StoredTorrentsKeeper(torrents),
                     )
                 backend.start()
+                remote.turnPage(preferences.value.remotePage)
                 remote.turn(preferences.value.remoteControl)
                 Phones(backend, scope.launch { remote.run(scope, backend) })
             }

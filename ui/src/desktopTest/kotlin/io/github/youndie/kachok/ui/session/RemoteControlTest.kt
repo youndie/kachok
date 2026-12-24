@@ -6,6 +6,7 @@ import io.github.youndie.kachok.control.remote.RemoteAnswer
 import io.github.youndie.kachok.control.remote.RemoteDesk
 import io.github.youndie.kachok.control.remote.RemoteQuestion
 import io.github.youndie.kachok.control.socket.Backend
+import io.github.youndie.kachok.control.socket.WebPage
 import io.github.youndie.kachok.engine.io.EngineDispatchers
 import io.github.youndie.kachok.engine.runtime.TorrentSet
 import io.github.youndie.kachok.ui.settings.RemoteAction
@@ -22,16 +23,20 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import java.net.ConnectException
+import java.net.HttpURLConnection
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
+import java.net.URI
 import java.nio.file.Files
 import java.nio.file.Path
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
+import java.util.concurrent.ExecutionException
 import kotlin.io.path.createDirectories
+import kotlin.io.path.deleteExisting
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.writeText
 import kotlin.test.AfterTest
@@ -75,6 +80,11 @@ class RemoteControlTest {
     @BeforeTest
     fun start() {
         root.resolve("remote").createDirectories()
+        root
+            .resolve("page")
+            .createDirectories()
+            .resolve("index.html")
+            .writeText("the page")
         root.resolve("remote/instance.properties").writeText("instanceId=${"ab".repeat(16)}\nport=$port\n")
         restart()
     }
@@ -89,7 +99,8 @@ class RemoteControlTest {
     }
 
     private fun restart() {
-        remote = RemoteControl(root, PairingCodes(time = clock), { network }, ZoneOffset.UTC, clock) { desk = it }
+        val page = { WebPage.at(root.resolve("page")) }
+        remote = RemoteControl(root, PairingCodes(time = clock), { network }, ZoneOffset.UTC, clock, page) { desk = it }
         running = scope.launch { remote.run(scope, backend) }
     }
 
@@ -484,6 +495,84 @@ class RemoteControlTest {
         network = emptyList()
         clock += 2.seconds + 1.milliseconds
         body<RemoteBody.Pairing>("none again") { it.code == null && it.addresses.isEmpty() }
+    }
+
+    private fun askForThePage(): Pair<Int, String> =
+        (URI("http://127.0.0.1:$port/").toURL().openConnection() as HttpURLConnection).run {
+            responseCode to (errorStream ?: inputStream).use { it.readAllBytes().decodeToString() }
+        }
+
+    private fun browser() = PhoneSocket(port, origin = "http://127.0.0.1:$port").also { open += it }
+
+    /** The link is the page's from then on, and with the same code: whoever read it from the screen types it still. */
+    @Test
+    fun turnedOnTheAddressIsAPageAndTheCodeALinkToIt() {
+        val before = codeOnTheScreen()
+        assertNull(before.link)
+        assertEquals(426, askForThePage().first)
+        remote.turnPage(true)
+        val code = assertNotNull(body<RemoteBody.Pairing>("a link") { it.code?.link != null }.code)
+        assertEquals(before.text, code.text)
+        assertEquals("http://192.168.0.20:$port/#code=${code.text.replace("-", "")}", code.link)
+        assertNotEquals(before.picture, code.picture)
+        assertEquals(200 to "the page", askForThePage())
+        browser().pair(code.text)
+        assertEquals("Pixel 8", devices("it is in") { it.any { row -> row.isConnected } }.single().name)
+    }
+
+    @Test
+    fun turnedOffTheBrowserIsHungUpOnAndThePhoneIsNot() {
+        remote.turnPage(true)
+        val first = codeOnTheScreen()
+        val browser = browser()
+        val paired = browser.pair(first.text)
+        remote.act(RemoteAction.PairAnother)
+        remote.act(RemoteAction.CodeSeen(true))
+        val phone = phone()
+        val code = assertNotNull(body<RemoteBody.Pairing>("a code for the phone") { it.code != null }.code)
+        phone.pair(code.text)
+        devices("both are in") { rows -> rows.count { it.isConnected } == 2 }
+
+        remote.turnPage(false)
+        await("the browser is hung up on") { browser.isOver }
+        assertEquals(
+            1,
+            devices("the phone is left") { rows -> rows.count { it.isConnected } == 1 }.count { it.isConnected },
+        )
+        assertFalse(phone.isOver)
+        assertEquals(426, askForThePage().first)
+        assertFailsWith<ExecutionException> { browser() }
+
+        remote.turnPage(true)
+        await("the page again") { askForThePage().first == 200 }
+        assertIs<Reply.Welcome>(browser().hello(paired))
+        assertFalse(phone.isOver, "on again neither")
+    }
+
+    /** As it was left: asked for before the port is open, and kept while the port is closed. */
+    @Test
+    fun itIsKeptWhileNobodyIsLetIn() {
+        remote.turnPage(true)
+        assertNobodyAnswers()
+        repeat(2) {
+            remote.turn(true)
+            body<RemoteBody.Pairing>("it listens")
+            assertEquals(200, askForThePage().first)
+            remote.turn(false)
+            assertNobodyAnswers()
+        }
+    }
+
+    @Test
+    fun aBuildWithoutThePageOffersNone() {
+        await("it says that it has one") { remote.settings.value.hasPage }
+        runBlocking { running.cancelAndJoin() }
+        root.resolve("page/index.html").deleteExisting()
+        restart()
+        remote.turnPage(true)
+        assertNull(codeOnTheScreen().link)
+        assertFalse(remote.settings.value.hasPage)
+        assertEquals(426, askForThePage().first)
     }
 
     /** The port is free for whoever comes next, and what was turned on twice is one listener. */

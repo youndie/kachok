@@ -87,6 +87,9 @@ internal enum class SettingKey(
     /** Whether paired phones may control this client (B-202). */
     RemoteControl,
 
+    /** Whether the remote is served to browsers too (B-254). */
+    RemotePage,
+
     /** Which kit draws the window (B-160). */
     Interface,
 

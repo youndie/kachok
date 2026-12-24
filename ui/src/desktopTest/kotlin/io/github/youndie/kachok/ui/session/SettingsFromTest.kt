@@ -160,6 +160,22 @@ class SettingsFromTest {
         )
     }
 
+    /** The second switch is there when it can do something, and off. */
+    @Test
+    fun theRemoteInABrowserIsOfferedWithRemoteControlOnAndAPageInTheBuild() {
+        val off = Preferences(directory = "/tmp/x")
+        val on = off.toggled(SettingKey.RemoteControl, true)
+        val withPage = RemoteSettings(hasPage = true)
+        assertEquals(1, remoteSectionOf(off, withPage).settings.size)
+        assertEquals(1, remoteSectionOf(on, RemoteSettings()).settings.size)
+        val switch = remoteSectionOf(on, withPage).settings.last()
+        assertEquals(SettingKey.RemotePage, switch.key)
+        assertEquals(false, switch.toggle)
+        assertEquals("off", switch.default)
+        val both = on.toggled(SettingKey.RemotePage, true)
+        assertEquals(listOf(true, true), remoteSectionOf(both, withPage).settings.map { it.toggle })
+    }
+
     /** The one setting with a paragraph, and the reason it has one. */
     @Test
     fun theDhtToggleCarriesItsExplanation() {

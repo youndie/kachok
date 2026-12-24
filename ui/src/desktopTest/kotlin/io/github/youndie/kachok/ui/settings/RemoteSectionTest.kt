@@ -64,6 +64,8 @@ class RemoteSectionTest {
                 is RemoteAction.AskToRevoke -> "ask about ${action.id}"
                 RemoteAction.KeepDevice -> "keep"
                 is RemoteAction.Revoke -> "revoke ${action.id}"
+                is RemoteAction.CopyLink -> "copy ${action.link}"
+                is RemoteAction.OpenLink -> "open ${action.link}"
             }
     }
 
@@ -226,6 +228,19 @@ class RemoteSectionTest {
         }
 
     @Test
+    fun theLinkForABrowserIsCopiedAndOpened() =
+        runComposeUiTest {
+            var remote by mutableStateOf(RemoteSample.pairing)
+            window { remote }
+            onNodeWithContentDescription("Copy the link").assertDoesNotExist()
+            remote = RemoteSample.pairingBrowser
+            waitForIdle()
+            onNodeWithContentDescription("Copy the link").performScrollTo().performClick()
+            onNodeWithContentDescription("Open the link in this computer's browser").performScrollTo().performClick()
+            assertEquals(listOf("copy ${RemoteSample.PAGE}", "open ${RemoteSample.PAGE}"), said.takeLast(2))
+        }
+
+    @Test
     fun aNewCodeIsAskedFor() =
         runComposeUiTest {
             window { RemoteSample.pairing }
@@ -293,6 +308,7 @@ class RemoteSectionTest {
         for (kit in listOf<KachokKit>(MaterialKit.Default, OldgeKit.Default, OldgeKit.of(OldgeSkin.Crystal))) {
             for ((sample, text) in listOf(
                 RemoteSample.pairing to RemoteSample.LINK,
+                RemoteSample.pairingBrowser to RemoteSample.PAGE,
                 RemoteSample.pairingAnother to "${RemoteSample.LINK}&host=10.8.0.2&host=172.17.0.1",
             )) {
                 runComposeUiTest {

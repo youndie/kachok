@@ -98,6 +98,7 @@ import io.github.youndie.kachok.ui.session.settingsOf
 import io.github.youndie.kachok.ui.session.trayTooltip
 import io.github.youndie.kachok.ui.session.wideArguments
 import io.github.youndie.kachok.ui.session.windowOf
+import io.github.youndie.kachok.ui.settings.RemoteAction
 import io.github.youndie.kachok.ui.settings.SettingChange
 import io.github.youndie.kachok.ui.settings.SettingKey
 import io.github.youndie.kachok.ui.theme.KachokTheme
@@ -121,8 +122,10 @@ import java.awt.datatransfer.DataFlavor
 import java.awt.datatransfer.StringSelection
 import java.awt.datatransfer.UnsupportedFlavorException
 import java.io.IOException
+import java.net.URI
 import java.nio.file.Files
 import java.nio.file.Path
+import kotlin.concurrent.thread
 import kotlin.system.exitProcess
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -251,7 +254,8 @@ private fun run(args: Array<String>) {
                     directory,
                     preferencesFile(),
                     directoryOverrides = given.size > 1,
-                    remote = RemoteControl(configDirectory(), desk = { instance.remotes = it }),
+                    remote =
+                        RemoteControl(configDirectory(), page = ::packagedPage, desk = { instance.remotes = it }),
                 )
             }
         val hasTray = remember { isTraySupported }
@@ -940,6 +944,7 @@ internal fun Client(
                     // the DHT opens a socket, so the set is told rather than a field.
                     if (change.key == SettingKey.Dht) dhtWanted.trySend(change.on)
                     if (change.key == SettingKey.RemoteControl) remote?.turn(change.on)
+                    if (change.key == SettingKey.RemotePage) remote?.turnPage(change.on)
                     if (change.key == SettingKey.Autostart) {
                         // Written now, not on the way out. A setting whose file is written when the
                         // window closes is one that disagrees with the system for as long as the
@@ -958,7 +963,11 @@ internal fun Client(
                 }
 
                 is SettingChange.Remote -> {
-                    remote?.act(change.action)
+                    when (val action = change.action) {
+                        is RemoteAction.CopyLink -> copyToClipboard(action.link)
+                        is RemoteAction.OpenLink -> openInBrowser(action.link)
+                        else -> remote?.act(action)
+                    }
                 }
 
                 is SettingChange.Chose -> {
@@ -1267,6 +1276,24 @@ private fun magnetOnClipboard(): String? =
         // end-to-end test runs headless, and this threw out of the focus effect the first time.
         null
     }
+
+/** Off the thread that draws: a browser that has to be started is waited for. */
+private fun openInBrowser(link: String) {
+    thread(isDaemon = true, name = "open-a-browser") {
+        try {
+            val desktop = if (Desktop.isDesktopSupported()) Desktop.getDesktop() else null
+            if (desktop?.isSupported(Desktop.Action.BROWSE) == true) {
+                desktop.browse(URI(link))
+            } else {
+                // Java knows how to ask GNOME and nobody else on Linux.
+                val _ = ProcessBuilder("xdg-open", link).inheritIO().start()
+            }
+        } catch (nobody: IOException) {
+            // Without the link: there is a code in it.
+            System.err.println("kachok: no browser could be opened: ${nobody.message?.replace(link, "the link")}")
+        }
+    }
+}
 
 /**
  * The info hash, on the clipboard.

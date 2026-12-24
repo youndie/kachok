@@ -77,6 +77,7 @@ internal fun loadPreferences(
         lastDirectory = text(LAST_DIRECTORY) ?: fallback.lastDirectory,
         closeToTray = text(CLOSE_TO_TRAY)?.toBooleanStrictOrNull() ?: fallback.closeToTray,
         remoteControl = text(REMOTE_CONTROL)?.toBooleanStrictOrNull() ?: fallback.remoteControl,
+        remotePage = text(REMOTE_PAGE)?.toBooleanStrictOrNull() ?: fallback.remotePage,
         trayExplained = text(TRAY_EXPLAINED)?.toBooleanStrictOrNull() ?: fallback.trayExplained,
         // Through `withDetailsWidth` so a hand-edited file cannot ask for a panel the window
         // cannot draw.
@@ -126,6 +127,7 @@ internal fun savePreferences(
             preferences.lastDirectory?.let { setProperty(LAST_DIRECTORY, it) }
             setProperty(CLOSE_TO_TRAY, preferences.closeToTray.toString())
             setProperty(REMOTE_CONTROL, preferences.remoteControl.toString())
+            setProperty(REMOTE_PAGE, preferences.remotePage.toString())
             setProperty(TRAY_EXPLAINED, preferences.trayExplained.toString())
             setProperty(DETAILS_WIDTH, preferences.detailsWidth.toString())
             setProperty(INTERFACE, preferences.interfaceKit.stored)
@@ -167,6 +169,7 @@ private const val AUTOSTART = "autostart"
 private const val LAST_DIRECTORY = "lastDirectory"
 private const val CLOSE_TO_TRAY = "closeToTray"
 private const val REMOTE_CONTROL = "remoteControl"
+private const val REMOTE_PAGE = "remotePage"
 private const val TRAY_EXPLAINED = "trayExplained"
 private const val DETAILS_WIDTH = "detailsWidth"
 private const val INTERFACE = "interface"

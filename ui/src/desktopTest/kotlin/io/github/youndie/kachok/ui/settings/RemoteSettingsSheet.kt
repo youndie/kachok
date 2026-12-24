@@ -43,6 +43,15 @@ internal fun RemoteSettingsRevokeDialog(): Unit = Sheet(RemoteSample.revoking)
 @Composable
 internal fun RemoteSettingsBindFailed(): Unit = Sheet(RemoteSample.bindFailed)
 
+/** With both switches on, which no artboard has (B-254). */
+@ViddikScreenshot(name = "PairingBrowser", group = "RemoteSettings", width = 744, height = 912)
+@Composable
+internal fun RemoteSettingsPairingBrowser(): Unit = Sheet(RemoteSample.pairingBrowser)
+
+@ViddikScreenshot(name = "PairingBrowser-oldge", group = "RemoteSettings", width = 744, height = 912)
+@Composable
+internal fun RemoteSettingsPairingBrowserOldge(): Unit = Sheet(RemoteSample.pairingBrowser, OldgeKit.Default)
+
 /** What the canvas describes and does not draw: several addresses, phones there already, a record that stayed. */
 @ViddikScreenshot(name = "PairingAnother", group = "RemoteSettings", width = 744, height = 912)
 @Composable
@@ -90,6 +99,8 @@ internal fun RemoteSettingsBindFailedOldge(): Unit = Sheet(RemoteSample.bindFail
 internal object RemoteSample {
     const val LINK = "kachok://pair?host=192.168.0.20&port=6890&code=K7Q2M4XD"
 
+    const val PAGE = "http://192.168.0.20:6890/#code=K7Q2M4XD"
+
     private val pixel =
         RemoteDeviceRow("1", "Pixel 8", paired = "2026-12-20", lastConnected = "2026-12-23 09:14", isConnected = true)
     private val iPhone = RemoteDeviceRow("2", "iPhone 15", paired = "2026-12-22", lastConnected = "2026-12-22 21:40")
@@ -108,6 +119,11 @@ internal object RemoteSample {
             ),
         )
     val pairing = RemoteSettings(RemoteBody.Pairing(address, code, emptyList()))
+    val pairingBrowser =
+        RemoteSettings(
+            RemoteBody.Pairing(address, RemoteCode("K7Q2-M4XD", "1 min 40 s left", modulesOf(PAGE), PAGE), emptyList()),
+            hasPage = true,
+        )
     val devices = RemoteSettings(RemoteBody.Devices(address, listOf(pixel, iPhone)))
     val revoking = RemoteSettings(devices.body, revoking = iPhone)
     val bindFailed = RemoteSettings(RemoteBody.BindFailed(6890, "Address already in use: bind"))
@@ -139,7 +155,11 @@ internal fun Sheet(
     kit: KachokKit = MaterialKit.Default,
 ) {
     val preferences =
-        Preferences(directory = "~/Downloads", remoteControl = remote != null && remote.body !is RemoteBody.Off)
+        Preferences(
+            directory = "~/Downloads",
+            remoteControl = remote != null && remote.body !is RemoteBody.Off,
+            remotePage = remote?.hasPage == true,
+        )
     KachokTheme(kit) {
         Box(Modifier.fillMaxSize()) {
             SettingsScreen(

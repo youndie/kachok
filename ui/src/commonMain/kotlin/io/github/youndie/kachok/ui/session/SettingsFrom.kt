@@ -58,6 +58,7 @@ internal data class Preferences(
     val closeToTray: Boolean = true,
     /** Paired phones may connect. Off: a socket the whole network reaches is somebody's decision (B-202). */
     val remoteControl: Boolean = false,
+    val remotePage: Boolean = false,
     /**
      * Whether the tray has already explained itself once.
      *
@@ -126,6 +127,7 @@ internal data class Preferences(
             SettingKey.Autostart -> copy(autostart = on)
             SettingKey.CloseToTray -> copy(closeToTray = on)
             SettingKey.RemoteControl -> copy(remoteControl = on)
+            SettingKey.RemotePage -> copy(remotePage = on)
             else -> this
         }
 
@@ -487,7 +489,7 @@ internal fun remoteSectionOf(
 ): SettingsSection =
     SettingsSection(
         "REMOTE CONTROL",
-        listOf(
+        listOfNotNull(
             Setting(
                 key = SettingKey.RemoteControl,
                 label = "Allow phones to control this client",
@@ -498,6 +500,17 @@ internal fun remoteSectionOf(
                 value = "",
                 toggle = preferences.remoteControl,
             ),
+            // Of no use while the one above it is off, and in a build that was made without the page.
+            Setting(
+                key = SettingKey.RemotePage,
+                label = "Open the remote in a browser too",
+                note =
+                    "Any browser on your network finds it at the address below, with nothing installed. " +
+                        "It is let in with a link or a code, and listed with the phones.",
+                default = "off",
+                value = "",
+                toggle = preferences.remotePage,
+            ).takeIf { preferences.remoteControl && remote.hasPage },
         ),
         remote = remote,
     )
