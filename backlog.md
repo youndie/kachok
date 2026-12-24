@@ -44,7 +44,7 @@ which is also the order of work.
 | `remote-0-ground` | Remote 0 — The ground | The pipeline study is held by the gate, and the tools it measures are the versions it names. |
 | `remote-1-door` | Remote 1 — The door | A client that accepts remotes refuses everything unpaired; a phone can be paired and revoked; walked. |
 | `remote-2-control` | Remote 2 — The list in a pocket | A paired phone shows the list and does what the toolbar does; walked. Provisional until its feature is analysed. |
-| `remote-3-out` | Remote 3 — Out of the repository | A person can install it; the study has its verdicts; iOS. Provisional. |
+| `remote-3-out` | Remote 3 — Out of the repository | The study has its verdicts; iOS. Provisional. |
 
 ## Marks
 
@@ -60,14 +60,14 @@ which is also the order of work.
 | [B-206](docs/backlog/B-206-references-for-the-list-and-what-hangs-off-it.md) `[?]` | References for `Torrents_*`, `TorrentDetails_*`, `AddTorrent_*`, `RemoteClient_*` | P1 | M | B-205 |
 | [B-207](docs/backlog/B-207-the-list-on-the-phone.md) `[ ]` | The list on the phone: rows, totals, the stale state, row actions | P1 | L | B-206, B-232 |
 | [B-209](docs/backlog/B-209-adding-from-the-phone.md) `[ ]` | Adding a magnet and a `.torrent` from the phone | P1 | M | B-207, B-216 |
-| [B-211](docs/backlog/B-211-the-walk-through-control.md) `[ ]` | The walk through the list, on the window and a phone | P1 | S | B-208, B-209, B-210 |
+| [B-211](docs/backlog/B-211-the-walk-through-control.md) `[ ]` | The walk through the list, on the window and a phone | P1 | S | B-208, B-209, B-210, B-238 |
 | [B-213](docs/backlog/B-213-the-study-s-verdicts.md) `[ ]` | The pipeline study's verdicts | P1 | S | B-194, B-211 |
 | [B-189](docs/backlog/B-189-the-readme-says-what-an-unsigned-installer-looks-like.md) `[ ]` | The README says what an unsigned installer looks like on first start, platform by platform | P2 | S | B-187 |
 | [B-208](docs/backlog/B-208-one-torrent-on-the-phone.md) `[ ]` | One torrent's details on the phone | P2 | M | B-207 |
 | [B-210](docs/backlog/B-210-this-client-its-limits-and-forgetting-it.md) `[ ]` | This client, on the phone: its limits, and forgetting it | P2 | M | B-207 |
-| [B-212](docs/backlog/B-212-an-apk-a-person-can-install.md) `[ ]` | An APK a person can install | P2 | M | B-211 |
 | [B-220](docs/backlog/B-220-a-silent-tracker-holds-up-a-stop.md) `[ ]` | A tracker that never answers holds a stop back, and the record waits behind it | P2 | S | - |
 | [B-235](docs/backlog/B-235-a-torrent-that-cannot-be-opened-cannot-be-removed.md) `[ ]` | A remembered torrent that cannot be opened cannot be removed | P2 | S | - |
+| [B-238](docs/backlog/B-238-a-link-or-a-file-opened-on-the-phone.md) `[ ]` | A magnet link or a `.torrent` opened on the phone leads to the add page | P2 | S | B-209 |
 | [B-80](docs/backlog/B-80-the-ui-moves-to-commonmain.md) `[~]` | The UI moves to commonMain | P2 | L | B-79 |
 | [B-193](docs/backlog/B-193-the-fixes-edges-that-no-test-pins.md) `[ ]` | The edges of four recent fixes that no test pins down | P3 | M | - |
 | [B-214](docs/backlog/B-214-the-app-on-ios.md) `[ ]` | iOS: targets for `:wire` and `remote`, the app on a simulator, a walk | P3 | L | B-211 |
@@ -79,7 +79,7 @@ which is also the order of work.
 | [B-41](docs/backlog/B-41-android-and-ios-targets.md) `[ ]` | Phase 3: Android and iOS targets on the engine | P3 | XL | B-39 |
 | [B-87](docs/backlog/B-87-a-server-with-a-web-face.md) `[ ]` | Phase 3: a headless server with a web face, installable on a box that is always on | P3 | XL | B-80 |
 
-## Closed (215)
+## Closed (216)
 
 **M0 — The build and its gates**
 
@@ -343,6 +343,10 @@ which is also the order of work.
 - [B-216](docs/backlog/B-216-the-backend-fetches-a-magnet.md) `[x]` - The backend fetches a magnet, and a snapshot shows it being fetched
 - [B-232](docs/backlog/B-232-what-the-phone-knows-and-says.md) `[x]` - What the phone knows and says: requests, rows and rules, with nothing drawn
 - [B-234](docs/backlog/B-234-every-fetch-is-in-one-list.md) `[x]` - A magnet the window or an agent fetches is seen by every client
+
+**Remote 3 — Out of the repository**
+
+- [B-212](docs/backlog/B-212-an-apk-a-person-can-install.md) `[-]` - An APK a person can install
 
 <!-- END INDEX -->
 

@@ -2088,10 +2088,11 @@ suspends; the reader suspends on pool acquisition, so a binding would not surviv
 the engine uses `ScopedValue`, and [B-42](../backlog/B-42-scopedvalue-in-the-reader-loop.md) is
 dropped rather than done.
 
-**Open questions 6 and 8 are the owner's**, and nothing is assumed for them; 7 was, and is answered:
+**Open questions 6, 7 and 8 were the owner's**, and all three are answered:
 
-**Open question 6.** Where does a person get the phone's app, and what signs it? Until it is
-answered, [B-212](../backlog/B-212-an-apk-a-person-can-install.md) has no acceptance anybody can meet.
+**Open question 6 — settled 2026-12-24.** Where does a person get the phone's app, and what signs it? The owner's
+answer: **a person builds it** ([remote](../services/remote.md) §3 has the command), so it is signed with that person's own key
+and nothing is published. [B-212](../backlog/B-212-an-apk-a-person-can-install.md) is dropped.
 
 **Open question 7 — settled 2026-12-23.** Which port does the listener take by default, and may the person
 change it? The owner's answer: **6890 stays**, the brief's number. A person changes it in
@@ -2099,9 +2100,9 @@ change it? The owner's answer: **6890 stays**, the brief's number. A person chan
 means pairing them again. It is one above the range peers are listened for on (6881–6889); whether that is a
 reason to avoid it was not checked.
 
-**Open question 8.** Does a `magnet:` link or a `.torrent` opened on the phone start the app at its
-add screen in the first version? It is the gesture a phone makes natural, and it is a manifest entry
-and a second way into one screen.
+**Open question 8 — settled 2026-12-24.** Does a `magnet:` link or a `.torrent` opened on the phone start the app at its
+add screen in the first version? The owner's answer: **yes**. It is a manifest entry and a second way into one screen:
+[B-238](../backlog/B-238-a-link-or-a-file-opened-on-the-phone.md).
 
 **Open question 9 — settled 2026-12-23, by the analysis of the feature (D21): a second list.** What does a magnet that is still being fetched look like on
 the wire? `TorrentState` has no field for it, and it is worse than the brief thought: the window's own
