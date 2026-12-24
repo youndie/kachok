@@ -14,7 +14,8 @@ private val P = BigInteger(MseHandshake.PRIME_HEX, 16)
 
 private val G = BigInteger.valueOf(MseHandshake.GENERATOR.toLong())
 
-private class JvmDhKeyPair(
+/** Internal for a test, which has to choose its [secret]: a short key comes up once in 256. */
+internal class JvmDhKeyPair(
     private val secret: BigInteger,
 ) : DhKeyPair {
     override val publicKey: ByteArray = G.modPow(secret, P).toFixedWidth()
