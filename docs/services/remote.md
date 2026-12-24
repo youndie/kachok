@@ -20,7 +20,7 @@ on a computer.
 
 **Today it is paired, shows the list, and adds, pauses, resumes and removes**: [screen-pairing](../screens/screen-pairing.md) and
 [screen-torrents](../screens/screen-torrents.md). From there it leads to [a torrent's page](../screens/screen-torrent-details.md) and to
-[adding one](../screens/screen-add-torrent.md). The limits are the backlog's.
+[adding one](../screens/screen-add-torrent.md), and to [the computer itself](../screens/screen-remote-client.md), with its limits.
 
 It has no engine, no sockets to peers and no torrent state of its own, and it depends on nothing in this
 repository but `:wire`: `:engine` runs on JDK 25 and `:ui`'s common code is written against the engine's types,
@@ -97,6 +97,7 @@ The rules, decided in [D21](../research/research-architecture.md#d21-what-the-ph
 - **A figure is written as the window writes it**; `figures.tsv`, beside the table of the states, goes through both sides' tests.
 - **A link is checked before it is sent**, by `MagnetCheck` in `:wire`. The engine's parser goes through the same table,
   `magnets.tsv`. A `.torrent` may have three mebibytes (`AddTorrent.MAX_BYTES`), and the phone reads at most one byte more.
+- **A limit is sent alone**, the others as null, which leaves them as they are. The page of the computer shows what the last snapshot says.
 - **`added` names neither the link nor the file**, so one addition is waited for at a time.
 
 ## 2a. Code anchors
@@ -108,6 +109,7 @@ The rules, decided in [D21](../research/research-architecture.md#d21-what-the-ph
 | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/list/` | a snapshot as rows and totals, the requests that are waited for, and the page that draws both |
 | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/details/` | one torrent's page: the header, the tabs, what is under each |
 | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/adding/` | the page where a torrent is added, and what can be sent from it |
+| `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/client/` | the computer's own page, and the sheet where a limit is typed |
 | `remote/src/androidMain/kotlin/io/github/youndie/kachok/remote/adding/ReadTorrentFile.kt` | a file that another app keeps, read at once |
 | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/pairing/` | the pairing's screens, how an address is read, and what the scanner and the store are asked |
 | `remote/src/androidMain/kotlin/io/github/youndie/kachok/remote/pairing/SystemScanner.kt` | the scanner of Google Play services |

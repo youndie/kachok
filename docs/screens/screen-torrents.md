@@ -64,7 +64,7 @@ A fixture and its golden are `Torrents_<State>`, 390×844. The app is dark only,
 `NotPermitted` and `Lost` stand over a list or, when none ever came, over nothing.
 
 These have a golden and no artboard; the canvas only describes them: `MagnetFailed`, `MagnetNamed`, `PausedActions`,
-`RemoveKeeping`, `RemoveMagnet`, `Forgetting`, `Sent`, `Unanswered`, `NotPermittedYet`, `NotReady`.
+`RemoveKeeping`, `RemoveMagnet`, `Sent`, `Unanswered`, `NotPermittedYet`, `NotReady`.
 
 ## 2. API integration
 
@@ -82,8 +82,7 @@ The kept pairing's computer is asked at once. Back in sight the last list is the
 - ***Remove*, *Remove with data*** ask, in one dialog. For a magnet it says "Nothing of it has been downloaded yet."
 - **The system's back, or a press beside it,** closes the sheet or the dialog. It closes by itself when its torrent leaves the list.
 - **With the connection gone** the sheet and the dialog stay, and what would send something is disabled.
-- **The sliders in the header** ask whether to forget the computer, until there is a page for it
-  ([B-210](../backlog/B-210-this-client-its-limits-and-forgetting-it.md)).
+- **The sliders in the header** open [screen-remote-client](screen-remote-client.md).
 - ***Add a torrent*** opens [screen-add-torrent](screen-add-torrent.md).
 
 ## 5. Quirks

@@ -1,0 +1,14 @@
+{"date": "2026-12-24T10:01:40+01:00", "host": "Apple M1", "os": "macOS-27.0.1", "cores": 8, "commit": "d21a7c531477277c8c28311492c0070c172df104", "uncommitted": ["docs/README.md", "docs/features/feature-remote-control.md", "docs/screens/screen-torrents.md", "docs/services/remote.md"], "fixtures": 63, "fixture": "RemoteClient - Content", "configuration_cache": true, "viddik": "0.10.1.87", "gradle": "9.8.2"}
+{"what": "the loop's picture against the record's", "fixture": "RemoteClient - Content", "same": true, "expected": true}
+{"what": "negative control: two records of the same sources", "fixture": "RemoteClient - Content", "same": true, "expected": true}
+{"what": "positive control: the picture before an edit against the record after it", "fixture": "RemoteClient - Content", "same": false, "expected": false}
+{"what": "the loop's picture against the record's", "fixture": "RemoteClient - Editing", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "RemoteClient - ForgetDialog", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "RemoteClient - EditingNone", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "RemoteClient - EditingActive", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "RemoteClient - Sending", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "RemoteClient - Refused", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "RemoteClient - Unanswered", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "RemoteClient - Stale", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "RemoteClient - Lost", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "RemoteClient - NotHeardYet", "same": true, "expected": true}

@@ -273,10 +273,10 @@ class RemoteAppTest {
                 field("Active downloads").performTextInput(typed)
                 button("Set").assertIsNotEnabled()
             }
-            field("Active downloads").performTextInput("100200300")
+            field("Active downloads").performTextInput("109200300")
             pressed.clear()
             field("Active downloads").performImeAction()
-            assertEquals(listOf("SetLimit 100200300"), pressed.map { it.inWords() })
+            assertEquals(listOf("SetLimit 109200300"), pressed.map { it.inWords() })
         }
 
     @Test

@@ -1,0 +1,78 @@
+{
+  "id": "B-210",
+  "kind": "item",
+  "feature": "feature-remote-control",
+  "date": "2026-12-24",
+  "commit": "1f2186aa1594a3d7c805cedf88ac3fbdebd6526a",
+  "ledger_minutes": 4,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "whether the other two limits are sent with the one that was changed",
+      "found_by": "implementation",
+      "where": "B-210, drawing the page and its live run",
+      "ended_as": "decision",
+      "changed": "docs/services/remote.md"
+    },
+    {
+      "n": 2,
+      "what": "what the page shows before the first snapshot",
+      "found_by": "implementation",
+      "where": "B-210, drawing the page and its live run",
+      "ended_as": "decision",
+      "changed": "decision in docs/backlog/B-210"
+    },
+    {
+      "n": 3,
+      "what": "what the field begins with where there is no limit",
+      "found_by": "implementation",
+      "where": "B-210, drawing the page and its live run",
+      "ended_as": "decision",
+      "changed": "interaction in docs/screens/screen-remote-client.md"
+    },
+    {
+      "n": 4,
+      "what": "where a refusal is said when the sheet was closed before it came",
+      "found_by": "implementation",
+      "where": "B-210, drawing the page and its live run",
+      "ended_as": "decision",
+      "changed": "quirk in docs/screens/screen-remote-client.md"
+    },
+    {
+      "n": 5,
+      "what": "how large a number the field takes",
+      "found_by": "implementation",
+      "where": "B-210, drawing the page and its live run",
+      "ended_as": "decision",
+      "changed": "quirk in docs/screens/screen-remote-client.md"
+    }
+  ],
+  "shows": {
+    "rendered": 11
+  },
+  "rounds": null,
+  "pictures_compared": 11,
+  "pictures_differing": 0,
+  "mutants": 104,
+  "killed": 96,
+  "timed_out": 0,
+  "survived": 8,
+  "equivalent": 1,
+  "tests_added": 17,
+  "defects_found": [],
+  "mutation_wall_seconds": 288,
+  "notes": {
+    "commit": "the commit of main the item was rebased on: the change's own id is not known while this is written",
+    "shows": "the eleven of the comparison itself, as in B-207",
+    "rounds": "none here: the pairs RQ3 asks for were measured in other items",
+    "pictures_compared": "every fixture of the page; both controls behaved",
+    "pictures_differing": "none",
+    "mutants": "the first run of :remote, over the lines the item changed; the last is in raw/b-210/mutation-remote-after-tests.txt",
+    "timed_out": "none",
+    "survived": "seven were holes in the tests",
+    "equivalent": "it asks for a press on a sheet when the page is another one",
+    "tests_added": "one of them is of :ui, that a limit set elsewhere is in the settings",
+    "defects_found": "none",
+    "gaps": "none was found by a mutant"
+  }
+}

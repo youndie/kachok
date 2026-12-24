@@ -11,6 +11,7 @@ client_entries:
   - screen-torrents
   - screen-torrent-details
   - screen-add-torrent
+  - screen-remote-client
 api: []
 tags: [phone-remote]
 ---
@@ -23,10 +24,8 @@ tags: [phone-remote]
 
 ## 1. Overview
 
-A paired phone shows the computer's list, one snapshot a second, and adds, pauses, resumes and removes. It downloads nothing
-itself (research D17).
-
-The limits are [B-210](../backlog/B-210-this-client-its-limits-and-forgetting-it.md).
+A paired phone shows the computer's list, one snapshot a second, and adds, pauses, resumes and removes, and sets
+the computer's limits. It downloads nothing itself (research D17).
 
 ## 2. Business rules
 
@@ -42,6 +41,8 @@ How the app keeps them is [remote](../services/remote.md) §2.
 * A torrent is added from a link or a file. It is saved in the computer's own directory, and the phone says so.
 * A link or a file opened elsewhere on the phone is put into the page of adding. Only the person sends it.
 * What was typed or chosen stays until the computer says that it was added.
+* A limit is the computer's, over all its torrents. Zero is no limit, and is said in words.
+* The phone can forget the computer at any time, connected or not. The computer lists the phone until it is revoked there.
 * A torrent's page says when its torrent was removed, and does not come back to life if the same one is added again.
 
 ## 3. Code anchors
@@ -54,6 +55,8 @@ How the app keeps them is [remote](../services/remote.md) §2.
 | remote | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/list/` — the rows, the requests that wait, and how both are drawn |
 | remote | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/details/` — one torrent's page |
 | remote | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/adding/` — a link or a file on its way to the computer |
+| remote | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/client/` — the computer's limits, and forgetting it |
+| control | `control/src/main/kotlin/io/github/youndie/kachok/control/store/StoredLimits.kt` — the limits, kept between the computer's runs |
 
 ## 4. Scenarios (BDD / test cases)
 
@@ -138,6 +141,20 @@ Android 16 and `kachok serve --remote`, 2026-12-24 ([B-207](../backlog/B-207-the
 * **When:** the person goes to choose a file, and Android closes the app meanwhile.
 * **Then:** the file that was chosen is on the page. Without one, the link is where it was.
 * **Automated:** `remote RemoteModelTest#whatWasTypedIsThereInTheNextRunOfTheApp`. The picker is by hand.
+
+### Scenario: A limit is set from the phone
+* **Given:** no limit on the computer.
+* **When:** the person opens the computer's page, presses *Download limit*, types 5120 and presses *Set*.
+* **Then:** the sheet closes when the computer has done it, and the page says "5.00 MiB/s". The window's settings say 5120 KiB/s. Both say so
+  after the computer was started again. The other limits are as they were.
+* **Automated:** `remote RemoteModelTest#onlyTheLimitThatWasTypedIsSentAndTheSheetStaysUntilItIsSo`,
+  `ui SettingsFromTest#aLimitThatSomebodyElseSetIsWhatTheRowsShow`, `cli ServeRemembersTest`. The whole way is by hand.
+
+### Scenario: The phone forgets the computer
+* **Given:** a paired phone, and a computer that does not answer.
+* **When:** the person presses *Forget this client* and confirms it.
+* **Then:** the pairing is deleted from the phone, and the app asks for a new one.
+* **Automated:** `remote RemoteModelTest#forgettingAsksFirst`
 
 ### Scenario: The network goes away
 * **Given:** the phone showing the list.
