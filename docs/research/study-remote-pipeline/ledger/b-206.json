@@ -1,0 +1,94 @@
+{
+  "id": "B-206",
+  "kind": "item",
+  "feature": "feature-remote-control",
+  "date": "2026-12-24",
+  "commit": "2e27dd76bb1c66c368e6928427692dff0993cfb8",
+  "ledger_minutes": 3,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "the seeding torrent of the sample has a file that is not wanted and is at 100 %, which the code never shows",
+      "found_by": "implementation",
+      "where": "B-206, writing the brief",
+      "ended_as": "decision",
+      "changed": "sample data: 66 %"
+    },
+    {
+      "n": 2,
+      "what": "a tracker that works has a count of peers in the sample, and the contract has no such field",
+      "found_by": "implementation",
+      "where": "B-206, writing the brief",
+      "ended_as": "decision",
+      "changed": "sample data: no message"
+    },
+    {
+      "n": 3,
+      "what": "the sentence of a fetch that failed is several times longer than the sample's, and nothing says where all of it is read",
+      "found_by": "implementation",
+      "where": "B-206, writing the brief",
+      "ended_as": "decision",
+      "changed": "sample data; the sheet of a magnet; AC of B-207"
+    },
+    {
+      "n": 4,
+      "what": "the sample's rows are not in the order the phone sorts them, and its figures are not written as the code writes them",
+      "found_by": "implementation",
+      "where": "B-206, writing the brief",
+      "ended_as": "decision",
+      "changed": "sample data"
+    },
+    {
+      "n": 5,
+      "what": "what a tap on a magnet does: \"opens nothing\" leaves its sentence unread",
+      "found_by": "implementation",
+      "where": "B-206, taking the canvas in",
+      "ended_as": "decision",
+      "changed": "AC of B-207"
+    },
+    {
+      "n": 6,
+      "what": "JetBrains Mono redraws :// and :: with its alternates, which the canvas turns off and the theme does not",
+      "found_by": "implementation",
+      "where": "B-206, taking the canvas in",
+      "ended_as": "decision",
+      "changed": "AC of B-207"
+    },
+    {
+      "n": 7,
+      "what": "whether two peers of one rate keep their places",
+      "found_by": "implementation",
+      "where": "B-206, taking the canvas in",
+      "ended_as": "decision",
+      "changed": "AC of B-208"
+    }
+  ],
+  "shows": null,
+  "rounds": null,
+  "pictures_compared": null,
+  "pictures_differing": null,
+  "mutants": null,
+  "killed": null,
+  "timed_out": null,
+  "survived": null,
+  "equivalent": null,
+  "tests_added": null,
+  "defects_found": [],
+  "mutation_wall_seconds": null,
+  "notes": {
+    "commit": "the commit of main the item was started from: the change's own id is not known while this is written",
+    "shows": "the item draws no fixture",
+    "rounds": "the item draws no fixture",
+    "pictures_compared": "the item draws no fixture",
+    "pictures_differing": "the item draws no fixture",
+    "mutants": "the item adds pictures and no code",
+    "killed": "the item adds pictures and no code",
+    "timed_out": "the item adds pictures and no code",
+    "survived": "the item adds pictures and no code",
+    "equivalent": "the item adds pictures and no code",
+    "tests_added": "the item adds pictures and no code",
+    "mutation_wall_seconds": "the item adds pictures and no code",
+    "defects_found": "the item adds pictures and no code",
+    "gaps": "the brief was written by the agent that works the items; the canvas was drawn by somebody else from that brief. That a link opened on the phone leads to the add page is gap 16 of the feature's sheet, answered by the owner on 2026-12-24, and is not counted again here"
+  }
+}

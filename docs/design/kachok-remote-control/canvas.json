@@ -1,0 +1,537 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-24T06:55:00Z"
+  },
+  "title": "kachok: the list on a phone",
+  "launch": {
+    "view": "canvas",
+    "page": "Torrents"
+  },
+  "pages": [
+    {
+      "id": "Torrents",
+      "name": "Torrents"
+    },
+    {
+      "id": "TorrentDetails",
+      "name": "TorrentDetails"
+    },
+    {
+      "id": "AddTorrent",
+      "name": "AddTorrent"
+    },
+    {
+      "id": "RemoteClient",
+      "name": "RemoteClient"
+    }
+  ],
+  "boards": {
+    "Torrents_Connecting.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "Torrents",
+      "title": "Torrents_Connecting"
+    },
+    "Torrents_Empty.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "Torrents",
+      "title": "Torrents_Empty"
+    },
+    "Torrents_Content.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "Torrents",
+      "title": "Torrents_Content"
+    },
+    "Torrents_Stale.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "Torrents",
+      "title": "Torrents_Stale"
+    },
+    "Torrents_NotPermitted.dc.html": {
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "Torrents",
+      "title": "Torrents_NotPermitted"
+    },
+    "Torrents_Lost.dc.html": {
+      "x": 2350,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "Torrents",
+      "title": "Torrents_Lost"
+    },
+    "Torrents_RowActions.dc.html": {
+      "x": 2820,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "Torrents",
+      "title": "Torrents_RowActions"
+    },
+    "Torrents_RemoveDialog.dc.html": {
+      "x": 3290,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "Torrents",
+      "title": "Torrents_RemoveDialog"
+    },
+    "Torrents_Refused.dc.html": {
+      "x": 3760,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "Torrents",
+      "title": "Torrents_Refused"
+    },
+    "TorrentDetails_Files.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "TorrentDetails",
+      "title": "TorrentDetails_Files"
+    },
+    "TorrentDetails_Peers.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "TorrentDetails",
+      "title": "TorrentDetails_Peers"
+    },
+    "TorrentDetails_Trackers.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "TorrentDetails",
+      "title": "TorrentDetails_Trackers"
+    },
+    "TorrentDetails_Error.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "TorrentDetails",
+      "title": "TorrentDetails_Error"
+    },
+    "TorrentDetails_Gone.dc.html": {
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "TorrentDetails",
+      "title": "TorrentDetails_Gone"
+    },
+    "AddTorrent_Empty.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "AddTorrent",
+      "title": "AddTorrent_Empty"
+    },
+    "AddTorrent_Magnet.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "AddTorrent",
+      "title": "AddTorrent_Magnet"
+    },
+    "AddTorrent_File.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "AddTorrent",
+      "title": "AddTorrent_File"
+    },
+    "AddTorrent_Invalid.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "AddTorrent",
+      "title": "AddTorrent_Invalid"
+    },
+    "AddTorrent_Refused.dc.html": {
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "AddTorrent",
+      "title": "AddTorrent_Refused"
+    },
+    "RemoteClient_Content.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "RemoteClient",
+      "title": "RemoteClient_Content"
+    },
+    "RemoteClient_Editing.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "RemoteClient",
+      "title": "RemoteClient_Editing"
+    },
+    "RemoteClient_ForgetDialog.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "RemoteClient",
+      "title": "RemoteClient_ForgetDialog"
+    }
+  },
+  "order": [
+    "Torrents_Connecting.dc.html",
+    "Torrents_Empty.dc.html",
+    "Torrents_Content.dc.html",
+    "Torrents_Stale.dc.html",
+    "Torrents_NotPermitted.dc.html",
+    "Torrents_Lost.dc.html",
+    "Torrents_RowActions.dc.html",
+    "Torrents_RemoveDialog.dc.html",
+    "Torrents_Refused.dc.html",
+    "TorrentDetails_Files.dc.html",
+    "TorrentDetails_Peers.dc.html",
+    "TorrentDetails_Trackers.dc.html",
+    "TorrentDetails_Error.dc.html",
+    "TorrentDetails_Gone.dc.html",
+    "AddTorrent_Empty.dc.html",
+    "AddTorrent_Magnet.dc.html",
+    "AddTorrent_File.dc.html",
+    "AddTorrent_Invalid.dc.html",
+    "AddTorrent_Refused.dc.html",
+    "RemoteClient_Content.dc.html",
+    "RemoteClient_Editing.dc.html",
+    "RemoteClient_ForgetDialog.dc.html"
+  ],
+  "notes": {
+    "t_Torrents": {
+      "x": 0,
+      "y": -300,
+      "text": "The list",
+      "kind": "title1",
+      "maxW": 4150,
+      "page": "Torrents"
+    },
+    "t_TorrentDetails": {
+      "x": 0,
+      "y": -300,
+      "text": "One torrent, from its row",
+      "kind": "title1",
+      "maxW": 2270,
+      "page": "TorrentDetails"
+    },
+    "t_AddTorrent": {
+      "x": 0,
+      "y": -300,
+      "text": "Adding a torrent",
+      "kind": "title1",
+      "maxW": 2270,
+      "page": "AddTorrent"
+    },
+    "t_RemoteClient": {
+      "x": 0,
+      "y": -300,
+      "text": "The computer this phone controls",
+      "kind": "title1",
+      "maxW": 1330,
+      "page": "RemoteClient"
+    },
+    "n_Torrents_Connecting": {
+      "x": 0,
+      "y": 892,
+      "w": 390,
+      "text": "The line under the name\n\nIt has the totals while the list is of now, and the computer's address while it is not. The header keeps its height either way.\n\nThe bar is indeterminate, as in Pairing_Connecting. The sliders lead to RemoteClient, here too.",
+      "page": "Torrents",
+      "fill": "gray",
+      "size": "s"
+    },
+    "n_Torrents_Empty": {
+      "x": 470,
+      "y": 892,
+      "w": 390,
+      "text": "What a tap does\n\n\"Add a torrent\" leads to AddTorrent. The sliders lead to RemoteClient.\n\nThe totals are zeros, because the list is of now. The second sentence is this drawing's own wording.",
+      "page": "Torrents",
+      "fill": "gray",
+      "size": "s"
+    },
+    "n_Torrents_Content": {
+      "x": 940,
+      "y": 892,
+      "w": 390,
+      "text": "What a tap does\n\nA tap on a row opens TorrentDetails, a long press opens the sheet of RowActions.\n\nA magnet has no page. Its row opens the sheet by a tap and by a long press, with Remove as its only action.\n\nThe rows scroll. The header and \"Add a torrent\" stay.",
+      "page": "Torrents",
+      "fill": "gray",
+      "size": "s"
+    },
+    "n_Torrents_Stale": {
+      "x": 1410,
+      "y": 892,
+      "w": 390,
+      "text": "Not of now\n\nRows at 60 % opacity. Names, states and shares stay; rates and totals go. \"Add a torrent\" is disabled, and so is every action in the sheet. A row still opens its page, and the sliders still work.\n\nThe band is neutral: the phone is trying by itself and the person has nothing to do.",
+      "page": "Torrents",
+      "fill": "gray",
+      "size": "s"
+    },
+    "n_Torrents_NotPermitted": {
+      "x": 1880,
+      "y": 892,
+      "w": 390,
+      "text": "What a tap does\n\n\"Open settings\" opens this app's page in the phone's settings.\n\nThis band and Lost's are in the error colours, because here a person has to act.\n\nWhen no list ever came, the band stands in the same place and nothing stands under it: no bar, no rows, no \"Nothing here yet\".",
+      "page": "Torrents",
+      "fill": "gray",
+      "size": "s"
+    },
+    "n_Torrents_Lost": {
+      "x": 2350,
+      "y": 892,
+      "w": 390,
+      "text": "What a tap does\n\n\"Pair again\" leads to Pairing_Welcome. The old pairing stays until there is a new one, and the phone goes on trying meanwhile.\n\nWhen no list ever came: as in NotPermitted.",
+      "page": "Torrents",
+      "fill": "gray",
+      "size": "s"
+    },
+    "n_Torrents_RowActions": {
+      "x": 2820,
+      "y": 892,
+      "w": 390,
+      "text": "The sheet\n\nA paused torrent has Resume (play_arrow) in place of Pause. \"Remove\" and \"Remove with data\" both lead to the dialog.\n\nA magnet's sheet has its whole hash, Remove, and between them the whole sentence of its failure in the box of Pairing_Refused: 16/24 mono, not cut. The sheet scrolls when that is long.\n\nThe sheet closes when its torrent leaves the list.",
+      "page": "Torrents",
+      "fill": "gray",
+      "size": "s"
+    },
+    "n_Torrents_RemoveDialog": {
+      "x": 3290,
+      "y": 892,
+      "w": 390,
+      "text": "Two texts, one dialog\n\nWith data, as drawn: \"Remove with data\". \"Its files are deleted from study-pc. This cannot be undone.\" Remove and delete, in the error colours.\n\nWithout: \"Remove from the list\". \"Its files stay on study-pc.\" Remove, in primary.\n\nCancel in both. With the connection gone the dialog stays and its first button is disabled.",
+      "page": "Torrents",
+      "fill": "gray",
+      "size": "s"
+    },
+    "n_Torrents_Refused": {
+      "x": 3760,
+      "y": 892,
+      "w": 390,
+      "text": "Never rewritten\n\nThe computer's sentence, word for word, in JetBrains Mono. It stays until the cross is pressed; a newer one takes its place. A long one wraps and is never cut.\n\n\"The computer did not answer.\" is the app's own and stands here too, in Archivo 16/24: the face says whose words they are.",
+      "page": "Torrents",
+      "fill": "orange",
+      "size": "s"
+    },
+    "w1": {
+      "x": 0,
+      "y": 1290,
+      "w": 860,
+      "text": "What a phone row keeps\n\nOf the nine columns: the state, the name, the share, down and up. The size, the peers, the ratio and the time left do not fit beside a readable name; the page of the torrent has the size and the peers.\n\nTwo lines around the bar, 82 dp a row, so that all eight fit between the header and the button. A rate of zero is left out and its place stays empty.\n\nThe second line says the state in words. \"Getting the metadata\" and \"Waiting for its turn\" stand for Metadata and Queued. While checking it has the pieces, in place of the rates.",
+      "page": "Torrents",
+      "fill": "gray",
+      "size": "s"
+    },
+    "w2": {
+      "x": 940,
+      "y": 1290,
+      "w": 860,
+      "text": "A long error\n\nThe row has the beginning: one line under the bar, or two for a magnet, which has no bar. An ellipsis ends it. The whole of it is one press away, on the torrent's page or in the magnet's sheet. The rows keep one height, so nothing moves when an error comes.\n\nSent and not confirmed, up to five seconds\n\nThe row changes one thing: its state in words becomes \"Pause sent\", \"Resume sent\" or \"Removal sent\", in onSurfaceVariant. Glyph, bar and rates stay, because they are still true. Its actions are disabled meanwhile. Then a snapshot shows the change, or the band of Refused comes.",
+      "page": "Torrents",
+      "fill": "teal",
+      "size": "s"
+    },
+    "w3": {
+      "x": 1880,
+      "y": 1290,
+      "w": 860,
+      "text": "New numbers, for the theme\n\nHeader 88 dp and a hairline. Row 82 dp: 11 above, 24 name, 6, 4 bar, 6, 20 second line, 10, hairline. Glyph 20 dp in a row, 24 dp in a 48 dp square. Rate: a 16 dp arrow and a place of 84 dp, ten characters of 14 sp. Share: 34 dp.\nError sentence in a row: 13/20 JetBrains Mono, 13/18 on two lines.\nSheet: as the dialog, #1A2220 with #303836, 6 dp at its upper corners; an action is 52 dp. Dialog: 342 dp wide, 24 inside.\nDisabled button: #1A2220 with onSurfaceVariant. Band: #2A1A18, or #161D1B when it is neutral. Rows not of now: 60 %.\n\nEvery JetBrains Mono here is without contextual alternates (calt 0): the ligatures redraw :// and :: and :?.\n\nGlyphs beyond the state ones: tune, add, close, delete, playlist_remove, chevron_right.",
+      "page": "Torrents",
+      "fill": "teal",
+      "size": "s"
+    },
+    "n_TorrentDetails_Files": {
+      "x": 0,
+      "y": 892,
+      "w": 390,
+      "text": "What a tap does\n\nThe arrow and the system's back lead to the list. A tab changes the tab. A file is not pressed: priorities are not in this app.\n\nThe header and the tabs stay, what is under the tabs scrolls.\n\nPause is Resume when the torrent is paused, and \"Pause sent\", disabled, until the computer confirms.",
+      "page": "TorrentDetails",
+      "fill": "gray",
+      "size": "s"
+    },
+    "n_TorrentDetails_Peers": {
+      "x": 470,
+      "y": 892,
+      "w": 390,
+      "text": "The list goes on\n\n31 peers, the fastest first; peers of one rate by address, so that they do not change places every second.\n\nAn address that is too long loses its middle and keeps its port. A dash: the peer did not say what it is.\n\nNo peers: \"No peers connected.\" in the place of the first line.",
+      "page": "TorrentDetails",
+      "fill": "gray",
+      "size": "s"
+    },
+    "n_TorrentDetails_Trackers": {
+      "x": 940,
+      "y": 892,
+      "w": 390,
+      "text": "Whose words\n\nWorking, Failed and Not tried are the app's, in Archivo. \"Connection refused\" is the tracker's own, word for word, in JetBrains Mono, and is never cut.\n\nA long address breaks where it has to.",
+      "page": "TorrentDetails",
+      "fill": "orange",
+      "size": "s"
+    },
+    "n_TorrentDetails_Error": {
+      "x": 1410,
+      "y": 892,
+      "w": 390,
+      "text": "Never rewritten\n\n\"No space left on device\" is the computer's own sentence. Here it is whole, on as many lines as it needs, and the header grows with it.\n\nThe tint and the two tones are the error row's.",
+      "page": "TorrentDetails",
+      "fill": "orange",
+      "size": "s"
+    },
+    "n_TorrentDetails_Gone": {
+      "x": 1880,
+      "y": 892,
+      "w": 390,
+      "text": "When it comes\n\nWhile this page was open, somebody removed the torrent: in the window, from another phone, or here. The page stays like this if the same torrent is added again.\n\nThe button and the system's back lead to the list.",
+      "page": "TorrentDetails",
+      "fill": "gray",
+      "size": "s"
+    },
+    "w4": {
+      "x": 0,
+      "y": 1200,
+      "w": 860,
+      "text": "When the computer stops answering\n\nThe neutral band of Torrents_Stale stands between the arrow's row and the name, then NotPermitted's or Lost's. Everything under it is at 60 %, the rates go, Pause is disabled. The tabs can still be read.\n\nA refused Pause: the band of Torrents_Refused, in the same place.",
+      "page": "TorrentDetails",
+      "fill": "gray",
+      "size": "s"
+    },
+    "w5": {
+      "x": 940,
+      "y": 1200,
+      "w": 860,
+      "text": "New numbers, for the theme\n\nThe torrent's name: 20/28 Archivo Medium. State and share: 16/24. Tabs: 48 dp, a third of the width each, 2 dp primary under the chosen one. A file: 70 dp. A peer: 70 dp. The first line over the peers: 40 dp.",
+      "page": "TorrentDetails",
+      "fill": "teal",
+      "size": "s"
+    },
+    "n_AddTorrent_Empty": {
+      "x": 0,
+      "y": 892,
+      "w": 390,
+      "text": "What a tap does\n\n\"Choose a .torrent file\" opens the system's picker, which is not drawn.\n\nAdd stands under what is typed or chosen, so that the keyboard does not cover it. The arrow leads to the list.\n\nThe link is checked on the phone, as it is typed.",
+      "page": "AddTorrent",
+      "fill": "gray",
+      "size": "s"
+    },
+    "n_AddTorrent_Magnet": {
+      "x": 470,
+      "y": 892,
+      "w": 390,
+      "text": "What a tap does\n\nAdd sends the link and reads \"Sending\", disabled, until the computer says that it was added. Then this page leads to the list.\n\nThe hash is what the list shows until the name is known. The field is one line and scrolls sideways.\n\nA file chosen now takes the link's place.",
+      "page": "AddTorrent",
+      "fill": "gray",
+      "size": "s"
+    },
+    "n_AddTorrent_File": {
+      "x": 940,
+      "y": 892,
+      "w": 390,
+      "text": "What a tap does\n\nThe cross takes the file back and leads to Empty. A long name wraps.\n\nA file over three mebibytes is not sent: \"the file is too large\" stands where the refusal does, and Add is disabled.",
+      "page": "AddTorrent",
+      "fill": "gray",
+      "size": "s"
+    },
+    "n_AddTorrent_Invalid": {
+      "x": 1410,
+      "y": 892,
+      "w": 390,
+      "text": "While it is typed\n\nThe sentence comes when the field is left or something is pasted, not after the first letter. It is the app's own, in Archivo.\n\nThe border says it a second time; the sentence alone is enough.",
+      "page": "AddTorrent",
+      "fill": "gray",
+      "size": "s"
+    },
+    "n_AddTorrent_Refused": {
+      "x": 1880,
+      "y": 892,
+      "w": 390,
+      "text": "Whose words\n\nThe computer's sentence, word for word, in JetBrains Mono. What was chosen is still there, and Add can be pressed again.\n\n\"The computer did not answer.\" and \"the file is too large\" are the app's own. They stand in the same box, in Archivo 16/24.",
+      "page": "AddTorrent",
+      "fill": "orange",
+      "size": "s"
+    },
+    "w6": {
+      "x": 0,
+      "y": 1200,
+      "w": 860,
+      "text": "Opened from outside\n\nA magnet: link or a .torrent file tapped elsewhere on the phone opens this page as Magnet or File, filled in already. Nothing is sent before Add is pressed. The arrow leads to the list, not to where the link was tapped.\n\nWith the app open already, the new link takes the place of what was there. On a phone that is not paired, pairing comes first and this page after it.",
+      "page": "AddTorrent",
+      "fill": "gray",
+      "size": "s"
+    },
+    "w7": {
+      "x": 940,
+      "y": 1200,
+      "w": 860,
+      "text": "When the computer stops answering\n\nThe neutral band of Torrents_Stale stands under the arrow's row, then NotPermitted's or Lost's. Add is disabled. What was typed or chosen stays and can be changed.\n\nNew number: the card of a file, 72 dp.",
+      "page": "AddTorrent",
+      "fill": "teal",
+      "size": "s"
+    },
+    "n_RemoteClient_Content": {
+      "x": 0,
+      "y": 892,
+      "w": 390,
+      "text": "What a tap does\n\nA row opens its sheet. \"Forget this client\" opens the dialog. The arrow leads to the list.\n\nZero is \"No limit\", in words. A limit is read in the unit that suits it and typed in KiB/s, as in the window.\n\nThe sentence under the rows is this drawing's own.",
+      "page": "RemoteClient",
+      "fill": "gray",
+      "size": "s"
+    },
+    "n_RemoteClient_Editing": {
+      "x": 470,
+      "y": 892,
+      "w": 390,
+      "text": "A sheet, and why\n\nThe number, its unit and Set stay together over the keyboard: the sheet stands on it. The value before is still seen behind.\n\nSet sends it and reads \"Sending\", disabled, until a snapshot shows it. \"No limit\" sends zero. A refused value: the computer's sentence in the box of AddTorrent_Refused, over Set, and the number stays.\n\nActive downloads has the same sheet without a unit and without the line under the field.",
+      "page": "RemoteClient",
+      "fill": "gray",
+      "size": "s"
+    },
+    "n_RemoteClient_ForgetDialog": {
+      "x": 940,
+      "y": 892,
+      "w": 390,
+      "text": "What a tap does\n\nForget deletes this phone's key and leads to Pairing_Welcome. Keep it changes nothing.\n\nForget works without the computer too.",
+      "page": "RemoteClient",
+      "fill": "gray",
+      "size": "s"
+    },
+    "w8": {
+      "x": 0,
+      "y": 1240,
+      "w": 860,
+      "text": "When the computer stops answering\n\nThe neutral band of Torrents_Stale stands under the arrow's row, then NotPermitted's or Lost's. The three rows are at 60 % and cannot be pressed; an open sheet stays with what was typed, and Set and No limit are disabled. \"Forget this client\" works.\n\nNew number: a row of 56 dp.",
+      "page": "RemoteClient",
+      "fill": "teal",
+      "size": "s"
+    }
+  },
+  "designSystems": []
+}

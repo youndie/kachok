@@ -1,7 +1,7 @@
 ---
 id: B-206
 title: "References for `Torrents_*`, `TorrentDetails_*`, `AddTorrent_*`, `RemoteClient_*`"
-status: question
+status: done
 priority: P1
 size: M
 stage: remote-2-control
@@ -45,12 +45,37 @@ What the brief of 2026-12-24 changed in the sample data, since the code cannot s
 - **What is wrong with a link** is the contract's sentence: "This is not a magnet link. One begins with magnet:?"
 - **A queued row is coloured as a paused one**, as in the window; `design-tokens.md` §5 has no line for it.
 
-- AC: twenty-two PNGs, named after their states, at that size, where the parity check reads them, and a
-  `design:` block in each document.
+- AC: twenty-two PNGs, named after their states, at that size, where the parity check reads them. A document's `design:` block lands
+  with the document, as [B-201](B-201-references-for-the-pairing-screens.md)'s did: `main` refuses a draft.
 
-## The question
+## What was done — 2026-12-24
 
-**A designer draws these, from a brief** the owner asked for on 2026-12-24. Nothing of them is in the repository yet. Needed: the
-`.dc.html` files with their `canvas.json`, as for pairing. [B-207](B-207-the-list-on-the-phone.md) to [B-210](B-210-this-client-its-limits-and-forgetting-it.md)
-wait for them. [B-232](B-232-what-the-phone-knows-and-says.md), [B-216](B-216-the-backend-fetches-a-magnet.md) and
-[B-234](B-234-every-fetch-is-in-one-list.md) do not.
+The canvas "kachok: the list on a phone" is in [docs/design/kachok-remote-control](../design/kachok-remote-control/canvas.json): twenty-two
+artboards, a page for each screen, and the notes beside them. A designer drew it from the owner's brief. The pictures are in
+`remote/src/desktopTest/snapshots/design/`, rendered by the `canvas-references.mjs` of kotlin-fullstack 0.11.3 with no warning;
+`manifest-remote-control.json` there says from what.
+
+- **Every state and every row of the sample data is there**, and nothing is cut that the notes do not say is cut.
+- **Every colour but one is one the tokens or the pairing canvas have.** `#2A1A18`, the ground of a band in the error colours, is
+  the window's.
+- **Families**: Archivo, JetBrains Mono, Source Serif 4, and Onest for Cyrillic, which the app does not carry yet.
+
+## What the design settled
+
+- **A magnet's row opens the sheet by a tap too**, since a failed magnet's whole sentence is read there and nowhere else. "Opens nothing"
+  in [B-207](B-207-the-list-on-the-phone.md) was meant as "has no page", and says so now.
+- **A request that is on its way** changes the state in words alone: "Pause sent", "Resume sent", "Removal sent". A button that sent something reads
+  "Sending" and is disabled.
+- **The address takes the place of the totals** while the list is not of now.
+- **"Not connected" is neutral, "may not reach" and "has not answered" are in the error colours**: only there a person has something to do.
+- **A limit is typed in a sheet** that stands on the keyboard.
+
+## What has no picture
+
+The canvas describes these in its notes. The parity check cannot hold them, so each item holds its own with goldens and tests:
+
+- [B-207](B-207-the-list-on-the-phone.md): a magnet's sheet, the dialog for removing without data, *Resume*, a request on its way, *NotPermitted* and
+  *Lost* when no list ever came, "The computer did not answer."
+- [B-208](B-208-one-torrent-on-the-phone.md): the bands over a torrent's page, no peers, *Resume* and a request on its way.
+- [B-209](B-209-adding-from-the-phone.md): sending, a file that is too large, the bands over the page.
+- [B-210](B-210-this-client-its-limits-and-forgetting-it.md): the sheet of the number of downloads, sending, a refused value, the bands over the page.

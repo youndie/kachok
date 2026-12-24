@@ -19,5 +19,5 @@ Forgetting is built in [B-204](B-204-the-phone-is-paired.md), on the page that s
 - AC: a value the backend refuses shows its sentence and keeps what was typed; with the backend down
   nothing can be set and the page says why.
 - AC: forgetting returns to pairing and deletes the token.
-- AC: parity for every `RemoteClient_*`.
+- AC: parity for every `RemoteClient_*`, and goldens for what the canvas only describes ([B-206](B-206-references-for-the-list-and-what-hangs-off-it.md)).
 - Anchors: `wire/src/commonMain/kotlin/io/github/youndie/kachok/wire/Protocol.kt`, `control/src/main/kotlin/io/github/youndie/kachok/control/store/StoredLimits.kt`
