@@ -58,10 +58,14 @@ class McpServerTest {
         val lines = LinkedBlockingQueue<String>()
         private val json = Json { ignoreUnknownKeys = true }
 
+        /** Replies to other requests, met on the way to one: calls are not answered in turn. */
+        private val others = mutableMapOf<String?, JsonObject>()
+
         fun reply(
             id: Int,
             seconds: Long = 60,
         ): JsonObject {
+            others.remove(id.toString())?.let { return it }
             val deadline = System.nanoTime() + seconds * 1_000_000_000
             while (System.nanoTime() < deadline) {
                 val line = lines.poll(seconds, TimeUnit.SECONDS) ?: break
@@ -72,7 +76,9 @@ class McpServerTest {
                     frame["jsonrpc"]?.jsonPrimitive?.content,
                     "a line on stdout was not a JSON-RPC frame: $line",
                 )
-                if (frame["id"]?.jsonPrimitive?.content == id.toString()) return frame
+                val answers = frame["id"]?.jsonPrimitive?.content
+                if (answers == id.toString()) return frame
+                others[answers] = frame
             }
             throw AssertionError("no reply to request $id within ${seconds}s")
         }
@@ -601,11 +607,35 @@ class McpServerTest {
             assertEquals("No torrents. add_torrent adds one.", driver.call("list_torrents").first)
         }
 
+    /** The answer comes when what is on the disk has been looked at, and the list says so at once. */
+    @Test
+    fun aMagnetOfWhatIsAlreadyOnTheDiskIsAllThereWhenTheCallAnswers(): Unit =
+        serving(serveMetadata = true) { local, driver ->
+            Files.write(root.resolve("payload.bin"), local.content)
+            val (added, isRefused) = driver.call("add_torrent", local.addMagnet())
+            assertFalse(isRefused, added)
+            val listed = driver.call("list_torrents").first
+            val asIs =
+                Regex(
+                    """${local.metainfo.infoHash.hex()}  payload\.bin  \S+  100%  down \S.*/s  up \S.*/s  peers \d+/\d+""",
+                )
+            assertTrue(asIs.matches(listed), listed)
+        }
+
     @Test
     fun aMagnetIsTakenOffBesideATorrent(): Unit =
         serving { local, driver ->
             driver.call("add_torrent", addArguments(local))
             driver.call("add_torrent", """{"source":"magnet:?xt=urn:btih:${"ab".repeat(20)}"}""")
+            assertEquals(
+                2,
+                driver
+                    .call("list_torrents")
+                    .first
+                    .lines()
+                    .size,
+                "one line each",
+            )
             val (removed, isRefused) = driver.call("remove_torrent", """{"info_hash":"${"ab".repeat(20)}"}""")
             assertFalse(isRefused, removed)
             assertContains(driver.call("list_torrents").first, "payload.bin")
