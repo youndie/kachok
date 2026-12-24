@@ -59,6 +59,7 @@ class ListenersPageTest {
             Files.createDirectories(it.resolve("font"))
             Files.writeString(it.resolve("font/a.ttf"), "face")
             Files.writeString(it.resolve("notes"), "plain")
+            listOf("a.js", "b.mjs", "c.css").forEach { name -> Files.writeString(it.resolve(name), "") }
         }
     private val page = assertNotNull(WebPage.at(directory))
 
@@ -135,6 +136,10 @@ class ListenersPageTest {
         assertContentEquals(program, whole.body)
         assertEquals("font/ttf", listener.get("/font/a.ttf").headers["content-type"])
         assertEquals("application/octet-stream", listener.get("/notes").headers["content-type"])
+        // Told not to guess, a browser runs no script and applies no style that is not called one.
+        for ((name, type) in listOf("a.js" to "javascript", "b.mjs" to "javascript", "c.css" to "css")) {
+            assertEquals("text/$type; charset=utf-8", listener.get("/$name").headers["content-type"], name)
+        }
     }
 
     @Test
@@ -160,7 +165,10 @@ class ListenersPageTest {
         val again = listener.get("/app.wasm", "If-None-Match: $tag")
         assertEquals("304 Not Modified", again.status)
         assertEquals(0, again.body.size)
-        assertEquals("200 OK", listener.get("/app.wasm", "Accept-Encoding: gzip", "If-None-Match: $tag").status)
+        val packed = listener.get("/app.wasm", "Accept-Encoding: gzip", "If-None-Match: $tag")
+        assertEquals("200 OK", packed.status)
+        assertTrue(tag.matches(Regex("\"[0-9a-f]+\"")), tag)
+        assertEquals("${tag.dropLast(1)}-gz\"", packed.headers["etag"])
         assertEquals("200 OK", listener.get("/", "If-None-Match: $tag").status)
 
         Files.write(directory.resolve("app.wasm"), program.reversedArray())
@@ -183,9 +191,11 @@ class ListenersPageTest {
             .forEach {
                 assertEquals("404 Not Found", listener.get(it).status, it)
             }
+        assertEquals("There is no such file here.\n", listener.get("/devices").body.decodeToString())
         val post = listener.get("/", method = "POST")
         assertEquals("405 Method Not Allowed", post.status)
         assertEquals("GET, HEAD", post.headers["allow"])
+        assertEquals("This page is only read.\n", post.body.decodeToString())
         assertNull(WebPage.at(directory.resolve("font")), "a directory without an index is no page")
     }
 
@@ -227,8 +237,12 @@ class ListenersPageTest {
             "1.2.3.4.5",
             "1.2.3.256",
             "1.2.3.4:x",
+            "1.2.3.4:65536",
+            "1.2.3.4:-1",
+            "1.2.3.+4",
             "1.2.3.0004",
         ).forEach { assertEquals("421 Misdirected Request", listener.get("/", host = it).status, it) }
+        assertContains(listener.get("/", host = "study-pc.lan").body.decodeToString(), "at the address kachok shows")
         listOf("localhost:${listener.port}", "192.168.0.20", "0.0.0.0:80", "255.255.255.255:65535")
             .forEach { assertEquals("200 OK", listener.get("/", host = it).status, it) }
     }
