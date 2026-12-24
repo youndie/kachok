@@ -164,7 +164,17 @@ Android 16 and `kachok serve --remote`, 2026-12-24 ([B-207](../backlog/B-207-the
 * **Automated:** `remote RemoteModelTest#fiveSecondsWithoutASnapshotTheListIsNotOfNow` and
   `#withTheConnectionGoneItStaysAndCannotBeConfirmed`
 
-## 5. Out of scope
+## 5. Known gaps
+
+What [the walk](../backlog/B-211-the-walk-through-control.md) of 2026-12-24 found and nobody has fixed yet:
+
+* An addition that the computer's disk refuses, for want of space or of permission, is not answered. The phone says "The computer did not
+  answer." ([B-241](../backlog/B-241-an-add-that-the-disk-refuses-is-not-answered.md)).
+* A torrent that waits for a disk that is not there is not in the list ([B-242](../backlog/B-242-a-torrent-that-waits-for-its-disk-is-in-no-list.md)).
+* One that failed because its disk went, was paused and then removed with its data comes back when the computer's kachok is started again
+  ([B-243](../backlog/B-243-a-torrent-removed-without-its-disk-comes-back.md)).
+
+## 6. Out of scope
 
 * Choosing where a torrent is saved, and moving one: the directory is in the computer's file system.
 * File priorities and piece order.

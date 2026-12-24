@@ -1,0 +1,363 @@
+10:10:33 press study-pc: its limits, and forgetting it True
+10:10:37 press Download limit True
+10:10:44 press Set True
+10:10:48 download limit set :: Back|study-pc|192.168.1.105:6890|Download limit|5.00 MiB/s|Upload limit|No limit|Active downloads|No limit|These are the limits of kachok on study-pc, for all its torrents together.|Forget this client
+10:10:51 press Upload limit True
+10:10:57 press Set True
+10:11:03 press Active downloads True
+10:11:09 press Set True
+10:11:14 all three :: Back|study-pc|192.168.1.105:6890|Download limit|5.00 MiB/s|Upload limit|700 KiB/s|Active downloads|2|These are the limits of kachok on study-pc, for all its torrents together.|Forget this client
+10:11:18 press Back True
+10:11:29 press Add a torrent True
+10:11:33 add page :: Back|Add a torrent|study-pc downloads it into its own folder.|Magnet link|Paste it here, or choose a file below.|Choose a .torrent file|Add
+10:11:36 press Choose a .torrent file True
+10:11:42 picker :: Images|Audio|Videos|Documents|Recent files|Grid view|Show roots|Recent|Search|More options|notes.txt|9:23 AM, 21 B, TXT document|Preview the file notes.txt|Folder of two.torrent|9:23 AM, 330 B, TORRENT file|Preview the file Folder of two.torrent|big.torrent|9:23 AM, 7.34 MB, TORRENT file|Preview the file big.torrent|Папка.torrent|9:23 AM, 330 B, TORRENT file|Preview the file Папка.torrent
+10:11:54 press Folder of two.torrent True
+10:11:58 file chosen :: Back|Add a torrent|study-pc downloads it into its own folder.|Magnet link|A link pasted here takes the place of the file.|Folder of two.torrent|330 B|Take the file back|Add
+10:12:03 press Take the file back True
+10:12:06 taken back :: Back|Add a torrent|study-pc downloads it into its own folder.|Magnet link|Paste it here, or choose a file below.|Choose a .torrent file|Add
+10:12:09 press Choose a .torrent file True
+10:12:15 press fixture.torrent True
+10:12:20 fixture :: Back|Add a torrent|study-pc downloads it into its own folder.|Magnet link|A link pasted here takes the place of the file.|fixture.torrent|12.6 KiB|Take the file back|Add
+10:12:23 press Add True
+10:12:28 added :: study-pc|study-pc: its limits, and forgetting it|down|760 KiB/s|up|0 B/s|payload.bin|12%|Downloading|down|760 KiB/s|Add a torrent
+10:12:31 press Add a torrent True
+10:12:34 press Choose a .torrent file True
+10:12:40 press Folder of two.torrent True
+10:12:45 press Add True
+10:12:50 second :: study-pc|study-pc: its limits, and forgetting it|down|4.78 MiB/s|up|0 B/s|Folder of two|0%|Downloading|payload.bin|81%|Downloading|down|4.78 MiB/s|Add a torrent
+10:12:53 press Add a torrent True
+10:12:57 press Choose a .torrent file True
+10:13:03 press Folder of two.torrent True
+10:13:08 press Add True
+10:13:13 again: refused :: Back|Add a torrent|study-pc downloads it into its own folder.|Magnet link|A link pasted here takes the place of the file.|Folder of two.torrent|330 B|Take the file back|this set already has Folder of two|Add
+10:13:16 press Back True
+10:13:19 list :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Folder of two|0%|Downloading|payload.bin|100%|Seeding|Add a torrent
+10:13:33 press payload.bin True
+10:13:37 page: files :: Back|Pause|payload.bin|Seeding|100%|160 MiB of 160 MiB|down|0 B/s|up|0 B/s|Files|Peers|Trackers|payload.bin|160 MiB|100%
+10:13:39 press Peers True
+10:13:43 peers :: Back|Pause|payload.bin|Seeding|100%|160 MiB of 160 MiB|down|0 B/s|up|0 B/s|Files|Peers|Trackers|1 connected, the fastest first|127.0.0.1:62075|SE E.D.0.1|0 B/s
+10:13:46 press Trackers True
+10:13:50 trackers :: Back|Pause|payload.bin|Seeding|100%|160 MiB of 160 MiB|down|0 B/s|up|0 B/s|Files|Peers|Trackers|http://127.0.0.1:62076/annc|Working
+10:13:53 press Files True
+10:13:57 press Pause True
+10:14:00 pause pressed :: Back|Resume|payload.bin|Paused|100%|160 MiB of 160 MiB|down|0 B/s|up|0 B/s|Files|Peers|Trackers|payload.bin|160 MiB|100%
+10:14:04 paused :: Back|Resume|payload.bin|Paused|100%|160 MiB of 160 MiB|down|0 B/s|up|0 B/s|Files|Peers|Trackers|payload.bin|160 MiB|100%
+10:14:09 resumed in the window :: Back|Pause|payload.bin|Seeding|100%|160 MiB of 160 MiB|down|0 B/s|up|0 B/s|Files|Peers|Trackers|payload.bin|160 MiB|100%
+10:14:14 paused in the window :: Back|Resume|payload.bin|Paused|100%|160 MiB of 160 MiB|down|0 B/s|up|0 B/s|Files|Peers|Trackers|payload.bin|160 MiB|100%
+10:14:16 press Resume True
+10:14:21 resumed on the phone :: Back|Pause|payload.bin|Seeding|100%|160 MiB of 160 MiB|down|0 B/s|up|0 B/s|Files|Peers|Trackers|payload.bin|160 MiB|100%
+10:14:23 press Back True
+10:14:28 hold payload.bin
+10:14:31 sheet :: Close|payload.bin|Seeding|100%|Pause|Remove|Remove with data
+10:14:33 press Pause True
+10:14:38 paused from the sheet :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Folder of two|0%|Downloading|payload.bin|100%|Paused|Add a torrent
+10:14:41 hold payload.bin
+10:14:44 sheet of a paused one :: Close|payload.bin|Paused|100%|Resume|Remove|Remove with data
+10:14:47 press Resume True
+10:14:52 hold payload.bin
+10:14:57 press Close True
+10:15:00 closed beside it :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Folder of two|0%|Downloading|payload.bin|100%|Seeding|Add a torrent
+10:15:03 press Add a torrent True
+10:15:10 not a magnet :: Back|Add a torrent|study-pc downloads it into its own folder.|Magnet link|Paste it here, or choose a file below.|Choose a .torrent file|Add
+10:15:13 press Add True
+10:15:16 nothing is sent :: Back|Add a torrent|study-pc downloads it into its own folder.|Magnet link|Paste it here, or choose a file below.|Choose a .torrent file|Add
+10:15:19 keyboard away :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Folder of two|0%|Downloading|payload.bin|100%|Seeding|Add a torrent
+10:15:22 press Back MISSING
+10:15:37 press Add a torrent True
+10:15:44 not a magnet :: Back|Add a torrent|study-pc downloads it into its own folder.|https://example.org/a.torrent|Magnet link|This is not a magnet link. One begins with magnet:?|Choose a .torrent file|Add
+10:15:47 press Add True
+10:15:50 Add pressed: nothing :: Back|Add a torrent|study-pc downloads it into its own folder.|https://example.org/a.torrent|Magnet link|This is not a magnet link. One begins with magnet:?|Choose a .torrent file|Add
+10:15:56 a magnet :: Back|Add a torrent|study-pc downloads it into its own folder.|magnet:?xt=urn:btih:e4f2c1a9d3b7a05c8812f4e6b09d17c3a5e26f08|Magnet link|Info hash|e4f2c1a9d3b7a05c8812f4e6b09d17c3a5e26f08|Choose a .torrent file|Add
+10:15:59 press Add True
+10:16:02 magnet added :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Error|e4f2…6f08|no peers to ask for the metadata: the magnet names no tracker and the DHT is off|Folder of two|0%|Downloading|payload.bin|100%|Seeding|Add a torrent
+10:16:07 magnet later :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Error|e4f2…6f08|no peers to ask for the metadata: the magnet names no tracker and the DHT is off|Folder of two|0%|Downloading|payload.bin|100%|Seeding|Add a torrent
+10:16:10 press e4f2…6f08 True
+10:16:13 sheet of a magnet :: Close|e4f2c1a9d3b7a05c8812f4e6b09d17c3a5e26f08|Error|no peers to ask for the metadata: the magnet names no tracker and the DHT is off|Remove
+10:16:16 press Remove True
+10:16:19 question :: Close|Remove from the list|e4f2c1a9d3b7a05c8812f4e6b09d17c3a5e26f08|Nothing of it has been downloaded yet.|Remove|Cancel
+10:16:22 press Cancel True
+10:16:26 kept :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Error|e4f2…6f08|no peers to ask for the metadata: the magnet names no tracker and the DHT is off|Folder of two|0%|Downloading|payload.bin|100%|Seeding|Add a torrent
+10:16:28 press e4f2…6f08 True
+10:16:32 press Remove True
+10:16:35 press Remove True
+10:16:40 magnet removed :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Folder of two|0%|Downloading|payload.bin|100%|Seeding|Add a torrent
+10:16:42 press payload.bin True
+10:16:46 press Back True
+10:16:51 hold payload.bin
+10:16:54 press Remove True
+10:16:58 remove, keeping :: Close|Remove from the list|payload.bin|160 MiB of 160 MiB|Its files stay on study-pc.|Remove|Cancel
+10:17:00 press Remove True
+10:17:05 removed :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Folder of two|0%|Downloading|Add a torrent
+10:17:16 press Add a torrent True
+10:17:19 press Choose a .torrent file True
+10:17:25 press fixture.torrent True
+10:17:29 press Add True
+10:17:34 again, its file is there :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Folder of two|0%|Downloading|payload.bin|100%|Seeding|Add a torrent
+10:17:38 checked :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Folder of two|0%|Downloading|payload.bin|100%|Seeding|Add a torrent
+10:17:40 press payload.bin True
+10:17:44 page :: Back|Pause|payload.bin|Seeding|100%|160 MiB of 160 MiB|down|0 B/s|up|0 B/s|Files|Peers|Trackers|payload.bin|160 MiB|100%
+10:17:49 hold payload.bin
+10:17:52 press Remove with data True
+10:17:55 question :: Close|Remove with data|payload.bin|160 MiB of 160 MiB|Its files are deleted from study-pc. This cannot be undone.|Remove and delete|Cancel
+10:17:58 press Remove and delete True
+10:18:03 data that cannot be deleted :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|~/home/Downloads/payload.bin was not deleted: ~/home/Downloads/payload.bin|Dismiss|Folder of two|0%|Downloading|Add a torrent
+10:18:09 press Dismiss True
+10:18:12 dismissed :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Folder of two|0%|Downloading|Add a torrent
+10:18:21 press Add a torrent True
+10:18:25 press Choose a .torrent file True
+10:18:31 press fixture.torrent True
+10:18:35 press Add True
+10:18:42 a file that cannot be written :: Back|Add a torrent|study-pc downloads it into its own folder.|Magnet link|A link pasted here takes the place of the file.|fixture.torrent|12.6 KiB|Take the file back|The computer did not answer.|Add
+10:18:49 press Back True
+10:19:04 hold Folder of two
+10:19:08 press Pause True
+10:19:13 is it alive :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Folder of two|0%|Paused|Add a torrent
+10:19:16 hold Folder of two
+10:19:20 press Resume True
+10:19:24 resumed :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Folder of two|0%|Downloading|Add a torrent
+10:19:43 press Add a torrent True
+10:19:46 press Choose a .torrent file True
+10:19:52 press fixture.torrent True
+10:19:56 press Add True
+10:20:04 added while downloading :: study-pc|study-pc: its limits, and forgetting it|down|1.51 MiB/s|up|0 B/s|Folder of two|0%|Downloading|payload.bin|21%|Downloading|down|1.51 MiB/s|Add a torrent
+10:20:06 press payload.bin True
+10:20:10 page of it :: Back|Pause|payload.bin|Downloading|40%|65.3 MiB of 160 MiB|down|3.02 MiB/s|up|0 B/s|Files|Peers|Trackers|payload.bin|160 MiB|37%
+10:20:15 window asks :: Back|Pause|payload.bin|Downloading|56%|90.5 MiB of 160 MiB|down|4.27 MiB/s|up|0 B/s|Files|Peers|Trackers|payload.bin|160 MiB|53%
+10:20:25 removed in the window while its page is open: Gone :: This torrent was removed|It is no longer in the list on study-pc.|Back to the list
+10:20:30 press Back to the list True
+10:20:34 list :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Folder of two|0%|Downloading|Add a torrent
+10:20:36 press Add a torrent True
+10:20:40 press Choose a .torrent file True
+10:20:45 press fixture.torrent True
+10:20:49 press Add True
+10:20:55 goes on from half :: study-pc|study-pc: its limits, and forgetting it|down|1.00 MiB/s|up|0 B/s|Folder of two|0%|Downloading|payload.bin|94%|Downloading|down|1.00 MiB/s|Add a torrent
+10:21:00 window closed :: study-pc|study-pc: its limits, and forgetting it|down|1.25 MiB/s|up|0 B/s|Folder of two|0%|Downloading|payload.bin|97%|Downloading|down|1.25 MiB/s|Add a torrent
+10:21:09 later :: study-pc|study-pc: its limits, and forgetting it|192.168.1.105:6890|Not connected — trying again|Folder of two|0%|Downloading|payload.bin|97%|Downloading|Add a torrent
+10:21:13 hold payload.bin
+10:21:16 sheet with the computer gone :: Close|payload.bin|Downloading|97%|Pause|Remove|Remove with data
+10:21:22 press Pause True
+10:21:25 pressed Pause :: Close|payload.bin|Downloading|97%|Pause|Remove|Remove with data
+10:21:32 5 s later :: Close|payload.bin|Downloading|97%|Pause|Remove|Remove with data
+10:21:37 press Close True
+10:21:44 press Add a torrent True
+10:21:47 add page while gone :: study-pc|study-pc: its limits, and forgetting it|192.168.1.105:6890|study-pc has not answered for a while. Its address may have changed.|Pair again|Folder of two|0%|Downloading|payload.bin|97%|Downloading|Add a torrent
+10:21:49 press Back MISSING
+10:22:02 hold payload.bin
+10:22:06 press Close True
+10:22:12 opened with nobody there: Connecting :: study-pc|study-pc: its limits, and forgetting it|192.168.1.105:6890|Connecting|Add a torrent
+10:22:28 15 s :: study-pc|study-pc: its limits, and forgetting it|192.168.1.105:6890|Connecting|Add a torrent
+10:22:42 30 s :: study-pc|study-pc: its limits, and forgetting it|192.168.1.105:6890|study-pc has not answered for a while. Its address may have changed.|Pair again|Add a torrent
+10:22:54 the window is back :: study-pc|study-pc: its limits, and forgetting it|192.168.1.105:6890|study-pc has not answered for a while. Its address may have changed.|Pair again|Add a torrent
+10:23:55 the file is back :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Folder of two|0%|Downloading|payload.bin|100%|Seeding|Add a torrent
+10:23:59 hold payload.bin
+10:24:02 press Remove with data True
+10:24:06 press Remove and delete True
+10:24:11 gone with data :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Folder of two|0%|Downloading|Add a torrent
+10:24:30 reconnected :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Folder of two|0%|Downloading|Add a torrent
+10:24:33 press Add a torrent True
+10:24:36 press Choose a .torrent file True
+10:24:42 press fixture.torrent True
+10:24:46 press Add True
+10:26:08 a full disk :: Back|Add a torrent|study-pc downloads it into its own folder.|Magnet link|A link pasted here takes the place of the file.|fixture.torrent|12.6 KiB|Take the file back|The computer did not answer.|Add
+10:26:12 press payload.bin MISSING
+10:26:15 its page :: Back|Add a torrent|study-pc downloads it into its own folder.|Magnet link|A link pasted here takes the place of the file.|fixture.torrent|12.6 KiB|Take the file back|The computer did not answer.|Add
+10:26:43 press Back True
+10:26:46 press Add a torrent True
+10:26:50 press Choose a .torrent file True
+10:26:55 press fixture.torrent True
+10:27:00 press Add True
+10:27:06 downloading :: study-pc|study-pc: its limits, and forgetting it|down|1.01 MiB/s|up|0 B/s|Folder of two|0%|Downloading|payload.bin|15%|Downloading|down|1.01 MiB/s|Add a torrent
+10:27:14 the disk was pulled out :: study-pc|study-pc: its limits, and forgetting it|down|1.71 MiB/s|up|0 B/s|Error|Folder of two|0%|flush: Bad file descriptor|Error|payload.bin|18%|writer: Input/output error|Add a torrent
+10:27:18 press payload.bin True
+10:27:21 its page :: Back|Pause|payload.bin|Error|18%|writer: Input/output error|30.0 MiB of 160 MiB|down|1.71 MiB/s|up|0 B/s|Files|Peers|Trackers|payload.bin|160 MiB|18%
+10:27:26 press Pause True
+10:27:30 pause of a failed one :: Back|Pause|payload.bin|Error|18%|commands: Bad file descriptor|30.0 MiB of 160 MiB|down|0 B/s|up|0 B/s|Files|Peers|Trackers|payload.bin|160 MiB|18%
+10:27:52 pause of a failed one, later :: Back|Pause|payload.bin|Error|18%|flush: Bad file descriptor|30.0 MiB of 160 MiB|down|0 B/s|up|0 B/s|Files|Peers|Trackers|payload.bin|160 MiB|18%
+10:27:55 press Back True
+10:27:58 list :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Error|Folder of two|0%|resume: Bad file descriptor|Error|payload.bin|18%|flush: Bad file descriptor|Add a torrent
+10:28:02 hold payload.bin
+10:28:06 press Remove with data True
+10:28:09 press Remove and delete True
+10:28:16 removed with the disk gone :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Error|Folder of two|0%|flush: Bad file descriptor|Add a torrent
+10:28:22 hold Folder of two
+10:28:25 press Remove True
+10:28:29 press Remove True
+10:28:34 the other removed: Empty :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Nothing here yet|Add a magnet link or a .torrent file, and study-pc starts downloading it.|Add a torrent
+10:28:38 press Add a torrent True
+10:28:41 press Choose a .torrent file True
+10:28:48 press Folder of two.torrent True
+10:28:52 press Add True
+10:28:57 added again :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Folder of two|0%|Downloading|Add a torrent
+10:29:01 hold Folder of two
+10:29:02 window frozen
+10:29:05 press Pause True
+10:29:08 asked :: study-pc|study-pc: its limits, and forgetting it|192.168.1.105:6890|Not connected — trying again|Folder of two|0%|Pause sent|Add a torrent
+10:29:18 8 s later :: study-pc|study-pc: its limits, and forgetting it|192.168.1.105:6890|Not connected — trying again|The computer did not answer.|Dismiss|Folder of two|0%|Downloading|Add a torrent
+10:29:33 20 s later :: study-pc|study-pc: its limits, and forgetting it|192.168.1.105:6890|Not connected — trying again|The computer did not answer.|Dismiss|Folder of two|0%|Downloading|Add a torrent
+10:29:41 window goes on :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Folder of two|0%|Paused|Add a torrent
+10:29:59 press study-pc: its limits, and forgetting it True
+10:30:03 press Active downloads True
+10:30:10 press Set True
+10:30:15 press Upload limit True
+10:30:19 limit sheet :: Close|Upload limit|700|Upload limit, KiB/s|700 KiB/s = 700 KiB/s|Set|No limit
+10:30:23 press Close True
+10:30:28 press Back True
+10:30:33 hold Folder of two
+10:30:38 press Resume True
+10:30:43 press Add a torrent True
+10:30:47 press Choose a .torrent file True
+10:30:54 press fixture.torrent True
+10:30:59 press Add True
+10:31:04 one at a time: a queue :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Folder of two|0%|Downloading|payload.bin|0%|Waiting for its turn|Add a torrent
+10:31:07 press payload.bin True
+10:31:10 page of a waiting one :: Back|Pause|payload.bin|Waiting for its turn|0%|0 B of 160 MiB|down|0 B/s|up|0 B/s|Files|Peers|Trackers|payload.bin|160 MiB|0%
+10:31:13 press Back True
+10:31:16 press Add a torrent True
+10:31:27 magnet with a tracker :: Back|Add a torrent|study-pc downloads it into its own folder.|magnet:?xt=urn:btih:25dc24946bb206992bdeba7c26330f255cdae15f&dn=From+a+link&tr=http%3A%2F%2F127.0.0.1%3A62076%2Fannc|Magnet link|Info hash|25dc24946bb206992bdeba7c26330f255cdae15f|Choose a .torrent file|Add
+10:31:29 press Add True
+10:31:33 getting the metadata :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Folder of two|0%|Downloading|From+a+link|Getting the metadata|Getting the metadata|payload.bin|0%|Waiting for its turn|Add a torrent
+10:31:44 10 s :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Folder of two|0%|Downloading|From+a+link|Getting the metadata|Getting the metadata|payload.bin|0%|Waiting for its turn|Add a torrent
+10:32:01 press payload.bin True
+10:32:05 a page is open :: Back|Pause|payload.bin|Waiting for its turn|0%|0 B of 160 MiB|down|0 B/s|up|0 B/s|Files|Peers|Trackers|payload.bin|160 MiB|0%
+10:32:08 while the window asks :: Back|Pause|payload.bin|Waiting for its turn|0%|0 B of 160 MiB|down|0 B/s|up|0 B/s|Files|Peers|Trackers|payload.bin|160 MiB|0%
+10:32:19 revoked under an open page :: kachok|This app is a remote for kachok, the torrent client on your computer.|this device is no longer paired|The code is on the computer|1|In kachok, open Settings and find Remote control.|2|Turn on Allow phones to control this client.|3|A QR code appears. If a phone is paired already, press Pair another device.|No window there? Run kachok remote code.|Scan the code|Type it instead
+10:32:33 press Type it instead True
+10:32:57 paired again :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Folder of two|0%|Downloading|Error|From+a+link|no peer answered with the metadata within 1m: 1 of 1 tracker(s) answered; 1 peer(s) dialled, 1 unreachable; the last failed dial said: 127.0.0.1:62075: peer answered for another torrent: 25dc24946bb206992bdeba7c26330f255cdae15e|payload.bin|0%|Waiting for its turn|Add a torrent
+10:33:03 press study-pc: its limits, and forgetting it True
+10:33:07 press Forget this client True
+10:33:11 forget asks :: Close|Forget this client?|This phone will have to be paired with study-pc again. The computer still lists it, until it is revoked there.|Forget|Keep it
+10:33:14 press Cancel MISSING
+10:33:18 kept :: Close|Forget this client?|This phone will have to be paired with study-pc again. The computer still lists it, until it is revoked there.|Forget|Keep it
+10:33:21 press Forget this client MISSING
+10:33:27 press Forget True
+10:33:31 forgotten :: kachok|This app is a remote for kachok, the torrent client on your computer.|The code is on the computer|1|In kachok, open Settings and find Remote control.|2|Turn on Allow phones to control this client.|3|A QR code appears. If a phone is paired already, press Pair another device.|No window there? Run kachok remote code.|Scan the code|Type it instead
+10:33:43 press Type it instead True
+10:33:59 paired :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Folder of two|0%|Downloading|Error|From+a+link|no peer answered with the metadata within 1m: 1 of 1 tracker(s) answered; 1 peer(s) dialled, 1 unreachable; the last failed dial said: 127.0.0.1:62075: peer answered for another torrent: 25dc24946bb206992bdeba7c26330f255cdae15e|payload.bin|0%|Waiting for its turn|Add a torrent
+10:34:05 press study-pc: its limits, and forgetting it True
+10:34:09 press Forget this client True
+10:34:13 press Keep it True
+10:34:17 kept :: Back|study-pc|192.168.1.105:6890|Download limit|5.00 MiB/s|Upload limit|700 KiB/s|Active downloads|1|These are the limits of kachok on study-pc, for all its torrents together.|Forget this client
+10:34:20 press Download limit True
+10:34:23 press No limit True
+10:34:28 no limit :: Back|study-pc|192.168.1.105:6890|Download limit|No limit|Upload limit|700 KiB/s|Active downloads|1|These are the limits of kachok on study-pc, for all its torrents together.|Forget this client
+10:34:30 press Back True
+10:35:11 lost :: study-pc|study-pc: its limits, and forgetting it|192.168.1.105:6890|study-pc has not answered for a while. Its address may have changed.|Pair again|Folder of two|0%|Downloading|Error|From+a+link|no peer answered with the metadata within 1m: 1 of 1 tracker(s) answered; 1 peer(s) dialled, 1 unreachable; the last failed dial said: 127.0.0.1:62075: peer answered for another torrent: 25dc24946bb206992bdeba7c26330f255cdae15e|payload.bin|0%|Waiting for its turn|Add a torrent
+10:35:16 press study-pc: its limits, and forgetting it True
+10:35:19 its page, not connected :: Back|study-pc has not answered for a while. Its address may have changed.|Pair again|study-pc|192.168.1.105:6890|Download limit|No limit|Upload limit|700 KiB/s|Active downloads|1|These are the limits of kachok on study-pc, for all its torrents together.|Forget this client
+10:35:22 press Download limit True
+10:35:26 pressed :: Back|study-pc has not answered for a while. Its address may have changed.|Pair again|study-pc|192.168.1.105:6890|Download limit|No limit|Upload limit|700 KiB/s|Active downloads|1|These are the limits of kachok on study-pc, for all its torrents together.|Forget this client
+10:35:28 press Back True
+10:35:32 press Pair again True
+10:35:35 pair again :: kachok|This app is a remote for kachok, the torrent client on your computer.|The code is on the computer|1|In kachok, open Settings and find Remote control.|2|Turn on Allow phones to control this client.|3|A QR code appears. If a phone is paired already, press Pair another device.|No window there? Run kachok remote code.|Scan the code|Type it instead|Keep the old pairing
+10:35:39 back :: study-pc|study-pc: its limits, and forgetting it|192.168.1.105:6890|Connecting|Add a torrent
+10:35:58 the window again :: study-pc|study-pc: its limits, and forgetting it|down|8.00 MiB/s|up|0 B/s|Folder of two|0%|Downloading|payload.bin|100%|Seeding|down|8.00 MiB/s|Add a torrent
+10:36:17 hold payload.bin
+10:36:20 press Remove with data True
+10:36:24 press Remove and delete True
+10:36:29 press Add a torrent True
+10:36:32 press Choose a .torrent file True
+10:36:38 press fixture.torrent True
+10:36:42 press Add True
+10:36:47 before the restart :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Folder of two|0%|Downloading|payload.bin|0%|Waiting for its turn|Add a torrent
+10:37:35 hold payload.bin
+10:37:39 press Remove with data True
+10:37:43 press Remove and delete True
+10:37:48 hold Folder of two
+10:37:52 press Remove with data True
+10:37:56 press Remove and delete True
+10:38:00 empty :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Nothing here yet|Add a magnet link or a .torrent file, and study-pc starts downloading it.|Add a torrent
+10:38:00 records []
+10:38:17 press Add a torrent True
+10:38:20 press Choose a .torrent file True
+10:38:25 press fixture.torrent True
+10:38:30 press Add True
+10:38:36 downloading :: study-pc|study-pc: its limits, and forgetting it|down|6.50 MiB/s|up|0 B/s|payload.bin|100%|Seeding|down|6.50 MiB/s|Add a torrent
+10:38:36 records ['25dc.properties', '25dc.torrent']
+10:38:42 pulled out :: study-pc|study-pc: its limits, and forgetting it|down|6.50 MiB/s|up|0 B/s|payload.bin|100%|Seeding|down|6.50 MiB/s|Add a torrent
+10:38:46 hold payload.bin
+10:38:49 press Remove True
+10:38:53 press Remove True
+10:39:01 removed :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Nothing here yet|Add a magnet link or a .torrent file, and study-pc starts downloading it.|Add a torrent
+10:39:01 records []
+10:39:12 press study-pc: its limits, and forgetting it True
+10:39:16 press Download limit True
+10:39:20 press Set True
+10:39:25 press Back True
+10:39:43 press Add a torrent True
+10:39:46 press Choose a .torrent file True
+10:39:52 press fixture.torrent True
+10:39:56 press Add True
+10:40:02 downloading :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|payload.bin|100%|Seeding|Add a torrent
+10:40:02 records ['25dc.properties', '25dc.torrent']
+10:40:09 pulled out :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|payload.bin|100%|Seeding|Add a torrent
+10:40:12 hold payload.bin
+10:40:16 press Remove True
+10:40:19 press Remove True
+10:40:27 removed :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Nothing here yet|Add a magnet link or a .torrent file, and study-pc starts downloading it.|Add a torrent
+10:40:27 records []
+10:41:05 press study-pc: its limits, and forgetting it True
+10:41:09 press Download limit True
+10:41:13 press No limit True
+10:41:17 press Back True
+10:41:21 press Add a torrent True
+10:41:25 press Choose a .torrent file True
+10:41:30 press fixture.torrent True
+10:41:34 press Add True
+10:41:48 downloaded, honestly :: study-pc|study-pc: its limits, and forgetting it|down|8.00 MiB/s|up|0 B/s|payload.bin|100%|Seeding|down|8.00 MiB/s|Add a torrent
+10:41:49 sha 6dd507c38028 expected 6dd507c38028
+10:41:52 hold payload.bin
+10:41:55 press Remove True
+10:41:59 press Remove True
+10:42:04 removed, keeping the files :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Nothing here yet|Add a magnet link or a .torrent file, and study-pc starts downloading it.|Add a torrent
+10:42:04 the file deleted by hand
+10:42:07 press Add a torrent True
+10:42:10 press Choose a .torrent file True
+10:42:15 press fixture.torrent True
+10:42:20 press Add True
+10:42:23 added again :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|payload.bin|100%|Seeding|Add a torrent
+10:42:33 8 s :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|payload.bin|100%|Seeding|Add a torrent
+10:42:34 sha 61b5d2e23824 expected 6dd507c38028
+10:43:07 its file was deleted while the client was closed :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|payload.bin|100%|Seeding|Add a torrent
+10:43:07 sha 61b5d2e23824 expected 6dd507c38028
+10:43:10 hold payload.bin
+10:43:14 press Remove with data True
+10:43:17 press Remove and delete True
+10:43:25 press study-pc: its limits, and forgetting it True
+10:43:28 press Download limit True
+10:43:33 press Set True
+10:43:38 press Back True
+10:43:55 press Add a torrent True
+10:43:59 press Choose a .torrent file True
+10:44:04 press fixture.torrent True
+10:44:08 press Add True
+10:44:14 downloading :: study-pc|study-pc: its limits, and forgetting it|down|825 KiB/s|up|0 B/s|payload.bin|12%|Downloading|down|825 KiB/s|Add a torrent
+10:44:14 records ['25dc.properties', '25dc.torrent']
+10:44:21 pulled out :: study-pc|study-pc: its limits, and forgetting it|down|1.41 MiB/s|up|0 B/s|Error|payload.bin|15%|writer: Input/output error|Add a torrent
+10:44:24 hold payload.bin
+10:44:28 press Remove True
+10:44:31 press Remove True
+10:44:40 removed :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Nothing here yet|Add a magnet link or a .torrent file, and study-pc starts downloading it.|Add a torrent
+10:44:40 records []
+10:45:04 press Add a torrent True
+10:45:08 press Choose a .torrent file True
+10:45:13 press fixture.torrent True
+10:45:17 press Add True
+10:45:27 Pause: pulled out :: study-pc|study-pc: its limits, and forgetting it|down|833 KiB/s|up|0 B/s|Error|payload.bin|7%|writer: Input/output error|Add a torrent
+10:45:30 hold payload.bin
+10:45:34 press Pause True
+10:45:40 hold payload.bin
+10:45:44 press Remove with data True
+10:45:48 press Remove and delete True
+10:45:56 removed :: study-pc|study-pc: its limits, and forgetting it|down|0 B/s|up|0 B/s|Nothing here yet|Add a magnet link or a .torrent file, and study-pc starts downloading it.|Add a torrent
+10:45:56 records ['25dc.properties', '25dc.torrent'] resume []
+10:46:16 press Add a torrent True
+10:46:20 press Choose a .torrent file True
+10:46:25 press fixture.torrent True
+10:46:30 press Add True
+10:46:53 plain: pulled out :: Back|Add a torrent|study-pc downloads it into its own folder.|Magnet link|A link pasted here takes the place of the file.|fixture.torrent|12.6 KiB|Take the file back|this set already has payload.bin|Add
+10:46:55 hold payload.bin MISSING
+10:46:57 press Remove with data MISSING
+10:47:00 press Remove and delete MISSING
+10:47:09 removed :: Back|Add a torrent|study-pc downloads it into its own folder.|Magnet link|A link pasted here takes the place of the file.|fixture.torrent|12.6 KiB|Take the file back|this set already has payload.bin|Add
+10:47:09 records ['25dc.properties', '25dc.torrent'] resume []

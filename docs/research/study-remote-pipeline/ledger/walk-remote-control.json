@@ -1,0 +1,109 @@
+{
+  "id": "walk-remote-control",
+  "kind": "walk",
+  "feature": "feature-remote-control",
+  "date": "2026-12-24",
+  "commit": "e49d8cc4ce61652b1d9b3d77c51d4c6a94f6cb9c",
+  "ledger_minutes": 6,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "what a torrent whose file is gone is, when its record says it is complete",
+      "found_by": "walk",
+      "where": "Add, after the file was deleted by hand",
+      "ended_as": "item",
+      "changed": "B-240"
+    },
+    {
+      "n": 2,
+      "what": "what the phone is told when the computer's disk refuses the torrent",
+      "found_by": "walk",
+      "where": "Add, with 58 MiB left on the disk",
+      "ended_as": "item",
+      "changed": "B-241"
+    },
+    {
+      "n": 3,
+      "what": "where a torrent is that waits for its disk",
+      "found_by": "walk",
+      "where": "the list, after a start without the file",
+      "ended_as": "item",
+      "changed": "B-242"
+    },
+    {
+      "n": 4,
+      "what": "what a command does to a torrent whose session has failed",
+      "found_by": "walk",
+      "where": "Pause and then Remove with data, with the disk gone",
+      "ended_as": "item",
+      "changed": "B-243"
+    },
+    {
+      "n": 5,
+      "what": "what a plus in the name of a link is",
+      "found_by": "walk",
+      "where": "Add, a link with dn=From+a+link",
+      "ended_as": "item",
+      "changed": "B-244"
+    },
+    {
+      "n": 6,
+      "what": "what is said when both halves of a sentence are the same",
+      "found_by": "walk",
+      "where": "the sheet of the upload limit; the refusal of Remove with data; the row of a magnet",
+      "ended_as": "item",
+      "changed": "B-245"
+    }
+  ],
+  "minutes": 39,
+  "controls_drawn": 39,
+  "controls_pressed": 37,
+  "states_listed": 22,
+  "states_reached": 21,
+  "opened": [
+    {
+      "id": "B-240",
+      "test_could": true,
+      "sheet_could": false,
+      "why_not": "the test of the start-up check states the trust in the record as a trade-off and calls the case impossible; the sheet is of the phone's feature and has no question about the engine's files"
+    },
+    {
+      "id": "B-241",
+      "test_could": true,
+      "sheet_could": true,
+      "why_not": "every test of the backend adds to a directory that takes it, and the sheet asked what the phone says to a refusal and not which failures are not refusals"
+    },
+    {
+      "id": "B-242",
+      "test_could": true,
+      "sheet_could": false,
+      "why_not": "the reopening has tests of its own, and what they read is the standard error, where the sentence is"
+    },
+    {
+      "id": "B-243",
+      "test_could": true,
+      "sheet_could": false,
+      "why_not": "the tests of a failing storage look at the state it leads to and send no command after it"
+    },
+    {
+      "id": "B-244",
+      "test_could": true,
+      "sheet_could": false,
+      "why_not": "the parser's test holds the decision for a tracker's URL; no test and no drawing has a name with a plus"
+    },
+    {
+      "id": "B-245",
+      "test_could": true,
+      "sheet_could": true,
+      "why_not": "the drawings show 5120 and a refusal that was written for them; the texts are compared one by one, and nobody listened to a row"
+    }
+  ],
+  "notes": {
+    "commit": "the commit of main whose code was walked",
+    "minutes": "10:08 to 10:47 by the clock, by the agent that had built the feature. The last ten were repetitions of B-240 and B-243",
+    "controls_pressed": "not pressed: Open settings, which Android 16 never draws, and Pair again on the page of the computer, which is the one of the list",
+    "states_reached": "not reached: Torrents_NotPermitted. Android 16 does not ask about the local network, and the only Android 17 at hand is the owner's phone",
+    "where": "five of the six are in the engine or the window and are older than the feature; they are counted here because its walk found them",
+    "raw": "raw/b-211/walk.txt is what the phone showed after each press, read from its accessibility tree"
+  }
+}
