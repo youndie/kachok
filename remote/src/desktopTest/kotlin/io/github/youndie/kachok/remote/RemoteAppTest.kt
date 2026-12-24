@@ -336,7 +336,7 @@ class RemoteAppTest {
                 client(
                     list =
                         TorrentList(
-                            listOf(Row("one", "one.iso", true, RowState.METADATA, null, null, null, null)),
+                            listOf(Row("one", "one.iso", true, RowState.METADATA, null, null, null, null, false)),
                             null,
                         ),
                 ),
@@ -364,7 +364,8 @@ class RemoteAppTest {
                 )
             assertEquals(RowState.entries.toSet(), said.keys)
             for ((state, words) in said) {
-                show(client(list = TorrentList(listOf(Row("one", "one.iso", true, state, 42, null, null, null)), null)))
+                val row = Row("one", "one.iso", true, state, 42, null, null, null, true)
+                show(client(list = TorrentList(listOf(row), null)))
                 // A row that failed has its sentence there, and the word is its glyph's.
                 val name = if (state == RowState.ERROR) hasContentDescription(words) else hasText(words)
                 onNode(name, useUnmergedTree = true).assertExists()
@@ -665,13 +666,15 @@ class RemoteAppTest {
     fun aRemovalSaysWhatBecomesOfTheFiles() {
         val rows =
             Snapshot(
+                listOf(TorrentState("three", "three.iso", totalLength = 10, pieceCount = 1)),
                 fetching =
                     listOf(
                         FetchState("one", "arch", failure = "no peer answered"),
                         FetchState("two", "game", failure = "D: is not there", isRemembered = true),
                     ),
             ).list(isCurrent = true)
-        val says = listOf("one" to "Nothing of it has been downloaded yet.", "two" to "Its files stay on desk.")
+        val stay = "Its files stay on desk."
+        val says = listOf("one" to "Nothing of it has been downloaded yet.", "two" to stay, "three" to stay)
         for ((hash, sentence) in says) {
             runComposeUiTest {
                 setContent { RemoteApp(client(Over.Removing(hash, withData = false), list = rows)) {} }
