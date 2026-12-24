@@ -22,6 +22,7 @@ import io.github.youndie.kachok.remote.net.PairingRequest
 import io.github.youndie.kachok.remote.pairing.Address
 import io.github.youndie.kachok.remote.pairing.PairingStore
 import io.github.youndie.kachok.remote.pairing.Scanner
+import io.github.youndie.kachok.remote.pairing.ServedFrom
 import io.github.youndie.kachok.wire.PairingLink
 import io.github.youndie.kachok.wire.Refusal
 import io.github.youndie.kachok.wire.Reply
@@ -60,6 +61,8 @@ public class RemoteModel(
     private val lostAfter: Duration = 30.seconds,
     /** The [draft] of the app that Android closed. */
     draft: String? = null,
+    /** Of a page, the computer that it came from; null for an app, which is told where to look. */
+    private val served: ServedFrom? = null,
 ) {
     private val shown = MutableStateFlow<RemoteState>(RemoteState.Starting)
     public val state: StateFlow<RemoteState> = shown.asStateFlow()
@@ -90,7 +93,12 @@ public class RemoteModel(
     init {
         instead {
             pairing = store.read()
-            if (pairing == null) welcome() else follow()
+            val code = served?.code
+            when {
+                code != null -> pair(served.link(code), startedFrom = ::welcome, isFromLink = true)
+                pairing == null -> welcome()
+                else -> follow()
+            }
         }
     }
 
@@ -153,12 +161,13 @@ public class RemoteModel(
     private fun welcome(said: String? = null) {
         val isPaired = pairing != null
         back = { if (isPaired) follow() }
-        show(RemoteState.Welcome(said, goesBack = isPaired))
+        show(if (served == null) RemoteState.Welcome(said, isPaired) else RemoteState.Code(said, isPaired))
     }
 
     private fun welcome(): Unit = welcome(said = null)
 
     private fun type(said: String? = null) {
+        if (served != null) return welcome(said)
         back = ::welcome
         show(RemoteState.Manual(said))
     }
@@ -200,7 +209,7 @@ public class RemoteModel(
     }
 
     private fun pairTyped(typed: RemoteAction.Pair) {
-        val address = Address.parse(typed.address)
+        val address = served?.address ?: Address.parse(typed.address)
         when {
             address == null -> type("This is not an address. It looks like 192.168.0.20 or 192.168.0.20:6890.")
             typed.code.isBlank() -> type("The code is missing. The computer shows it beside the address.")
@@ -211,6 +220,8 @@ public class RemoteModel(
     private fun pair(
         link: PairingLink,
         startedFrom: () -> Unit,
+        /** Nobody pressed anything, so a pairing that is there is good enough when the code is not. */
+        isFromLink: Boolean = false,
     ) {
         val others = link.hosts.size - 1
         val where = "${Address(link.hosts.first(), link.port)}${if (others > 0) " and $others more" else ""}"
@@ -218,7 +229,9 @@ public class RemoteModel(
         show(RemoteState.Connecting(where))
         instead {
             val request = PairingRequest(link.hosts, link.port, link.code, phone, pairing?.deviceId)
-            when (val answer = backend.pair(request)) {
+            val answer = backend.pair(request)
+            if (isFromLink && pairing != null && answer !is PairingAnswer.Paired) return@instead follow()
+            when (answer) {
                 is PairingAnswer.Paired -> {
                     // The computer has forgotten the pairing before this one. Cancelled between the two
                     // lines, the phone would hold a token that opens nothing.
@@ -245,6 +258,8 @@ public class RemoteModel(
     }
 
     private fun type(): Unit = type(said = null)
+
+    private fun ServedFrom.link(code: String) = PairingLink(listOf(host), port, code)
 
     /** The page of the computer this phone is paired with, connected while somebody looks at it. */
     private fun follow() {

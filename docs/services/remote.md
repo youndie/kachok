@@ -1,6 +1,6 @@
 ---
 id: remote
-title: remote (the phone's app)
+title: remote (the phone's app, and the page)
 type: service
 module: remote
 tech_stack: [Kotlin 2.5 Multiplatform, Compose Multiplatform 1.13, Material 3, Ktor client 3.6, Android, viddik 0.10]
@@ -16,7 +16,8 @@ publishes:
 ## 1. Responsibility
 
 The phone's app: the screens, the state behind them and the socket's client. It talks to a kachok that runs
-on a computer.
+on a computer. The same, built for a browser, is the page that kachok serves (research
+[D22](../research/research-architecture.md#d22-the-remote-is-also-a-page-and-the-client-serves-it)).
 
 **Today it is paired, shows the list, and adds, pauses, resumes and removes**: [screen-pairing](../screens/screen-pairing.md) and
 [screen-torrents](../screens/screen-torrents.md). From there it leads to [a torrent's page](../screens/screen-torrent-details.md) and to
@@ -100,6 +101,26 @@ The rules, decided in [D21](../research/research-architecture.md#d21-what-the-ph
 - **A limit is sent alone**, the others as null, which leaves them as they are. The page of the computer shows what the last snapshot says.
 - **`added` names neither the link nor the file**, so one addition is waited for at a time.
 
+### The page
+
+It is the app with another way in, for the one computer it came from (`ServedFrom`). There is no scanner and no address to type.
+
+- **With a code in its link it pairs without a press.** The link is `PairingLink.page`, `http://192.168.0.20:6890/#code=K7Q2M4XD`; the app's
+  scanner reads the same text. The code is out of the address bar before anything is drawn. A new link in a tab that is open loads the page again.
+- **A link that is spent does not matter to a browser that is let in**: it connects with what it has. One that is good pairs it again, as the same
+  device.
+- **Without a code** it connects with what it kept, and one that kept nothing asks for the code.
+- **What it kept is in `localStorage`, unsealed.** A browser gives a page no key over a cleartext address. A window that keeps nothing is paired
+  until it is closed.
+- **It is listed as the browser and the system**, "Chrome on macOS": a page is told no name of the device.
+- **Seen means that the tab is the one in front**, and it is connected only then.
+- **The browser's *back*** closes what is open. There is an entry in the history while something is, and it goes when that is closed on the page.
+- **No wider than 640 dp**, in the middle: the screens are drawn for a phone.
+- **What a cleartext address may not do** and this page goes without: `navigator.clipboard`, so pasting is by the keys or the browser's own
+  menu; being installed; opening `magnet:` links.
+- **Names in Latin and Cyrillic only.** A page has no fonts of the system's, and other scripts are drawn as boxes
+  ([B-256](../backlog/B-256-the-page-draws-latin-and-cyrillic-only.md)).
+
 ## 2a. Code anchors
 
 | File | What is there |
@@ -120,6 +141,11 @@ The rules, decided in [D21](../research/research-architecture.md#d21-what-the-ph
 | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/net/Connection.kt` | the pairing, the states above, and whether the local network is permitted |
 | `remote/src/androidMain/kotlin/io/github/youndie/kachok/remote/net/AndroidLocalNetwork.kt` | that question, asked of Android |
 | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/theme/` | the design's colours, shapes, faces and glyphs, and what several pages are made of |
+| `remote/src/wasmJsMain/kotlin/io/github/youndie/kachok/remote/Main.kt` | the page: what a browser gives in the place of the activity |
+| `remote/src/wasmJsMain/kotlin/io/github/youndie/kachok/remote/BrowserBack.kt` | the browser's *back* |
+| `remote/src/wasmJsMain/kotlin/io/github/youndie/kachok/remote/pairing/BrowserPairingStore.kt` | the pairing, in the browser's storage |
+| `remote/src/wasmJsMain/kotlin/io/github/youndie/kachok/remote/adding/ChooseFile.kt` | the browser's own window for choosing a file |
+| `remote/src/wasmJsMain/resources/` | `index.html`, and the workaround for a fault of Safari 27.2 |
 | `remote/src/desktopTest/kotlin/io/github/youndie/kachok/remote/` | the client against a socket on this machine, the theme against the design's document, and the fixtures |
 | `remote-android/src/main/` | the activity, the manifest, the network security configuration |
 
@@ -128,6 +154,7 @@ The rules, decided in [D21](../research/research-architecture.md#d21-what-the-ph
 | Target | What for |
 |---|---|
 | `android` | the app |
+| `wasmJs` | the page |
 | `jvm("desktop")` | viddik's fixtures at 390×844, the client's tests, and running the app on a desk |
 
 iOS is its own stage ([B-214](../backlog/B-214-the-app-on-ios.md)).
@@ -158,6 +185,11 @@ iOS is its own stage ([B-214](../backlog/B-214-the-app-on-ios.md)).
 - **Ktor's OkHttp engine**, on the phone and on the desk, so that what the tests talk through is what the phone
   does. Ktor's Android engine has no WebSockets, and CIO would be a second TCP and TLS client beside the one
   Android's own libraries bring.
+- **The page is 14 MB, of which Compose's own drawing library is seven**, and 5.4 MB packed with gzip. Node, Yarn and Binaryen are
+  fetched by the Kotlin plugin, which is why `gradle.properties` has `sborka.repositoriesMode=PREFER_PROJECT`; the packages are fixed in
+  `kotlin-js-store/`.
+- **No test runs in a browser.** What the page decides is common code and is tested on the desk; what only a browser shows was walked
+  through in one ([B-253](../backlog/B-253-the-remote-is-built-for-a-browser.md)).
 - **Every build of this repository now needs an Android SDK**: `ANDROID_HOME`, or `sdk.dir` in
   `local.properties`. The plugin fetches the platform and the build tools it asks for when the SDK's licences
   are accepted.
@@ -165,6 +197,7 @@ iOS is its own stage ([B-214](../backlog/B-214-the-app-on-ios.md)).
 ```bash
 ./gradlew :remote-android:assembleDebug     # remote-android/build/outputs/apk/debug/
 ./gradlew :remote:run                       # on a desk
+./gradlew :remote:wasmJsBrowserDistribution # the page: remote/build/dist/wasmJs/productionExecutable/
 LOCAL=1 ./gradlew :remote:viddikLoop        # the fixtures, as in ui.md
 ```
 

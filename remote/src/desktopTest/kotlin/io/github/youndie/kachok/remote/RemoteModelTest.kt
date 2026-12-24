@@ -19,6 +19,7 @@ import io.github.youndie.kachok.remote.net.PairingRequest
 import io.github.youndie.kachok.remote.pairing.PairingStore
 import io.github.youndie.kachok.remote.pairing.Scanner
 import io.github.youndie.kachok.remote.pairing.Scanner.Scan
+import io.github.youndie.kachok.remote.pairing.ServedFrom
 import io.github.youndie.kachok.wire.FetchState
 import io.github.youndie.kachok.wire.Refusal
 import io.github.youndie.kachok.wire.Reply
@@ -144,6 +145,80 @@ class RemoteModelTest {
             assertEquals(2, opened, "scanners after the first was closed")
         }
     }
+
+    @Test
+    fun aPageWithACodeInItsLinkIsLetInWithoutAPress(): Unit =
+        phone(served = page("#code=K7Q2M4XD")) {
+            assertEquals("192.168.0.20:6890", shows<RemoteState.Connecting>().where)
+            val asked = backend.asked.single()
+            assertEquals(
+                listOf(listOf("192.168.0.20"), 6890, "K7Q2M4XD", null),
+                listOf(asked.hosts, asked.port, asked.code, asked.deviceId),
+            )
+            backend.answers(PairingAnswer.Paired(DESK))
+            assertEquals("desk", shows<RemoteState.Client>().name)
+            assertEquals("phone-1", store.read()?.deviceId)
+        }
+
+    @Test
+    fun aPageThatIsNotLetInAsksForTheCodeAlone(): Unit =
+        phone(served = page("")) {
+            val page = shows<RemoteState.Code>()
+            assertNull(page.said)
+            assertEquals(false, page.goesBack, "goes back")
+            press(RemoteAction.Pair(address = "", code = " "))
+            assertEquals(
+                "The code is missing. The computer shows it beside the address.",
+                shows<RemoteState.Code>().said,
+            )
+            press(RemoteAction.Pair(address = "", code = "K7Q2-M4XD"))
+            val asked = backend.asked.single()
+            assertEquals(listOf(listOf("192.168.0.20"), 6890, "K7Q2-M4XD"), listOf(asked.hosts, asked.port, asked.code))
+            backend.answers(PairingAnswer.Refused("this code has expired; show a new one"))
+            shows<RemoteState.Refused>()
+            press(RemoteAction.Back)
+            assertNull(shows<RemoteState.Code>().said)
+        }
+
+    @Test
+    fun aRefusedLinkIsSaidToWhoeverIsNotLetInYet(): Unit =
+        phone(served = page("#code=K7Q2M4XD")) {
+            backend.answers(PairingAnswer.Refused("this code has already been used; show a new one"))
+            assertEquals("this code has already been used; show a new one", shows<RemoteState.Refused>().why)
+            press(RemoteAction.Back)
+            shows<RemoteState.Code>()
+        }
+
+    @Test
+    fun aLinkInABrowserThatIsLetInPairsTheSameDeviceAgain(): Unit =
+        phone(paired = DESK, served = page("#code=K7Q2M4XD")) {
+            assertEquals("phone-1", backend.asked.single().deviceId)
+            backend.answers(PairingAnswer.Paired(Pairing(listOf("192.168.0.20"), 6890, "phone-2", "another", "desk")))
+            shows<RemoteState.Client>()
+            assertEquals("phone-2", store.read()?.deviceId)
+        }
+
+    @Test
+    fun aSpentLinkDoesNotKeepOutABrowserThatIsLetIn() {
+        val answers =
+            listOf(PairingAnswer.Refused("this code has already been used; show a new one"), PairingAnswer.Unanswered)
+        for (answer in answers) {
+            phone(paired = DESK, served = page("#code=K7Q2M4XD")) {
+                backend.answers(answer)
+                assertEquals("desk", shows<RemoteState.Client>().name)
+                assertEquals("phone-1", store.read()?.deviceId)
+            }
+        }
+    }
+
+    @Test
+    fun aPageThatPairsAgainMayKeepWhatItHas(): Unit =
+        phone(paired = DESK, served = page("")) {
+            press(RemoteAction.PairAgain)
+            assertEquals(true, shows<RemoteState.Code>().goesBack, "goes back")
+            press(RemoteAction.Back)
+            shows<RemoteState.Client>()
+        }
 
     @Test
     fun anAddressMayHaveAPortAndMayNot(): Unit =
@@ -1364,6 +1439,7 @@ class RemoteModelTest {
         scans: Scan = Scan.Cancelled,
         scanner: Scanner = Scanner { scans },
         draft: String? = null,
+        served: ServedFrom? = null,
         body: suspend Phone.() -> Unit,
     ): Unit =
         runTest {
@@ -1380,7 +1456,17 @@ class RemoteModelTest {
                 }
             var picked = 0
             val model =
-                RemoteModel(backend, store, scanner, network, { picked++ }, "a phone", backgroundScope, draft = draft)
+                RemoteModel(
+                    backend,
+                    store,
+                    scanner,
+                    network,
+                    { picked++ },
+                    "a phone",
+                    backgroundScope,
+                    draft = draft,
+                    served = served,
+                )
             // Said by the activity once it is, so a model nobody told anything is out of sight.
             if (inSight) model.setInSight(true)
             runCurrent()
@@ -1416,6 +1502,9 @@ class RemoteModelTest {
     private companion object {
         const val MAGNET = "magnet:?xt=urn:btih:e4f2c1a9d3b7a05c8812f4e6b09d17c3a5e26f08"
         const val LINK = "kachok://pair?host=192.168.0.20&host=10.0.0.7&port=6890&code=K7Q2M4XD"
+
+        fun page(afterIt: String) = ServedFrom.of("http://192.168.0.20:6890/$afterIt", "192.168.0.20", 6890)
+
         val DESK = Pairing(listOf("192.168.0.20"), 6890, "phone-1", "secret", "desk")
     }
 }

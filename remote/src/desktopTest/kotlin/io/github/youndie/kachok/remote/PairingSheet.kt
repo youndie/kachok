@@ -44,6 +44,19 @@ internal fun PairingNotScanned(): Unit = Typed("That code is not kachok's. Type 
 @Composable
 internal fun PairingNotPermitted(): Unit = Sheet(RemoteState.Unreachable(WHERE, isPermitted = false))
 
+/** The three that only a page in a browser has, and that no canvas draws. */
+@ViddikScreenshot(name = "Code", group = "Pairing", width = 390, height = 844)
+@Composable
+internal fun PairingCode(): Unit = Sheet(RemoteState.Code())
+
+@ViddikScreenshot(name = "CodeAgain", group = "Pairing", width = 390, height = 844)
+@Composable
+internal fun PairingCodeAgain(): Unit = Sheet(RemoteState.Code("this device is no longer paired"))
+
+@ViddikScreenshot(name = "CodeOldKept", group = "Pairing", width = 390, height = 844)
+@Composable
+internal fun PairingCodeOldKept(): Unit = Sheet(RemoteState.Code(goesBack = true))
+
 private const val WHERE = "192.168.0.20:6890"
 
 @Composable

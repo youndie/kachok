@@ -29,6 +29,13 @@ public sealed interface RemoteState {
         public val said: String? = null,
     ) : RemoteState
 
+    /** Instead of the two before it, for a page: it knows where its computer is, and needs the code alone. */
+    public class Code(
+        /** Why the person is here again, or what is wrong with what was typed. */
+        public val said: String? = null,
+        override val goesBack: Boolean = false,
+    ) : RemoteState
+
     public class Connecting(
         public val where: String,
     ) : RemoteState

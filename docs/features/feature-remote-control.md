@@ -173,4 +173,4 @@ None is known. What [the walk](../backlog/B-211-the-walk-through-control.md) of 
 * Choosing where a torrent is saved, and moving one: the directory is in the computer's file system.
 * File priorities and piece order.
 * A notification when a download completes.
-* A tablet layout, a browser page, the app in a store.
+* A tablet layout, the app in a store.

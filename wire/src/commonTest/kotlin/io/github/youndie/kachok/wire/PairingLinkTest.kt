@@ -32,9 +32,31 @@ class PairingLinkTest {
     }
 
     @Test
+    fun theSameLinkIsAPagesAddress() {
+        val link = PairingLink(listOf("192.168.0.20", "10.0.0.7"), 6890, "K7Q2M4XD")
+        assertEquals("http://192.168.0.20:6890/#code=K7Q2M4XD&host=10.0.0.7", link.page)
+        val read = assertNotNull(PairingLink.parse(link.page))
+        assertEquals(listOf("192.168.0.20", "10.0.0.7"), read.hosts)
+        assertEquals(6890, read.port)
+        assertEquals("K7Q2M4XD", read.code)
+    }
+
+    @Test
+    fun aBrowserLeavesOutThePortOfEveryPage() {
+        assertEquals(80, assertNotNull(PairingLink.parse("http://192.168.0.20/#code=K7Q2M4XD")).port)
+    }
+
+    @Test
     fun somethingElseIsNotALink() {
         listOf(
             "",
+            "http://192.168.0.20:6890/",
+            "http://192.168.0.20:6890/#",
+            "http://192.168.0.20:6890/#code=",
+            "http://192.168.0.20:6890/?code=K7Q2M4XD",
+            "http://192.168.0.20:http/#code=K7Q2M4XD",
+            "http://:6890/#code=K7Q2M4XD",
+            "https://192.168.0.20:6890/#code=K7Q2M4XD",
             "https://example.com/?host=10.0.0.7&port=6890&code=K7Q2M4XD",
             "https://example.com/?from=somewhere&host=10.0.0.7&port=6890&code=K7Q2M4XD",
             "kachok://pair?",
