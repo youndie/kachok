@@ -503,6 +503,57 @@ public class Session(
         sessionJob: Job,
     ) {
         for (command in commands) {
+            if (command != Command.Stop) {
+                carryOut(command, scope)
+                continue
+            }
+            // Whatever fails on the way out, this session is over: nobody would answer another stop.
+            try {
+                reporting("stop") { shutDown() }
+            } finally {
+                sessionJob.cancel()
+            }
+            return
+        }
+    }
+
+    /**
+     * A failure of [step] is this step's own: the session says it, and the next command is carried out, a stop above
+     * all ([B-243](../../../../../../../../docs/backlog/B-243-a-torrent-removed-without-its-disk-comes-back.md)).
+     *
+     * A pause whose flush threw used to end the loop. The torrent could not be stopped after that, and a removal waited
+     * for a stop that nobody read.
+     *
+     * What the session said before stays. A writer that lost its disk is why the pause failed too, and it is the
+     * sentence that says so. As in [tick], the mark comes off when what made it works again.
+     */
+    private suspend fun reporting(
+        what: String,
+        step: suspend () -> Unit,
+    ) {
+        fun isFree() = mutableState.value.sessionError?.startsWith("$what: ") ?: true
+        try {
+            step()
+            if (isFree()) publish { it.copy(sessionError = null) }
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            if (isFree()) publish { it.copy(sessionError = "$what: ${failure.message ?: failure::class.simpleName}") }
+        }
+    }
+
+    private fun nameOf(command: Command): String =
+        when (command) {
+            Command.Pause -> "pause"
+            Command.Recheck -> "check"
+            else -> "command"
+        }
+
+    private suspend fun carryOut(
+        command: Command,
+        scope: CoroutineScope,
+    ) {
+        reporting(nameOf(command)) {
             when (command) {
                 is Command.AddPeers -> {
                     known += command.peers
@@ -636,9 +687,7 @@ public class Session(
                 }
 
                 Command.Stop -> {
-                    shutDown()
-                    sessionJob.cancel()
-                    return
+                    // The loop's own, because it is the end of it.
                 }
             }
         }

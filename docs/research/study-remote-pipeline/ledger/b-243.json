@@ -1,0 +1,48 @@
+{
+  "id": "B-243",
+  "kind": "item",
+  "feature": "feature-remote-control",
+  "date": "2026-12-24",
+  "commit": "86b94f62f30a1f9d47cbfadd75f55dd3f009cc31",
+  "ledger_minutes": 3,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "how long a removal waits for a session that does not end",
+      "found_by": "implementation",
+      "where": "B-243, reading TorrentSet.remove",
+      "ended_as": "decision",
+      "changed": "docs/backlog/B-243"
+    },
+    {
+      "n": 2,
+      "what": "which sentence stays when a second one fails for the same reason",
+      "found_by": "walk",
+      "where": "B-243, the detached disk image",
+      "ended_as": "decision",
+      "changed": "docs/services/engine.md"
+    }
+  ],
+  "shows": null,
+  "rounds": null,
+  "pictures_compared": 0,
+  "pictures_differing": 0,
+  "mutants": 29,
+  "killed": 15,
+  "timed_out": 5,
+  "survived": 9,
+  "equivalent": 2,
+  "tests_added": 3,
+  "defects_found": [],
+  "mutation_wall_seconds": 806,
+  "notes": {
+    "commit": "the commit of main the item was started from: the change's own id is not known while this is written",
+    "shows": "no screen changed",
+    "rounds": "no reference",
+    "pictures_compared": "none",
+    "pictures_differing": "none",
+    "tests_added": "SessionTest and TorrentSetResumeDirectoryTest",
+    "defects_found": "none",
+    "survived": "two are equivalent, five are closed by a test or by a name taken out, two are left (docs/backlog/B-243)"
+  }
+}

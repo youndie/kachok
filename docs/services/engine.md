@@ -278,6 +278,11 @@ them. Nothing is read from the environment by this module; that is [cli](cli.md)
   every request is older than `STRAGGLER_MILLIS`, and the slow peer is cancelled when the first copy
   arrives. A cancel takes the request out of the slow peer's `outstanding` at once and is
   remembered, so the copy or reject that may still follow is not counted twice.
+* **A command that fails is that command's failure.** The loop goes on to the next one and `sessionError` says
+  which failed, unless it says something already; a stop ends the session whatever fails in it
+  ([B-243](../backlog/B-243-a-torrent-removed-without-its-disk-comes-back.md)). `TorrentSet.remove` with
+  `forgetProgress` waits for that stop for ten seconds and then cancels the session, because the record is
+  deleted next and nobody may write it after that.
 * **Queued is not paused.** The set's queue holds a torrent with `Command.Queue`, which pauses it
   and publishes `queued` rather than `paused`; a person's pause wins over it, a resume does not jump
   it, and a torrent that would have to wait is started held, so it never announces first. Turns go

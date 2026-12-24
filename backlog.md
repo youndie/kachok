@@ -52,7 +52,7 @@ which is also the order of work.
 
 <!-- BEGIN INDEX -->
 
-## Open (21)
+## Open (20)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -62,7 +62,6 @@ which is also the order of work.
 | [B-220](docs/backlog/B-220-a-silent-tracker-holds-up-a-stop.md) `[ ]` | A tracker that never answers holds a stop back, and the record waits behind it | P2 | S | - |
 | [B-235](docs/backlog/B-235-a-torrent-that-cannot-be-opened-cannot-be-removed.md) `[ ]` | A remembered torrent that cannot be opened cannot be removed | P2 | S | - |
 | [B-242](docs/backlog/B-242-a-torrent-that-waits-for-its-disk-is-in-no-list.md) `[ ]` | A torrent that waits for its disk is in no list | P2 | S | - |
-| [B-243](docs/backlog/B-243-a-torrent-removed-without-its-disk-comes-back.md) `[ ]` | A torrent paused and removed without its disk comes back | P2 | S | - |
 | [B-250](docs/backlog/B-250-a-disk-that-is-not-mounted-is-downloaded-to-again.md) `[ ]` | With its disk not mounted, a torrent is downloaded again into the empty mount point | P2 | S | - |
 | [B-80](docs/backlog/B-80-the-ui-moves-to-commonmain.md) `[~]` | The UI moves to commonMain | P2 | L | B-79 |
 | [B-193](docs/backlog/B-193-the-fixes-edges-that-no-test-pins.md) `[ ]` | The edges of four recent fixes that no test pins down | P3 | M | - |
@@ -78,7 +77,7 @@ which is also the order of work.
 | [B-41](docs/backlog/B-41-android-and-ios-targets.md) `[ ]` | Phase 3: Android and iOS targets on the engine | P3 | XL | B-39 |
 | [B-87](docs/backlog/B-87-a-server-with-a-web-face.md) `[ ]` | Phase 3: a headless server with a web face, installable on a box that is always on | P3 | XL | B-80 |
 
-## Closed (230)
+## Closed (231)
 
 **M0 — The build and its gates**
 
@@ -189,6 +188,7 @@ which is also the order of work.
 - [B-219](docs/backlog/B-219-portmappertest-times-the-runners-adapters.md) `[x]` - PortMapperTest's clock times the runner's network adapters, and fails on Windows
 - [B-222](docs/backlog/B-222-closing-while-local-discovery-starts-throws.md) `[x]` - Closing the client while local discovery is starting throws, and the rest is not closed
 - [B-240](docs/backlog/B-240-a-file-that-is-gone-is-seeded-as-zeros.md) `[x]` - A torrent whose file was deleted is complete, and seeds zeros
+- [B-243](docs/backlog/B-243-a-torrent-removed-without-its-disk-comes-back.md) `[x]` - A torrent paused and removed without its disk comes back
 - [B-247](docs/backlog/B-247-an-add-the-disk-refuses-closes-the-window.md) `[x]` - Adding a torrent that the disk refuses closes the window
 - [B-251](docs/backlog/B-251-a-test-waits-for-a-moment-of-a-download.md) `[x]` - A test waits for a moment in the middle of a download
 - [B-95](docs/backlog/B-95-the-dial-loop-only-runs-when-something-else-happens.md) `[x]` - The client stops dialling: there is no periodic top-up, and a dial in flight is dialled again
