@@ -1,0 +1,16 @@
+{"date": "2026-12-24T09:12:58+01:00", "host": "Apple M1", "os": "macOS-27.0.1", "cores": 8, "commit": "027abb04121579ab10f5a00c65bc566393deaa21", "uncommitted": ["docs/backlog/B-208-one-torrent-on-the-phone.md", "docs/features/feature-remote-control.md", "docs/screens/screen-torrents.md", "docs/services/remote.md"], "fixtures": 41, "fixture": "TorrentDetails - Files", "configuration_cache": true, "viddik": "0.10.1.87", "gradle": "9.8.2"}
+{"what": "the loop's picture against the record's", "fixture": "TorrentDetails - Files", "same": true, "expected": true}
+{"what": "negative control: two records of the same sources", "fixture": "TorrentDetails - Files", "same": true, "expected": true}
+{"what": "positive control: the picture before an edit against the record after it", "fixture": "TorrentDetails - Files", "same": false, "expected": false}
+{"what": "the loop's picture against the record's", "fixture": "TorrentDetails - Peers", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "TorrentDetails - Trackers", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "TorrentDetails - Error", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "TorrentDetails - Gone", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "TorrentDetails - Stale", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "TorrentDetails - Lost", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "TorrentDetails - Refused", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "TorrentDetails - NoPeers", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "TorrentDetails - NoTrackers", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "TorrentDetails - Paused", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "TorrentDetails - Checking", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "TorrentDetails - Sent", "same": true, "expected": true}

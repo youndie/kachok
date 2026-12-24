@@ -104,6 +104,7 @@ The rules, decided in [D21](../research/research-architecture.md#d21-what-the-ph
 | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/RemoteApp.kt` | the app |
 | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/RemoteModel.kt` | what it is doing, and what follows from each press and each answer |
 | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/list/` | a snapshot as rows and totals, the requests that are waited for, and the page that draws both |
+| `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/details/` | one torrent's page: the header, the tabs, what is under each |
 | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/pairing/` | the pairing's screens, how an address is read, and what the scanner and the store are asked |
 | `remote/src/androidMain/kotlin/io/github/youndie/kachok/remote/pairing/SystemScanner.kt` | the scanner of Google Play services |
 | `remote/src/androidMain/kotlin/io/github/youndie/kachok/remote/pairing/AndroidPairingStore.kt` | the pairing, sealed |

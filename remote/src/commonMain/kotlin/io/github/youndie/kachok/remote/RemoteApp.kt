@@ -63,13 +63,8 @@ internal fun RemoteApp(
             }
 
             is RemoteState.Client -> {
-                if (state.details ==
-                    null
-                ) {
-                    ListScreen(state, onAction)
-                } else {
-                    DetailsScreen(state, state.details, onAction)
-                }
+                val details = state.details
+                if (details == null) ListScreen(state, onAction) else DetailsScreen(state, details, onAction)
             }
         }
     }

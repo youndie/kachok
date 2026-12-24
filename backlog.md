@@ -61,7 +61,6 @@ which is also the order of work.
 | [B-211](docs/backlog/B-211-the-walk-through-control.md) `[ ]` | The walk through the list, on the window and a phone | P1 | S | B-208, B-209, B-210, B-238 |
 | [B-213](docs/backlog/B-213-the-study-s-verdicts.md) `[ ]` | The pipeline study's verdicts | P1 | S | B-194, B-211 |
 | [B-189](docs/backlog/B-189-the-readme-says-what-an-unsigned-installer-looks-like.md) `[ ]` | The README says what an unsigned installer looks like on first start, platform by platform | P2 | S | B-187 |
-| [B-208](docs/backlog/B-208-one-torrent-on-the-phone.md) `[~]` | One torrent's details on the phone | P2 | M | B-207 |
 | [B-210](docs/backlog/B-210-this-client-its-limits-and-forgetting-it.md) `[ ]` | This client, on the phone: its limits, and forgetting it | P2 | M | B-207 |
 | [B-220](docs/backlog/B-220-a-silent-tracker-holds-up-a-stop.md) `[ ]` | A tracker that never answers holds a stop back, and the record waits behind it | P2 | S | - |
 | [B-235](docs/backlog/B-235-a-torrent-that-cannot-be-opened-cannot-be-removed.md) `[ ]` | A remembered torrent that cannot be opened cannot be removed | P2 | S | - |
@@ -72,12 +71,13 @@ which is also the order of work.
 | [B-223](docs/backlog/B-223-the-lock-file-s-test-compares-ports.md) `[ ]` | The lock file's test takes the same port twice for a file nobody wrote | P3 | S | - |
 | [B-233](docs/backlog/B-233-a-snapshot-of-many-files-every-second.md) `[ ]` | A snapshot carries every file of every torrent, every second, to a phone | P3 | S | B-207 |
 | [B-236](docs/backlog/B-236-tests-ask-the-router-of-the-home.md) `[ ]` | Every test that makes a TorrentSet asks the home's router for a port | P3 | S | - |
+| [B-239](docs/backlog/B-239-a-tracker-that-is-unreachable-null.md) `[ ]` | A tracker that refuses the connection is "unreachable: null" | P3 | S | - |
 | [B-37](docs/backlog/B-37-v2-and-hybrid-torrents.md) `[?]` | v2 and hybrid torrents (BEP 52): SHA-256 piece layers | P3 | L | B-04 |
 | [B-40](docs/backlog/B-40-wasmjs-ui-is-a-client-of-the-headless-engine.md) `[ ]` | The browser build of the UI is a client of the headless engine | P3 | L | B-80 |
 | [B-41](docs/backlog/B-41-android-and-ios-targets.md) `[ ]` | Phase 3: Android and iOS targets on the engine | P3 | XL | B-39 |
 | [B-87](docs/backlog/B-87-a-server-with-a-web-face.md) `[ ]` | Phase 3: a headless server with a web face, installable on a box that is always on | P3 | XL | B-80 |
 
-## Closed (218)
+## Closed (219)
 
 **M0 — The build and its gates**
 
@@ -340,6 +340,7 @@ which is also the order of work.
 
 - [B-206](docs/backlog/B-206-references-for-the-list-and-what-hangs-off-it.md) `[x]` - References for `Torrents_*`, `TorrentDetails_*`, `AddTorrent_*`, `RemoteClient_*`
 - [B-207](docs/backlog/B-207-the-list-on-the-phone.md) `[x]` - The list on the phone: rows, totals, the stale state, row actions
+- [B-208](docs/backlog/B-208-one-torrent-on-the-phone.md) `[x]` - One torrent's details on the phone
 - [B-216](docs/backlog/B-216-the-backend-fetches-a-magnet.md) `[x]` - The backend fetches a magnet, and a snapshot shows it being fetched
 - [B-232](docs/backlog/B-232-what-the-phone-knows-and-says.md) `[x]` - What the phone knows and says: requests, rows and rules, with nothing drawn
 - [B-234](docs/backlog/B-234-every-fetch-is-in-one-list.md) `[x]` - A magnet the window or an agent fetches is seen by every client
