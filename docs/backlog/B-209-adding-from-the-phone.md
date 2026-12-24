@@ -1,7 +1,7 @@
 ---
 id: B-209
 title: "Adding a magnet and a `.torrent` from the phone"
-status: open
+status: wip
 priority: P1
 size: M
 stage: remote-2-control

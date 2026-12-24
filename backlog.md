@@ -57,7 +57,7 @@ which is also the order of work.
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
 | [B-175](docs/backlog/B-175-a-piece-waits-on-its-slowest-peer-outside-the-endgame.md) `[~]` | An idle peer takes over a block a slow peer has sat on, before the endgame | P1 | S | B-174 |
-| [B-209](docs/backlog/B-209-adding-from-the-phone.md) `[ ]` | Adding a magnet and a `.torrent` from the phone | P1 | M | B-207, B-216 |
+| [B-209](docs/backlog/B-209-adding-from-the-phone.md) `[~]` | Adding a magnet and a `.torrent` from the phone | P1 | M | B-207, B-216 |
 | [B-211](docs/backlog/B-211-the-walk-through-control.md) `[ ]` | The walk through the list, on the window and a phone | P1 | S | B-208, B-209, B-210, B-238 |
 | [B-213](docs/backlog/B-213-the-study-s-verdicts.md) `[ ]` | The pipeline study's verdicts | P1 | S | B-194, B-211 |
 | [B-189](docs/backlog/B-189-the-readme-says-what-an-unsigned-installer-looks-like.md) `[ ]` | The README says what an unsigned installer looks like on first start, platform by platform | P2 | S | B-187 |
