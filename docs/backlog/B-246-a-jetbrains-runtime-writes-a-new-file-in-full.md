@@ -1,7 +1,7 @@
 ---
 id: B-246
 title: "On a JetBrains Runtime a new torrent's files are written out in full"
-status: open
+status: done
 priority: P3
 size: S
 stage: m9-swarm
@@ -33,3 +33,21 @@ disk has less.
 - AC: `FileSetTest.aFreshFileIsSparseRatherThanPreallocated` passes on that runtime. It fails there now, and nothing runs it there: the
   build takes whichever Java 25 it finds, and on the computer of this item that was the JetBrains one.
 - Anchors: `engine/src/jvmMain/kotlin/io/github/youndie/kachok/engine/storage/FileSet.kt`, `ui/build.gradle.kts`
+
+## What was decided
+
+**The property goes into the launchers**: the window's and the client's, `-Djbr.java.io.use.nio=false`, and into the tests of `:engine` and `:ui`. Another runtime does
+not know it. It is one line for each, and it is in whatever is packaged, with any runtime.
+
+Measured before that, on APFS with both runtimes, files of 1 to 300 MiB:
+
+| How a file gets its length | On the disk |
+|---|---|
+| a byte at the last position | all of it up to 16 MiB, 16 KiB from 32 MiB on |
+| a byte after the last position, cut off again | nothing |
+
+The second needs no property and was not taken. On a disk that cannot leave a hole, as with exFAT, a byte far behind the end is every zero before it, on every
+runtime, and those are the disks a large torrent is put on. This was reasoned, not measured.
+
+**Checked** on JetBrains Runtime 25.0.4.1, macOS: `FileSetTest` passes, and the built client, given a torrent of 100 MiB nobody has, made a file that takes 0 KiB. With the property
+turned back it took 102400 KiB. Not checked on Linux with that runtime. A window started from an IDE and not by Gradle does not get the property.

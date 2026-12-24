@@ -308,6 +308,9 @@ public class FileSet private constructor(
          *
          * `RandomAccessFile.setLength` and not a positional write past the end: the two look
          * interchangeable and are not. See the class comment for the measurement.
+         *
+         * JetBrains Runtime does write the contents, zeros, unless it is started with
+         * `-Djbr.java.io.use.nio=false`, and the launchers start it so (B-246).
          */
         private fun size(
             path: Path,
