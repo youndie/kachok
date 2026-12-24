@@ -44,4 +44,10 @@ not tried.
 a disk detached by force under a running torrent on macOS. The pause said "pause: Bad file descriptor", the removal took 5 ms, and no record was there.
 That one is not kept as a test. With the silent tracker there is a test of the whole set.
 
-@@MUT@@
+**Mutation testing** of the changed lines, on a Mac with OpenJDK. Of 29 mutants 15 were killed, five timed out and nine lived:
+
+- Three were the names of a stop and of a check: they are asserted now. Two were the name of a resume, which does nothing on a disk: it is "command" now, like
+  the rest. That word is the sixth, and has no test: no command is known that fails under it.
+- `running!!` for `running?.` is the same, a session that was waited for was started. So is a name compared without its colon: none begins with another.
+- One is the second wait in `TorrentRuntime.endWithin`, for what a cancelled session is in the middle of. Without it a record being written at that moment
+  could come after its deletion. It has no test: that moment cannot be hit on purpose.

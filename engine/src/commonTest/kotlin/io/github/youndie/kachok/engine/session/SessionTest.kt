@@ -2921,7 +2921,15 @@ class SessionTest {
 
     /** And a stop ends the session, whether or not the disk is there to be written to. */
     @Test
-    fun aStopEndsASessionWhoseDiskIsGone() =
+    fun aStopEndsASessionWhoseDiskIsGone() {
+        stoppedWithoutItsDisk(Command.Pause, "pause: the disk went away")
+        stoppedWithoutItsDisk(null, "stop: the disk went away")
+    }
+
+    private fun stoppedWithoutItsDisk(
+        before: Command?,
+        says: String,
+    ) {
         runTest {
             val metainfo = torrent(pieces = 4)
             val storage = FailingFlushStorage()
@@ -2932,15 +2940,16 @@ class SessionTest {
             testScheduler.runCurrent()
 
             storage.failFlush = true
-            session.send(Command.Pause)
+            before?.let { session.send(it) }
             session.send(Command.Stop)
             testScheduler.runCurrent()
 
             assertTrue(job.isCompleted, "nobody read the stop")
-            assertEquals("pause: the disk went away", session.state.value.sessionError)
+            assertEquals(says, session.state.value.sessionError)
             // Said, and expected: `nothingEscaped` is about those that are not.
             sessions -= session
         }
+    }
 
     /** And a limit set to nothing is no limit, on a session that was throttled a moment ago. */
     @Test

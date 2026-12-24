@@ -545,7 +545,6 @@ public class Session(
     private fun nameOf(command: Command): String =
         when (command) {
             Command.Pause -> "pause"
-            Command.Resume -> "resume"
             Command.Recheck -> "check"
             else -> "command"
         }
