@@ -63,7 +63,7 @@ public interface SpanSink {
      * The last moment at which a file somebody deleted can be told from one that is whole: opened, it
      * has its length again and nothing but zeros in it (B-240).
      */
-    public fun foundLength(file: Int): Long = Long.MAX_VALUE
+    public fun foundLength(file: Int): Long
 
     public fun flushAll()
 }

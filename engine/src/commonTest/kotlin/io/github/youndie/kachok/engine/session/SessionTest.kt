@@ -2380,6 +2380,36 @@ class SessionTest {
             assertEquals(2, session.state.value.completedPieces)
         }
 
+    /** A storage that has nothing to say about its files takes nothing out of a record. */
+    @Test
+    fun aStorageThatKnowsNothingLeavesTheRecord() =
+        runTest {
+            val metainfo = torrent(pieces = 3)
+            var saved = 0
+            val resume =
+                object : io.github.youndie.kachok.engine.resume.ResumeStore {
+                    override suspend fun load() =
+                        io.github.youndie.kachok.engine.resume.ResumeRecord(
+                            infoHash = metainfo.infoHash,
+                            verified = Bitfield(3).also { (0..2).forEach(it::set) },
+                            uploaded = 0,
+                            downloaded = 0,
+                        )
+
+                    override suspend fun save(record: io.github.youndie.kachok.engine.resume.ResumeRecord) {
+                        saved++
+                    }
+                }
+            val hasher = AgreeableHasher(metainfo)
+            val tracker = FakeTracker(emptyList())
+            val storage = FailingFlushStorage()
+            val session = session(metainfo, FakeDialer(metainfo.infoHash), tracker, storage, hasher, resume = resume)
+            session.restore(hasher)
+
+            assertEquals(3, session.state.value.completedPieces)
+            assertEquals(0, saved)
+        }
+
     /** And a paused torrent is still paused when the pass ends. */
     @Test
     fun aRecheckLeavesAPausedTorrentPaused() =
