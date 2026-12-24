@@ -43,6 +43,8 @@ public class WebSocketServer internal constructor(
     private val guard: Guard?,
     /** How long a client may take nothing it is sent. */
     private val patience: Duration = PATIENCE,
+    /** What a browser that opens this port is shown, and whose socket is let in; null for none. */
+    private val page: () -> WebPage? = { null },
     private val onConnection: (Connection) -> Unit,
 ) : AutoCloseable {
     /** The loopback socket, where whoever connects is already the person. */
@@ -69,12 +71,19 @@ public class WebSocketServer internal constructor(
         val time: Duration = 5.seconds,
         val bytes: Int = 4 * 1024,
         val atOnce: Int = 8,
+        /**
+         * For one file of the page: megabytes, over whatever Wi-Fi there is. Whoever fetches one has said what they
+         * want, so they are not among the strangers and take nobody's place there.
+         */
+        val fetching: Duration = 60.seconds,
+        val fetchingAtOnce: Int = 24,
     )
 
     public val port: Int get() = server.localPort
 
     private val connections = ConcurrentHashMap.newKeySet<Connection>()
     private val strangers = ArrayDeque<Connection>()
+    private val fetching = ArrayDeque<Connection>()
 
     @Volatile
     private var accepting: Thread? = null
@@ -129,7 +138,23 @@ public class WebSocketServer internal constructor(
     }
 
     private fun proved(connection: Connection) {
-        synchronized(strangers) { strangers -= connection }
+        synchronized(strangers) {
+            strangers -= connection
+            fetching -= connection
+        }
+    }
+
+    /** From a stranger to somebody who is sent a file, with the time and the places of those. */
+    private fun fetches(
+        connection: Connection,
+        guard: Guard,
+    ) {
+        connection.allow(guard.fetching)
+        synchronized(strangers) {
+            strangers -= connection
+            fetching += connection
+            if (fetching.size > guard.fetchingAtOnce) fetching.removeFirst().close()
+        }
     }
 
     private fun serve(
@@ -140,22 +165,25 @@ public class WebSocketServer internal constructor(
         try {
             val output = socket.getOutputStream()
             val request = readRequest(input)
-            val key = request["sec-websocket-key"]
+            val key = request.headers["sec-websocket-key"]
+            val page = page()
             if (key == null) {
-                // A plain HTTP request that is not an upgrade. Answering with a sentence rather than
-                // hanging up: somebody who opens this port in a browser's address bar deserves to
-                // be told what it is.
-                output.write(
-                    (
-                        "HTTP/1.1 426 Upgrade Required\r\nContent-Length: 46\r\n" +
-                            "Connection: close\r\n\r\nkachok speaks WebSocket on this port, not HTTP.\n"
-                    ).encodeToByteArray(),
-                )
-                output.flush()
-                return
+                if (page == null) {
+                    // A sentence rather than hanging up: somebody who opens this port in a browser's
+                    // address bar deserves to be told what it is.
+                    return WebPage.say(
+                        output,
+                        "426 Upgrade Required",
+                        "kachok speaks WebSocket on this port, not HTTP.",
+                    )
+                }
+                if (guard != null) fetches(connection, guard)
+                return page.answer(request, output)
             }
-            val origin = request["origin"]
-            if (origin != null && origin !in allowedOrigins) {
+            val origin = request.headers["origin"]
+            val host = request.headers["host"].orEmpty()
+            connection.isOfPage = page != null && origin == "http://$host" && WebPage.isAddress(host)
+            if (origin != null && origin !in allowedOrigins && !connection.isOfPage) {
                 output.write(
                     (
                         "HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
@@ -264,9 +292,10 @@ public class WebSocketServer internal constructor(
         if (text) connection.onMessage(message.decodeToString()) else connection.finish(UNSUPPORTED_DATA)
     }
 
-    private fun readRequest(input: BufferedInputStream): Map<String, String> {
+    private fun readRequest(input: BufferedInputStream): RequestHead {
         val headers = mutableMapOf<String, String>()
         var line = readLine(input) ?: throw IOException("no request line")
+        val first = line
         var size = line.length
         while (true) {
             line = readLine(input) ?: break
@@ -275,13 +304,11 @@ public class WebSocketServer internal constructor(
             if (line.isEmpty()) break
             val colon = line.indexOf(':')
             if (colon > 0) {
-                // Lowercased, because HTTP header names are case-insensitive and a browser's
-                // `Sec-WebSocket-Key` and a test's `sec-websocket-key` are the same header.
                 headers[line.take(colon).trim().lowercase()] = line.drop(colon + 1).trim()
             }
             if (headers.size > MAX_HEADERS) throw IOException("too many headers")
         }
-        return headers
+        return RequestHead(first, headers)
     }
 
     private fun readLine(input: BufferedInputStream): String? {
@@ -338,6 +365,10 @@ public class WebSocketServer internal constructor(
         @Volatile
         internal var isStranger: Boolean = guard != null
             private set
+
+        /** The page of this server speaks here, and not a program. */
+        @Volatile
+        internal var isOfPage: Boolean = false
 
         /** The address of this computer that it reached. */
         internal val localAddress: InetAddress get() = socket.localAddress
