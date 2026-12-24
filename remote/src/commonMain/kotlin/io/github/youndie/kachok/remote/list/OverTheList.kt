@@ -3,7 +3,6 @@ package io.github.youndie.kachok.remote.list
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -80,7 +79,7 @@ internal fun Over(
 }
 
 /** The page under a sheet hears nothing of a finger on it. */
-private fun Modifier.holdsTaps(): Modifier = pointerInput(Unit) { detectTapGestures { } }
+private fun Modifier.holdsTaps(): Modifier = pointerInput(Unit) { }
 
 @Composable
 private fun Actions(

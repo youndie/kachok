@@ -5,7 +5,6 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row as Across
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -34,6 +33,7 @@ import io.github.youndie.kachok.remote.theme.Travelling
 import io.github.youndie.kachok.remote.theme.Warning
 import io.github.youndie.kachok.remote.theme.inBothScripts
 import io.github.youndie.kachok.wire.Request
+import androidx.compose.foundation.layout.Row as Across
 
 /** How a state is said and drawn. The glyph is never alone: the words say the same. */
 internal class Look(
@@ -166,7 +166,13 @@ private fun Bar(
         return Travelling(look.words, modifier, RemoteColours.primary.copy(alpha = 0.55f), piece = 0.34f)
     }
     val track = if (row.state == RowState.ERROR) Ink.errorTrack else Ink.rule
-    Box(modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(track)) {
+    Box(
+        modifier
+            .fillMaxWidth()
+            .height(4.dp)
+            .clip(CircleShape)
+            .background(track),
+    ) {
         Box(
             Modifier
                 .fillMaxWidth((row.percent ?: 0) / 100f)

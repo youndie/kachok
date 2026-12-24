@@ -19,6 +19,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -31,6 +32,8 @@ import androidx.compose.ui.unit.dp
 import io.github.youndie.kachok.remote.RemoteState.Over
 import io.github.youndie.kachok.remote.RemoteState.Standing
 import io.github.youndie.kachok.remote.list.Answer
+import io.github.youndie.kachok.remote.list.Row
+import io.github.youndie.kachok.remote.list.RowState
 import io.github.youndie.kachok.remote.list.TorrentList
 import io.github.youndie.kachok.remote.list.list
 import io.github.youndie.kachok.wire.FetchState
@@ -171,6 +174,28 @@ class RemoteAppTest {
         }
 
     @Test
+    fun theStateOfARowIsSaidInWords(): Unit =
+        app {
+            val said =
+                mapOf(
+                    RowState.METADATA to "Getting the metadata",
+                    RowState.DOWNLOADING to "Downloading",
+                    RowState.CHECKING to "Checking",
+                    RowState.SEEDING to "Seeding",
+                    RowState.QUEUED to "Waiting for its turn",
+                    RowState.PAUSED to "Paused",
+                    RowState.ERROR to "Error",
+                )
+            assertEquals(RowState.entries.toSet(), said.keys)
+            for ((state, words) in said) {
+                show(client(list = TorrentList(listOf(Row("one", "one.iso", true, state, 42, null, null, null)), null)))
+                // A row that failed has its sentence there, and the word is its glyph's.
+                val name = if (state == RowState.ERROR) hasContentDescription(words) else hasText(words)
+                onNode(name, useUnmergedTree = true).assertExists()
+            }
+        }
+
+    @Test
     fun aRequestOnItsWayIsSaidInThePlaceOfTheState(): Unit =
         app {
             val said =
@@ -219,6 +244,24 @@ class RemoteAppTest {
                 for (band in listOf("Not connected", "This phone may not reach", "has not answered for a while")) {
                     onAllNodesWithText(band, substring = true).assertCountEquals(if (band == words) 1 else 0)
                 }
+            }
+        }
+
+    /** Where trying again is of no use, nothing says that it is being tried. */
+    @Test
+    fun beforeThereIsAListABarSaysThatItIsOnItsWay(): Unit =
+        app {
+            val pages =
+                listOf(
+                    client(list = null) to 1,
+                    client(list = null, standing = Standing.UNANSWERED) to 1,
+                    client(list = null, standing = Standing.NOT_PERMITTED) to 0,
+                    client(list = null, standing = Standing.UNANSWERED, isLost = true) to 0,
+                    client(list = LISTED) to 0,
+                )
+            for ((page, bars) in pages) {
+                show(page)
+                onAllNodesWithContentDescription("Connecting").assertCountEquals(bars)
             }
         }
 

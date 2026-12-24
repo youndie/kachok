@@ -1,9 +1,9 @@
 package io.github.youndie.kachok.remote
 
+import io.github.youndie.kachok.remote.RemoteState.Over
 import io.github.youndie.kachok.remote.list.Answer
 import io.github.youndie.kachok.remote.list.Asked
 import io.github.youndie.kachok.remote.list.TorrentList
-import io.github.youndie.kachok.remote.RemoteState.Over
 import io.github.youndie.kachok.remote.list.list
 import io.github.youndie.kachok.remote.net.Backend
 import io.github.youndie.kachok.remote.net.Connection
@@ -86,20 +86,30 @@ public class RemoteModel(
     public fun act(action: RemoteAction) {
         when (action) {
             RemoteAction.Scan -> scan()
+
             RemoteAction.TypeInstead -> type()
+
             is RemoteAction.Pair -> pairTyped(action)
+
             RemoteAction.Back -> if (isUnderSomething()) open(null) else back()
+
             RemoteAction.PairAgain -> welcome()
+
             RemoteAction.Forget -> open(Over.Forgetting)
+
             RemoteAction.ConfirmForget -> forget(said = null)
+
             RemoteAction.OpenSettings -> localNetwork.openSettings()
-            RemoteAction.Add -> {
-                // The page it leads to is B-209.
-            }
+
+            // The page it leads to is B-209.
+            RemoteAction.Add -> Unit
 
             is RemoteAction.OpenActions -> open(Over.Actions(action.infoHash))
+
             is RemoteAction.AskToRemove -> open(Over.Removing(action.infoHash, action.withData))
+
             is RemoteAction.Ask -> ask(action.request)
+
             RemoteAction.Dismiss -> asked.dismiss()
         }
     }
