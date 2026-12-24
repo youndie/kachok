@@ -42,4 +42,6 @@ moment in which it is being opened, which a disk that wakes up can make long, is
 
 **Checked** by tests with a folder in the file's place. No disk was pulled out for it, and it was not looked at on a phone.
 
-@@MUT@@
+**Mutation testing** of the changed lines, on a Mac with OpenJDK: 49 mutants in `:control`, 46 killed and three timed out, and one in `:remote`, which lived. It was a default in
+the phone's row that no row needed. The row says whether it has files now, and a test asks it of each kind of row. The window has no mutation testing: four changes were made by
+hand, all caught.
