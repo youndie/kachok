@@ -3,6 +3,7 @@ package io.github.youndie.kachok.engine.storage
 import io.github.youndie.kachok.engine.metainfo.MetainfoParser
 import org.junit.jupiter.api.condition.EnabledOnOs
 import org.junit.jupiter.api.condition.OS
+import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.file.Files
 import java.nio.file.Path
@@ -10,6 +11,7 @@ import kotlin.io.path.deleteRecursively
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 /**
@@ -59,6 +61,51 @@ class FileSetTest {
             }
         }
     }
+
+    /** A torrent that is in no list has nothing on the disk either: whoever made it is the last who knows of it. */
+    @Test
+    fun whatCannotBeOpenedWholeLeavesNothingBehind() {
+        // In the last file's place a folder, which no system opens as a file.
+        val inTheWay = Files.createDirectories(root.resolve("bundle/sub/c.bin/inside"))
+        assertFailsWith<IOException> { FileSet.open(root, metainfo) }
+        assertEquals(listOf(root, root.resolve("bundle"), root.resolve("bundle/sub")), below(root, inTheWay.parent))
+    }
+
+    @Test
+    fun theFoldersItMadeForItGoWithIt() {
+        val nested = root.resolve("on/the/way")
+        assertFailsWith<IOException> {
+            FileSet.open(nested, metainfo, mark = { throw IOException("no room for a mark") })
+        }
+        assertEquals(listOf(root), below(root))
+    }
+
+    /** A name longer than any file system takes, under one that is made. */
+    @Test
+    fun soDoTheFoldersMadeOnTheWayToOneThatCannotBe() {
+        val nested = root.resolve("on/the/way").resolve("x".repeat(300))
+        assertFailsWith<IOException> { FileSet.open(nested, metainfo) }
+        assertEquals(listOf(root), below(root))
+    }
+
+    @Test
+    fun aFileThatWasThereBeforeIsAsItWas() {
+        Files.createDirectories(root.resolve("bundle/sub/c.bin"))
+        val half = Files.writeString(root.resolve("bundle/a.bin"), "half of it")
+        assertFailsWith<IOException> { FileSet.open(root, metainfo) }
+        assertEquals("half of it", Files.readString(half))
+    }
+
+    /** What is under [folder], itself included, but for [except] and what is under that. */
+    private fun below(
+        folder: Path,
+        except: Path? = null,
+    ): List<Path> =
+        Files
+            .walk(folder)
+            .use { all -> all.toList() }
+            .filterNot { except != null && it.startsWith(except) }
+            .sorted()
 
     /**
      * The point of not preallocating, asserted against a file big enough for the difference to be

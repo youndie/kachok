@@ -1,0 +1,51 @@
+Running 49 mutants for :engine against jvm (baseline 70432ms, timeout 1056s)
+[1/49] SURVIVED CryptoJvm.kt:39 replaced '96' with '97'
+[2/49] SURVIVED CryptoJvm.kt:39 replaced '96' with '95'
+[3/49] SURVIVED CryptoJvm.kt:39 replaced '-' with '+'
+[4/49] SURVIVED FileSet.kt:226 replaced " stays behind: " with ""
+[5/49] SURVIVED FileSet.kt:293 replaced 'false' with 'true'
+[6/49] SURVIVED FileSet.kt:226 replaced "kachok: " with ""
+[7/49] SURVIVED FileSet.kt:192 removed call to 'close'
+[8/49] KILLED CryptoJvm.kt:13 replaced '16' with '15'
+[9/49] KILLED CryptoJvm.kt:13 replaced "FFFFFFFFFFFFFFFFC90FDAA22168C234C4C6628B" with ""
+[10/49] KILLED CryptoJvm.kt:13 replaced '16' with '17'
+[11/49] KILLED CryptoJvm.kt:15 replaced '2' with '1'
+[12/49] KILLED CryptoJvm.kt:15 replaced '2' with '3'
+[13/49] KILLED FileSet.kt:187 removed call to 'size'
+[14/49] KILLED FileSet.kt:205 replaced return value with false
+[15/49] KILLED FileSet.kt:205 replaced return value with true
+[16/49] KILLED FileSet.kt:290 replaced 'true' with 'false'
+[17/49] KILLED FileSet.kt:286 replaced return value with false
+[18/49] SURVIVED FileSet.kt:286 replaced return value with true
+[19/49] KILLED FileSet.kt:193 removed call to 'shrink'
+[20/49] KILLED FileSet.kt:193 removed call to 'quietly'
+[21/49] KILLED FileSet.kt:194 removed call to 'quietly'
+[22/49] SURVIVED FileSet.kt:215 replaced '>' with '>='
+[23/49] KILLED FileSet.kt:215 negated '>'
+[24/49] KILLED FileSet.kt:215 removed call to 'use'
+[25/49] KILLED CryptoJvm.kt:23 replaced '1' with '2'
+[26/49] KILLED CryptoJvm.kt:23 replaced '1' with '0'
+[27/49] KILLED CryptoJvm.kt:35 replaced '96' with '97'
+[28/49] KILLED CryptoJvm.kt:35 replaced '96' with '95'
+[29/49] KILLED CryptoJvm.kt:36 replaced '96' with '97'
+[30/49] KILLED CryptoJvm.kt:36 replaced '96' with '95'
+[31/49] KILLED CryptoJvm.kt:36 replaced '>=' with '>'
+[32/49] KILLED CryptoJvm.kt:36 negated '>='
+[33/49] KILLED CryptoJvm.kt:37 replaced '0' with '1'
+[34/49] KILLED CryptoJvm.kt:37 replaced '0' with '-1'
+[35/49] KILLED CryptoJvm.kt:37 replaced '96' with '97'
+[36/49] KILLED CryptoJvm.kt:37 replaced '96' with '95'
+[37/49] KILLED CryptoJvm.kt:37 replaced '-' with '+'
+[38/49] SURVIVED CryptoJvm.kt:49 replaced '160' with '161'
+[39/49] SURVIVED CryptoJvm.kt:49 replaced '160' with '159'
+[40/49] KILLED CryptoJvm.kt:62 replaced "ARCFOUR" with ""
+[41/49] SURVIVED CryptoJvm.kt:63 replaced '1' with '2'
+[42/49] KILLED CryptoJvm.kt:63 replaced '1' with '0'
+[43/49] KILLED CryptoJvm.kt:63 replaced "ARCFOUR" with ""
+[44/49] KILLED CryptoJvm.kt:63 removed call to 'init'
+[45/49] KILLED CryptoJvm.kt:72 replaced '-' with '+'
+[46/49] KILLED FileSet.kt:180 removed call to 'makeFolder'
+[47/49] SURVIVED FileSet.kt:185 replaced '&&' with '||'
+[48/49] KILLED FileSet.kt:186 removed '!'
+[49/49] SURVIVED FileSet.kt:186 replaced '&&' with '||'
+  49 mutants: 35 killed, 0 timed out, 14 survived, 0 ignored (baseline), 0 errors

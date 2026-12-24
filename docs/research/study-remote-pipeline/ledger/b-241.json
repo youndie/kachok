@@ -1,0 +1,68 @@
+{
+  "id": "B-241",
+  "kind": "item",
+  "feature": "feature-remote-control",
+  "date": "2026-12-24",
+  "commit": "f371bf503081bb4d3eb5d9a02f38bccba5f7cba5",
+  "ledger_minutes": 4,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "what is left on the disk of an addition that was refused",
+      "found_by": "implementation",
+      "where": "B-241, reading FileSet.open",
+      "ended_as": "decision",
+      "changed": "docs/services/engine.md"
+    },
+    {
+      "n": 2,
+      "what": "which of the other requests can end without an answer because of the disk",
+      "found_by": "implementation",
+      "where": "B-241, going through Backend.carryOut",
+      "ended_as": "decision",
+      "changed": "the table in docs/backlog/B-241"
+    },
+    {
+      "n": 3,
+      "what": "that a full disk is refused at once only on a JetBrains Runtime",
+      "found_by": "implementation",
+      "where": "B-241, writing the test of a full disk",
+      "ended_as": "item",
+      "changed": "B-246"
+    },
+    {
+      "n": 4,
+      "what": "what the window does with the same refusal",
+      "found_by": "implementation",
+      "where": "B-241, trying it",
+      "ended_as": "item",
+      "changed": "B-247"
+    }
+  ],
+  "shows": null,
+  "rounds": null,
+  "pictures_compared": 0,
+  "pictures_differing": 0,
+  "mutants": 31,
+  "killed": 23,
+  "timed_out": 0,
+  "survived": 8,
+  "equivalent": 1,
+  "tests_added": 11,
+  "defects_found": [],
+  "mutation_wall_seconds": 906,
+  "notes": {
+    "commit": "the commit of main the item was rebased on: the change's own id is not known while this is written",
+    "shows": "nothing is drawn by this item",
+    "rounds": "nothing is drawn by this item",
+    "pictures_compared": "none: no fixture changed",
+    "pictures_differing": "none",
+    "mutants": "the first run, over the lines the item changed: 20 in FileSet and 11 of :control. The other 29 of :engine are of a file renamed for the run",
+    "timed_out": "none",
+    "survived": "one condition that was not needed, and seven that the item names",
+    "equivalent": "a file cut to the length it has",
+    "tests_added": "four of the storage, three of the backend, one of the agents, three of the wording; one of the four came from reading a survivor",
+    "defects_found": "none by a mutant itself; reading a survivor's lines found folders left behind when their making fails half way",
+    "mutation_wall_seconds": "488 s for :engine on the Mac and 418 s for :control on Linux, the baselines included; the runs that did not begin are not counted"
+  }
+}

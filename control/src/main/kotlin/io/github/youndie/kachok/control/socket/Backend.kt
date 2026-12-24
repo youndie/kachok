@@ -1,7 +1,9 @@
 package io.github.youndie.kachok.control.socket
 
 import io.github.youndie.kachok.control.Fetches
+import io.github.youndie.kachok.control.addOrSayWhy
 import io.github.youndie.kachok.control.begin
+import io.github.youndie.kachok.control.inWords
 import io.github.youndie.kachok.control.mcp.McpKeeper
 import io.github.youndie.kachok.control.snapshot
 import io.github.youndie.kachok.engine.hex
@@ -24,6 +26,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
+import java.io.IOException
 import java.nio.file.Path
 import java.util.Base64
 import java.util.concurrent.ConcurrentHashMap
@@ -168,7 +171,15 @@ public class Backend(
             }
 
             else -> {
-                inTurn(request.about()) { carryOut(connection, remote, request) }
+                inTurn(request.about()) {
+                    try {
+                        carryOut(connection, remote, request)
+                    } catch (failed: IOException) {
+                        // Whatever was asked, a disk that is full or gone is an answer. Without one a client says
+                        // that nobody is here, and somebody looks at the network (B-241).
+                        refuse(connection, request.wireName, failed.inWords())
+                    }
+                }
             }
         }
     }
@@ -378,7 +389,7 @@ public class Backend(
         directory: String?,
     ): TorrentRuntime {
         val saveTo = directory?.let { Path.of(it) } ?: this.directory()
-        val runtime = set.add(metainfo, RuntimeOptions(directory = saveTo))
+        val runtime = set.addOrSayWhy(metainfo, RuntimeOptions(directory = saveTo))
         // Before its files are looked at, which can take minutes: it is in every snapshot from here on,
         // and a pause that came before the list had the torrent would be a pause nobody wrote down.
         keeper.added(metainfo, saveTo, high = emptySet(), sequential = false)

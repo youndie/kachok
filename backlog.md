@@ -52,14 +52,14 @@ which is also the order of work.
 
 <!-- BEGIN INDEX -->
 
-## Open (22)
+## Open (24)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
 | [B-175](docs/backlog/B-175-a-piece-waits-on-its-slowest-peer-outside-the-endgame.md) `[~]` | An idle peer takes over a block a slow peer has sat on, before the endgame | P1 | S | B-174 |
 | [B-213](docs/backlog/B-213-the-study-s-verdicts.md) `[ ]` | The pipeline study's verdicts | P1 | S | B-194, B-211 |
 | [B-240](docs/backlog/B-240-a-file-that-is-gone-is-seeded-as-zeros.md) `[ ]` | A torrent whose file was deleted is complete, and seeds zeros | P1 | S | - |
-| [B-241](docs/backlog/B-241-an-add-that-the-disk-refuses-is-not-answered.md) `[ ]` | A torrent that the disk refuses is not answered | P1 | S | - |
+| [B-247](docs/backlog/B-247-an-add-the-disk-refuses-closes-the-window.md) `[ ]` | Adding a torrent that the disk refuses closes the window | P1 | S | - |
 | [B-189](docs/backlog/B-189-the-readme-says-what-an-unsigned-installer-looks-like.md) `[ ]` | The README says what an unsigned installer looks like on first start, platform by platform | P2 | S | B-187 |
 | [B-220](docs/backlog/B-220-a-silent-tracker-holds-up-a-stop.md) `[ ]` | A tracker that never answers holds a stop back, and the record waits behind it | P2 | S | - |
 | [B-235](docs/backlog/B-235-a-torrent-that-cannot-be-opened-cannot-be-removed.md) `[ ]` | A remembered torrent that cannot be opened cannot be removed | P2 | S | - |
@@ -74,12 +74,14 @@ which is also the order of work.
 | [B-239](docs/backlog/B-239-a-tracker-that-is-unreachable-null.md) `[ ]` | A tracker that refuses the connection is "unreachable: null" | P3 | S | - |
 | [B-244](docs/backlog/B-244-a-plus-in-a-magnet-s-name-is-a-plus.md) `[ ]` | The name in a link is "From+a+link" | P3 | S | - |
 | [B-245](docs/backlog/B-245-three-sentences-say-one-thing-twice.md) `[ ]` | Three sentences on the phone say one thing twice | P3 | S | - |
+| [B-246](docs/backlog/B-246-a-jetbrains-runtime-writes-a-new-file-in-full.md) `[ ]` | On a JetBrains Runtime a new torrent's files are written out in full | P3 | S | - |
+| [B-248](docs/backlog/B-248-a-short-key-of-the-handshake-is-not-tested.md) `[ ]` | A short key of the encrypted handshake is padded, and no test sees it | P3 | S | - |
 | [B-37](docs/backlog/B-37-v2-and-hybrid-torrents.md) `[?]` | v2 and hybrid torrents (BEP 52): SHA-256 piece layers | P3 | L | B-04 |
 | [B-40](docs/backlog/B-40-wasmjs-ui-is-a-client-of-the-headless-engine.md) `[ ]` | The browser build of the UI is a client of the headless engine | P3 | L | B-80 |
 | [B-41](docs/backlog/B-41-android-and-ios-targets.md) `[ ]` | Phase 3: Android and iOS targets on the engine | P3 | XL | B-39 |
 | [B-87](docs/backlog/B-87-a-server-with-a-web-face.md) `[ ]` | Phase 3: a headless server with a web face, installable on a box that is always on | P3 | XL | B-80 |
 
-## Closed (223)
+## Closed (224)
 
 **M0 — The build and its gates**
 
@@ -350,6 +352,7 @@ which is also the order of work.
 - [B-232](docs/backlog/B-232-what-the-phone-knows-and-says.md) `[x]` - What the phone knows and says: requests, rows and rules, with nothing drawn
 - [B-234](docs/backlog/B-234-every-fetch-is-in-one-list.md) `[x]` - A magnet the window or an agent fetches is seen by every client
 - [B-238](docs/backlog/B-238-a-link-or-a-file-opened-on-the-phone.md) `[x]` - A magnet link or a `.torrent` opened on the phone leads to the add page
+- [B-241](docs/backlog/B-241-an-add-that-the-disk-refuses-is-not-answered.md) `[x]` - A torrent that the disk refuses is not answered
 
 **Remote 3 — Out of the repository**
 

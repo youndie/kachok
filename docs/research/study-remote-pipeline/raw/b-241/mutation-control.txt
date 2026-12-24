@@ -1,0 +1,13 @@
+Running 11 mutants for :control against jvm (baseline 284253ms, timeout 4263s)
+[1/11] KILLED Disk.kt:39 replaced ": access denied" with ""
+[2/11] KILLED Disk.kt:41 replaced " is not there" with ""
+[3/11] KILLED Disk.kt:36 negated '=='
+[4/11] KILLED Disk.kt:36 replaced return value with ""
+[5/11] KILLED Disk.kt:38 negated '=='
+[6/11] KILLED Disk.kt:38 removed '!'
+[7/11] KILLED Disk.kt:38 replaced ": " with ""
+[8/11] KILLED Disk.kt:40 replaced " is in the way" with ""
+[9/11] KILLED McpServer.kt:282 replaced 'true' with 'false'
+[10/11] KILLED Disk.kt:27 replaced " cannot be saved in " with ""
+[11/11] KILLED Disk.kt:27 replaced ": " with ""
+  11 mutants: 11 killed, 0 timed out, 0 survived, 0 ignored (baseline), 0 errors

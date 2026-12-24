@@ -2,7 +2,9 @@ package io.github.youndie.kachok.control.mcp
 
 import io.github.youndie.kachok.control.Fetches
 import io.github.youndie.kachok.control.Rates
+import io.github.youndie.kachok.control.addOrSayWhy
 import io.github.youndie.kachok.control.begin
+import io.github.youndie.kachok.control.inWords
 import io.github.youndie.kachok.control.onTheWire
 import io.github.youndie.kachok.control.snapshot
 import io.github.youndie.kachok.engine.hex
@@ -275,6 +277,9 @@ public class McpServer(
                 tool.run(this, arguments)
             } catch (refused: Refusal) {
                 Outcome(refused.message.orEmpty(), isError = true)
+            } catch (failed: IOException) {
+                // A call that is not answered is an agent that waits for ever (B-241).
+                Outcome(failed.inWords(), isError = true)
             }
         return result(
             id,
@@ -334,7 +339,7 @@ public class McpServer(
         // On the client's scope and not on the call's: an agent that leaves does not take its torrent along.
         fun add(metainfo: Metainfo): Deferred<Unit> {
             val runtime =
-                set.add(metainfo, RuntimeOptions(directory = saveTo, highFiles = high, sequential = sequential))
+                set.addOrSayWhy(metainfo, RuntimeOptions(directory = saveTo, highFiles = high, sequential = sequential))
             // Before its files are looked at, as the socket does it (B-216): it is in every list from here on.
             keeper.added(metainfo, saveTo, high, sequential)
             return scope.async { set.begin(runtime, scope) }

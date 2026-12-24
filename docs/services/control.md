@@ -104,6 +104,9 @@ that list.
 `added`, with the hash, answers `addTorrent` once the torrent is in the list, and `addMagnet` once the fetch has begun. Only
 the client that asked gets it. A removal whose files could not be deleted is one `refused`: the first file, and how many more.
 
+**What the disk refuses is a `refused` in words**, whichever request it was, and a failed `tools/call` for an agent
+([B-241](../backlog/B-241-an-add-that-the-disk-refuses-is-not-answered.md)). An addition names the torrent, the folder and the reason, and leaves none of its files.
+
 ### The network listener
 
 `RemoteListener` opens a second socket, on every IPv4 address of this computer, for the phones of the home
@@ -273,6 +276,7 @@ started before `D:` answered opened none of ten torrents.
 | `control/src/main/kotlin/io/github/youndie/kachok/control/mcp/McpServer.kt` | JSON-RPC 2.0, the twelve tools, the one resource |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/socket/WebSocketServer.kt` | one listening socket: `Origin`, the limits of a stranger, a reader and a writer for each connection |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/socket/WebSocket.kt` | the frame codec, RFC 6455's server half |
+| `control/src/main/kotlin/io/github/youndie/kachok/control/Disk.kt` | what the disk refuses, as a sentence |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/socket/Backend.kt` | what a connection is sent, and what it may ask of the `TorrentSet`; what a remote may not |
 | `control/src/test/kotlin/io/github/youndie/kachok/control/socket/` | both against the JDK's own client, the backend over a real download on `:swarm` |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/Rates.kt` | a rate as a person writes it — `10 Mbit/s`, `1.5 MB/s`, `off` — and said back in bits and in bytes (B-151) |

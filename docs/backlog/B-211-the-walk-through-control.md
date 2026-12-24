@@ -62,5 +62,8 @@ page of the computer, which is the one of the list.
 | [B-244](B-244-a-plus-in-a-magnet-s-name-is-a-plus.md) | "From+a+link" |
 | [B-245](B-245-three-sentences-say-one-thing-twice.md) | three sentences say one thing twice |
 
+The full disk of B-241 was one of a window run from the sources. In a released package it shows later, as the torrent's *Error*
+([B-246](B-246-a-jetbrains-runtime-writes-a-new-file-in-full.md)).
+
 Four of the six are about the computer's disk, and five are older than the phone. The phone's feature had never been asked what a disk
 does, and its tests have a disk that always works.

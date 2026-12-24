@@ -418,6 +418,18 @@ class McpServerTest {
             assertContains(missing, "info_hash")
         }
 
+    /** A call that is not answered is an agent that waits for ever (B-241). */
+    @Test
+    fun aTorrentTheDiskRefusesIsRefusedInWords(): Unit =
+        serving { local, driver ->
+            val inTheWay = Files.createDirectory(root.resolve(local.metainfo.name))
+            val (text, refused) = driver.call("add_torrent", addArguments(local))
+            assertTrue(refused, "a torrent that is nowhere was not an error")
+            assertContains(text, "${local.metainfo.name} cannot be saved in $root: ")
+            Files.delete(inTheWay)
+            assertFalse(driver.call("add_torrent", addArguments(local)).second, "and the folder was all that was wrong")
+        }
+
     /** A tier moves through the tool and shows in the status, which is B-106 reached from outside. */
     @Test
     fun aFilesTierIsChangedThroughTheToolAndShowsInTheStatus(): Unit =
