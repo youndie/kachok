@@ -1,7 +1,7 @@
 ---
 id: B-207
 title: "The list on the phone: rows, totals, the stale state, row actions"
-status: open
+status: wip
 priority: P1
 size: L
 stage: remote-2-control
