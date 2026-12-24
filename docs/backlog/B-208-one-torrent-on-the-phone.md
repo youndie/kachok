@@ -1,7 +1,7 @@
 ---
 id: B-208
 title: "One torrent's details on the phone"
-status: open
+status: wip
 priority: P2
 size: M
 stage: remote-2-control
