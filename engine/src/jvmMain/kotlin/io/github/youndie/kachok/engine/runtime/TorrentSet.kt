@@ -36,7 +36,9 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 /** What the whole process chooses, as opposed to what one torrent does. */
 public class SetOptions(
@@ -618,18 +620,27 @@ public class TorrentSet(
      * With [forgetProgress] its resume record goes too — what a removal *with the data* wants,
      * because a record vouching for files that are gone vouches for nothing, and in the set's resume
      * directory nobody would ever see it to delete it (B-150). The stop is waited for first: the
-     * stop is what writes the record, and a record deleted before it was written comes back.
+     * stop is what writes the record, and a record deleted before it was written comes back. Not for longer than
+     * [STOP_PATIENCE]: a tracker that says nothing is not a reason to keep a torrent somebody removed (B-243).
      */
     public suspend fun remove(
         runtime: TorrentRuntime,
         forgetProgress: Boolean = false,
+    ) {
+        remove(runtime, forgetProgress, STOP_PATIENCE)
+    }
+
+    internal suspend fun remove(
+        runtime: TorrentRuntime,
+        forgetProgress: Boolean,
+        patience: Duration,
     ) {
         byInfoHash.remove(runtime.metainfo.infoHash.hex()) ?: return
         added.remove(runtime.metainfo.infoHash.hex())
         shares.remove(runtime.metainfo.infoHash.hex())
         queueWake.trySend(Unit)
         runtime.stop()
-        if (forgetProgress) runtime.awaitStopped()
+        if (forgetProgress) runtime.endWithin(patience)
         runtime.close()
         if (forgetProgress) {
             try {
@@ -886,6 +897,9 @@ public class TorrentSet(
     private companion object {
         /** How often the queue counts again when nothing woke it; see [queueJob]. */
         val QUEUE_TICK = 500.milliseconds
+
+        /** How long a removal waits for a session to end by itself. */
+        val STOP_PATIENCE = 10.seconds
 
         /** The fewest connections a transferring torrent is left with, however many share the cap. */
         const val MIN_SHARE = 10

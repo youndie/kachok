@@ -2873,6 +2873,65 @@ class SessionTest {
             job.cancelAndJoin()
         }
 
+    /** A pause that cannot reach the disk is a pause that failed. The commands after it are carried out. */
+    @Test
+    fun aCommandThatFailsDoesNotTakeTheNextOnes() =
+        runTest {
+            val metainfo = torrent(pieces = 4)
+            val storage = FailingFlushStorage()
+            val tracker = FakeTracker(emptyList())
+            val session =
+                session(metainfo, FakeDialer(metainfo.infoHash), tracker, storage, AgreeableHasher(metainfo))
+            val job = session.start(kotlinx.coroutines.CoroutineScope(coroutineContext + handler))
+            testScheduler.runCurrent()
+
+            storage.failFlush = true
+            session.send(Command.Pause)
+            testScheduler.runCurrent()
+            assertEquals("pause: the disk went away", session.state.value.sessionError)
+            assertTrue(session.state.value.paused)
+
+            // A command that has nothing to do with it leaves the sentence, one of the same kind that works takes it.
+            session.send(Command.Reconfigure(sequential = true))
+            testScheduler.runCurrent()
+            assertTrue(session.state.value.sequential, "the next command was not carried out")
+            assertEquals("pause: the disk went away", session.state.value.sessionError)
+            session.send(Command.Recheck)
+            testScheduler.runCurrent()
+            assertEquals("pause: the disk went away", session.state.value.sessionError, "the first reason was replaced")
+
+            storage.failFlush = false
+            session.send(Command.Resume)
+            session.send(Command.Pause)
+            testScheduler.runCurrent()
+            assertEquals(null, session.state.value.sessionError)
+
+            job.cancelAndJoin()
+        }
+
+    /** And a stop ends the session, whether or not the disk is there to be written to. */
+    @Test
+    fun aStopEndsASessionWhoseDiskIsGone() =
+        runTest {
+            val metainfo = torrent(pieces = 4)
+            val storage = FailingFlushStorage()
+            val tracker = FakeTracker(emptyList())
+            val session =
+                session(metainfo, FakeDialer(metainfo.infoHash), tracker, storage, AgreeableHasher(metainfo))
+            val job = session.start(kotlinx.coroutines.CoroutineScope(coroutineContext + handler))
+            testScheduler.runCurrent()
+
+            storage.failFlush = true
+            session.send(Command.Pause)
+            session.send(Command.Stop)
+            testScheduler.runCurrent()
+
+            assertTrue(job.isCompleted, "nobody read the stop")
+            assertEquals("pause: the disk went away", session.state.value.sessionError)
+            // Said, and expected: `nothingEscaped` is about those that are not.
+            sessions -= session
+        }
+
     /** And a limit set to nothing is no limit, on a session that was throttled a moment ago. */
     @Test
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)

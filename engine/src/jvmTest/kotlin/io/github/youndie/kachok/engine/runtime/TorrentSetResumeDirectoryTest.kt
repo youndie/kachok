@@ -15,6 +15,9 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
+import java.net.InetAddress
+import java.net.ServerSocket
 import java.nio.file.Files
 import java.nio.file.Path
 import java.security.MessageDigest
@@ -25,7 +28,9 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Resume records kept in the set's own directory rather than beside the downloads
@@ -49,7 +54,7 @@ class TorrentSetResumeDirectoryTest {
         root.deleteRecursively()
     }
 
-    private fun metainfo(): Metainfo {
+    private fun metainfo(tracker: String = "http://127.0.0.1:1/annc"): Metainfo {
         val digest = MessageDigest.getInstance("SHA-1")
         val pieces = (content.size + PeerWire.BLOCK_SIZE - 1) / PeerWire.BLOCK_SIZE
         val hashes = ByteArray(pieces * Metainfo.HASH_SIZE)
@@ -73,7 +78,7 @@ class TorrentSetResumeDirectoryTest {
             Bencode.encode(
                 BDictionary(
                     mapOf(
-                        BString("announce") to BString("http://127.0.0.1:1/annc"),
+                        BString("announce") to BString(tracker),
                         BString("info") to info,
                     ),
                 ),
@@ -103,8 +108,9 @@ class TorrentSetResumeDirectoryTest {
     private suspend fun running(
         set: TorrentSet,
         scope: CoroutineScope,
+        metainfo: Metainfo = metainfo(),
     ): TorrentRuntime {
-        val runtime = set.add(metainfo(), RuntimeOptions(directory = downloads, port = 0))
+        val runtime = set.add(metainfo, RuntimeOptions(directory = downloads, port = 0))
         runtime.restore()
         runtime.start(scope, paused = true)
         withTimeout(TIMEOUT) { runtime.state.first { it.paused } }
@@ -174,6 +180,26 @@ class TorrentSetResumeDirectoryTest {
             val forgotten = running(set, scope)
             set.remove(forgotten, forgetProgress = true)
             assertFalse(Files.exists(forgotten.resumePath), "the record outlived the data it vouched for")
+        }
+
+    /** The tracker takes the connection and says nothing, for the thirty seconds a request has. */
+    @Test
+    fun aSilentTrackerDoesNotKeepATorrentSomebodyRemoved(): Unit =
+        ServerSocket(0, 50, InetAddress.getLoopbackAddress()).use { silent ->
+            withSet(records) { set, scope ->
+                onDisk()
+                val before = running(set, scope)
+                set.remove(before)
+                withTimeout(TIMEOUT) { before.awaitStopped() }
+                val again = running(set, scope, metainfo("http://127.0.0.1:${silent.localPort}/annc"))
+                assertTrue(Files.exists(again.resumePath))
+
+                val removed = withTimeoutOrNull(TIMEOUT) { set.remove(again, forgetProgress = true, 200.milliseconds) }
+                assertNotNull(removed, "the removal waited for the tracker")
+                assertFalse(Files.exists(again.resumePath), "the record stayed")
+                withTimeout(3 * TIMEOUT) { again.awaitStopped() }
+                assertFalse(Files.exists(again.resumePath), "the session wrote it again")
+            }
         }
 
     private companion object {

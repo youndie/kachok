@@ -36,10 +36,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.net.BindException
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.random.Random
+import kotlin.time.Duration
 
 /** Everything a caller may choose about one running torrent. */
 public class RuntimeOptions(
@@ -213,6 +215,19 @@ public class TorrentRuntime internal constructor(
      */
     public suspend fun awaitStopped() {
         running?.join()
+    }
+
+    /**
+     * Waits for the stop that was asked for, and ends the session where it is when that takes longer than [patience].
+     *
+     * What it had left to do was to tell the tracker and to write its record. The one that waits is about to delete
+     * the record, and the session must not write it after that (B-243): so what it is in the middle of is waited for
+     * too, for as long again.
+     */
+    internal suspend fun endWithin(patience: Duration) {
+        if (withTimeoutOrNull(patience) { awaitStopped() } != null) return
+        running?.cancel()
+        withTimeoutOrNull(patience) { awaitStopped() }
     }
 
     /**
