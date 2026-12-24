@@ -698,8 +698,11 @@ class RemoteModelTest {
             assertEquals("one PEERS", page(), "a snapshot is no press")
             press(RemoteAction.Back)
             assertNull(page())
-            assertEquals("desk", shows<RemoteState.Client>().name, "the list")
             assertEquals(false, model.state.value.goesBack)
+            press(RemoteAction.Back)
+            press(RemoteAction.Show(Tab.FILES))
+            assertNull(page())
+            assertEquals("desk", shows<RemoteState.Client>().name, "the list stays")
         }
 
     /** The sheet over the list is closed by the page, and Back closes what is over the page before the page. */

@@ -92,7 +92,7 @@ public class RemoteModel(
 
             is RemoteAction.Pair -> pairTyped(action)
 
-            RemoteAction.Back -> if (!closeWhatIsOpen()) back()
+            RemoteAction.Back -> if (shown.value is RemoteState.Client) closeWhatIsOpen() else back()
 
             RemoteAction.PairAgain -> welcome()
 
@@ -311,12 +311,9 @@ public class RemoteModel(
         open(null)
     }
 
-    /** What stands over the page before the page itself. False where nothing is open. */
-    private fun closeWhatIsOpen(): Boolean {
-        val page = shown.value as? RemoteState.Client ?: return false
-        if (page.over != null) open(null) else client { it.but(details = null) }
-        return page.goesBack
-    }
+    /** What stands over the page before the page itself. The list is left by the system: a second press in a hurry changes nothing. */
+    private fun closeWhatIsOpen(): Unit =
+        client { if (it.over != null) it.but(over = null) else it.but(details = null) }
 
     private fun visit(infoHash: String): Unit =
         client {
