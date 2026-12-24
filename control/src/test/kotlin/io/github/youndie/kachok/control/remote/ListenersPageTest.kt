@@ -51,6 +51,17 @@ class ListenersPageTest {
     private val packed =
         ByteArrayOutputStream().also { GZIPOutputStream(it).use { out -> out.write(program) } }.toByteArray()
 
+    private val typed =
+        mapOf(
+            "a.js" to "text/javascript; charset=utf-8",
+            "b.mjs" to "text/javascript; charset=utf-8",
+            "c.css" to "text/css; charset=utf-8",
+            "d.json" to "application/json",
+            "e.svg" to "image/svg+xml",
+            "f.png" to "image/png",
+            "g.ico" to "image/x-icon",
+        )
+
     private val directory: Path =
         Files.createDirectories(root.resolve("page")).also {
             Files.writeString(it.resolve("index.html"), "<p>kachok</p>")
@@ -59,7 +70,7 @@ class ListenersPageTest {
             Files.createDirectories(it.resolve("font"))
             Files.writeString(it.resolve("font/a.ttf"), "face")
             Files.writeString(it.resolve("notes"), "plain")
-            listOf("a.js", "b.mjs", "c.css").forEach { name -> Files.writeString(it.resolve(name), "") }
+            typed.keys.forEach { name -> Files.writeString(it.resolve(name), "") }
         }
     private val page = assertNotNull(WebPage.at(directory))
 
@@ -137,9 +148,7 @@ class ListenersPageTest {
         assertEquals("font/ttf", listener.get("/font/a.ttf").headers["content-type"])
         assertEquals("application/octet-stream", listener.get("/notes").headers["content-type"])
         // Told not to guess, a browser runs no script and applies no style that is not called one.
-        for ((name, type) in listOf("a.js" to "javascript", "b.mjs" to "javascript", "c.css" to "css")) {
-            assertEquals("text/$type; charset=utf-8", listener.get("/$name").headers["content-type"], name)
-        }
+        for ((name, type) in typed) assertEquals(type, listener.get("/$name").headers["content-type"], name)
     }
 
     @Test
