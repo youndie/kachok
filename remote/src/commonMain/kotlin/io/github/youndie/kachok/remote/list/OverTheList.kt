@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
@@ -61,13 +62,15 @@ internal fun Over(
     onAction: (RemoteAction) -> Unit,
 ) {
     fun row(infoHash: String) = state.list?.rows?.firstOrNull { it.infoHash == infoHash }
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(Ink.scrim)
-            .clickable(null, null, onClickLabel = "Close") { onAction(RemoteAction.Back) },
-        contentAlignment = if (over is Over.Actions) Alignment.BottomCenter else Alignment.Center,
-    ) {
+    Box(Modifier.fillMaxSize(), if (over is Over.Actions) Alignment.BottomCenter else Alignment.Center) {
+        // Beside what is over it and not around it: a button is one thing to whoever listens, with all that is in it.
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(Ink.scrim)
+                .semantics { contentDescription = "Close" }
+                .clickable(null, null, role = Role.Button) { onAction(RemoteAction.Back) },
+        )
         when (over) {
             is Over.Actions -> row(over.infoHash)?.let { Actions(state, it, onAction) }
             is Over.Removing -> row(over.infoHash)?.let { Removing(state, it, over.withData, onAction) }
@@ -294,6 +297,7 @@ private fun Question(
             Modifier.padding(top = 24.dp),
             press = if (isDangerous) Press.DANGER else Press.FILLED,
             isEnabled = canConfirm,
+            disabledGround = Ink.card,
         )
         PhoneButton(refuse, onRefuse, Modifier.padding(top = 8.dp), press = Press.QUIET)
     }

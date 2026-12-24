@@ -77,6 +77,7 @@ class TorrentListTest {
         val (nameless, failed) = Snapshot(fetching = fetching).list(isCurrent = true).rows
         assertEquals(listOf("ab12…cd34", RowState.METADATA, null), listOf(nameless.name, nameless.state, nameless.why))
         assertEquals(listOf(null, null, null), listOf(nameless.percent, nameless.rates, nameless.torrent))
+        assertEquals(false to true, nameless.isNamed to failed.isNamed)
         assertEquals(listOf("arch", RowState.ERROR, "no peer answered"), listOf(failed.name, failed.state, failed.why))
     }
 

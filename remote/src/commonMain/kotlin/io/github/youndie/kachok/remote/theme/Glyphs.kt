@@ -126,6 +126,16 @@ internal object Glyphs {
         )
     }
 
+    /** On no artboard: read from the window's font at the setting whose *Pause* is the canvas's. */
+    val Resume: ImageVector by lazy {
+        glyph(
+            "Resume",
+            "M336 678L336 282Q336 266 347 256Q358 246 372 246Q377 246 382 248Q387 249 392 252L697 450Q705 455 " +
+                "710 463Q714 471 714 480Q714 489 710 497Q705 505 697 510L392 708Q387 711 382 713Q377 714 372 " +
+                "714Q358 714 347 704Q336 694 336 678ZM408 612L612 480L408 348L408 612Z",
+        )
+    }
+
     val Checking: ImageVector by lazy {
         glyph(
             "Checking",

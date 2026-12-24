@@ -224,14 +224,16 @@ private fun AnswerBand(
 ) {
     Column(Modifier.fillMaxWidth().background(Ink.errorBand).semantics { liveRegion = LiveRegionMode.Polite }) {
         Row(Modifier.padding(start = 24.dp, top = 8.dp, end = 12.dp, bottom = 8.dp), Arrangement.spacedBy(12.dp)) {
-            Glyph(Glyphs.Failed, RemoteColours.error, Modifier.padding(top = 6.dp).size(20.dp))
-            val type = LocalRemoteType.current
-            // The face says whose words they are: that there was no answer is the app's own.
-            BasicText(
-                answer.why,
-                Modifier.weight(1f).padding(vertical = 4.dp),
-                (if (answer.unanswered == null) type.figure else type.body).copy(color = RemoteColours.error),
-            )
+            Row(Modifier.weight(1f).align(Alignment.CenterVertically), Arrangement.spacedBy(12.dp)) {
+                Glyph(Glyphs.Failed, RemoteColours.error, Modifier.padding(top = 6.dp).size(20.dp))
+                val type = LocalRemoteType.current
+                // The face says whose words they are: that there was no answer is the app's own.
+                BasicText(
+                    answer.why,
+                    Modifier.weight(1f).padding(vertical = 4.dp),
+                    (if (answer.unanswered == null) type.figure else type.body).copy(color = RemoteColours.error),
+                )
+            }
             GlyphButton(Glyphs.Close, Ink.errorDetail, "Dismiss", onDismiss)
         }
         Hairline(Ink.errorRule)

@@ -74,7 +74,6 @@ internal object Ink {
     val raised = Color(0xFF1A2220)
     val raisedRule = Color(0xFF303836)
     val card = Color(0xFF141A19)
-    val disabled = raised
     val scrim = Color(0x73000000)
 }
 

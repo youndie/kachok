@@ -108,7 +108,7 @@ internal fun TorrentRow(
             .background(if (isError) Ink.errorTint else Color.Transparent)
             .combinedClickable(onLongClickLabel = "What can be done", onLongClick = onPress, onClick = onPress)
             .heightIn(min = 81.dp)
-            .padding(start = 24.dp, top = 11.dp, end = 24.dp, bottom = 10.dp),
+            .padding(start = 24.dp, top = 11.dp, end = 24.dp, bottom = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Glyph(look.glyph, look.ink, Modifier.padding(top = 2.dp).size(20.dp), if (isError) look.words else null)

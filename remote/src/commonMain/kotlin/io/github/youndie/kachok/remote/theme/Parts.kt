@@ -1,12 +1,10 @@
 package io.github.youndie.kachok.remote.theme
 
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.StartOffset
-import androidx.compose.animation.core.StartOffsetType
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -227,6 +225,8 @@ internal fun PhoneButton(
     press: Press = Press.FILLED,
     glyph: ImageVector? = null,
     isEnabled: Boolean = true,
+    /** Over something that is raised itself, the usual one is not seen. */
+    disabledGround: Color = Ink.raised,
 ) {
     val isPlain = press == Press.TEXT || press == Press.QUIET
     val isSolid = press == Press.FILLED || press == Press.DANGER
@@ -242,7 +242,7 @@ internal fun PhoneButton(
     val type = LocalRemoteType.current
     val look =
         when {
-            isSolid && !isEnabled -> Modifier.background(Ink.disabled)
+            isSolid && !isEnabled -> Modifier.background(disabledGround)
             press == Press.FILLED -> Modifier.background(RemoteColours.primary)
             press == Press.DANGER -> Modifier.background(RemoteColours.error)
             press == Press.OUTLINED -> Modifier.border(BorderStroke(1.dp, Ink.outline), Corner)
@@ -313,14 +313,20 @@ internal fun Travelling(
     ink: Color = RemoteColours.primary,
     piece: Float = PIECE,
 ) {
+    // From where the design drew it, off the end, and in again at the beginning: in a row of a list the first picture is
+    // of the first value, and an animation that is started further along shows nothing there.
     val start by rememberInfiniteTransition().animateFloat(
-        initialValue = -piece,
-        targetValue = 1f,
+        initialValue = DRAWN_AT,
+        targetValue = DRAWN_AT,
         animationSpec =
             infiniteRepeatable(
-                tween(ONCE_MILLIS, easing = LinearEasing),
-                initialStartOffset =
-                    StartOffset((ONCE_MILLIS * (DRAWN_AT + piece) / (1f + piece)).toInt(), StartOffsetType.FastForward),
+                keyframes {
+                    val out = (ONCE_MILLIS * (1f - DRAWN_AT) / (1f + piece)).toInt()
+                    durationMillis = ONCE_MILLIS
+                    DRAWN_AT at 0 using LinearEasing
+                    1f at out using LinearEasing
+                    -piece at out + 1 using LinearEasing
+                },
             ),
     )
     Box(
