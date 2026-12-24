@@ -26,8 +26,7 @@ tags: [phone-remote]
 A paired phone shows the computer's list, one snapshot a second, and adds, pauses, resumes and removes. It downloads nothing
 itself (research D17).
 
-A link or a file opened elsewhere on the phone is [B-238](../backlog/B-238-a-link-or-a-file-opened-on-the-phone.md), and the limits are
-[B-210](../backlog/B-210-this-client-its-limits-and-forgetting-it.md).
+The limits are [B-210](../backlog/B-210-this-client-its-limits-and-forgetting-it.md).
 
 ## 2. Business rules
 
@@ -41,6 +40,7 @@ How the app keeps them is [remote](../services/remote.md) §2.
   a newer one.
 * A magnet that is still being fetched has a row, and can only be removed.
 * A torrent is added from a link or a file. It is saved in the computer's own directory, and the phone says so.
+* A link or a file opened elsewhere on the phone is put into the page of adding. Only the person sends it.
 * What was typed or chosen stays until the computer says that it was added.
 * A torrent's page says when its torrent was removed, and does not come back to life if the same one is added again.
 
@@ -59,7 +59,7 @@ How the app keeps them is [remote](../services/remote.md) §2.
 
 The class of a test is named once with its module; the package follows from the anchors above. *By hand* is an emulator with
 Android 16 and `kachok serve --remote`, 2026-12-24 ([B-207](../backlog/B-207-the-list-on-the-phone.md), [B-208](../backlog/B-208-one-torrent-on-the-phone.md),
-[B-209](../backlog/B-209-adding-from-the-phone.md)).
+[B-209](../backlog/B-209-adding-from-the-phone.md), [B-238](../backlog/B-238-a-link-or-a-file-opened-on-the-phone.md)).
 
 ### Scenario: The list follows a real download
 * **Given:** a torrent downloading from `:swarm`.
@@ -112,6 +112,14 @@ Android 16 and `kachok serve --remote`, 2026-12-24 ([B-207](../backlog/B-207-the
 * **Then:** the button says "Sending", and once the computer has added it the phone shows the list, with it. The computer saves it in its own
   directory.
 * **Automated:** `remote RemoteModelTest#aLinkIsSentAndThePageLeadsToTheListWhenItIsAdded`. The directory is by hand.
+
+### Scenario: A link in a browser
+* **Given:** a page with a magnet link, open on the phone.
+* **When:** the person taps the link.
+* **Then:** the app shows the page of adding with the link in it. Nothing is sent. A second link takes the place of the first. On a phone
+  that is not paired the pairing comes before that page.
+* **Automated:** `remote RemoteModelTest#aLinkOpenedElsewhereIsOnThePageAndNotSent`, `#theSecondOneTakesThePlaceOfTheFirst` and
+  `#aLinkWaitsForThePairing`. That Android offers the app is by hand.
 
 ### Scenario: What cannot be added is not sent
 * **Given:** a web address, a link without a hash, or a file of more than three mebibytes.

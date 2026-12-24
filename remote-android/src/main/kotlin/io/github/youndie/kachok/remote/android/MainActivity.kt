@@ -1,6 +1,8 @@
 package io.github.youndie.kachok.remote.android
 
+import android.content.Intent
 import android.graphics.Color
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -41,7 +43,7 @@ class MainActivity : ComponentActivity() {
     /** Every kind of file: not every app that keeps them says `application/x-bittorrent`. */
     private val files =
         registerForActivityResult(OpenDocument()) { uri ->
-            if (uri != null) scope.launch { model.choose(contentResolver.readTorrentFile(uri)) }
+            if (uri != null) read(uri)
         }
 
     private lateinit var client: BackendClient
@@ -71,11 +73,29 @@ class MainActivity : ComponentActivity() {
                 scope,
                 draft = savedInstanceState?.getString(DRAFT),
             )
+        // Made anew, it has been taken already.
+        if (savedInstanceState == null) take(intent)
         setContent {
             val state by model.state.collectAsState()
             BackHandler(state.goesBack) { model.act(RemoteAction.Back) }
             RemoteApp(model)
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        take(intent)
+    }
+
+    /** A link or a file that was opened elsewhere on the phone. From the list of recent apps the last one comes once more. */
+    private fun take(intent: Intent) {
+        val uri = intent.data ?: return
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        if (uri.scheme == "magnet") model.open("$uri") else read(uri)
+    }
+
+    private fun read(file: Uri) {
+        scope.launch { model.choose(contentResolver.readTorrentFile(file)) }
     }
 
     override fun onStart() {

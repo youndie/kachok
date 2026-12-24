@@ -5,7 +5,7 @@ type: client_screen
 platform: [android]
 status: active
 entry:
-  android: "*Add a torrent* in screen-torrents"
+  android: "*Add a torrent* in screen-torrents, a magnet link or a .torrent opened elsewhere on the phone"
 parent_feature: feature-remote-control
 calls_api: []
 source: remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/adding/AddScreen.kt
@@ -33,13 +33,15 @@ A magnet link or a `.torrent`, for the computer to download into its own directo
 | A file, and what is wrong with it | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/adding/TorrentFile.kt` |
 | How Android reads one | `remote/src/androidMain/kotlin/io/github/youndie/kachok/remote/adding/ReadTorrentFile.kt` |
 | Whether a link can be sent | `wire/src/commonMain/kotlin/io/github/youndie/kachok/wire/MagnetCheck.kt` |
-| When the page closes | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/RemoteModel.kt` |
+| When the page opens and closes | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/RemoteModel.kt` |
+| Which links and files Android offers it for | `remote-android/src/main/AndroidManifest.xml` |
 | The states below as fixtures | `remote/src/desktopTest/kotlin/io/github/youndie/kachok/remote/AddSheet.kt` |
 
 ## 0. Entry point and visibility
 
-- **Entry point:** *Add a torrent* in [screen-torrents](screen-torrents.md). A link or a file opened elsewhere on the phone does not lead here
-  yet ([B-238](../backlog/B-238-a-link-or-a-file-opened-on-the-phone.md)).
+- **Entry point:** *Add a torrent* in [screen-torrents](screen-torrents.md). A `magnet:` link in a browser and a `.torrent` in a file manager lead
+  here too, over whatever the app was showing.
+- **A phone that is not paired** pairs first, and the link or the file is on the page after that.
 
 ## 1. Screen states
 
@@ -74,6 +76,7 @@ Empty. In a new run of an app that Android had closed while the page was open, i
 
 - **An `added` that comes late** closes the page too, unless something in it was changed after it was sent.
 - **The file picker shows every file**, because not every app that keeps files knows what a `.torrent` is. What is none is refused by the computer.
+- **What is opened elsewhere takes the place of what was on the page**, and is not sent: any page in a browser can open a link.
 - **The file itself is not kept** when Android closes the app: only a link is.
 
 ## 6. Sample data
