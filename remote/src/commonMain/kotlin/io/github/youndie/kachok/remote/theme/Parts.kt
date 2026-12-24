@@ -35,8 +35,10 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -267,24 +269,38 @@ internal fun PhoneButton(
     }
 }
 
-/** A line to type into, under its name and over what to know about it. */
+/** A line to type into, under its name and over what there is to say [under] it. */
 @Composable
 internal fun Field(
     name: String,
-    hint: String,
     state: TextFieldState,
     keyboard: KeyboardOptions,
     onDone: KeyboardActionHandler? = null,
+    placeholder: String = "",
+    isWrong: Boolean = false,
+    isReadOnly: Boolean = false,
+    /** It had the keyboard and has not any more. */
+    onLeave: () -> Unit = {},
+    under: @Composable () -> Unit,
 ) {
     val type = LocalRemoteType.current
     val touches = remember { MutableInteractionSource() }
     val isFocused by touches.collectIsFocusedAsState()
+    val leave by rememberUpdatedState(onLeave)
+    if (isFocused) DisposableEffect(Unit) { onDispose { leave() } }
+    val rule =
+        when {
+            isWrong -> RemoteColours.error
+            isFocused -> RemoteColours.primary
+            else -> Ink.outline
+        }
     Column {
         // Said by the field itself, once.
         BasicText(name, Modifier.clearAndSetSemantics {}, type.label.copy(color = Ink.body))
         BasicTextField(
             state,
             Modifier.padding(top = 8.dp).fillMaxWidth().semantics { contentDescription = name },
+            readOnly = isReadOnly,
             textStyle = type.field.copy(color = RemoteColours.onSurface),
             keyboardOptions = keyboard,
             onKeyboardAction = onDone,
@@ -295,14 +311,25 @@ internal fun Field(
                 Box(
                     Modifier
                         .heightIn(min = 52.dp)
-                        .border(1.dp, if (isFocused) RemoteColours.primary else Ink.outline, Corner)
+                        .border(1.dp, rule, Corner)
                         .padding(horizontal = 15.dp),
                     contentAlignment = Alignment.CenterStart,
-                ) { typed() }
+                ) {
+                    if (state.text.isEmpty()) {
+                        BasicText(placeholder, Modifier.clearAndSetSemantics {}, type.field.copy(color = Ink.hint))
+                    }
+                    typed()
+                }
             },
         )
-        BasicText(hint, Modifier.padding(top = 8.dp), type.hint.copy(color = Ink.hint))
+        under()
     }
+}
+
+/** Under a field: what to know about it. */
+@Composable
+internal fun Hint(text: String) {
+    BasicText(text, Modifier.padding(top = 8.dp), LocalRemoteType.current.hint.copy(color = Ink.hint))
 }
 
 /** Nobody knows how long: a piece of the bar goes along its track, and starts where the design drew it. */

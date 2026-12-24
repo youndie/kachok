@@ -1,0 +1,104 @@
+{
+  "id": "B-209",
+  "kind": "item",
+  "feature": "feature-remote-control",
+  "date": "2026-12-24",
+  "commit": "bb314274dcef52b9f2c9d04709765c7ab1d87a50",
+  "ledger_minutes": 5,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "how the page tells a link that was pasted from one that is being typed",
+      "found_by": "implementation",
+      "where": "B-209, drawing the page and its live run",
+      "ended_as": "decision",
+      "changed": "decision in docs/backlog/B-209"
+    },
+    {
+      "n": 2,
+      "what": "what an added that comes after the five seconds does to the page",
+      "found_by": "implementation",
+      "where": "B-209, drawing the page and its live run",
+      "ended_as": "decision",
+      "changed": "quirk in docs/screens/screen-add-torrent.md"
+    },
+    {
+      "n": 3,
+      "what": "where a refusal is said when the page was left before it came",
+      "found_by": "implementation",
+      "where": "B-209, drawing the page and its live run",
+      "ended_as": "decision",
+      "changed": "interaction in docs/screens/screen-add-torrent.md"
+    },
+    {
+      "n": 4,
+      "what": "added names neither the link nor the file, so two additions could not be told apart",
+      "found_by": "implementation",
+      "where": "B-209, drawing the page and its live run",
+      "ended_as": "decision",
+      "changed": "docs/services/remote.md"
+    },
+    {
+      "n": 5,
+      "what": "which files the picker shows, when not every keeper of files knows the type",
+      "found_by": "implementation",
+      "where": "B-209, drawing the page and its live run",
+      "ended_as": "decision",
+      "changed": "quirk in docs/screens/screen-add-torrent.md"
+    },
+    {
+      "n": 6,
+      "what": "a chosen file is not there after Android closed the app, and a link is",
+      "found_by": "implementation",
+      "where": "B-209, drawing the page and its live run",
+      "ended_as": "decision",
+      "changed": "quirk in docs/screens/screen-add-torrent.md"
+    },
+    {
+      "n": 7,
+      "what": "whether a refused file may be sent again as it is",
+      "found_by": "implementation",
+      "where": "B-209, drawing the page and its live run",
+      "ended_as": "decision",
+      "changed": "decision in docs/backlog/B-209"
+    },
+    {
+      "n": 8,
+      "what": "the setting that turns the alternates of JetBrains Mono off had never worked where the pictures are drawn",
+      "found_by": "implementation",
+      "where": "B-209, drawing the page and its live run",
+      "ended_as": "decision",
+      "changed": "quirk in docs/services/remote.md, and RemoteTheme.kt"
+    }
+  ],
+  "shows": {
+    "rendered": 13
+  },
+  "rounds": null,
+  "pictures_compared": 13,
+  "pictures_differing": 0,
+  "mutants": 172,
+  "killed": 155,
+  "timed_out": 0,
+  "survived": 17,
+  "equivalent": 3,
+  "tests_added": 22,
+  "defects_found": [
+    "the contextual alternates of JetBrains Mono were on in every picture since B-205"
+  ],
+  "mutation_wall_seconds": 79,
+  "notes": {
+    "commit": "the commit of main the item was started from: the change's own id is not known while this is written",
+    "shows": "the thirteen of the comparison itself, as in B-207",
+    "rounds": "none here: the pairs RQ3 asks for were measured in other items",
+    "pictures_compared": "every fixture of the page, and TorrentDetails_Trackers, which the last gap changed; both controls behaved",
+    "pictures_differing": "none",
+    "mutants": "the first run of :remote, over the lines the item changed; the last is in raw/b-209/mutation-remote-after-tests.txt, and has fewer because a second check of a link was taken out",
+    "timed_out": "none",
+    "survived": "fourteen were holes in the tests, among them four presses that come after the page was left",
+    "equivalent": "two are an answer that was none and names no request, which nobody makes, and one was in the code that was taken out; a fourth survivor, whether the keyboard corrects a link, is seen by no test",
+    "tests_added": "net of a test that went with the second check of a link",
+    "defects_found": "by enlarging a picture beside its reference: the parity had passed it",
+    "gaps": "the first implementation had a check of a link of its own beside the one in the contract; docs/services/remote.md named that one, and reading it is what found the second"
+  }
+}

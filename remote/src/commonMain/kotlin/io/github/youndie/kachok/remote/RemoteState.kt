@@ -1,10 +1,11 @@
 package io.github.youndie.kachok.remote
 
+import io.github.youndie.kachok.remote.adding.Adding
 import io.github.youndie.kachok.remote.list.Answer
 import io.github.youndie.kachok.remote.list.TorrentList
 import io.github.youndie.kachok.wire.Request
 
-/** What the app shows: the five states of `screen-pairing`, and after them the list and a torrent of it. */
+/** What the app shows: the five states of `screen-pairing`, and after them the list, a torrent of it, and adding one. */
 public sealed interface RemoteState {
     /** Whether the system's back is the app's here, or leaves it. */
     public val goesBack: Boolean get() = true
@@ -53,6 +54,8 @@ public sealed interface RemoteState {
         public val isLost: Boolean = false,
         /** The torrent whose page is open; null on the list. */
         public val details: Details? = null,
+        /** The page where a torrent is added, when it is open: over the list, or over a torrent's page. */
+        public val adding: Adding? = null,
         /** What stands over the list. */
         public val over: Over? = null,
         /** What the computer last said, or null before it said anything while this page is open. */
@@ -66,7 +69,7 @@ public sealed interface RemoteState {
         /** What came of a request, until it is dismissed or another one's takes its place. */
         public val answer: Answer? = null,
     ) : RemoteState {
-        override val goesBack: Boolean get() = over != null || details != null
+        override val goesBack: Boolean get() = over != null || adding != null || details != null
     }
 
     public enum class Standing { CONNECTED, CONNECTING, UNANSWERED, NOT_PERMITTED }
@@ -120,7 +123,21 @@ public sealed interface RemoteAction {
 
     public data object OpenSettings : RemoteAction
 
+    /** Opens the page for it. */
     public data object Add : RemoteAction
+
+    /** Something else is in the field than was. */
+    public data object LinkTyped : RemoteAction
+
+    /** The field has the keyboard no more. */
+    public data object LinkLeft : RemoteAction
+
+    public data object ChooseFile : RemoteAction
+
+    public data object TakeFileBack : RemoteAction
+
+    /** What is on that page, to the computer. */
+    public data object Send : RemoteAction
 
     /** A torrent's page. A magnet has none. */
     public class Open(

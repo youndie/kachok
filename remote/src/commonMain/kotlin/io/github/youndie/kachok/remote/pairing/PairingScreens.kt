@@ -37,6 +37,7 @@ import io.github.youndie.kachok.remote.theme.Field
 import io.github.youndie.kachok.remote.theme.Glyph
 import io.github.youndie.kachok.remote.theme.Glyphs
 import io.github.youndie.kachok.remote.theme.Headline
+import io.github.youndie.kachok.remote.theme.Hint
 import io.github.youndie.kachok.remote.theme.Ink
 import io.github.youndie.kachok.remote.theme.LocalRemoteType
 import io.github.youndie.kachok.remote.theme.Mark
@@ -132,17 +133,15 @@ internal fun ManualScreen(
             Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
                 Field(
                     "Address",
-                    "Without a port, the usual one is tried.",
                     address,
                     KeyboardOptions(
                         autoCorrectEnabled = false,
                         keyboardType = KeyboardType.Uri,
                         imeAction = ImeAction.Next,
                     ),
-                )
+                ) { Hint("Without a port, the usual one is tried.") }
                 Field(
                     "Code",
-                    "Capitals and the dash do not matter.",
                     code,
                     KeyboardOptions(
                         KeyboardCapitalization.Characters,
@@ -151,7 +150,7 @@ internal fun ManualScreen(
                         ImeAction.Go,
                     ),
                     onDone = { pair() },
-                )
+                ) { Hint("Capitals and the dash do not matter.") }
                 PhoneButton("Pair", pair)
             }
         }

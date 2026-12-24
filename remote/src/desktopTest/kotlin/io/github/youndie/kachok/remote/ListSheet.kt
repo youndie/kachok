@@ -93,7 +93,10 @@ internal fun TorrentsSent(): Unit =
 @ViddikScreenshot(name = "Unanswered", group = "Torrents", width = 390, height = 844)
 @Composable
 internal fun TorrentsUnanswered(): Unit =
-    Sheet(standing = Standing.UNANSWERED, answer = Answer("The computer did not answer.", Request.Pause(DEBIAN)))
+    Sheet(
+        standing = Standing.UNANSWERED,
+        answer = Answer("The computer did not answer.", Request.Pause(DEBIAN), isNone = true),
+    )
 
 @ViddikScreenshot(name = "NotPermittedYet", group = "Torrents", width = 390, height = 844)
 @Composable

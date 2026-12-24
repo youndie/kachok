@@ -10,6 +10,7 @@ involved_services:
 client_entries:
   - screen-torrents
   - screen-torrent-details
+  - screen-add-torrent
 api: []
 tags: [phone-remote]
 ---
@@ -22,10 +23,10 @@ tags: [phone-remote]
 
 ## 1. Overview
 
-A paired phone shows the computer's list, one snapshot a second, and pauses, resumes and removes. It downloads nothing
+A paired phone shows the computer's list, one snapshot a second, and adds, pauses, resumes and removes. It downloads nothing
 itself (research D17).
 
-Adding is [B-209](../backlog/B-209-adding-from-the-phone.md), and the limits are
+A link or a file opened elsewhere on the phone is [B-238](../backlog/B-238-a-link-or-a-file-opened-on-the-phone.md), and the limits are
 [B-210](../backlog/B-210-this-client-its-limits-and-forgetting-it.md).
 
 ## 2. Business rules
@@ -39,6 +40,8 @@ How the app keeps them is [remote](../services/remote.md) §2.
 * When the connection is lost the last list stays, without its rates and marked as not current. Nothing can be sent until there is
   a newer one.
 * A magnet that is still being fetched has a row, and can only be removed.
+* A torrent is added from a link or a file. It is saved in the computer's own directory, and the phone says so.
+* What was typed or chosen stays until the computer says that it was added.
 * A torrent's page says when its torrent was removed, and does not come back to life if the same one is added again.
 
 ## 3. Code anchors
@@ -50,11 +53,13 @@ How the app keeps them is [remote](../services/remote.md) §2.
 | remote | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/RemoteModel.kt` — what the phone shows and what follows from a press |
 | remote | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/list/` — the rows, the requests that wait, and how both are drawn |
 | remote | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/details/` — one torrent's page |
+| remote | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/adding/` — a link or a file on its way to the computer |
 
 ## 4. Scenarios (BDD / test cases)
 
 The class of a test is named once with its module; the package follows from the anchors above. *By hand* is an emulator with
-Android 16 and `kachok serve --remote`, 2026-12-24 ([B-207](../backlog/B-207-the-list-on-the-phone.md), [B-208](../backlog/B-208-one-torrent-on-the-phone.md)).
+Android 16 and `kachok serve --remote`, 2026-12-24 ([B-207](../backlog/B-207-the-list-on-the-phone.md), [B-208](../backlog/B-208-one-torrent-on-the-phone.md),
+[B-209](../backlog/B-209-adding-from-the-phone.md)).
 
 ### Scenario: The list follows a real download
 * **Given:** a torrent downloading from `:swarm`.
@@ -100,6 +105,31 @@ Android 16 and `kachok serve --remote`, 2026-12-24 ([B-207](../backlog/B-207-the
 * **Then:** the file says "Not wanted" in the place of its share, the tracker has its message, and the peers do not change places while
   their rates are equal.
 * **Automated:** `remote RemoteAppTest#theTabsAreTheSnapshots` and `#theFastestPeerIsFirstAndEqualOnesAreByAddress`
+
+### Scenario: A link is added from the phone
+* **Given:** a magnet link in the phone's clipboard.
+* **When:** the person pastes it and presses *Add*.
+* **Then:** the button says "Sending", and once the computer has added it the phone shows the list, with it. The computer saves it in its own
+  directory.
+* **Automated:** `remote RemoteModelTest#aLinkIsSentAndThePageLeadsToTheListWhenItIsAdded`. The directory is by hand.
+
+### Scenario: What cannot be added is not sent
+* **Given:** a web address, a link without a hash, or a file of more than three mebibytes.
+* **When:** it is pasted or chosen.
+* **Then:** the page says what is wrong with it, and *Add* cannot be pressed.
+* **Automated:** `remote RemoteAppTest#whatIsWrongIsSaidOverTheButton` and `remote RemoteModelTest#aFileThatIsTooLargeOrUnreadableIsNotSent`
+
+### Scenario: The computer has it already
+* **Given:** a `.torrent` that is in the list.
+* **When:** the person adds it again.
+* **Then:** the page says so in the computer's words, and the file is still chosen.
+* **Automated:** `remote RemoteModelTest#aRefusalIsOfWhatWasSentAndGoesWithIt`
+
+### Scenario: Android closes the app behind the file picker
+* **Given:** the page of adding, with a link in it or without.
+* **When:** the person goes to choose a file, and Android closes the app meanwhile.
+* **Then:** the file that was chosen is on the page. Without one, the link is where it was.
+* **Automated:** `remote RemoteModelTest#whatWasTypedIsThereInTheNextRunOfTheApp`. The picker is by hand.
 
 ### Scenario: The network goes away
 * **Given:** the phone showing the list.
