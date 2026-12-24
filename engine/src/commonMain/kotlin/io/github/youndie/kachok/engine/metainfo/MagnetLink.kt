@@ -40,7 +40,10 @@ public object MagnetParser {
             val separator = parameter.indexOf('=')
             if (separator <= 0) return@forEach
             val key = parameter.substring(0, separator)
-            val value = percentDecode(parameter.substring(separator + 1))
+            val written = parameter.substring(separator + 1)
+            // A name is written by whoever wrote the page, often with the encoder of a form: there a space is a plus,
+            // and a plus is `%2B` (B-244).
+            val value = percentDecode(if (key == "dn") written.replace('+', ' ') else written)
             when (key) {
                 "xt" -> {
                     if (infoHash == null && value.startsWith(URN_PREFIX)) {
@@ -133,7 +136,7 @@ public object MagnetParser {
     /**
      * `%XX` only. `+` is left alone on purpose: the query-string convention that reads it as a
      * space belongs to HTML forms, and a `+` inside a tracker URL is a literal plus far more often
-     * than it is a space.
+     * than it is a space. The name is another matter, and is dealt with before this is called.
      */
     private fun percentDecode(text: String): String {
         if (!text.contains('%')) return text

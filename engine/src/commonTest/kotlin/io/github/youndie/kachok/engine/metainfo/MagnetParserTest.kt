@@ -45,6 +45,14 @@ class MagnetParserTest {
         assertEquals(hex, link.infoHash.bytes.toHex())
     }
 
+    /** What a form's encoder makes of "A + B" is `A+%2B+B`. A tracker's plus is a plus (B-244). */
+    @Test
+    fun aPlusInTheNameIsASpaceAndInATrackerAPlus() {
+        val link = MagnetParser.parse("magnet:?xt=urn:btih:$hex&dn=From+a%20link+%2B+more&tr=http://a.example/x+y")
+        assertEquals("From a link + more", link.displayName)
+        assertEquals(listOf("http://a.example/x+y"), link.trackers)
+    }
+
     @Test
     fun aLinkWithoutXtIsRefused() {
         val thrown =
