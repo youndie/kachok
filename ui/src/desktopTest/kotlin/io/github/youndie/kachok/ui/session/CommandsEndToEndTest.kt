@@ -4,7 +4,6 @@ import io.github.youndie.kachok.engine.io.EngineDispatchers
 import io.github.youndie.kachok.engine.runtime.RuntimeOptions
 import io.github.youndie.kachok.engine.runtime.TorrentRuntime
 import io.github.youndie.kachok.engine.runtime.TorrentSet
-import io.github.youndie.kachok.engine.session.SessionConfig
 import io.github.youndie.kachok.swarm.LocalSwarm
 import io.github.youndie.kachok.ui.deleteQuietly
 import io.github.youndie.kachok.ui.list.TorrentState
@@ -57,10 +56,17 @@ class CommandsEndToEndTest {
         files: List<Pair<String, Int>>? = null,
         options: (Path) -> RuntimeOptions = { RuntimeOptions(directory = it) },
         blockMillis: Long = SLOW,
+        freezeAfterBlocks: Int? = null,
         body: suspend (LocalSwarm, TorrentSet, TorrentRuntime, CoroutineScope) -> T,
     ): T =
         runBlocking {
-            val local = LocalSwarm.start(content = content, delayPerBlockMillis = blockMillis, files = files)
+            val local =
+                LocalSwarm.start(
+                    content = content,
+                    delayPerBlockMillis = blockMillis,
+                    files = files,
+                    freezeAfterBlocks = freezeAfterBlocks,
+                )
             swarm = local
             val dispatchers = EngineDispatchers()
             val job = SupervisorJob()
@@ -328,6 +334,10 @@ class CommandsEndToEndTest {
      * ([B-118](../../../../../../../../docs/backlog/B-121-sequential-does-not-serve-a-player.md)).
      * This used to assert a clean prefix and nothing else, back when the order reached the index
      * last and the file therefore did not open until it was whole.
+     *
+     * The seed goes quiet after four pieces of the eight. With one that was only slow the download was over in seventy
+     * milliseconds, and a runner that slept through them saw it complete
+     * ([B-251](../../../../../../../../../docs/backlog/B-251-a-test-waits-for-a-moment-of-a-download.md)).
      */
     @Test
     fun sequentialFillsTheFileFromBothEnds(): Unit =
@@ -337,13 +347,10 @@ class CommandsEndToEndTest {
             downloading(
                 content = content,
                 options = { RuntimeOptions(directory = it, sequential = true) },
+                freezeAfterBlocks = HALF,
             ) { _, _, runtime, _ ->
-                runtime.waitUntil("a few pieces land") {
-                    val done = runtime.state.value.completedPieces
-                    done in 3..5 || runtime.state.value.isComplete
-                }
-                val done = runtime.state.value.completedPieces
-                assertTrue(!runtime.state.value.isComplete, "it finished before a sample landed; slow the seed")
+                runtime.waitUntil("what the seed gave is on the disk") { runtime.state.value.completedPieces == HALF }
+                val done = HALF
 
                 val onDisk = Files.readAllBytes(runtime.paths.single())
                 assertContentEquals(
@@ -358,25 +365,20 @@ class CommandsEndToEndTest {
                     onDisk.copyOfRange(0, front),
                     "the pieces at the front are not the torrent's first ones",
                 )
-                // The frontier, not the prefix. The picker works on several pieces at once — that
-                // is what `maxStartedPieces` is — so blocks of the next few land while the piece
-                // before them is still being hashed, and bytes past the verified mark are correct
-                // rather than out of order. What sequential promises is that nothing is fetched
-                // *far* ahead, and this is where "far" is. Asserting a clean prefix passed on
-                // macOS and failed on Windows, which schedules the hashing differently.
-                val frontier = (done + SessionConfig().maxStartedPieces) * piece
-                if (frontier < onDisk.size - piece) {
-                    assertTrue(
-                        onDisk.copyOfRange(frontier, onDisk.size - piece).all { it == 0.toByte() },
-                        "a piece was fetched more than ${SessionConfig().maxStartedPieces} ahead of the front",
-                    )
-                }
+                // The seed gave four blocks, so between the two ends there is nothing at all.
+                assertTrue(
+                    onDisk.copyOfRange(front, onDisk.size - piece).all { it == 0.toByte() },
+                    "a piece from the middle came before the ones at the front",
+                )
             }
         }
 
     private companion object {
         /** Slow enough that a command lands mid-download rather than after it. */
         const val SLOW = 8L
+
+        /** Half the pieces of [sequentialFillsTheFileFromBothEnds], each of them one block. */
+        const val HALF = 4
         val SAMPLE = 20.milliseconds
 
         /** Long enough that a torrent that had not really stopped would have moved. */

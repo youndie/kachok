@@ -104,6 +104,11 @@ public class LocalSwarm private constructor(
              * [SeedingPeer.bytesPerSecond].
              */
             bytesPerSecond: Long = 0,
+            /**
+             * Blocks each seed serves before it goes quiet, or null for a seed that serves everything: a
+             * download that stands where the test looks at it. See [SeedingPeer.freezeAfterBlocks].
+             */
+            freezeAfterBlocks: Int? = null,
         ): LocalSwarm {
             require(files == null || files.sumOf { it.second } == content.size) {
                 "the files must add up to the content: ${files?.sumOf { it.second }} of ${content.size}"
@@ -123,6 +128,7 @@ public class LocalSwarm private constructor(
                             delayPerBlockMillis = delayPerBlockMillis,
                             holds = held,
                             bytesPerSecond = bytesPerSecond,
+                            freezeAfterBlocks = freezeAfterBlocks,
                             extensionProtocol = serveMetadata,
                             metadata = if (serveMetadata) metainfo.infoBytes else null,
                         )
