@@ -817,6 +817,8 @@ class RemoteModelTest {
             type("m")
             assertNull(adding()?.file)
             model.choose(TorrentFile("b.torrent", ByteArray(1)))
+            type(" ")
+            assertEquals("b.torrent", adding()?.file?.name, "a space is not a link")
             press(RemoteAction.TakeFileBack)
             assertNull(adding()?.file)
             assertNotNull(adding())
@@ -893,6 +895,52 @@ class RemoteModelTest {
             assertNull(answer())
         }
 
+    /** The word is about what was added, and says nothing of another thing that was refused. */
+    @Test
+    fun aWordDoesNotTakeAwayARefusal(): Unit =
+        listed {
+            says(Connection.Answered(Reply.Refused("remove", "one.bin was not deleted")))
+            press(RemoteAction.Add)
+            type(MAGNET)
+            assertEquals("one.bin was not deleted", answer()?.why, "the page is not about it")
+            press(RemoteAction.Send)
+            says(Connection.Answered(Reply.Added("a")))
+            assertEquals("one.bin was not deleted", answer()?.why)
+            says(Connection.Answered(Reply.Added("b")))
+            assertEquals("one.bin was not deleted", answer()?.why)
+
+            press(RemoteAction.Add)
+            type(MAGNET)
+            press(RemoteAction.Send)
+            says(Connection.Answered(Reply.Refused("addMagnet", "this set already has it")))
+            says(Connection.Answered(Reply.Added("b")))
+            assertEquals("this set already has it", saidOfWhatWasSent(), "nobody waited for it")
+        }
+
+    /** The field says that it was left after the page was. */
+    @Test
+    fun withNoPageThereIsNothingToChange(): Unit =
+        listed {
+            press(RemoteAction.LinkTyped)
+            press(RemoteAction.LinkLeft)
+            press(RemoteAction.TakeFileBack)
+            press(RemoteAction.Send)
+            assertNull(adding())
+            assertEquals(emptyList(), sent)
+        }
+
+    @Test
+    fun whatIsOutOfDateIsNotAddedTo(): Unit =
+        listed {
+            press(RemoteAction.Add)
+            type(MAGNET)
+            advanceTimeBy(5.seconds)
+            runCurrent()
+            assertEquals(true, shows<RemoteState.Client>().isOutOfDate)
+            press(RemoteAction.Send)
+            assertEquals(emptyList(), sent)
+        }
+
     /** One letter is not yet wrong; a text that was pasted, or left, is whole. */
     @Test
     fun aLinkIsCalledWrongOnceItIsWhole(): Unit =
@@ -913,6 +961,10 @@ class RemoteModelTest {
             assertEquals(false, isWrong(), "nothing is not wrong")
             type("magnet")
             assertEquals(false, isWrong(), "a keyboard gives whole words")
+            type("")
+            type("ab")
+            assertEquals(true, isWrong(), "no key gives two")
+            type("")
             type("https://example.org")
             assertEquals(true, isWrong())
             type(MAGNET)
