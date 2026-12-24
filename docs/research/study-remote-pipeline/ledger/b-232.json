@@ -69,7 +69,7 @@
     "survived": "four of :wire and one of :remote. The first run of :remote was ended at 132 of its 157 with seventeen survivors and is not in the counts; the tests for those were written before the one that is counted. After the rest of the tests one is left",
     "equivalent": "the radix of a hexadecimal digit that was looked at before",
     "tests_added": "three new; five that were there, or their tables, ask for more. A call that did nothing was taken out",
-    "defects_found": "none by a mutant. Two were met by the item's own tests: the largest torrent allowed did not fit into a message, and a refusal named its request in two ways",
+    "defects_found": "none by a mutant. Three were met by the item's own tests: the largest torrent allowed did not fit into a message, and a refusal named its request in two ways, and a request given to a connection that had just been closed was said to have gone out, which one run of the build on the pull request showed",
     "mutation_wall_seconds": "of the three runs that are counted: 65, 831 and 109. The first run of :remote took 642 more"
   }
 }

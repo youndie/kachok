@@ -14,6 +14,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -112,6 +113,8 @@ public class BackendClient(
     /** One connection from its beginning to its end, and what is so after it. */
     private suspend fun FlowCollector<Connection>.attempt(pairing: Pairing): Connection {
         var session: DefaultClientWebSocketSession? = null
+        // Asked before the socket: one that was just closed takes what it will never send.
+        val going = Job()
         try {
             val answer =
                 withTimeoutOrNull(timing.answer) {
@@ -123,7 +126,7 @@ public class BackendClient(
             return when (answer) {
                 is Reply.Welcome -> {
                     val open = checkNotNull(session)
-                    val line = Line { request -> open.say(request) }
+                    val line = Line { request -> going.isActive && open.say(request) }
                     emit(Connection.Connected(answer.name, snapshot = null, line))
                     follow(open, answer.name, line)
                     Connection.Connecting
@@ -138,6 +141,7 @@ public class BackendClient(
                 }
             }
         } finally {
+            going.cancel()
             session?.hangUp()
         }
     }
