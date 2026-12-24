@@ -79,7 +79,7 @@ which is also the order of work.
 | [B-41](docs/backlog/B-41-android-and-ios-targets.md) `[ ]` | Phase 3: Android and iOS targets on the engine | P3 | XL | B-39 |
 | [B-87](docs/backlog/B-87-a-server-with-a-web-face.md) `[ ]` | Phase 3: a headless server with a web face, installable on a box that is always on | P3 | XL | B-80 |
 
-## Closed (227)
+## Closed (228)
 
 **M0 — The build and its gates**
 
@@ -189,6 +189,7 @@ which is also the order of work.
 - [B-139](docs/backlog/B-139-upnp-searches-every-interface.md) `[x]` - UPnP finds the router on a machine with several adapters, and a refusal is checked against the router's table
 - [B-219](docs/backlog/B-219-portmappertest-times-the-runners-adapters.md) `[x]` - PortMapperTest's clock times the runner's network adapters, and fails on Windows
 - [B-222](docs/backlog/B-222-closing-while-local-discovery-starts-throws.md) `[x]` - Closing the client while local discovery is starting throws, and the rest is not closed
+- [B-251](docs/backlog/B-251-a-test-waits-for-a-moment-of-a-download.md) `[x]` - A test waits for a moment in the middle of a download
 - [B-95](docs/backlog/B-95-the-dial-loop-only-runs-when-something-else-happens.md) `[x]` - The client stops dialling: there is no periodic top-up, and a dial in flight is dialled again
 - [B-96](docs/backlog/B-96-the-handshake-read-has-no-deadline.md) `[x]` - A peer that accepts the connection and then says nothing is never given up on
 - [B-97](docs/backlog/B-97-the-announce-never-says-how-many-peers-it-wants.md) `[x]` - The announce never says how many peers it wants, and only one tracker is ever asked
