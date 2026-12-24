@@ -3,6 +3,7 @@ package io.github.youndie.kachok.cli
 import io.github.youndie.kachok.control.Fetches
 import io.github.youndie.kachok.control.SingleInstance
 import io.github.youndie.kachok.control.addOrSayWhy
+import io.github.youndie.kachok.control.expectItsFiles
 import io.github.youndie.kachok.control.mcp.McpKeeper
 import io.github.youndie.kachok.control.store.StoredTorrentsKeeper
 import io.github.youndie.kachok.control.store.firstRunLimits
@@ -80,6 +81,7 @@ internal class Remembered(
             torrents,
             fetches,
             open = { entry, metainfo ->
+                set.expectItsFiles(metainfo, Path.of(entry.directory))
                 val runtime =
                     set.addOrSayWhy(
                         metainfo,

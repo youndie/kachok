@@ -157,17 +157,49 @@ class RememberTest {
 
         val second = Running()
         try {
-            val deadline = System.nanoTime() + WAIT_SECONDS * 1_000_000_000
-            var listed = second.call("list_torrents")
             // Reopened in the background, so it may take a moment to be listed.
-            while (!listed.contains(hash) && System.nanoTime() < deadline) {
-                Thread.sleep(POLL_MILLIS)
-                listed = second.call("list_torrents")
-            }
-            assertContains(listed, hash, message = "the restarted server forgot the torrent")
+            second.awaitListed(hash)
         } finally {
             second.stop()
         }
+    }
+
+    /**
+     * A disk that did not come up leaves an empty folder where it was: the torrent used to be made in it anew and
+     * downloaded once more, onto the disk under it (B-250).
+     */
+    @Test
+    fun aTorrentWhoseFilesAreGoneWaitsAndIsNotDownloadedAgain() {
+        val first = Running()
+        first.call("add_torrent", addArguments())
+        first.awaitListed("100%")
+        first.stop()
+        val payload = root.resolve("payload.bin")
+        val away = config.resolve("payload.bin")
+        Files.move(payload, away)
+
+        val without = Running()
+        val listed = without.awaitListed(hash)
+        assertContains(listed, "not open: None of its files is in $root.")
+        assertContains(listed, "kachok tries again until it can be opened.")
+        without.stop()
+        assertFalse(Files.exists(payload), "it was made again")
+
+        Files.move(away, payload)
+        val back = Running()
+        back.awaitListed("100%")
+        back.stop()
+    }
+
+    private fun Running.awaitListed(what: String): String {
+        val deadline = System.nanoTime() + WAIT_SECONDS * 1_000_000_000
+        var listed = call("list_torrents")
+        while (!listed.contains(what) && System.nanoTime() < deadline) {
+            Thread.sleep(POLL_MILLIS)
+            listed = call("list_torrents")
+        }
+        assertContains(listed, what)
+        return listed
     }
 
     @Test
