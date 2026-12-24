@@ -182,8 +182,11 @@ public class FileSet private constructor(
                     // Before the file exists, because that is the only moment this client can tell a
                     // file it is creating from one it is resuming into.
                     val fresh = Files.notExists(path)
-                    if (fresh && create(path)) made.add(path)
-                    if (Files.isRegularFile(path) && !fresh) grown += path to Files.size(path)
+                    if (fresh) {
+                        if (create(path)) made.add(path)
+                    } else if (Files.isRegularFile(path)) {
+                        grown += path to Files.size(path)
+                    }
                     size(path, metainfo.files[index].length)
                     if (fresh) mark(path)
                 }
@@ -203,8 +206,9 @@ public class FileSet private constructor(
             made: MutableList<Path>,
         ) {
             val missing = generateSequence(folder) { it.parent }.takeWhile { Files.notExists(it) }.toList()
-            Files.createDirectories(folder)
+            // Before they are, because it can fail half way.
             made.addAll(missing.asReversed())
+            Files.createDirectories(folder)
         }
 
         /** Back to the [length] it had. Nothing was written past it: the torrent has not been opened. */

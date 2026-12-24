@@ -80,6 +80,14 @@ class FileSetTest {
         assertEquals(listOf(root), below(root))
     }
 
+    /** A name longer than any file system takes, under one that is made. */
+    @Test
+    fun soDoTheFoldersMadeOnTheWayToOneThatCannotBe() {
+        val nested = root.resolve("on/the/way").resolve("x".repeat(300))
+        assertFailsWith<IOException> { FileSet.open(nested, metainfo) }
+        assertEquals(listOf(root), below(root))
+    }
+
     @Test
     fun aFileThatWasThereBeforeIsAsItWas() {
         Files.createDirectories(root.resolve("bundle/sub/c.bin"))
