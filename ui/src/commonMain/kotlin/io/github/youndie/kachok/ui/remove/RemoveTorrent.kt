@@ -29,8 +29,11 @@ import io.github.youndie.kachok.ui.theme.Text
  */
 internal class RemoveState(
     val name: String,
-    /** Where the files are, shown so the checkbox names something real. */
-    val where: String,
+    /**
+     * Where the files are, shown so the checkbox names something real. Null for a torrent that is not open: what it
+     * wrote is not known, so there is no checkbox (B-242).
+     */
+    val where: String?,
     /** `96.0 MiB on disk`, or what is known of it. */
     val howMuch: String,
     val deleteData: Boolean = false,
@@ -73,15 +76,17 @@ internal fun RemoveTorrentDialog(
             Text(state.howMuch, style = MonoSmall, color = KachokTheme.colors.textMuted, maxLines = 1)
         }
         // The kit's checkbox since B-183, the directory its note.
-        KachokTheme.kit.Check(
-            DELETE_DATA,
-            note = state.where,
-            path = true,
-            danger = true,
-            checked = state.deleteData,
-            onCheckedChange = onToggleData,
-            modifier = Modifier.padding(start = edge, end = edge, top = 16.dp),
-        )
+        if (state.where != null) {
+            KachokTheme.kit.Check(
+                DELETE_DATA,
+                note = state.where,
+                path = true,
+                danger = true,
+                checked = state.deleteData,
+                onCheckedChange = onToggleData,
+                modifier = Modifier.padding(start = edge, end = edge, top = 16.dp),
+            )
+        }
         Row(
             Modifier.fillMaxWidth().padding(start = edge, end = edge, top = ACTIONS_TOP, bottom = edge),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),

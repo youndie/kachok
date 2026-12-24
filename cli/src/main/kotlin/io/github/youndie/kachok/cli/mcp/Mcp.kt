@@ -140,7 +140,7 @@ internal object Mcp {
             val yielded = CompletableDeferred<Unit>()
             instance?.agents = SingleInstance.McpSessions { write -> server(write) }
             instance?.onYield = { yielded.complete(Unit) }
-            remembered?.open(set, scope)
+            remembered?.open(set, scope, fetches)
             // Stderr, never stdout: stdout is the protocol's.
             err.appendLine(
                 "kachok: mcp server on stdio, peers on port ${set.listenPort}, saving to ${options.directory}" +

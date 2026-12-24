@@ -57,6 +57,23 @@ class FetchesTest {
             assertEquals(null, outcome.await())
         }
 
+    /** Somebody pastes the magnet of a torrent whose disk is not there: one hash is one row, and both go together. */
+    @Test
+    fun aTorrentThatIsNotOpenGivesItsRowToItsMagnet() =
+        runTest {
+            var forgotten = 0
+            val fetches = fetches { awaitCancellation() }
+            fetches.unopened(hash, "arch", "not there") { forgotten++ }
+            assertEquals(listOf(Triple("ab", "arch", "not there")), fetches.shown())
+            fetches.start(link) {}
+            assertEquals(listOf(Triple("ab", "arch.iso", null)), fetches.shown())
+
+            assertTrue(fetches.remove(hash))
+            assertEquals(emptyList(), fetches.states)
+            assertEquals(1, forgotten)
+            assertFalse(fetches.remove(hash))
+        }
+
     @Test
     fun theyAreInTheOrderTheyWereAskedFor() =
         runTest {

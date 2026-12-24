@@ -426,7 +426,11 @@ public class McpServer(
 
     private fun inOneLine(magnet: FetchState): String =
         "${magnet.infoHash}  ${magnet.name ?: "a magnet without a name"}  " +
-            (magnet.failure?.let { "no torrent: $it" } ?: "a magnet, asking the swarm for its torrent")
+            when {
+                magnet.isRemembered -> "not open: ${magnet.failure}"
+                magnet.failure != null -> "no torrent: ${magnet.failure}"
+                else -> "a magnet, asking the swarm for its torrent"
+            }
 
     private fun inOneLine(runtime: TorrentRuntime): String {
         val state = runtime.state.value.onTheWire()
@@ -547,8 +551,12 @@ public class McpServer(
     private suspend fun remove(arguments: JsonObject): Outcome {
         val hash = arguments.string("info_hash").orEmpty().lowercase()
         // One that has become a torrent meanwhile is removed as one.
+        val unopened = fetches.states.firstOrNull { it.infoHash == hash && it.isRemembered }
         if (fetches.remove(hash) && set.torrents.none { it.metainfo.infoHash.hex() == hash }) {
-            return Outcome("Took the magnet off the list; there was no torrent of it yet.")
+            return Outcome(
+                unopened?.let { "Removed ${it.name} from the list. It was not open, and nothing of it was deleted." }
+                    ?: "Took the magnet off the list; there was no torrent of it yet.",
+            )
         }
         val runtime = runtimeFor(arguments)
         val deleteData = arguments["delete_data"]?.jsonPrimitive?.booleanOrNull ?: false

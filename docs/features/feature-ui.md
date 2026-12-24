@@ -137,6 +137,14 @@ toolbar ── Add torrent ──▶ file chooser ──▶ MetainfoParser ─�
 * **Automated:** `ui AnAddThatIsRefusedTest#theDiskRefusesAndTheNextTryWorks`; the set's refusal is
   `#theSetRefusesAndTheClientGoesOn`, a magnet's is `#aMagnetSaysItInItsRow`, and the golden is `add_failed.png`
 
+### Scenario: A torrent whose disk is not there has a row
+* **Given:** the window is started and the files of a torrent in its list cannot be opened.
+* **When:** the row is looked at, and *Remove…* is pressed.
+* **Then:** the row is in *Error*, the banner says why and that kachok tries again, and the dialog has no checkbox for the data and says
+  that the files stay. Removed, it is not in the list at the next start.
+* **Automated:** `ui ATorrentThatIsNotOpenTest#itHasARowWithTheReasonAndCanBeRemoved`,
+  `control ReopenTest#aTorrentThatWaitsHasARowUntilItIsOpen`, and the golden `remove_dialog-not-open.png`
+
 ### Scenario: A magnet becomes a torrent and downloads it
 * **Given:** a local swarm whose peer serves the `info` dictionary over BEP 9 on a socket, and a
   magnet naming its hash and its tracker.

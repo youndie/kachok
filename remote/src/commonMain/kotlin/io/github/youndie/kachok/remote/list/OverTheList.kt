@@ -250,7 +250,7 @@ private fun Removing(
         Body(
             when {
                 withData -> "Its files are deleted from ${state.name}. This cannot be undone."
-                row.torrent == null -> "Nothing of it has been downloaded yet."
+                row.torrent == null && !row.isRemembered -> "Nothing of it has been downloaded yet."
                 else -> "Its files stay on ${state.name}."
             },
             Modifier.padding(top = 16.dp),

@@ -708,9 +708,8 @@ internal fun Client(
     // is also the row the list tints.
     val degraded = ordered.firstOrNull { it.state.sessionError != null }
     // The one that is selected, so that each of them can say why.
-    val failedMagnets = snapshot.fetching.filter { it.failure != null }
-    val failedMagnet =
-        failedMagnets.firstOrNull { it.infoHash == rowKeys.getOrNull(index) } ?: failedMagnets.firstOrNull()
+    val failures = snapshot.fetching.filter { it.failure != null }
+    val failed = failures.firstOrNull { it.infoHash == rowKeys.getOrNull(index) } ?: failures.firstOrNull()
     val window =
         windowOf(
             rows = kept.mapIndexed { at, source -> everyRow[source].copy(selected = at == index) },
@@ -735,8 +734,13 @@ internal fun Client(
             // The banner names one session because one session failed; which one it is is the row
             // that is tinted.
             sessionError = degraded?.state?.sessionError,
-            unopenable = broken.firstOrNull()?.let { it.name to it.problem.orEmpty() },
-            unfetched = failedMagnet?.let { magnetName(it.name, it.infoHash) to it.failure.orEmpty() },
+            unopenable =
+                broken.firstOrNull()?.let { it.name to it.problem.orEmpty() }
+                    ?: failed?.takeIf { it.isRemembered }?.let { it.name.orEmpty() to it.failure.orEmpty() },
+            unfetched =
+                failed
+                    ?.takeIf { !it.isRemembered }
+                    ?.let { magnetName(it.name, it.infoHash) to it.failure.orEmpty() },
             details =
                 chosenSample?.takeIf { panelOpen }?.let { sample ->
                     detailsOf(
@@ -859,9 +863,13 @@ internal fun Client(
                 }
 
                 ToolbarCommand.Remove -> {
-                    // Nothing is on the disk and nothing was downloaded, so there is nothing to ask.
-                    rowKeys.getOrNull(index)?.takeIf { key -> snapshot.fetching.any { it.infoHash == key } }?.let {
-                        commanded.trySend(TorrentCommand(it, TorrentCommand.Kind.Remove))
+                    val rowless = snapshot.fetching.firstOrNull { it.infoHash == rowKeys.getOrNull(index) }
+                    if (rowless?.isRemembered == true) {
+                        removing =
+                            RemoveState(rowless.name.orEmpty(), where = null, howMuch = "Its files stay where they are")
+                    } else {
+                        // Nothing is on the disk and nothing was downloaded, so there is nothing to ask.
+                        rowless?.let { commanded.trySend(TorrentCommand(it.infoHash, TorrentCommand.Kind.Remove)) }
                     }
                     // Built from the row that is highlighted, so the dialog names the torrent the
                     // person is looking at rather than one it went and found.
@@ -1018,7 +1026,7 @@ internal fun Client(
                 tab = DetailsTab.Overview
             } else {
                 // Not for one that could not be opened: `broken` comes before it in the banner.
-                failedMagnet?.takeIf { broken.isEmpty() }?.let { selected = it.infoHash }
+                failed?.takeIf { broken.isEmpty() }?.let { selected = it.infoHash }
             }
         },
         onCancelRemove = { removing = null },

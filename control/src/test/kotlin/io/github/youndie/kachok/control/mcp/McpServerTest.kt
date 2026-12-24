@@ -598,6 +598,22 @@ class McpServerTest {
         }
     }
 
+    @Test
+    fun anAgentIsToldWhichTorrentIsNotOpenAndCanTakeItOff(): Unit =
+        serving { _, driver ->
+            val hash = "ab".repeat(20)
+            var isForgotten = false
+            driver.fetches.unopened(hash, "game", "D: is not there") { isForgotten = true }
+            assertEquals("$hash  game  not open: D: is not there", driver.call("list_torrents").first)
+
+            val removed = driver.call("remove_torrent", """{"info_hash":"$hash"}""")
+            assertEquals(
+                "Removed game from the list. It was not open, and nothing of it was deleted." to false,
+                removed,
+            )
+            assertTrue(isForgotten)
+        }
+
     /** The seed serves no metadata, so the fetch goes on until somebody ends it. */
     @Test
     fun aMagnetAnAgentAskedForIsInTheListUntilSomebodyTakesItOff(): Unit =

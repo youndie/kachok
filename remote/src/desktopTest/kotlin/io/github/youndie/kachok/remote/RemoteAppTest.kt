@@ -660,6 +660,26 @@ class RemoteAppTest {
             (this as? RemoteAction.SetLimit)?.value,
         ).joinToString(" ")
 
+    /** Nothing came of a magnet. Of a torrent that is not open something did (B-242). */
+    @Test
+    fun aRemovalSaysWhatBecomesOfTheFiles() {
+        val rows =
+            Snapshot(
+                fetching =
+                    listOf(
+                        FetchState("one", "arch", failure = "no peer answered"),
+                        FetchState("two", "game", failure = "D: is not there", isRemembered = true),
+                    ),
+            ).list(isCurrent = true)
+        val says = listOf("one" to "Nothing of it has been downloaded yet.", "two" to "Its files stay on desk.")
+        for ((hash, sentence) in says) {
+            runComposeUiTest {
+                setContent { RemoteApp(client(Over.Removing(hash, withData = false), list = rows)) {} }
+                onNodeWithText(sentence).assertExists()
+            }
+        }
+    }
+
     private companion object {
         const val LINK = "magnet:?xt=urn:btih:e4f2c1a9d3b7a05c8812f4e6b09d17c3a5e26f08"
         val FILE = TorrentFile("a.torrent", ByteArray(2048))

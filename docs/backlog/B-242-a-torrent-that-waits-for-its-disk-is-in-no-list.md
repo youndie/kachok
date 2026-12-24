@@ -1,7 +1,7 @@
 ---
 id: B-242
 title: "A torrent that waits for its disk is in no list"
-status: open
+status: done
 priority: P2
 size: S
 stage: m9-swarm
@@ -26,3 +26,20 @@ without its torrents, and may add them again.
 - Anchors: `control/src/main/kotlin/io/github/youndie/kachok/control/store/Reopen.kt`,
   `ui/src/desktopMain/kotlin/io/github/youndie/kachok/ui/session/ClientModel.kt`,
   `control/src/main/kotlin/io/github/youndie/kachok/control/Snapshot.kt`
+
+## What was done
+
+- **A row on every surface.** The list of rows without a torrent, which had the magnets, has these too. The window, a phone and an agent read it already, so
+  the row is there with its reason, and *Remove* works on it. A phone with an older kachok shows it as well, as something that failed.
+- **The reason** ends with "kachok tries again until it can be opened." The row goes when the torrent is open.
+- **One that is refused and not tried again**, because its files are another torrent's say, has a row without that sentence. Only the standard error knew of it.
+- **Removed, it is forgotten** and nothing is deleted. The window's dialog says so and has no checkbox, the phone's says "Its files stay on" and the
+  computer's name.
+- **`kachok mcp` and `kachok serve --remote`** open the same list the same way.
+
+**Not done:** one whose `.torrent` is damaged is still [B-235](B-235-a-torrent-that-cannot-be-opened-cannot-be-removed.md). And one that is removed in the
+moment in which it is being opened, which a disk that wakes up can make long, is opened after all, and has to be removed once more.
+
+**Checked** by tests with a folder in the file's place. No disk was pulled out for it, and it was not looked at on a phone.
+
+@@MUT@@

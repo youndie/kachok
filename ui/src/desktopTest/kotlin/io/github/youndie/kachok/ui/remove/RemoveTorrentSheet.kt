@@ -39,6 +39,26 @@ internal fun RemoveTorrentSheet() {
     }
 }
 
+/** One that is not open (B-242): what it wrote is not known, so there is nothing to tick. */
+@ViddikScreenshot(name = "dialog-not-open", group = "remove", width = 576, height = 288)
+@Composable
+internal fun RemoveUnopenedSheet() {
+    KachokTheme {
+        Box(
+            Modifier.fillMaxSize().background(KachokTheme.colors.surface),
+            contentAlignment = Alignment.Center,
+        ) {
+            RemoveTorrentDialog(
+                RemoveState(
+                    name = "Sintel-2010-1080p-DCP.tar",
+                    where = null,
+                    howMuch = "Its files stay where they are",
+                ),
+            )
+        }
+    }
+}
+
 /**
  * The same two answers under the Material kit about a torrent with a Russian name (B-165): the name
  * is the dialog's one line in Archivo with Cyrillic in it, drawn in Archivo's bundled companion.

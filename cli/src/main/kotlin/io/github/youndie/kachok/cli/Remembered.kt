@@ -1,6 +1,8 @@
 package io.github.youndie.kachok.cli
 
+import io.github.youndie.kachok.control.Fetches
 import io.github.youndie.kachok.control.SingleInstance
+import io.github.youndie.kachok.control.addOrSayWhy
 import io.github.youndie.kachok.control.mcp.McpKeeper
 import io.github.youndie.kachok.control.store.StoredTorrentsKeeper
 import io.github.youndie.kachok.control.store.firstRunLimits
@@ -56,9 +58,10 @@ internal class Remembered(
     fun open(
         set: TorrentSet,
         scope: CoroutineScope,
+        fetches: Fetches,
     ) {
         scope.keepLimits(set, limitsFile(torrents), ::report)
-        scope.launch { reopen(set, scope) }
+        scope.launch { reopen(set, scope, fetches) }
     }
 
     /**
@@ -68,15 +71,17 @@ internal class Remembered(
     private suspend fun reopen(
         set: TorrentSet,
         scope: CoroutineScope,
+        fetches: Fetches,
     ) {
         val stored = loadStoredTorrents(torrents)
         stored.filter { it.metainfo == null }.forEach { report("${it.name} ${it.problem}") }
         reopenStored(
             stored,
             torrents,
+            fetches,
             open = { entry, metainfo ->
                 val runtime =
-                    set.add(
+                    set.addOrSayWhy(
                         metainfo,
                         RuntimeOptions(
                             directory = Path.of(entry.directory),

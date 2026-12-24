@@ -161,7 +161,7 @@ internal object Serve {
                         return@runBlocking EXIT_FAILED
                     }
                 Runtime.getRuntime().addShutdownHook(hook)
-                remembered?.open(set, scope)
+                remembered?.open(set, scope, fetches)
                 val desk = RemoteDesk(access, listener, remotes.addresses)
                 remotes.instance.remotes = desk
                 when (val answer = desk.answer(RemoteQuestion.Code)) {
