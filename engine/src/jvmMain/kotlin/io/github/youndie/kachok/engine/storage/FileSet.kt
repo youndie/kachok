@@ -171,18 +171,60 @@ public class FileSet private constructor(
             mark: (Path) -> Unit,
         ): FileSet {
             val paths = pathsIn(root, metainfo)
-            paths.forEach { Files.createDirectories(it.parent) }
-
-            paths.forEachIndexed { index, path ->
-                // Before the file exists, because that is the only moment this client can tell a
-                // file it is creating from one it is resuming into.
-                val fresh = Files.notExists(path)
-                if (fresh) create(path)
-                size(path, metainfo.files[index].length)
-                if (fresh) mark(path)
+            // In the order they were made. A torrent that cannot be opened whole is in no list, so nobody
+            // would ever come back for what it had left on a disk that may be full (B-241).
+            val made = mutableListOf<Path>()
+            val grown = mutableListOf<Pair<Path, Long>>()
+            val channels = mutableListOf<FileChannel>()
+            try {
+                paths.forEach { makeFolder(it.parent, made) }
+                paths.forEachIndexed { index, path ->
+                    // Before the file exists, because that is the only moment this client can tell a
+                    // file it is creating from one it is resuming into.
+                    val fresh = Files.notExists(path)
+                    if (fresh && create(path)) made.add(path)
+                    if (Files.isRegularFile(path) && !fresh) grown += path to Files.size(path)
+                    size(path, metainfo.files[index].length)
+                    if (fresh) mark(path)
+                }
+                paths.mapTo(channels) { FileChannel.open(it, OPTIONS) }
+            } catch (failed: Exception) {
+                channels.forEach { it.close() }
+                grown.forEach { (path, length) -> quietly(path) { shrink(path, length) } }
+                made.asReversed().forEach { path -> quietly(path) { Files.deleteIfExists(path) } }
+                throw failed
             }
-            val channels = paths.map { FileChannel.open(it, OPTIONS) }
             return FileSet(channels, paths)
+        }
+
+        /** `createDirectories`, which does not say what was there before it. */
+        private fun makeFolder(
+            folder: Path,
+            made: MutableList<Path>,
+        ) {
+            val missing = generateSequence(folder) { it.parent }.takeWhile { Files.notExists(it) }.toList()
+            Files.createDirectories(folder)
+            made.addAll(missing.asReversed())
+        }
+
+        /** Back to the [length] it had. Nothing was written past it: the torrent has not been opened. */
+        private fun shrink(
+            path: Path,
+            length: Long,
+        ) {
+            FileChannel.open(path, StandardOpenOption.WRITE).use { if (it.size() > length) it.truncate(length) }
+        }
+
+        /** What goes wrong while a failure is cleared up is not the failure. */
+        private fun quietly(
+            path: Path,
+            undo: () -> Unit,
+        ) {
+            try {
+                undo()
+            } catch (left: IOException) {
+                System.err.println("kachok: $path stays behind: ${left.message}")
+            }
         }
 
         /**
@@ -237,17 +279,19 @@ public class FileSet private constructor(
          * flag is set only by the open that creates the file (B-146).
          *
          * A file that appeared since [open] looked is somebody's, and is left as it is: the open
-         * below extends it rather than replacing it, exactly as it would a resumed one.
+         * below extends it rather than replacing it, exactly as it would a resumed one. Whether it is ours is what
+         * this returns.
          */
-        private fun create(path: Path) {
+        private fun create(path: Path): Boolean =
             try {
                 FileChannel
                     .open(path, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE, StandardOpenOption.SPARSE)
                     .close()
+                true
             } catch (appeared: java.nio.file.FileAlreadyExistsException) {
                 System.err.println("kachok: ${appeared.file} appeared while it was being created; keeping it")
+                false
             }
-        }
 
         /**
          * Gives a file its declared length without writing its contents.

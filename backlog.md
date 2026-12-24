@@ -59,7 +59,7 @@ which is also the order of work.
 | [B-175](docs/backlog/B-175-a-piece-waits-on-its-slowest-peer-outside-the-endgame.md) `[~]` | An idle peer takes over a block a slow peer has sat on, before the endgame | P1 | S | B-174 |
 | [B-213](docs/backlog/B-213-the-study-s-verdicts.md) `[ ]` | The pipeline study's verdicts | P1 | S | B-194, B-211 |
 | [B-240](docs/backlog/B-240-a-file-that-is-gone-is-seeded-as-zeros.md) `[ ]` | A torrent whose file was deleted is complete, and seeds zeros | P1 | S | - |
-| [B-241](docs/backlog/B-241-an-add-that-the-disk-refuses-is-not-answered.md) `[ ]` | A torrent that the disk refuses is not answered | P1 | S | - |
+| [B-241](docs/backlog/B-241-an-add-that-the-disk-refuses-is-not-answered.md) `[~]` | A torrent that the disk refuses is not answered | P1 | S | - |
 | [B-189](docs/backlog/B-189-the-readme-says-what-an-unsigned-installer-looks-like.md) `[ ]` | The README says what an unsigned installer looks like on first start, platform by platform | P2 | S | B-187 |
 | [B-220](docs/backlog/B-220-a-silent-tracker-holds-up-a-stop.md) `[ ]` | A tracker that never answers holds a stop back, and the record waits behind it | P2 | S | - |
 | [B-235](docs/backlog/B-235-a-torrent-that-cannot-be-opened-cannot-be-removed.md) `[ ]` | A remembered torrent that cannot be opened cannot be removed | P2 | S | - |

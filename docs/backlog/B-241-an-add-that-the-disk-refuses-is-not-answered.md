@@ -1,7 +1,7 @@
 ---
 id: B-241
 title: "A torrent that the disk refuses is not answered"
-status: open
+status: wip
 priority: P1
 size: S
 stage: remote-2-control

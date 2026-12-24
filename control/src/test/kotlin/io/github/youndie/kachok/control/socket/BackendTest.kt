@@ -751,4 +751,49 @@ class BackendTest {
             socket.send(Request.AddTorrent(Base64.getEncoder().encodeToString(local.torrent)))
             assertEquals(local.metainfo.infoHash.hex(), assertIs<Reply.Added>(listening.awaitAnswer()).infoHash)
         }
+
+    // ---- the disk (B-241)
+
+    /** Without this a client waits, and then says that there is nobody at the computer. */
+    @Test
+    fun aTorrentTheDiskRefusesIsRefusedInWordsAndIsInNoList(): Unit =
+        serving(keeper = StoredTorrentsKeeper(store), files = twoFiles) { local, _, listening, socket ->
+            val inTheWay = Files.writeString(root.resolve("bundle"), "a file where the folder should be")
+            socket.send(Request.AddTorrent(Base64.getEncoder().encodeToString(local.torrent)))
+            val refused = assertIs<Reply.Refused>(listening.awaitAnswer())
+            assertEquals("addTorrent", refused.request)
+            assertEquals("bundle cannot be saved in $root: $inTheWay is in the way", refused.why)
+            assertEquals(emptyList(), listening.awaitSnapshot { true }.torrents)
+            assertEquals(null, remembered())
+
+            Files.delete(inTheWay)
+            add(local, listening, socket) { it.isComplete }
+        }
+
+    /** Nobody waits for the answer by then, so the row is where it is said. */
+    @Test
+    fun aMagnetWhoseTorrentTheDiskRefusesSaysSoInItsRow(): Unit =
+        serving(files = twoFiles, serveMetadata = true) { local, _, listening, socket ->
+            val inTheWay = Files.writeString(root.resolve("bundle"), "a file where the folder should be")
+            socket.send(Request.AddMagnet(local.magnet()))
+            val here = listening.awaitSnapshot { it.fetching.singleOrNull()?.failure != null }
+            assertEquals("bundle cannot be saved in $root: $inTheWay is in the way", here.fetching.single().failure)
+        }
+
+    @Test
+    fun anythingElseTheDiskRefusesIsAnsweredToo(): Unit =
+        serving(
+            keeper =
+                object : McpKeeper by McpKeeper.NOTHING {
+                    override fun paused(
+                        infoHash: String,
+                        paused: Boolean,
+                    ): Unit = throw java.nio.file.FileSystemException("list", null, "No space left on device")
+                },
+        ) { local, _, listening, socket ->
+            val hash = add(local, listening, socket) { true }
+            socket.send(Request.Pause(hash))
+            val refused = listening.awaitRefusal()
+            assertEquals("pause" to "list: No space left on device", refused.request to refused.why)
+        }
 }
