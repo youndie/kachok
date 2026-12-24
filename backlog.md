@@ -52,7 +52,7 @@ which is also the order of work.
 
 <!-- BEGIN INDEX -->
 
-## Open (20)
+## Open (19)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -69,7 +69,6 @@ which is also the order of work.
 | [B-223](docs/backlog/B-223-the-lock-file-s-test-compares-ports.md) `[ ]` | The lock file's test takes the same port twice for a file nobody wrote | P3 | S | - |
 | [B-236](docs/backlog/B-236-tests-ask-the-router-of-the-home.md) `[ ]` | Every test that makes a TorrentSet asks the home's router for a port | P3 | S | - |
 | [B-239](docs/backlog/B-239-a-tracker-that-is-unreachable-null.md) `[ ]` | A tracker that refuses the connection is "unreachable: null" | P3 | S | - |
-| [B-244](docs/backlog/B-244-a-plus-in-a-magnet-s-name-is-a-plus.md) `[ ]` | The name in a link is "From+a+link" | P3 | S | - |
 | [B-246](docs/backlog/B-246-a-jetbrains-runtime-writes-a-new-file-in-full.md) `[ ]` | On a JetBrains Runtime a new torrent's files are written out in full | P3 | S | - |
 | [B-248](docs/backlog/B-248-a-short-key-of-the-handshake-is-not-tested.md) `[ ]` | A short key of the encrypted handshake is padded, and no test sees it | P3 | S | - |
 | [B-37](docs/backlog/B-37-v2-and-hybrid-torrents.md) `[?]` | v2 and hybrid torrents (BEP 52): SHA-256 piece layers | P3 | L | B-04 |
@@ -77,7 +76,7 @@ which is also the order of work.
 | [B-41](docs/backlog/B-41-android-and-ios-targets.md) `[ ]` | Phase 3: Android and iOS targets on the engine | P3 | XL | B-39 |
 | [B-87](docs/backlog/B-87-a-server-with-a-web-face.md) `[ ]` | Phase 3: a headless server with a web face, installable on a box that is always on | P3 | XL | B-80 |
 
-## Closed (231)
+## Closed (232)
 
 **M0 — The build and its gates**
 
@@ -189,6 +188,7 @@ which is also the order of work.
 - [B-222](docs/backlog/B-222-closing-while-local-discovery-starts-throws.md) `[x]` - Closing the client while local discovery is starting throws, and the rest is not closed
 - [B-240](docs/backlog/B-240-a-file-that-is-gone-is-seeded-as-zeros.md) `[x]` - A torrent whose file was deleted is complete, and seeds zeros
 - [B-243](docs/backlog/B-243-a-torrent-removed-without-its-disk-comes-back.md) `[x]` - A torrent paused and removed without its disk comes back
+- [B-244](docs/backlog/B-244-a-plus-in-a-magnet-s-name-is-a-plus.md) `[x]` - The name in a link is "From+a+link"
 - [B-247](docs/backlog/B-247-an-add-the-disk-refuses-closes-the-window.md) `[x]` - Adding a torrent that the disk refuses closes the window
 - [B-251](docs/backlog/B-251-a-test-waits-for-a-moment-of-a-download.md) `[x]` - A test waits for a moment in the middle of a download
 - [B-95](docs/backlog/B-95-the-dial-loop-only-runs-when-something-else-happens.md) `[x]` - The client stops dialling: there is no periodic top-up, and a dial in flight is dialled again
