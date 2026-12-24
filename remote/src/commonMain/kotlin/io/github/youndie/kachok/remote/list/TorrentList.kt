@@ -1,5 +1,6 @@
 package io.github.youndie.kachok.remote.list
 
+import io.github.youndie.kachok.remote.client.Limit
 import io.github.youndie.kachok.wire.FetchState
 import io.github.youndie.kachok.wire.Snapshot
 import io.github.youndie.kachok.wire.TorrentState
@@ -13,6 +14,8 @@ public class TorrentList(
     public val rows: List<Row>,
     /** Of all the torrents together, or null when [rows] are not of now. */
     public val totals: Rates?,
+    /** What the computer keeps to. */
+    public val limits: Map<Limit, Long> = emptyMap(),
 )
 
 public class Rates(
@@ -62,6 +65,7 @@ internal fun Snapshot.list(isCurrent: Boolean): TorrentList =
         totals =
             Rates(torrents.sumOf { it.downBytesPerSecond }, torrents.sumOf { it.upBytesPerSecond })
                 .takeIf { isCurrent },
+        limits = Limit.entries.associateWith { it.of(this) },
     )
 
 private fun TorrentState.row(isCurrent: Boolean): Row {

@@ -89,7 +89,11 @@ internal fun ListScreen(
 }
 
 /** The phone cannot get to the computer by trying again. */
-private val RemoteState.Client.needsSomebody: Boolean get() = standing == Standing.NOT_PERMITTED || isLost
+internal val RemoteState.Client.needsSomebody: Boolean get() = standing == Standing.NOT_PERMITTED || isLost
+
+/** Whether [StandingBand] has something to say. Before there is a list its bar says it, and says it still. */
+internal val RemoteState.Client.isToldOf: Boolean
+    get() = needsSomebody || said != null || (isOutOfDate && list != null)
 
 @Composable
 private fun Header(
@@ -106,7 +110,9 @@ private fun Header(
                 overflow = TextOverflow.Ellipsis,
                 maxLines = 1,
             )
-            GlyphButton(Glyphs.Settings, Ink.body, "${state.name}: forgetting it") { onAction(RemoteAction.Forget) }
+            GlyphButton(Glyphs.Settings, Ink.body, "${state.name}: its limits, and forgetting it") {
+                onAction(RemoteAction.OpenClient)
+            }
         }
         val totals = state.list?.totals
         if (totals == null) {
@@ -176,8 +182,7 @@ internal fun StandingBand(
             }
         }
 
-        // Before there is a list the bar says it, and says it still.
-        state.said != null || (state.isOutOfDate && state.list != null) -> {
+        state.isToldOf -> {
             Column(Modifier.fillMaxWidth().background(Ink.band).semantics { liveRegion = LiveRegionMode.Polite }) {
                 Row(Modifier.padding(horizontal = 24.dp, vertical = 14.dp), Arrangement.spacedBy(12.dp)) {
                     Glyph(Glyphs.Unlinked, Ink.body, Modifier.padding(top = 2.dp).size(20.dp))

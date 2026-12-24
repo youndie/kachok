@@ -5,6 +5,7 @@ import io.github.youndie.kachok.remote.RemoteState.Over
 import io.github.youndie.kachok.remote.adding.Adding
 import io.github.youndie.kachok.remote.adding.FilePicker
 import io.github.youndie.kachok.remote.adding.TorrentFile
+import io.github.youndie.kachok.remote.client.Limit
 import io.github.youndie.kachok.remote.list.Answer
 import io.github.youndie.kachok.remote.list.Asked
 import io.github.youndie.kachok.remote.list.Row
@@ -105,6 +106,9 @@ public class RemoteModel(
             is RemoteAction.Pair -> pairTyped(action)
             RemoteAction.Back -> if (shown.value is RemoteState.Client) closeWhatIsOpen() else back()
             RemoteAction.PairAgain -> welcome()
+            RemoteAction.OpenClient -> client { it.but(isAboutIt = true) }
+            is RemoteAction.Edit -> edit(action.limit)
+            is RemoteAction.SetLimit -> set(action.value)
             RemoteAction.Forget -> open(Over.Forgetting)
             RemoteAction.ConfirmForget -> forget(said = null)
             RemoteAction.OpenSettings -> localNetwork.openSettings()
@@ -303,7 +307,9 @@ public class RemoteModel(
         snapshot = newest
         isCurrent = true
         isOutOfDate = false
-        asked.see(newest)
+        val done = asked.see(newest)
+        // Not one that was sent before the sheet was opened again.
+        editing()?.let { if (it.sent in done) open(null) }
     }
 
     private fun hear(reply: Reply) {
@@ -352,14 +358,46 @@ public class RemoteModel(
         asked.ask(line, request)
     }
 
+    private fun editing() = (shown.value as? RemoteState.Client)?.over as? Over.Editing
+
+    private fun edit(limit: Limit): Unit =
+        client {
+            val value = it.list?.limits?.get(limit) ?: return@client it
+            it.but(over = Over.Editing(limit, TextFieldState(limit.typed(value))))
+        }
+
+    /** The sheet stays until the computer shows that it was done. */
+    private fun set(value: Long) {
+        val line = line.takeIf { isCurrent } ?: return
+        val sheet = editing() ?: return
+        if (asked.waiting.any { it is Request.SetLimits }) return
+        dismissWhatIsSaidIn(sheet)
+        val request = sheet.limit.request(value)
+        open(Over.Editing(sheet.limit, sheet.field, request))
+        asked.ask(line, request)
+    }
+
+    private fun dismissWhatIsSaidIn(sheet: Over.Editing) {
+        if (sheet.sent != null && asked.answer?.to === sheet.sent) asked.dismiss()
+    }
+
     /** What stands over the page before the page itself. The list is left by the system: a second press in a hurry changes nothing. */
     private fun closeWhatIsOpen() {
         val shown = shown.value as? RemoteState.Client ?: return
         val page = shown.adding
         when {
-            shown.over != null -> open(null)
-            page != null -> change(page, null)
-            else -> client { it.but(details = null) }
+            shown.over != null -> {
+                editing()?.let(::dismissWhatIsSaidIn)
+                open(null)
+            }
+
+            page != null -> {
+                change(page, null)
+            }
+
+            else -> {
+                client { it.but(details = null, isAboutIt = false) }
+            }
         }
     }
 
@@ -397,7 +435,7 @@ public class RemoteModel(
             when (this) {
                 is Over.Actions -> infoHash
                 is Over.Removing -> infoHash
-                Over.Forgetting -> return true
+                Over.Forgetting, is Over.Editing -> return true
             }
         return list.has(infoHash)
     }
@@ -476,6 +514,7 @@ public class RemoteModel(
         said: String? = this.said,
         isLost: Boolean = this.isLost,
         details: RemoteState.Details? = this.details,
+        isAboutIt: Boolean = this.isAboutIt,
         adding: Adding? = this.adding,
         over: Over? = this.over,
         list: TorrentList? = this.list,
@@ -490,6 +529,7 @@ public class RemoteModel(
         said,
         isLost,
         details,
+        isAboutIt,
         adding,
         over,
         list,

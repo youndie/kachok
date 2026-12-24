@@ -67,11 +67,14 @@ internal class Asked(
         deadline.start()
     }
 
-    /** Whoever calls this shows what came of it, together with [snapshot]. */
-    fun see(snapshot: Snapshot) {
-        settle(asked.filter { it.request.isShownBy(snapshot) })
-        // Late, and it was done after all.
-        if (answer?.let { it.isNone && it.to?.isShownBy(snapshot) == true } == true) answer = null
+    /** Says what is done by now. Whoever calls this shows what came of it, together with [snapshot]. */
+    fun see(snapshot: Snapshot): List<Request> {
+        val done = asked.filter { it.request.isShownBy(snapshot) }
+        // It was done after all, after the phone had said that there was no answer.
+        val late = answer?.takeIf { it.isNone }?.to?.takeIf { it.isShownBy(snapshot) }
+        settle(done)
+        if (late != null) answer = null
+        return done.map { it.request } + listOfNotNull(late)
     }
 
     /** Says which request it was the answer to. It may come late, after the phone had said that there was none. */
