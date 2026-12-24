@@ -84,7 +84,7 @@ The kept pairing's computer is asked at once. Back in sight the last list is the
 - **With the connection gone** the sheet and the dialog stay, and what would send something is disabled.
 - **The sliders in the header** ask whether to forget the computer, until there is a page for it
   ([B-210](../backlog/B-210-this-client-its-limits-and-forgetting-it.md)).
-- ***Add a torrent*** does nothing until [B-209](../backlog/B-209-adding-from-the-phone.md).
+- ***Add a torrent*** opens [screen-add-torrent](screen-add-torrent.md).
 
 ## 5. Quirks
 

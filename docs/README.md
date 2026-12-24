@@ -154,12 +154,13 @@ Watching it happen:
 - [x] [feature-remote-pairing](features/feature-remote-pairing.md) — how a phone is let in by a code and shut out again, in the window and in `serve --remote`; what is left to a walk is named in its scenarios
 - [x] [feature-remote-control](features/feature-remote-control.md) — a paired phone shows the computer's list, pauses, resumes and removes; a torrent's page, adding and the limits are still items
 
-### Screens / flows (4)
+### Screens / flows (5)
 
 - [x] [screen-pairing](screens/screen-pairing.md) — the phone is let in: scanning, typing, and what is said when it is refused or nobody answers
 - [x] [screen-remote-settings](screens/screen-remote-settings.md) — the section REMOTE CONTROL of the window's settings: who may connect, the code while it can be seen, who is in and how to throw one out
 - [x] [screen-torrents](screens/screen-torrents.md) — the list on the phone: a row's states in words, the sheet and the questions over it, and what it says when it is not of now
 - [x] [screen-torrent-details](screens/screen-torrent-details.md) — one torrent on the phone: its files, peers and trackers, its error, and that it was removed
+- [x] [screen-add-torrent](screens/screen-add-torrent.md) — adding a magnet link or a `.torrent` from the phone, what is wrong with one, and what the computer says to it
 
 ### Services (5/5)
 

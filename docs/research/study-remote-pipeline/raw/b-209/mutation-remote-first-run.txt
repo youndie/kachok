@@ -1,0 +1,191 @@
+Incremental mode: 172 of 752 mutants are on lines changed since 'origin/main'.
+Running 172 mutants for :remote against desktop (baseline 11192ms, timeout 167s)
+  desktop: 6 of 172 mutants are never executed by the tests and survive without being run; the rest are verified by 8 test classes on average.
+[1/172] SURVIVED RemoteModel.kt:112 replaced '?.' with '!!'
+[2/172] SURVIVED RemoteModel.kt:113 replaced '?.' with '!!'
+[3/172] SURVIVED RemoteModel.kt:115 replaced '?.' with '!!'
+[4/172] SURVIVED RemoteModel.kt:116 replaced '?.' with '!!'
+[5/172] SURVIVED Asked.kt:74 replaced '?.' with '!!'
+[6/172] SURVIVED Asked.kt:80 replaced '?.' with '!!'
+[7/172] KILLED Magnet.kt:37 replaced '4' with '3'
+[8/172] KILLED Magnet.kt:38 replaced '2' with '3'
+[9/172] KILLED Magnet.kt:38 replaced '2' with '1'
+[10/172] SURVIVED Magnet.kt:38 replaced '16' with '17'
+[11/172] KILLED Magnet.kt:38 replaced '16' with '15'
+[12/172] KILLED Magnet.kt:38 replaced return value with ""
+[13/172] KILLED Asked.kt:80 replaced return value with false
+[14/172] SURVIVED Asked.kt:80 replaced return value with true
+[15/172] KILLED Asked.kt:80 replaced '?.' with '!!'
+[16/172] KILLED Asked.kt:82 negated '=='
+[17/172] KILLED Asked.kt:82 removed '!'
+[18/172] KILLED Asked.kt:84 replaced '?.' with '!!'
+[19/172] KILLED Asked.kt:84 negated '=='
+[20/172] KILLED Asked.kt:84 replaced '?.' with '!!'
+[21/172] KILLED Asked.kt:81 removed call to 'settle'
+[22/172] KILLED Asked.kt:93 negated '=='
+[23/172] KILLED Asked.kt:93 replaced return value with false
+[24/172] KILLED Asked.kt:93 replaced return value with true
+[25/172] KILLED Asked.kt:95 replaced '?.' with '!!'
+[26/172] KILLED Asked.kt:94 removed call to 'settle'
+[27/172] KILLED Asked.kt:95 removed call to '<set-answer>'
+[28/172] KILLED Asked.kt:106 replaced "The computer did not answer." with ""
+[29/172] KILLED Asked.kt:106 replaced 'true' with 'false'
+[30/172] KILLED Asked.kt:106 removed call to '<set-answer>'
+[31/172] KILLED Magnet.kt:35 replaced "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567" with ""
+[32/172] KILLED Magnet.kt:35 replaced '2' with '3'
+[33/172] KILLED Magnet.kt:35 replaced '2' with '1'
+[34/172] KILLED Magnet.kt:35 replaced '5' with '6'
+[35/172] KILLED Magnet.kt:35 replaced '5' with '4'
+[36/172] KILLED Magnet.kt:35 replaced return value with ""
+[37/172] KILLED Magnet.kt:37 replaced '4' with '5'
+[38/172] KILLED RemoteModel.kt:344 removed call to 'change'
+[39/172] KILLED RemoteModel.kt:345 removed call to 'ask'
+[40/172] KILLED RemoteModel.kt:350 negated '=='
+[41/172] KILLED RemoteModel.kt:353 negated '=='
+[42/172] KILLED RemoteModel.kt:353 removed '!'
+[43/172] KILLED RemoteModel.kt:354 negated '=='
+[44/172] KILLED RemoteModel.kt:354 removed '!'
+[45/172] KILLED RemoteState.kt:72 negated '=='
+[46/172] KILLED RemoteState.kt:72 removed '!'
+[47/172] KILLED RemoteState.kt:72 negated '=='
+[48/172] KILLED RemoteState.kt:72 removed '!'
+[49/172] KILLED RemoteState.kt:72 replaced '||' with '&&'
+[50/172] KILLED RemoteState.kt:72 negated '=='
+[51/172] KILLED RemoteState.kt:72 removed '!'
+[52/172] KILLED RemoteState.kt:72 replaced '||' with '&&'
+[53/172] KILLED RemoteState.kt:72 replaced return value with false
+[54/172] KILLED RemoteState.kt:72 replaced return value with true
+[55/172] KILLED Adding.kt:24 negated '=='
+[56/172] KILLED Adding.kt:25 replaced '-' with '+'
+[57/172] SURVIVED Adding.kt:25 replaced '1' with '2'
+[58/172] KILLED Adding.kt:25 replaced '1' with '0'
+[59/172] KILLED Adding.kt:25 replaced '>' with '>='
+[60/172] KILLED Adding.kt:25 negated '>'
+[61/172] KILLED Adding.kt:25 replaced "magnet:?" with ""
+[62/172] KILLED Adding.kt:25 removed '!'
+[63/172] KILLED TorrentFile.kt:19 negated '>'
+[64/172] KILLED Adding.kt:25 replaced '&&' with '||'
+[65/172] SURVIVED Adding.kt:28 replaced return value with false
+[66/172] KILLED Adding.kt:28 replaced return value with true
+[67/172] KILLED Adding.kt:30 replaced '||' with '&&'
+[68/172] KILLED Adding.kt:30 replaced '&&' with '||'
+[69/172] KILLED Adding.kt:38 negated '=='
+[70/172] KILLED Adding.kt:38 removed '!'
+[71/172] KILLED Asked.kt:62 replaced "The computer did not answer." with ""
+[72/172] KILLED Asked.kt:62 replaced 'true' with 'false'
+[73/172] KILLED Asked.kt:62 removed call to '<set-answer>'
+[74/172] KILLED Asked.kt:74 replaced 'true' with 'false'
+[75/172] KILLED Asked.kt:74 negated '=='
+[76/172] KILLED Asked.kt:74 replaced '&&' with '||'
+[77/172] KILLED Asked.kt:74 replaced return value with false
+[78/172] KILLED Asked.kt:74 replaced return value with true
+[79/172] KILLED Asked.kt:74 replaced '?.' with '!!'
+[80/172] KILLED Asked.kt:74 replaced 'true' with 'false'
+[81/172] KILLED Asked.kt:74 negated '=='
+[82/172] KILLED Asked.kt:79 replaced return value with false
+[83/172] KILLED Asked.kt:79 replaced return value with true
+[84/172] KILLED Asked.kt:80 negated '=='
+[85/172] SURVIVED Asked.kt:80 replaced '&&' with '||'
+[86/172] KILLED Asked.kt:80 replaced 'true' with 'false'
+[87/172] KILLED Asked.kt:80 negated '=='
+[88/172] SURVIVED Asked.kt:80 replaced '&&' with '||'
+[89/172] KILLED Magnet.kt:26 replaced "xt=urn:btih:([0-9a-fA-F]{40}|[a-zA-Z2-7]" with ""
+[90/172] KILLED TorrentFile.kt:18 negated '=='
+[91/172] KILLED TorrentFile.kt:19 replaced '3145728' with '3145727'
+[92/172] KILLED Adding.kt:17 replaced 'false' with 'true'
+[93/172] KILLED TorrentFile.kt:19 replaced '>' with '>='
+[94/172] KILLED TorrentFile.kt:19 replaced '3145728' with '3145729'
+[95/172] KILLED RemoteModel.kt:113 removed call to 'add'
+[96/172] KILLED RemoteModel.kt:114 negated '=='
+[97/172] KILLED RemoteModel.kt:115 negated '=='
+[98/172] KILLED RemoteModel.kt:115 removed call to 'change'
+[99/172] KILLED RemoteModel.kt:116 negated '=='
+[100/172] KILLED RemoteModel.kt:128 negated '=='
+[101/172] KILLED RemoteModel.kt:129 removed call to 'change'
+[102/172] KILLED RemoteModel.kt:243 removed call to 'show'
+[103/172] KILLED RemoteModel.kt:306 negated '=='
+[104/172] KILLED RemoteModel.kt:306 removed '!'
+[105/172] KILLED RemoteModel.kt:306 replaced '?.' with '!!'
+[106/172] KILLED RemoteModel.kt:306 replaced '&&' with '||'
+[107/172] KILLED RemoteModel.kt:326 removed call to '<set-adding>'
+[108/172] KILLED RemoteModel.kt:327 removed call to 'client'
+[109/172] KILLED RemoteModel.kt:336 negated '=='
+[110/172] KILLED RemoteModel.kt:336 removed '!'
+[111/172] KILLED RemoteModel.kt:336 replaced '?.' with '!!'
+[112/172] SURVIVED RemoteModel.kt:336 replaced '&&' with '||'
+[113/172] KILLED RemoteModel.kt:337 removed call to 'add'
+[114/172] KILLED RemoteModel.kt:341 replaced return value with false
+[115/172] SURVIVED RemoteModel.kt:341 replaced return value with true
+[116/172] KILLED RemoteModel.kt:341 negated '=='
+[117/172] KILLED RemoteModel.kt:342 negated '=='
+[118/172] KILLED RemoteModel.kt:343 replaced return value with false
+[119/172] SURVIVED RemoteModel.kt:343 replaced return value with true
+[120/172] KILLED Adding.kt:47 negated '=='
+[121/172] KILLED Adding.kt:47 replaced return value with false
+[122/172] KILLED Adding.kt:47 replaced return value with true
+[123/172] KILLED Adding.kt:47 replaced '?.' with '!!'
+[124/172] KILLED Adding.kt:47 replaced '?.' with '!!'
+[125/172] KILLED Adding.kt:49 negated '=='
+[126/172] KILLED Adding.kt:49 removed '!'
+[127/172] KILLED Adding.kt:50 negated '=='
+[128/172] KILLED Adding.kt:50 replaced '&&' with '||'
+[129/172] KILLED Adding.kt:55 negated '=='
+[130/172] KILLED Adding.kt:55 removed '!'
+[131/172] KILLED Adding.kt:55 replaced '&&' with '||'
+[132/172] KILLED Adding.kt:55 replaced return value with false
+[133/172] KILLED Adding.kt:55 replaced return value with true
+[134/172] KILLED TorrentFile.kt:13 replaced '?.' with '!!'
+[135/172] KILLED TorrentFile.kt:13 replaced '?.' with '!!'
+[136/172] KILLED TorrentFile.kt:18 replaced "The file cannot be read." with ""
+[137/172] KILLED TorrentFile.kt:19 replaced "The file is too large." with ""
+[138/172] KILLED Asked.kt:128 replaced '||' with '&&'
+[139/172] KILLED Asked.kt:128 replaced return value with false
+[140/172] KILLED Asked.kt:128 replaced return value with true
+[141/172] KILLED Magnet.kt:10 replaced "magnet:?" with ""
+[142/172] KILLED Magnet.kt:10 removed '!'
+[143/172] KILLED Magnet.kt:12 replaced "magnet:?" with ""
+[144/172] KILLED Magnet.kt:14 replaced "%3A" with ""
+[145/172] KILLED TorrentFile.kt:13 negated '=='
+[146/172] SURVIVED Asked.kt:24 replaced 'false' with 'true'
+[147/172] SURVIVED AddScreen.kt:122 replaced 'false' with 'true'
+[148/172] KILLED Magnet.kt:14 replaced ":" with ""
+[149/172] KILLED Magnet.kt:14 replaced 'true' with 'false'
+[150/172] KILLED Magnet.kt:15 replaced '1' with '2'
+[151/172] KILLED Magnet.kt:15 replaced '1' with '0'
+[152/172] KILLED Magnet.kt:15 replaced return value with ""
+[153/172] KILLED Magnet.kt:21 negated '=='
+[154/172] KILLED Magnet.kt:21 removed '!'
+[155/172] KILLED Magnet.kt:22 replaced "magnet:?" with ""
+[156/172] KILLED Magnet.kt:23 replaced "This is not a magnet link. One begins wi" with ""
+[157/172] KILLED Magnet.kt:23 replaced "magnet:?" with ""
+[158/172] KILLED Magnet.kt:30 replaced '40' with '41'
+[159/172] KILLED Magnet.kt:30 replaced '40' with '39'
+[160/172] KILLED Magnet.kt:30 negated '=='
+[161/172] KILLED Magnet.kt:30 replaced return value with ""
+[162/172] KILLED Magnet.kt:15 replaced '?.' with '!!'
+[163/172] KILLED Magnet.kt:22 replaced "This magnet link has no info hash in it." with ""
+[164/172] KILLED RemoteTheme.kt:117 replaced "calt 0" with ""
+[165/172] KILLED RemoteModel.kt:78 replaced '?.' with '!!'
+[166/172] KILLED RemoteModel.kt:81 replaced '?.' with '!!'
+[167/172] KILLED RemoteModel.kt:81 replaced '?.' with '!!'
+[168/172] KILLED RemoteModel.kt:81 replaced '?.' with '!!'
+[169/172] KILLED RemoteModel.kt:111 negated '=='
+[170/172] KILLED RemoteModel.kt:112 negated '=='
+[171/172] KILLED RemoteModel.kt:112 removed call to 'change'
+[172/172] KILLED RemoteModel.kt:113 negated '=='
+Mutation testing summary for :remote
+  12 untested behaviors, 4 other survivors
+  172 mutants: 155 killed, 0 timed out, 17 survived, 0 ignored (baseline), 0 errors
+  Mutation score: 90.1%
+  By mutation kind (weakest first):
+    safe-call               72.7%  6 of 22 survived
+    logical-operator        76.9%  3 of 13 survived
+    boolean-literal         77.8%  2 of 9 survived
+    empty-return            84.6%  4 of 26 survived
+    number-literal          88.9%  2 of 18 survived
+    negate-conditional     100.0%  0 of 36 survived
+    string-literal         100.0%  0 of 16 survived
+    void-call-removal      100.0%  0 of 15 survived
+    remove-not             100.0%  0 of 14 survived
+    conditional-boundary   100.0%  0 of 2 survived
+    math                   100.0%  0 of 1 survived
