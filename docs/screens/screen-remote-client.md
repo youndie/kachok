@@ -67,6 +67,7 @@ These have a golden and no artboard; the canvas only describes them: `EditingNon
 
 - **The field takes nine digits and nothing else**: what is more would not go into the `Int` that the number of downloads is.
 - **A rate that is no whole number of kibibytes**, which only an agent can set, begins in the field rounded down, as in the window.
+- **Under 1024 the line below the field is empty**, and has its place: the rate would be the same words again.
 - **A limit that was refused or came to nothing** is said over the page if its sheet was closed before that.
 
 ## 5. Sample data
