@@ -1,0 +1,75 @@
+{
+  "id": "B-232",
+  "kind": "item",
+  "feature": "feature-remote-control",
+  "date": "2026-12-24",
+  "commit": "1fd82d3f0118f9bb2417e102cf7fa43e3bd296ba",
+  "ledger_minutes": 4,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "whether the largest torrent allowed fits into a message",
+      "found_by": "implementation",
+      "where": "B-232, a test",
+      "ended_as": "decision",
+      "changed": "the limit of a message is made of the limit of a torrent"
+    },
+    {
+      "n": 2,
+      "what": "how a refusal names the request it is about",
+      "found_by": "implementation",
+      "where": "B-232, a test",
+      "ended_as": "decision",
+      "changed": "one name for each request, in the contract"
+    },
+    {
+      "n": 3,
+      "what": "what is waited for when two requests are about one torrent",
+      "found_by": "implementation",
+      "where": "B-232, the code",
+      "ended_as": "decision",
+      "changed": "one at a time of each torrent"
+    },
+    {
+      "n": 4,
+      "what": "what becomes of 'did not answer' when it was done after all",
+      "found_by": "implementation",
+      "where": "B-232, the code",
+      "ended_as": "decision",
+      "changed": "a later snapshot takes it back"
+    },
+    {
+      "n": 5,
+      "what": "what becomes of what waits when the app leaves sight",
+      "found_by": "implementation",
+      "where": "B-232, the code",
+      "ended_as": "decision",
+      "changed": "the same as when the connection ends"
+    }
+  ],
+  "shows": null,
+  "rounds": null,
+  "pictures_compared": null,
+  "pictures_differing": null,
+  "mutants": 252,
+  "killed": 247,
+  "timed_out": 0,
+  "survived": 5,
+  "equivalent": 1,
+  "tests_added": 3,
+  "defects_found": [],
+  "mutation_wall_seconds": 1005,
+  "notes": {
+    "commit": "the commit of main the item was started from: the change's own id is not known while this is written",
+    "shows": "the item draws no screen",
+    "rounds": "the item draws no screen",
+    "pictures_compared": "the item draws no screen",
+    "pictures_differing": "the item draws no screen",
+    "mutants": "on the changed lines: 94 of :wire, 155 of :remote, 3 of :control",
+    "survived": "four of :wire and one of :remote. The first run of :remote was ended at 132 of its 157 with seventeen survivors and is not in the counts; the tests for those were written before the one that is counted. After the rest of the tests one is left",
+    "equivalent": "the radix of a hexadecimal digit that was looked at before",
+    "tests_added": "three new; five that were there, or their tables, ask for more. A call that did nothing was taken out",
+    "defects_found": "none by a mutant. Two were met by the item's own tests: the largest torrent allowed did not fit into a message, and a refusal named its request in two ways",
+    "mutation_wall_seconds": "of the three runs that are counted: 65, 831 and 109. The first run of :remote took 642 more"
+  }
+}
