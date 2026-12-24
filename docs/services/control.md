@@ -87,6 +87,21 @@ snapshots it holds the newest. A client that has not taken what it was sent for 
 one with 64 answers it did not read. Before [B-199](../backlog/B-199-the-listener-refuses-everything-unpaired.md)
 one coroutine wrote to all of them in turn, and one asleep held up the rest.
 
+**A magnet is fetched for whoever sends it** ([B-216](../backlog/B-216-the-backend-fetches-a-magnet.md)). Until it is a torrent it is in the snapshot's
+`fetching` and not among its torrents: a hash, the link's name for it, and the sentence when it was given up. `Fetches` is
+that list.
+
+* **It leaves the list when its torrent is in the other one**, never before.
+* **One that was given up stays**, for every client to see, until it is removed or sent again. The swarm takes a minute or more to
+  say nothing, and whoever asked may have gone.
+* **`remove` and `removeWithData` take it off** and end the fetch. One that has become a torrent meanwhile is removed as one.
+* **Refused at once:** what is no magnet, a torrent that is here, a magnet that is being fetched.
+* **It is not kept.** A client that closes forgets it.
+* **The window's own fetches and an agent's are not in it yet** ([B-234](../backlog/B-234-every-fetch-is-in-one-list.md)).
+
+`added`, with the hash, answers `addTorrent` once the torrent is in the list, and `addMagnet` once the fetch has begun. Only
+the client that asked gets it. A removal whose files could not be deleted is one `refused`: the first file, and how many more.
+
 ### The network listener
 
 `RemoteListener` opens a second socket, on every IPv4 address of this computer, for the phones of the home

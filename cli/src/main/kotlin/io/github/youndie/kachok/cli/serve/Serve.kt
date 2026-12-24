@@ -1,6 +1,7 @@
 package io.github.youndie.kachok.cli.serve
 
 import io.github.youndie.kachok.cli.Remembered
+import io.github.youndie.kachok.control.Fetches
 import io.github.youndie.kachok.control.SingleInstance
 import io.github.youndie.kachok.control.configDirectory
 import io.github.youndie.kachok.control.mcp.McpKeeper
@@ -99,7 +100,14 @@ internal object Serve {
                     onBindFailure = { err.appendLine("kachok: $it") },
                 )
             val keeper = remembered?.keeper ?: McpKeeper.NOTHING
-            val backend = Backend(set = set, scope = scope, directory = { options.directory }, keeper = keeper)
+            val backend =
+                Backend(
+                    set = set,
+                    scope = scope,
+                    fetches = Fetches.of(set, scope, dispatchers),
+                    directory = { options.directory },
+                    keeper = keeper,
+                )
             var server: WebSocketServer? = null
             var listener: RemoteListener? = null
             val ended = CompletableDeferred<Unit>()

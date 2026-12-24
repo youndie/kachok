@@ -1,5 +1,6 @@
 package io.github.youndie.kachok.control.remote
 
+import io.github.youndie.kachok.control.Fetches
 import io.github.youndie.kachok.control.socket.Backend
 import io.github.youndie.kachok.control.socket.WebSocketServer
 import io.github.youndie.kachok.engine.io.EngineDispatchers
@@ -56,7 +57,8 @@ class RemoteListenerTest {
 
     private val devices = RemoteDevices(root.resolve("devices"), currentTimeMillis = { millis })
     private val identity = RemoteIdentity.of(root.resolve("instance.properties"))
-    private var backend: Backend? = Backend(set, scope, { root }, tick = 50.milliseconds).also { it.start() }
+    private var backend: Backend? =
+        Backend(set, scope, Fetches.of(set, scope, dispatchers), { root }, tick = 50.milliseconds).also { it.start() }
     private val open = mutableListOf<AutoCloseable>()
 
     @AfterTest
@@ -158,7 +160,7 @@ class RemoteListenerTest {
     /** A backend that was never started has no next tick, so what arrives was not waited for. */
     @Test
     fun aPhoneIsSentTheStateAtOnceAndNotAtTheNextTick() {
-        backend = Backend(set, scope, { root })
+        backend = Backend(set, scope, Fetches.of(set, scope, dispatchers), { root })
         listen().phone().second.expect<Reply.State>()
     }
 
@@ -692,7 +694,8 @@ class RemoteListenerTest {
         val swarm = LocalSwarm.start().also { open += it }
         val (_, phone) = listen().phone()
         phone.send(Request.AddTorrent(Base64.getEncoder().encodeToString(swarm.torrent)))
-        val state = generateSequence { phone.next() as? Reply.State }.first { it.snapshot.torrents.isNotEmpty() }
+        val answers = generateSequence { phone.next() }
+        val state = answers.filterIsInstance<Reply.State>().first { it.snapshot.torrents.isNotEmpty() }
         assertEquals(
             "payload.bin",
             state.snapshot.torrents
@@ -718,7 +721,10 @@ class RemoteListenerTest {
     @Test
     fun aClientThatNeverReadsDoesNotHoldUpTheOthers() {
         // Fast, so that what the system holds for a client that is not reading fills up in the test.
-        backend = Backend(set, scope, { root }, tick = 1.milliseconds).also { it.start() }
+        backend =
+            Backend(set, scope, Fetches.of(set, scope, dispatchers), { root }, tick = 1.milliseconds).also {
+                it.start()
+            }
         val listener = listen()
         val (_, reading) = listener.phone("Reading")
         val asleep = listener.client(receiveBuffer = 2_048).shake()

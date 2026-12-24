@@ -47,10 +47,10 @@ in-process ([B-40](../backlog/B-40-wasmjs-ui-is-a-client-of-the-headless-engine.
 * **Requests:** pause, resume, recheck, announce, `sequential` (on or off, and `TorrentState.sequential`
   says which a torrent is — [B-133](../backlog/B-133-sequential-over-mcp-and-the-wire.md)), `move`
   to another directory ([B-134](../backlog/B-134-move-a-torrent-s-data.md)), remove,
-  remove with data, add a `.torrent`. A refused one is answered with `Refused`: a sentence, and a `reason`
-  a program can branch on ([control](control.md) §2). Remove with data takes the files the torrent wrote and
-  the folders of its own they leave empty, as the window does (B-191). A file that cannot be deleted is named
-  in a `Refused`, and the torrent is off the list all the same.
+  remove with data, add a `.torrent` or a magnet; what was added is answered with `Added`. A refused one is
+  answered with `Refused`: a sentence, and a `reason` a program can branch on ([control](control.md) §2). Remove with data takes the files the torrent wrote and
+  the folders of its own they leave empty, as the window does (B-191). The first file that cannot be deleted is
+  named in a `Refused`, with the number of the others, and the torrent is off the list all the same.
 * **Nothing is remembered** without `--remote`. What a client adds or changes lasts as long as `serve` does,
   and it may run beside a window, as an engine of its own.
 * **Cadence:** the whole state once a second, plus one immediately on connect. Not a delta — a
@@ -137,7 +137,7 @@ The third way in, and the one built for a program rather than a person
 ([B-108](../backlog/B-108-an-mcp-server-for-agents.md)): a Model Context Protocol server on the
 pipe an agent runtime opened when it launched this process. **A third protocol adapter on the same
 engine, not a second backend** — every tool is one of the calls the WebSocket already makes on the
-same `TorrentSet`, and the one resource is byte-for-byte the socket's snapshot.
+same `TorrentSet`, and the one resource is the socket's snapshot, without the magnets the socket is fetching.
 
 **Which engine is underneath it depends on what is already running**
 ([B-117](../backlog/B-117-one-client-for-the-window-and-the-agent.md)). Before asking for one of
@@ -201,7 +201,7 @@ opens the same list.
   person something the client does not do — which is how this was found.
 
 * **Resource:** `kachok://snapshot`, `application/json` — the `Snapshot` the socket sends once a
-  second, read on demand.
+  second, read on demand. Its `fetching` is empty until [B-234](../backlog/B-234-every-fetch-is-in-one-list.md).
 * **Every refusal is a sentence**, with `isError` set: which torrent, which path, what was wrong.
   The thing on the other end shows the words to a person and has nowhere to look up a code. A
   method the server does not know is a JSON-RPC error frame, and a line that is not JSON is too;

@@ -2,6 +2,7 @@ package io.github.youndie.kachok.ui.session
 
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
+import io.github.youndie.kachok.control.Fetches
 import io.github.youndie.kachok.control.SingleInstance
 import io.github.youndie.kachok.control.mcp.McpServer
 import io.github.youndie.kachok.control.socket.Backend
@@ -281,6 +282,7 @@ internal class ClientModel(
                     Backend(
                         set,
                         scope,
+                        Fetches.of(set, scope, dispatchers),
                         directory = { Path.of(preferences.value.directory) },
                         keeper = StoredTorrentsKeeper(torrents),
                     )

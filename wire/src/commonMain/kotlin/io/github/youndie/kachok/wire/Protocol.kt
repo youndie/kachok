@@ -62,6 +62,23 @@ public class Snapshot(
      * agreement, and it is monotonic by construction.
      */
     public val sequence: Long = 0,
+    /**
+     * The magnets whose torrents are not here yet, in the order they were asked for, and the ones that never
+     * came ([B-216](../../../../../../../../docs/backlog/B-216-the-backend-fetches-a-magnet.md)). Not among
+     * [torrents]: there is no size and no session to say anything of.
+     */
+    public val fetching: List<FetchState> = emptyList(),
+)
+
+/** A magnet that is being fetched, or that was given up. [Request.Remove] takes either off the list. */
+@Serializable
+public class FetchState(
+    /** As [TorrentState.infoHash], and the torrent will have the same. */
+    public val infoHash: String,
+    /** What the link calls it, which need not be what the torrent is called. */
+    public val name: String? = null,
+    /** Why it was given up. Null while it is being fetched. */
+    public val failure: String? = null,
 )
 
 /**
@@ -284,6 +301,17 @@ public sealed interface Reply {
     @SerialName("snapshot")
     public class State(
         public val snapshot: Snapshot,
+    ) : Reply
+
+    /**
+     * A `.torrent` is in the list, or a magnet is being fetched: to the client that asked, and to no other
+     * ([B-216](../../../../../../../../docs/backlog/B-216-the-backend-fetches-a-magnet.md)). The magnet's
+     * own end is in [Snapshot.fetching], since whoever asked may be gone by then.
+     */
+    @Serializable
+    @SerialName("added")
+    public class Added(
+        public val infoHash: String,
     ) : Reply
 
     @Serializable

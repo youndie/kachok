@@ -1,8 +1,12 @@
 package io.github.youndie.kachok.control.socket
 
+import io.github.youndie.kachok.control.Fetches
+import io.github.youndie.kachok.control.begin
 import io.github.youndie.kachok.control.mcp.McpKeeper
 import io.github.youndie.kachok.control.snapshot
 import io.github.youndie.kachok.engine.hex
+import io.github.youndie.kachok.engine.metainfo.MagnetParser
+import io.github.youndie.kachok.engine.metainfo.Metainfo
 import io.github.youndie.kachok.engine.metainfo.MetainfoParser
 import io.github.youndie.kachok.engine.runtime.RuntimeOptions
 import io.github.youndie.kachok.engine.runtime.TorrentRuntime
@@ -44,6 +48,8 @@ import kotlin.time.Duration.Companion.seconds
 public class Backend(
     private val set: TorrentSet,
     private val scope: CoroutineScope,
+    /** Where a magnet is until it is a torrent. */
+    private val fetches: Fetches,
     /**
      * Where a torrent added over the wire is saved when the request names nowhere. Asked each time: a
      * window's own is a setting, and may be another one by then.
@@ -247,6 +253,7 @@ public class Backend(
             }
 
             is Request.Remove -> {
+                if (isGivenUp(request.infoHash)) return
                 onTorrent(connection, request, request.infoHash) {
                     set.remove(it)
                     keeper.removed(request.infoHash)
@@ -254,6 +261,7 @@ public class Backend(
             }
 
             is Request.RemoveWithData -> {
+                if (isGivenUp(request.infoHash)) return
                 onTorrent(connection, request, request.infoHash) { runtime ->
                     // Read before the remove: `remove` closes the files, and a closed `FileSet` is
                     // not somewhere to ask what it was writing.
@@ -262,8 +270,11 @@ public class Backend(
                     keeper.removed(request.infoHash)
                     // The one rule for what a removed torrent may take away with it (B-191): its
                     // files, and the folders of its own that they leave empty.
-                    DownloadedFiles.delete(paths, runtime.directory).forEach { (path, why) ->
-                        refuse(connection, "removeWithData", "$path was not deleted: ${why.message}")
+                    val left = DownloadedFiles.delete(paths, runtime.directory)
+                    left.firstOrNull()?.let { (path, why) ->
+                        // One sentence, whatever their number: a client shows one, and it would be the last.
+                        val others = if (left.size > 1) "; and ${left.size - 1} more" else ""
+                        refuse(connection, "removeWithData", "$path was not deleted: ${why.message}$others")
                     }
                 }
             }
@@ -280,12 +291,7 @@ public class Backend(
             }
 
             is Request.AddMagnet -> {
-                refuse(
-                    connection,
-                    "addMagnet",
-                    "a magnet has to be fetched from the swarm before it is a torrent, and this " +
-                        "backend does not do that yet",
-                )
+                fetch(connection, request)
             }
 
             // Nobody has to say who they are on loopback, where whoever connects is already the person;
@@ -304,7 +310,7 @@ public class Backend(
         connection: WebSocketServer.Connection,
         name: String,
         directory: String?,
-        parse: () -> io.github.youndie.kachok.engine.metainfo.Metainfo,
+        parse: () -> Metainfo,
     ) {
         val metainfo =
             try {
@@ -313,21 +319,63 @@ public class Backend(
                 refuse(connection, name, "not a usable torrent: ${malformed.message}")
                 return
             }
-        val saveTo = directory?.let { Path.of(it) } ?: this.directory()
         val runtime =
             try {
-                set.add(metainfo, RuntimeOptions(directory = saveTo))
+                open(metainfo, directory)
             } catch (refused: IllegalArgumentException) {
                 // The set refuses a torrent it already has, and one whose files another one owns.
                 refuse(connection, name, refused.message.orEmpty())
                 return
             }
+        connection.sendText(json.encodeToString<Reply>(Reply.Added(metainfo.infoHash.hex())))
+        set.begin(runtime, scope)
+    }
+
+    private fun open(
+        metainfo: Metainfo,
+        directory: String?,
+    ): TorrentRuntime {
+        val saveTo = directory?.let { Path.of(it) } ?: this.directory()
+        val runtime = set.add(metainfo, RuntimeOptions(directory = saveTo))
         // Before its files are looked at, which can take minutes: it is in every snapshot from here on,
         // and a pause that came before the list had the torrent would be a pause nobody wrote down.
         keeper.added(metainfo, saveTo, high = emptySet(), sequential = false)
-        runtime.restore()
-        runtime.start(scope)
+        return runtime
     }
+
+    /** What the swarm says comes later, and is in the snapshot for everybody. */
+    private fun fetch(
+        connection: WebSocketServer.Connection,
+        request: Request.AddMagnet,
+    ) {
+        val link =
+            try {
+                MagnetParser.parse(request.link)
+            } catch (malformed: IllegalArgumentException) {
+                refuse(connection, "addMagnet", "not a usable magnet link: ${malformed.message}")
+                return
+            }
+        val hash = link.infoHash.hex()
+        val here = set.torrents.firstOrNull { it.metainfo.infoHash.hex() == hash }
+        val isStarted =
+            here == null &&
+                fetches.start(link) { metainfo ->
+                    // Handed to a set that is closing, it would be a torrent nobody runs.
+                    if (!stopping) {
+                        val runtime = open(metainfo, request.directory)
+                        scope.launch { set.begin(runtime, scope) }
+                    }
+                }
+        when {
+            here != null -> refuse(connection, "addMagnet", "this set already has ${here.metainfo.name}")
+            isStarted -> connection.sendText(json.encodeToString<Reply>(Reply.Added(hash)))
+            else -> refuse(connection, "addMagnet", "this magnet is being fetched already")
+        }
+    }
+
+    /** Whether that was a magnet and nothing more. One that has just become a torrent is removed as one. */
+    private suspend fun isGivenUp(infoHash: String): Boolean =
+        fetches.remove(infoHash) && set.torrents.none { it.metainfo.infoHash.hex() == infoHash }
 
     private suspend fun onTorrent(
         connection: WebSocketServer.Connection,
@@ -352,7 +400,7 @@ public class Backend(
 
     private fun encoded(reply: Reply): ByteArray = json.encodeToString<Reply>(reply).encodeToByteArray()
 
-    private fun snapshot(): Snapshot = set.snapshot(sampled.incrementAndGet())
+    private fun snapshot(): Snapshot = set.snapshot(sampled.incrementAndGet(), fetches.states)
 
     private companion object {
         const val NOTHING_TO_PAIR = "this socket is for programs on this computer and pairs with nobody"

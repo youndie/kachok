@@ -1,7 +1,7 @@
 ---
 id: B-216
 title: "The backend fetches a magnet, and a snapshot shows it being fetched"
-status: open
+status: done
 priority: P1
 size: M
 stage: remote-2-control
@@ -36,3 +36,17 @@ whoever asked goes to a connection that has ended.
   `control/src/main/kotlin/io/github/youndie/kachok/control/Snapshot.kt`,
   `wire/src/commonMain/kotlin/io/github/youndie/kachok/wire/Protocol.kt`,
   `engine/src/jvmMain/kotlin/io/github/youndie/kachok/engine/runtime/MagnetFetch.kt`
+
+## What was done
+
+`Fetches` in `:control` is the list; `Backend` puts it into every snapshot, and `Fetches.of` asks the swarm as the window does,
+the DHT included. `serve` and the window each make one for their backend.
+
+**A torrent that cannot be opened is a failed magnet.** The set refuses one whose files another torrent owns, and by the time
+the metadata is here only the magnet's row can say so.
+
+**A torrent is started after it has left the list.** Its files are looked at first, which can take minutes, and it is in the
+snapshot's torrents all that time. One that is removed meanwhile has its files closed under whoever reads them; that ended in a
+stack trace on stderr, for a torrent from a file too, and is nothing now.
+
+No version is raised: an older client does not know `fetching` and reads past it, and gets `added` only for what it asked.
