@@ -1,0 +1,204 @@
+{
+  "title": "kachok: the list on a phone",
+  "source": "docs/design/kachok-remote-control",
+  "references": [
+    {
+      "artboard": "AddTorrent_Empty.dc.html",
+      "frame": null,
+      "reference": "AddTorrent_Empty.png",
+      "width": 390,
+      "height": 844,
+      "page": "AddTorrent",
+      "warnings": []
+    },
+    {
+      "artboard": "AddTorrent_File.dc.html",
+      "frame": null,
+      "reference": "AddTorrent_File.png",
+      "width": 390,
+      "height": 844,
+      "page": "AddTorrent",
+      "warnings": []
+    },
+    {
+      "artboard": "AddTorrent_Invalid.dc.html",
+      "frame": null,
+      "reference": "AddTorrent_Invalid.png",
+      "width": 390,
+      "height": 844,
+      "page": "AddTorrent",
+      "warnings": []
+    },
+    {
+      "artboard": "AddTorrent_Magnet.dc.html",
+      "frame": null,
+      "reference": "AddTorrent_Magnet.png",
+      "width": 390,
+      "height": 844,
+      "page": "AddTorrent",
+      "warnings": []
+    },
+    {
+      "artboard": "AddTorrent_Refused.dc.html",
+      "frame": null,
+      "reference": "AddTorrent_Refused.png",
+      "width": 390,
+      "height": 844,
+      "page": "AddTorrent",
+      "warnings": []
+    },
+    {
+      "artboard": "RemoteClient_Content.dc.html",
+      "frame": null,
+      "reference": "RemoteClient_Content.png",
+      "width": 390,
+      "height": 844,
+      "page": "RemoteClient",
+      "warnings": []
+    },
+    {
+      "artboard": "RemoteClient_Editing.dc.html",
+      "frame": null,
+      "reference": "RemoteClient_Editing.png",
+      "width": 390,
+      "height": 844,
+      "page": "RemoteClient",
+      "warnings": []
+    },
+    {
+      "artboard": "RemoteClient_ForgetDialog.dc.html",
+      "frame": null,
+      "reference": "RemoteClient_ForgetDialog.png",
+      "width": 390,
+      "height": 844,
+      "page": "RemoteClient",
+      "warnings": []
+    },
+    {
+      "artboard": "TorrentDetails_Error.dc.html",
+      "frame": null,
+      "reference": "TorrentDetails_Error.png",
+      "width": 390,
+      "height": 844,
+      "page": "TorrentDetails",
+      "warnings": []
+    },
+    {
+      "artboard": "TorrentDetails_Files.dc.html",
+      "frame": null,
+      "reference": "TorrentDetails_Files.png",
+      "width": 390,
+      "height": 844,
+      "page": "TorrentDetails",
+      "warnings": []
+    },
+    {
+      "artboard": "TorrentDetails_Gone.dc.html",
+      "frame": null,
+      "reference": "TorrentDetails_Gone.png",
+      "width": 390,
+      "height": 844,
+      "page": "TorrentDetails",
+      "warnings": []
+    },
+    {
+      "artboard": "TorrentDetails_Peers.dc.html",
+      "frame": null,
+      "reference": "TorrentDetails_Peers.png",
+      "width": 390,
+      "height": 844,
+      "page": "TorrentDetails",
+      "warnings": []
+    },
+    {
+      "artboard": "TorrentDetails_Trackers.dc.html",
+      "frame": null,
+      "reference": "TorrentDetails_Trackers.png",
+      "width": 390,
+      "height": 844,
+      "page": "TorrentDetails",
+      "warnings": []
+    },
+    {
+      "artboard": "Torrents_Connecting.dc.html",
+      "frame": null,
+      "reference": "Torrents_Connecting.png",
+      "width": 390,
+      "height": 844,
+      "page": "Torrents",
+      "warnings": []
+    },
+    {
+      "artboard": "Torrents_Content.dc.html",
+      "frame": null,
+      "reference": "Torrents_Content.png",
+      "width": 390,
+      "height": 844,
+      "page": "Torrents",
+      "warnings": []
+    },
+    {
+      "artboard": "Torrents_Empty.dc.html",
+      "frame": null,
+      "reference": "Torrents_Empty.png",
+      "width": 390,
+      "height": 844,
+      "page": "Torrents",
+      "warnings": []
+    },
+    {
+      "artboard": "Torrents_Lost.dc.html",
+      "frame": null,
+      "reference": "Torrents_Lost.png",
+      "width": 390,
+      "height": 844,
+      "page": "Torrents",
+      "warnings": []
+    },
+    {
+      "artboard": "Torrents_NotPermitted.dc.html",
+      "frame": null,
+      "reference": "Torrents_NotPermitted.png",
+      "width": 390,
+      "height": 844,
+      "page": "Torrents",
+      "warnings": []
+    },
+    {
+      "artboard": "Torrents_Refused.dc.html",
+      "frame": null,
+      "reference": "Torrents_Refused.png",
+      "width": 390,
+      "height": 844,
+      "page": "Torrents",
+      "warnings": []
+    },
+    {
+      "artboard": "Torrents_RemoveDialog.dc.html",
+      "frame": null,
+      "reference": "Torrents_RemoveDialog.png",
+      "width": 390,
+      "height": 844,
+      "page": "Torrents",
+      "warnings": []
+    },
+    {
+      "artboard": "Torrents_RowActions.dc.html",
+      "frame": null,
+      "reference": "Torrents_RowActions.png",
+      "width": 390,
+      "height": 844,
+      "page": "Torrents",
+      "warnings": []
+    },
+    {
+      "artboard": "Torrents_Stale.dc.html",
+      "frame": null,
+      "reference": "Torrents_Stale.png",
+      "width": 390,
+      "height": 844,
+      "page": "Torrents",
+      "warnings": []
+    }
+  ]
+}

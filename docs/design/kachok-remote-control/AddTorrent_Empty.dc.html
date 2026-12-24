@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Adding a torrent</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Onest:wght@400;500&family=Source+Serif+4:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+input::placeholder{color:#889390;opacity:1}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #0F1513; display: flex; flex-direction: column">
+<div style="flex: none; height: 56px; box-sizing: border-box; padding: 8px 12px 0; display: flex; justify-content: space-between"><button type="button" aria-label="Back" style="box-sizing: border-box; flex: none; width: 48px; height: 48px; margin: 0; padding: 0; border: 0; border-radius: 4px; background: transparent; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 960 960" fill="#BEC9C6" aria-hidden="true" style="flex: none; display: block"><path d="M330 516 506 692Q517 703 517 718Q517 732 506 743Q495 754 480 754Q466 754 455 743L217 505Q212 500 210 493Q207 487 207 480Q207 473 210 466Q212 460 217 455L455 217Q466 206 481 206Q495 206 506 217Q517 228 517 242Q517 257 506 268L330 444H732Q747 444 758 454Q768 465 768 480Q768 495 758 506Q747 516 732 516Z"></path></svg></button></div>
+<div style="padding: 4px 24px 0">
+<h1 style="margin: 0; font: 600 28px/34px 'Source Serif 4'; color: #DDE4E1">Add a torrent</h1>
+<p style="margin: 12px 0 0; font: 400 16px/24px Archivo, Onest; color: #BEC9C6">study-pc downloads it into its own folder.</p>
+<label for="magnet" style="display: block; margin-top: 28px; font: 500 14px/20px Archivo, Onest; color: #BEC9C6">Magnet link</label>
+<input id="magnet" type="text" value="" placeholder="magnet:?" style="box-sizing: border-box; display: block; width: 100%; height: 52px; margin: 8px 0 0; padding: 0 15px; border: 1px solid #3A4442; border-radius: 4px; background: transparent; font: 400 18px 'JetBrains Mono'; color: #DDE4E1; font-feature-settings: 'calt' 0">
+<div style="margin-top: 8px; font: 400 14px/20px Archivo, Onest; color: #889390">Paste it here, or choose a file below.</div>
+<div style="margin-top: 24px"><button type="button" style="box-sizing: border-box; flex: none; width: 100%; height: 52px; margin: 0; padding: 0 16px; border: 1px solid #3A4442; border-radius: 4px; background: transparent; display: flex; align-items: center; justify-content: center; gap: 10px; font: 500 16px Archivo, Onest; color: #DDE4E1">Choose a .torrent file</button></div>
+<div style="margin-top: 24px"><button type="button" disabled style="box-sizing: border-box; flex: none; width: 100%; height: 52px; margin: 0; padding: 0 16px; border: 0; border-radius: 4px; background: #1A2220; display: flex; align-items: center; justify-content: center; gap: 10px; font: 600 16px Archivo, Onest; color: #889390">Add</button></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

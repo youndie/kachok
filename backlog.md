@@ -52,12 +52,11 @@ which is also the order of work.
 
 <!-- BEGIN INDEX -->
 
-## Open (22)
+## Open (21)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
 | [B-175](docs/backlog/B-175-a-piece-waits-on-its-slowest-peer-outside-the-endgame.md) `[~]` | An idle peer takes over a block a slow peer has sat on, before the endgame | P1 | S | B-174 |
-| [B-206](docs/backlog/B-206-references-for-the-list-and-what-hangs-off-it.md) `[?]` | References for `Torrents_*`, `TorrentDetails_*`, `AddTorrent_*`, `RemoteClient_*` | P1 | M | B-205 |
 | [B-207](docs/backlog/B-207-the-list-on-the-phone.md) `[ ]` | The list on the phone: rows, totals, the stale state, row actions | P1 | L | B-206, B-232 |
 | [B-209](docs/backlog/B-209-adding-from-the-phone.md) `[ ]` | Adding a magnet and a `.torrent` from the phone | P1 | M | B-207, B-216 |
 | [B-211](docs/backlog/B-211-the-walk-through-control.md) `[ ]` | The walk through the list, on the window and a phone | P1 | S | B-208, B-209, B-210, B-238 |
@@ -79,7 +78,7 @@ which is also the order of work.
 | [B-41](docs/backlog/B-41-android-and-ios-targets.md) `[ ]` | Phase 3: Android and iOS targets on the engine | P3 | XL | B-39 |
 | [B-87](docs/backlog/B-87-a-server-with-a-web-face.md) `[ ]` | Phase 3: a headless server with a web face, installable on a box that is always on | P3 | XL | B-80 |
 
-## Closed (216)
+## Closed (217)
 
 **M0 — The build and its gates**
 
@@ -340,6 +339,7 @@ which is also the order of work.
 
 **Remote 2 — The list in a pocket**
 
+- [B-206](docs/backlog/B-206-references-for-the-list-and-what-hangs-off-it.md) `[x]` - References for `Torrents_*`, `TorrentDetails_*`, `AddTorrent_*`, `RemoteClient_*`
 - [B-216](docs/backlog/B-216-the-backend-fetches-a-magnet.md) `[x]` - The backend fetches a magnet, and a snapshot shows it being fetched
 - [B-232](docs/backlog/B-232-what-the-phone-knows-and-says.md) `[x]` - What the phone knows and says: requests, rows and rules, with nothing drawn
 - [B-234](docs/backlog/B-234-every-fetch-is-in-one-list.md) `[x]` - A magnet the window or an agent fetches is seen by every client
