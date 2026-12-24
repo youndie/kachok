@@ -1,0 +1,23 @@
+{"date": "2026-12-24T08:52:06+01:00", "host": "Apple M1", "os": "macOS-27.0.1", "cores": 8, "commit": "045bc968d60adc733e046d39739f9325d86ba0df", "uncommitted": ["backlog.md", "docs/README.md", "docs/backlog/B-207-the-list-on-the-phone.md", "docs/features/feature-remote-pairing.md", "docs/screens/screen-pairing.md", "docs/services/remote.md"], "fixtures": 28, "fixture": "Torrents - Connecting", "configuration_cache": true, "viddik": "0.10.1.87", "gradle": "9.8.2"}
+{"what": "the loop's picture against the record's", "fixture": "Torrents - Connecting", "same": true, "expected": true}
+{"what": "negative control: two records of the same sources", "fixture": "Torrents - Connecting", "same": true, "expected": true}
+{"what": "positive control: the picture before an edit against the record after it", "fixture": "Torrents - Connecting", "same": false, "expected": false}
+{"what": "the loop's picture against the record's", "fixture": "Torrents - Empty", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "Torrents - Content", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "Torrents - Stale", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "Torrents - NotPermitted", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "Torrents - Lost", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "Torrents - RowActions", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "Torrents - RemoveDialog", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "Torrents - Refused", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "Torrents - MagnetFailed", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "Torrents - MagnetNamed", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "Torrents - PausedActions", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "Torrents - RemoveKeeping", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "Torrents - RemoveMagnet", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "Torrents - Forgetting", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "Torrents - Sent", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "Torrents - Unanswered", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "Torrents - NotPermittedYet", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "Torrents - NotReady", "same": true, "expected": true}
+{"what": "the loop's picture against the record's", "fixture": "Pairing - Connecting", "same": true, "expected": true}

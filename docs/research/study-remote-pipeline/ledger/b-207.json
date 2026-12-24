@@ -1,0 +1,94 @@
+{
+  "id": "B-207",
+  "kind": "item",
+  "feature": "feature-remote-control",
+  "date": "2026-12-24",
+  "commit": "4f498d775eb5e9fb4686243e7d9a7536d1a51d89",
+  "ledger_minutes": 6,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "what a tap on a torrent, *Add a torrent* and the sliders do before their pages are built",
+      "found_by": "implementation",
+      "where": "B-207, drawing the list",
+      "ended_as": "decision",
+      "changed": "interactions in docs/screens/screen-torrents.md"
+    },
+    {
+      "n": 2,
+      "what": "what the question says when it is a magnet that is removed: it has no files to stay",
+      "found_by": "implementation",
+      "where": "B-207, drawing the list",
+      "ended_as": "decision",
+      "changed": "sentence in docs/screens/screen-torrents.md"
+    },
+    {
+      "n": 3,
+      "what": "where the computer's sentence stands when it refuses a connection for a reason that passes, as \"not ready\"",
+      "found_by": "implementation",
+      "where": "B-207, drawing the list",
+      "ended_as": "decision",
+      "changed": "state Stale in docs/screens/screen-torrents.md"
+    },
+    {
+      "n": 4,
+      "what": "which of the two says that the phone is trying while no list has come, the bar or the banner",
+      "found_by": "implementation",
+      "where": "B-207, drawing the list",
+      "ended_as": "decision",
+      "changed": "decision in docs/backlog/B-207"
+    },
+    {
+      "n": 5,
+      "what": "a disabled button on a dialog: its ground is the dialog's own",
+      "found_by": "implementation",
+      "where": "B-207, drawing the list",
+      "ended_as": "decision",
+      "changed": "decision in docs/backlog/B-207"
+    },
+    {
+      "n": 6,
+      "what": "the state's words beside two rates do not fit on a phone of 360 dp",
+      "found_by": "implementation",
+      "where": "B-207, drawing the list",
+      "ended_as": "decision",
+      "changed": "quirk in docs/screens/screen-torrents.md"
+    },
+    {
+      "n": 7,
+      "what": "9.995 of a unit is written with four figures, on the phone as in the window",
+      "found_by": "implementation",
+      "where": "B-207, drawing the list",
+      "ended_as": "line",
+      "changed": "none"
+    }
+  ],
+  "shows": {
+    "rendered": 20
+  },
+  "rounds": null,
+  "pictures_compared": 20,
+  "pictures_differing": 0,
+  "mutants": 164,
+  "killed": 101,
+  "timed_out": 10,
+  "survived": 53,
+  "equivalent": 2,
+  "tests_added": 3,
+  "defects_found": [],
+  "mutation_wall_seconds": 444,
+  "notes": {
+    "commit": "the commit of main the item was started from: the change's own id is not known while this is written",
+    "shows": "the twenty of the comparison itself. In ordinary work the pictures were looked at through viddikDesignParity, so these say what the loop answers and not how often it was used",
+    "rounds": "none here: the pairs RQ3 asks for were measured in other items",
+    "pictures_compared": "the nineteen fixtures of the list and Pairing - Connecting; both controls behaved",
+    "pictures_differing": "none",
+    "mutants": "the first run of :remote, over the lines the item changed; the second is in raw/b-207/mutation-remote-after-tests.txt",
+    "timed_out": "the machine was loaded; none timed out in the second run",
+    "survived": "31 are numbers, colours and faces of the theme and two corners: the goldens hold those, and mutationTest does not run them. Of the other 22, two change nothing and 20 were holes in the tests",
+    "equivalent": "a null that cannot be there, in RemoteModel 325, and OverTheList 83, a call whose absence changed nothing: it is gone",
+    "tests_added": "three new; the table of figures has five more rows",
+    "defects_found": "none by a mutant",
+    "gaps": "two that were seen on the pictures before anybody else looked, a button that could not be seen and a line out of the middle, are of the drawing and not of the sheet; the first is gap 5"
+  }
+}

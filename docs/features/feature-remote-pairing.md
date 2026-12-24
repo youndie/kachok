@@ -28,8 +28,7 @@ The client accepts remotes only after the person turns that on. It then shows a 
 presents the code within its lifetime becomes a paired device with a token of its own, and from then
 on connects without the person doing anything. The person can see the paired devices and revoke one.
 
-What a paired phone shows is one page: the computer, how the connection stands, and how many torrents
-there are. The list itself is [B-207](../backlog/B-207-the-list-on-the-phone.md).
+What a paired phone shows is [the computer's list](feature-remote-control.md).
 
 | Entity | Identified by | Owned by | What it is |
 |---|---|---|---|

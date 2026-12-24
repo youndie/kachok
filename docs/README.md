@@ -138,7 +138,7 @@ person — the machine only guards the membership.
 - [x] [study-remote-pipeline](research/study-remote-pipeline.md) — a pre-registration, frozen: what an analysis sheet, a feature's walk, viddik's edit loop and surviving mutants are worth on the phone remote
 - [x] [study-remote-pipeline-record](research/study-remote-pipeline-record.md) — that study's freeze record, what it changed against its draft, its pins and its amendments
 
-### Features (5)
+### Features (6)
 
 Getting a torrent in:
 - [x] [feature-metainfo](features/feature-metainfo.md) — bencode, `.torrent` and magnet parsing, the info hash over the original bytes; one scenario still target, in M8
@@ -152,11 +152,13 @@ Surviving:
 Watching it happen:
 - [x] [feature-ui](features/feature-ui.md) — the desktop window on the design's screens, built on one rule: it may not say more than the engine knows
 - [x] [feature-remote-pairing](features/feature-remote-pairing.md) — how a phone is let in by a code and shut out again, in the window and in `serve --remote`; what is left to a walk is named in its scenarios
+- [x] [feature-remote-control](features/feature-remote-control.md) — a paired phone shows the computer's list, pauses, resumes and removes; a torrent's page, adding and the limits are still items
 
-### Screens / flows (2)
+### Screens / flows (3)
 
-- [x] [screen-pairing](screens/screen-pairing.md) — the phone is let in: scanning, typing, what is said when it is refused or nobody answers, and the page after it
+- [x] [screen-pairing](screens/screen-pairing.md) — the phone is let in: scanning, typing, and what is said when it is refused or nobody answers
 - [x] [screen-remote-settings](screens/screen-remote-settings.md) — the section REMOTE CONTROL of the window's settings: who may connect, the code while it can be seen, who is in and how to throw one out
+- [x] [screen-torrents](screens/screen-torrents.md) — the list on the phone: a row's states in words, the sheet and the questions over it, and what it says when it is not of now
 
 ### Services (5/5)
 

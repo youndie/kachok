@@ -1,0 +1,171 @@
+Incremental mode: 164 of 576 mutants are on lines changed since 'origin/main'.
+Running 164 mutants for :remote against desktop (baseline 30581ms, timeout 458s)
+  desktop: 5 of 164 mutants are never executed by the tests and survive without being run; the rest are verified by 5 test classes on average.
+[1/164] SURVIVED RemoteModel.kt:325 replaced '?.' with '!!'
+[2/164] SURVIVED TorrentRow.kt:53 replaced "Getting the metadata" with ""
+[3/164] SURVIVED TorrentRow.kt:71 replaced "Seeding" with ""
+[4/164] SURVIVED TorrentRow.kt:67 replaced "Checking" with ""
+[5/164] SURVIVED TorrentRow.kt:75 replaced "Waiting for its turn" with ""
+[6/164] KILLED Figures.kt:31 replaced "GiB" with ""
+[7/164] KILLED TorrentList.kt:91 removed '!'
+[8/164] KILLED Figures.kt:31 replaced "TiB" with ""
+[9/164] KILLED Figures.kt:31 replaced "KiB" with ""
+[10/164] KILLED TorrentList.kt:91 negated '=='
+[11/164] KILLED Figures.kt:31 replaced "MiB" with ""
+[12/164] KILLED Figures.kt:19 replaced '1' with '0'
+[13/164] KILLED Figures.kt:20 replaced '2' with '3'
+[14/164] KILLED Figures.kt:20 replaced '2' with '1'
+[15/164] KILLED Figures.kt:22 replaced '0' with '1'
+[16/164] SURVIVED Figures.kt:22 replaced '0' with '-1'
+[17/164] KILLED Figures.kt:22 negated '=='
+[18/164] SURVIVED Figures.kt:22 replaced '1' with '2'
+[19/164] KILLED Figures.kt:22 replaced '1' with '0'
+[20/164] KILLED Figures.kt:22 replaced '1' with '2'
+[21/164] KILLED Figures.kt:22 replaced '1' with '0'
+[22/164] KILLED Figures.kt:22 negated '=='
+[23/164] SURVIVED Figures.kt:22 replaced '10' with '11'
+[24/164] SURVIVED Figures.kt:22 replaced '10' with '9'
+[25/164] SURVIVED Figures.kt:22 replaced '100' with '101'
+[26/164] SURVIVED Figures.kt:22 replaced '100' with '99'
+[27/164] KILLED Figures.kt:23 replaced '*' with '/'
+[28/164] KILLED Figures.kt:24 replaced '0' with '1'
+[29/164] KILLED Figures.kt:24 replaced '0' with '-1'
+[30/164] KILLED Figures.kt:24 negated '=='
+[31/164] KILLED Figures.kt:24 replaced "." with ""
+[32/164] KILLED Figures.kt:24 replaced '%' with '*'
+[33/164] KILLED Figures.kt:25 replaced '/' with '*'
+[34/164] KILLED Figures.kt:25 replaced " " with ""
+[35/164] KILLED Figures.kt:25 replaced return value with ""
+[36/164] KILLED RemoteModel.kt:304 removed call to 'client'
+[37/164] KILLED RemoteModel.kt:323 negated '=='
+[38/164] KILLED RemoteModel.kt:323 replaced 'true' with 'false'
+[39/164] KILLED RemoteModel.kt:325 negated '=='
+[40/164] KILLED RemoteModel.kt:325 replaced return value with false
+[41/164] KILLED RemoteModel.kt:325 replaced return value with true
+[42/164] KILLED RemoteModel.kt:325 replaced return value with false
+[43/164] KILLED RemoteModel.kt:325 replaced return value with true
+[44/164] KILLED RemoteState.kt:67 negated '=='
+[45/164] KILLED RemoteState.kt:67 removed '!'
+[46/164] KILLED RemoteState.kt:67 replaced return value with false
+[47/164] KILLED RemoteState.kt:67 replaced return value with true
+[48/164] KILLED Figures.kt:11 replaced '<' with '<='
+[49/164] KILLED Figures.kt:11 negated '<'
+[50/164] KILLED Figures.kt:18 replaced '100' with '101'
+[51/164] SURVIVED Figures.kt:18 replaced '100' with '99'
+[52/164] KILLED Figures.kt:18 replaced '>=' with '>'
+[53/164] KILLED Figures.kt:18 negated '>='
+[54/164] KILLED Figures.kt:18 replaced '0' with '1'
+[55/164] KILLED Figures.kt:18 replaced '0' with '-1'
+[56/164] KILLED Figures.kt:19 replaced '10' with '11'
+[57/164] SURVIVED Figures.kt:19 replaced '10' with '9'
+[58/164] KILLED Figures.kt:19 replaced '>=' with '>'
+[59/164] KILLED Figures.kt:19 negated '>='
+[60/164] KILLED Figures.kt:19 replaced '1' with '2'
+[61/164] KILLED RemoteTheme.kt:70 replaced '4280949272' with '4280949273'
+[62/164] KILLED ListScreen.kt:266 replaced '84' with '83'
+[63/164] KILLED RemoteTheme.kt:69 replaced '4282000160' with '4282000161'
+[64/164] TIMED_OUT RemoteTheme.kt:74 replaced '4279902752' with '4279902753'
+[65/164] KILLED RemoteTheme.kt:71 replaced '4279639323' with '4279639324'
+[66/164] KILLED RemoteTheme.kt:68 replaced '4293241249' with '4293241250'
+[67/164] KILLED RemoteTheme.kt:70 replaced '4280949272' with '4280949271'
+[68/164] TIMED_OUT RemoteTheme.kt:65 replaced '4283833881' with '4283833882'
+[69/164] TIMED_OUT OverTheList.kt:307 replaced '6' with '5'
+[70/164] TIMED_OUT RemoteTheme.kt:76 replaced '4279507481' with '4279507480'
+[71/164] TIMED_OUT OverTheList.kt:307 replaced '6' with '5'
+[72/164] TIMED_OUT Figures.kt:31 replaced "B" with ""
+[73/164] TIMED_OUT RemoteTheme.kt:69 replaced '4282000160' with '4282000159'
+[74/164] TIMED_OUT OverTheList.kt:307 replaced '6' with '7'
+[75/164] KILLED ListScreen.kt:266 replaced '84' with '85'
+[76/164] KILLED TorrentList.kt:72 replaced 'true' with 'false'
+[77/164] KILLED RemoteTheme.kt:75 replaced '4281350198' with '4281350197'
+[78/164] TIMED_OUT RemoteTheme.kt:68 replaced '4293241249' with '4293241248'
+[79/164] KILLED OverTheList.kt:306 replaced '6' with '7'
+[80/164] KILLED Figures.kt:15 replaced '0' with '1'
+[81/164] KILLED Figures.kt:15 replaced '0' with '-1'
+[82/164] KILLED Figures.kt:15 negated '=='
+[83/164] KILLED Figures.kt:15 replaced " B" with ""
+[84/164] KILLED Figures.kt:15 replaced return value with ""
+[85/164] KILLED Figures.kt:28 replaced "/s" with ""
+[86/164] KILLED Figures.kt:28 replaced return value with ""
+[87/164] KILLED RemoteModel.kt:91 negated '=='
+[88/164] KILLED RemoteModel.kt:93 negated '=='
+[89/164] KILLED RemoteModel.kt:96 negated '=='
+[90/164] KILLED RemoteModel.kt:218 removed call to 'show'
+[91/164] KILLED RemoteModel.kt:294 replaced return value with false
+[92/164] KILLED RemoteModel.kt:294 replaced return value with true
+[93/164] KILLED RemoteModel.kt:294 negated '=='
+[94/164] KILLED RemoteModel.kt:295 removed call to 'ask'
+[95/164] KILLED RemoteModel.kt:296 removed call to 'open'
+[96/164] KILLED RemoteModel.kt:299 replaced '?.' with '!!'
+[97/164] KILLED RemoteModel.kt:299 negated '=='
+[98/164] KILLED RemoteModel.kt:299 removed '!'
+[99/164] KILLED RemoteModel.kt:299 replaced return value with false
+[100/164] KILLED RemoteModel.kt:299 replaced return value with true
+[101/164] KILLED RemoteModel.kt:305 replaced '?.' with '!!'
+[102/164] KILLED RemoteModel.kt:307 replaced return value with false
+[103/164] KILLED RemoteModel.kt:307 replaced return value with true
+[104/164] KILLED RemoteModel.kt:307 replaced '?.' with '!!'
+[105/164] SURVIVED RemoteTheme.kt:75 replaced '4281350198' with '4281350199'
+[106/164] SURVIVED RemoteTheme.kt:77 replaced '1929379840' with '1929379841'
+[107/164] SURVIVED RemoteTheme.kt:77 replaced '1929379840' with '1929379839'
+[108/164] SURVIVED OverTheList.kt:307 replaced '6' with '7'
+[109/164] SURVIVED RemoteTheme.kt:65 replaced '4283833881' with '4283833880'
+[110/164] SURVIVED RemoteTheme.kt:71 replaced '4279639323' with '4279639322'
+[111/164] SURVIVED OverTheList.kt:306 replaced '6' with '5'
+[112/164] SURVIVED RemoteTheme.kt:167 replaced "[Ѐ-ӿ][̀-ͯЀ-ӿ]*" with ""
+[113/164] SURVIVED RemoteTheme.kt:74 replaced '4279902752' with '4279902751'
+[114/164] SURVIVED RemoteTheme.kt:76 replaced '4279507481' with '4279507482'
+[115/164] TIMED_OUT ListScreen.kt:92 negated '=='
+[116/164] SURVIVED ListScreen.kt:92 replaced '||' with '&&'
+[117/164] SURVIVED ListScreen.kt:92 replaced return value with false
+[118/164] SURVIVED ListScreen.kt:92 replaced return value with true
+[119/164] SURVIVED OverTheList.kt:83 removed call to 'detectTapGestures'
+[120/164] KILLED TorrentRow.kt:52 negated '=='
+[121/164] KILLED TorrentRow.kt:56 negated '=='
+[122/164] KILLED TorrentRow.kt:59 replaced "Downloading" with ""
+[123/164] SURVIVED TorrentRow.kt:66 negated '=='
+[124/164] SURVIVED TorrentRow.kt:70 negated '=='
+[125/164] SURVIVED TorrentRow.kt:74 negated '=='
+[126/164] KILLED TorrentRow.kt:78 negated '=='
+[127/164] SURVIVED TorrentRow.kt:79 replaced "Paused" with ""
+[128/164] KILLED TorrentRow.kt:82 negated '=='
+[129/164] SURVIVED TorrentRow.kt:83 replaced "Error" with ""
+[130/164] KILLED TorrentRow.kt:89 negated '=='
+[131/164] KILLED TorrentRow.kt:89 replaced return value with false
+[132/164] KILLED TorrentRow.kt:89 replaced return value with true
+[133/164] KILLED TorrentRow.kt:90 negated '=='
+[134/164] KILLED TorrentRow.kt:91 replaced "Pause sent" with ""
+[135/164] KILLED TorrentRow.kt:92 replaced "Resume sent" with ""
+[136/164] KILLED TorrentRow.kt:93 replaced "Removal sent" with ""
+[137/164] SURVIVED RemoteTheme.kt:99 replaced '16' with '17'
+[138/164] SURVIVED RemoteTheme.kt:99 replaced '16' with '15'
+[139/164] SURVIVED RemoteTheme.kt:99 replaced '24' with '25'
+[140/164] SURVIVED RemoteTheme.kt:99 replaced '24' with '23'
+[141/164] SURVIVED RemoteTheme.kt:100 replaced '14' with '15'
+[142/164] SURVIVED RemoteTheme.kt:100 replaced '14' with '13'
+[143/164] SURVIVED RemoteTheme.kt:100 replaced '20' with '21'
+[144/164] SURVIVED RemoteTheme.kt:100 replaced '20' with '19'
+[145/164] SURVIVED RemoteTheme.kt:101 replaced '14' with '15'
+[146/164] SURVIVED RemoteTheme.kt:101 replaced '14' with '13'
+[147/164] SURVIVED RemoteTheme.kt:101 replaced '24' with '25'
+[148/164] SURVIVED RemoteTheme.kt:101 replaced '24' with '23'
+[149/164] SURVIVED RemoteTheme.kt:102 replaced '13' with '14'
+[150/164] SURVIVED RemoteTheme.kt:102 replaced '13' with '12'
+[151/164] SURVIVED RemoteTheme.kt:102 replaced '20' with '21'
+[152/164] SURVIVED RemoteTheme.kt:102 replaced '20' with '19'
+[153/164] SURVIVED RemoteTheme.kt:103 replaced '13' with '14'
+[154/164] SURVIVED RemoteTheme.kt:103 replaced '13' with '12'
+[155/164] SURVIVED RemoteTheme.kt:103 replaced '18' with '19'
+[156/164] SURVIVED RemoteTheme.kt:103 replaced '18' with '17'
+[157/164] SURVIVED RemoteTheme.kt:116 replaced ""calt" 0" with ""
+[158/164] KILLED Figures.kt:10 replaced '0' with '1'
+[159/164] KILLED Figures.kt:10 replaced '0' with '-1'
+[160/164] KILLED Figures.kt:11 replaced '1024' with '1025'
+[161/164] KILLED Figures.kt:11 replaced '1024' with '1023'
+[162/164] KILLED Figures.kt:11 replaced '>=' with '>'
+[163/164] KILLED Figures.kt:11 negated '>='
+[164/164] KILLED Figures.kt:11 replaced '&&' with '||'
+  164 mutants: 101 killed, 10 timed out, 53 survived, 0 ignored (baseline), 0 errors
+[Incubating] Problems report is available at: file:///home/youndie/kachok-mut207/build/reports/problems/problems-report.html
+BUILD SUCCESSFUL in 7m 22s
+MUTDONE 0 444 s
