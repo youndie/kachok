@@ -780,7 +780,9 @@ class RemoteModelTest {
 
     @Test
     fun aFileIsSentAsItsBytes(): Unit =
-        listed {
+        listed(torrent("a")) {
+            press(RemoteAction.Ask(Request.Pause("a")))
+            sent.clear()
             press(RemoteAction.Add)
             press(RemoteAction.ChooseFile)
             assertEquals(1, pickerOpened)
@@ -998,6 +1000,10 @@ class RemoteModelTest {
             press(RemoteAction.Back)
             assertNull(model.draft)
         }
+
+    @Test
+    fun whatWasWrongWithItIsSaidInTheNextRunToo(): Unit =
+        phone(paired = DESK, draft = "https://example.org") { assertEquals(true, adding()?.isJudged) }
 
     @Test
     fun aFileThatIsChosenBeforeThePairingIsReadOpensThePage(): Unit =

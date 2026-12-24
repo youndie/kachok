@@ -75,7 +75,7 @@ public class RemoteModel(
     private val asked = Asked(scope) { showList() }
 
     /** Not only while it is shown: the person may have to pair first. */
-    private var adding: Adding? = draft?.let { Adding(TextFieldState(it)) }
+    private var adding: Adding? = draft?.let { Adding(TextFieldState(it)).left() }
 
     /** What is typed on the page where a torrent is added, or null while it is not open. A chosen file is not kept: it may be large. */
     public val draft: String? get() = adding?.link?.text?.toString()
