@@ -55,7 +55,7 @@ class ServeRemembersTest {
 
     @Test
     fun aTorrentAndALimitAreThereAfterARestart() {
-        atFreePort(config)
+        atPort(config)
         Serving().use { first ->
             first.page().use { page ->
                 page.add()
@@ -79,7 +79,7 @@ class ServeRemembersTest {
 
     @Test
     fun aTorrentThatCannotBeOpenedAgainIsNamedAndTheRestAreOpened() {
-        atFreePort(config)
+        atPort(config)
         Serving().use { first ->
             first.page().use { page ->
                 page.add()
@@ -135,7 +135,7 @@ class ServeRemembersTest {
     /** The window's own switch is B-202; what it opens is opened here as it will be there. */
     @Test
     fun aWindowGetsTheListAndLetsInWhomServeLetIn() {
-        atFreePort(config)
+        atPort(config)
         Serving().use { serve ->
             val paired =
                 serve.phone().use { phone ->
@@ -168,7 +168,7 @@ class ServeRemembersTest {
 
     @Test
     fun anAgentIsAttachedToItAndNotGivenAnEngineOfItsOwn() {
-        atFreePort(config)
+        atPort(config)
         Serving().use { serve ->
             serve.page().use { page ->
                 page.add()

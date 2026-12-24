@@ -19,7 +19,6 @@ import java.net.ServerSocket
 import java.nio.charset.Charset
 import java.nio.file.Files
 import kotlin.concurrent.thread
-import kotlin.random.Random
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertContains
@@ -50,18 +49,6 @@ class ServeRemoteTest {
         remote: Boolean,
         port: Int = 0,
     ) = ServeOptions(root, port, peerPort = 0, dht = false, allowedOrigins = emptySet(), remote = remote)
-
-    /** The port of this computer's identity, as an earlier run would have left it. */
-    private fun atPort(port: Int) {
-        val file = Files.createDirectories(config.resolve("remote")).resolve("instance.properties")
-        Files.writeString(file, "instanceId=${"0f".repeat(16)}\nport=$port\n")
-    }
-
-    /** Below what the systems hand out themselves: one of theirs may be somebody else's when it is opened again. */
-    private fun freePort(): Int =
-        generateSequence { Random.nextInt(20_000, 32_000) }.first { port ->
-            runCatching { ServerSocket(port).close() }.isSuccess
-        }
 
     /** `serve` until [body] is done with what it printed once [last] was on the terminal. */
     private fun <T> serving(
@@ -131,7 +118,7 @@ class ServeRemoteTest {
 
     @Test
     fun aPhoneIsLetInWithWhatWasPrintedAndAgainAfterARestart() {
-        atPort(freePort())
+        atPort(config)
         val (link, paired) =
             serving(last = "works once") { printed ->
                 val link = scanned(printed)
@@ -157,7 +144,7 @@ class ServeRemoteTest {
 
     @Test
     fun onATerminalBothColoursAreSaidOutright() {
-        atPort(freePort())
+        atPort(config)
         serving(last = "works once", isTerminal = true) { printed ->
             assertEquals(addresses, scanned(printed, inColour = true).hosts)
             val drawn = printed.lines().filter { '█' in it }
@@ -167,7 +154,7 @@ class ServeRemoteTest {
 
     @Test
     fun everyAddressIsPrinted() {
-        atPort(freePort())
+        atPort(config)
         serving(last = "works once", addresses = listOf("192.168.0.20", "10.0.0.7")) { printed ->
             val link = scanned(printed)
             assertEquals(listOf("192.168.0.20", "10.0.0.7"), link.hosts)
@@ -178,7 +165,7 @@ class ServeRemoteTest {
     /** A machine with containers on it: every bridge is a private address, and a code holds eight. */
     @Test
     fun withMoreAddressesThanTheCodeHoldsItCarriesTheFirstAndTheRestArePrinted() {
-        atPort(freePort())
+        atPort(config)
         val many = List(12) { "172.$it.100.100" }
         serving(last = "works once", addresses = many) { printed ->
             assertEquals(many.take(8), scanned(printed).hosts)
@@ -188,7 +175,7 @@ class ServeRemoteTest {
 
     @Test
     fun onNoNetworkItSaysSoAndShowsNoCode() {
-        atPort(freePort())
+        atPort(config)
         serving(last = "no network", addresses = emptyList()) { printed ->
             assertContains(
                 printed,
@@ -210,7 +197,7 @@ class ServeRemoteTest {
     @Test
     fun aTakenPortEndsTheCommandWithTheSystemsSentence() {
         ServerSocket(0, 1, InetAddress.getByName("0.0.0.0")).use { taken ->
-            atPort(taken.localPort)
+            atPort(config, taken.localPort)
             val out = Text()
             val err = Text()
             assertEquals(1, Serve.run(options(remote = true), out, err, config, isTerminal = false) { addresses })
@@ -228,7 +215,7 @@ class ServeRemoteTest {
         ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { taken ->
             val why = assertFailsWith<BindException> { ServerSocket(taken.localPort, 1, taken.inetAddress) }.message
             for (remote in listOf(false, true)) {
-                atPort(freePort())
+                atPort(config)
                 val out = Text()
                 val err = Text()
                 val options = options(remote, port = taken.localPort)
