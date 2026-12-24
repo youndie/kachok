@@ -448,7 +448,8 @@ class RemoteAppTest {
                         "The computer did not answer.",
                     client(adding = Adding(file = tooLarge)) to "The file is too large.",
                     client(adding = Adding(file = TorrentFile("a", null))) to "The file cannot be read.",
-                    client(adding = adding("magnet:?dn=a").left()) to "This magnet link has no info hash in it.",
+                    client(adding = adding("magnet:?dn=a").left()) to
+                        "The link does not say which torrent it is of. It has no urn:btih: in it.",
                     client(adding = adding("a").left()) to "This is not a magnet link. One begins with magnet:?",
                     client(adding = adding("a")) to null,
                 )

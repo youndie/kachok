@@ -53,6 +53,7 @@ import io.github.youndie.kachok.remote.theme.Press
 import io.github.youndie.kachok.remote.theme.RemoteColours
 import io.github.youndie.kachok.remote.theme.Said
 import io.github.youndie.kachok.remote.theme.inBothScripts
+import io.github.youndie.kachok.wire.MagnetCheck
 import kotlinx.coroutines.flow.drop
 
 /** A magnet link or a file, for the computer to download. */
@@ -129,15 +130,15 @@ private fun UnderTheLink(adding: Adding) {
         adding.link.text
             .trim()
             .toString()
-    val infoHash = infoHashOf(link)
+    val check = MagnetCheck.of(link)
     when {
-        infoHash != null -> {
+        check is MagnetCheck.Usable -> {
             BasicText("Info hash", Modifier.padding(top = 12.dp), type.label.copy(color = Ink.body))
-            BasicText(infoHash, Modifier.padding(top = 4.dp), type.figure.copy(color = RemoteColours.onSurface))
+            BasicText(check.infoHash, Modifier.padding(top = 4.dp), type.figure.copy(color = RemoteColours.onSurface))
         }
 
-        adding.isJudged -> {
-            val sentence = whatIsWrongWith(link).orEmpty()
+        adding.isJudged && check is MagnetCheck.Unusable -> {
+            val sentence = check.why
             val mono = SpanStyle(fontFamily = type.figure.fontFamily, fontFeatureSettings = NO_ALTERNATES)
             BasicText(
                 buildAnnotatedString {

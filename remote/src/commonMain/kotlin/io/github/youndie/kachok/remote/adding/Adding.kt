@@ -2,8 +2,12 @@ package io.github.youndie.kachok.remote.adding
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
+import io.github.youndie.kachok.wire.MagnetCheck
 import io.github.youndie.kachok.wire.Request
 import kotlin.io.encoding.Base64
+
+/** How every link begins: the field says so while it is empty. */
+internal const val MAGNET: String = "magnet:?"
 
 /**
  * The page where a torrent is added: a link or a file, and never both. [link] is what the field is drawn from and what is
@@ -47,10 +51,10 @@ public class Adding internal constructor(
         val bytes = file?.takeIf { it.wrong == null }?.bytes
         return when {
             bytes != null -> Request.AddTorrent(Base64.encode(bytes))
-            text.isNotEmpty() && whatIsWrongWith(text) == null -> Request.AddMagnet(text)
+            MagnetCheck.of(text) is MagnetCheck.Usable -> Request.AddMagnet(text)
             else -> null
         }
     }
 
-    private fun isWrong(text: String) = text.isNotBlank() && whatIsWrongWith(text.trim()) != null
+    private fun isWrong(text: String) = text.isNotBlank() && MagnetCheck.of(text.trim()) is MagnetCheck.Unusable
 }
