@@ -1,0 +1,83 @@
+{
+  "id": "B-234",
+  "kind": "item",
+  "feature": "feature-remote-control",
+  "date": "2026-12-24",
+  "commit": "1fd82d3f0118f9bb2417e102cf7fa43e3bd296ba",
+  "ledger_minutes": 4,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "whose folder a magnet's torrent goes to",
+      "found_by": "implementation",
+      "where": "B-234, the code",
+      "ended_as": "decision",
+      "changed": "the dialog's, and not the settings'"
+    },
+    {
+      "n": 2,
+      "what": "which list has an agent's torrent while its files are looked at",
+      "found_by": "implementation",
+      "where": "B-234, the code",
+      "ended_as": "decision",
+      "changed": "the torrents, as on the socket"
+    },
+    {
+      "n": 3,
+      "what": "what the window does with a magnet it has already",
+      "found_by": "implementation",
+      "where": "B-234, the code",
+      "ended_as": "decision",
+      "changed": "it selects the row"
+    },
+    {
+      "n": 4,
+      "what": "what becomes of a magnet whose torrent came from a file",
+      "found_by": "implementation",
+      "where": "B-234, the code",
+      "ended_as": "decision",
+      "changed": "one hash is one row, and it is the torrent's"
+    },
+    {
+      "n": 5,
+      "what": "what Pause does on a row without a torrent",
+      "found_by": "implementation",
+      "where": "B-234, the code",
+      "ended_as": "decision",
+      "changed": "it says why it cannot"
+    },
+    {
+      "n": 6,
+      "what": "what Remove does on a torrent that could not be opened",
+      "found_by": "implementation",
+      "where": "B-234, the code",
+      "ended_as": "item",
+      "changed": "item B-235"
+    }
+  ],
+  "shows": null,
+  "rounds": null,
+  "pictures_compared": null,
+  "pictures_differing": null,
+  "mutants": 82,
+  "killed": 46,
+  "timed_out": 9,
+  "survived": 27,
+  "equivalent": 0,
+  "tests_added": 4,
+  "defects_found": [],
+  "mutation_wall_seconds": 462,
+  "notes": {
+    "commit": "the commit of main the item was started from: the change's own id is not known while this is written",
+    "shows": "the item draws no screen",
+    "rounds": "the item draws no screen",
+    "pictures_compared": "the item draws no screen",
+    "pictures_differing": "the item draws no screen",
+    "mutants": "of :control, on the changed lines, against FetchesTest, McpServerTest, BackendTest, NetworkSnapshotTest and BeginTest; :ui and :cli have none",
+    "survived": "seventeen in the line list_torrents says of a torrent, which moved and which no test read whole. After the tests: 82 mutants, 74 killed, 4 timed out, 4 survived, all four about a torrent of one piece or of none in that line",
+    "equivalent": "none is called so",
+    "tests_added": "four; and the list an agent reads is asserted line by line",
+    "defects_found": "none by a mutant that was not B-216's: a torrent removed while its files are looked at, now also where an agent or the window adds it",
+    "mutation_wall_seconds": "of the first run; the one after the tests took 213, on a clone that was compiled"
+  }
+}
