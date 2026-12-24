@@ -1,0 +1,23 @@
+# error	paused	queued	verified of verifying	complete	downloaded of total	what a row says	percent
+no	no	no	0/0	no	0/100	downloading	0
+no	no	no	0/0	no	999/1000	downloading	99
+no	no	no	0/0	no	1/3	downloading	33
+no	no	no	0/0	no	0/0	downloading	-
+no	no	no	0/0	yes	100/100	seeding	100
+no	no	no	0/0	yes	1/1	seeding	100
+no	no	no	7/9	no	10/100	checking	77
+no	no	no	0/9	yes	100/100	checking	0
+no	no	no	9/9	no	10/100	downloading	10
+no	no	no	9/9	yes	100/100	seeding	100
+no	no	yes	0/0	no	10/100	queued	10
+no	no	yes	7/9	no	10/100	queued	10
+no	no	yes	0/0	yes	100/100	queued	100
+no	yes	no	0/0	no	10/100	paused	10
+no	yes	no	7/9	no	10/100	paused	10
+no	yes	no	0/0	yes	100/100	paused	100
+no	yes	yes	0/0	no	10/100	paused	10
+yes	no	no	0/0	no	10/100	error	10
+yes	yes	no	0/0	no	10/100	error	10
+yes	no	yes	0/0	no	10/100	error	10
+yes	no	no	7/9	no	10/100	error	10
+yes	no	no	0/0	yes	100/100	error	100

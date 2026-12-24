@@ -10,6 +10,7 @@ import io.github.youndie.kachok.wire.Refusal
 import io.github.youndie.kachok.wire.Reply
 import io.github.youndie.kachok.wire.Request
 import io.github.youndie.kachok.wire.Version
+import io.github.youndie.kachok.wire.wireName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -677,7 +678,9 @@ class RemoteListenerTest {
         }
         listOf(Request.Pause(hash), Request.Resume(hash), Request.Remove(hash), Request.RemoveWithData(hash)).forEach {
             phone.send(it)
-            assertContains(phone.refusalAmongSnapshots().why, "no torrent here", message = "$it reached the engine")
+            val refused = phone.refusalAmongSnapshots()
+            assertContains(refused.why, "no torrent here", message = "$it reached the engine")
+            assertEquals(it.wireName, refused.request)
         }
         phone.send(Request.AddMagnet("magnet:"))
         assertEquals(Refusal.OTHER, phone.refusalAmongSnapshots().reason)
@@ -705,16 +708,17 @@ class RemoteListenerTest {
     }
 
     @Test
-    fun aMessageOfFourMebibytesIsReadAndALongerOneIsRefusedInWords() {
+    fun theLargestTorrentThereMayBeIsReadAndALongerMessageIsRefusedInWords() {
         val listener = listen()
         val (_, phone) = listener.phone()
-        phone.send("x".repeat(4 * 1024 * 1024))
-        assertContains(phone.refusalAmongSnapshots().why, "not a request")
+        // No torrent, and it is told so: what matters is that somebody read it to the end.
+        phone.send(Request.AddTorrent(Base64.getEncoder().encodeToString(ByteArray(Request.AddTorrent.MAX_BYTES))))
+        assertContains(phone.refusalAmongSnapshots().why, "not a usable torrent")
         phone.frame(RawClient.TEXT, ByteArray(3 * 1024 * 1024), fin = false)
-        phone.frame(RawClient.CONTINUATION, ByteArray(1024 * 1024 + 1))
+        phone.frame(RawClient.CONTINUATION, ByteArray(1024 * 1024 + 1024 + 1))
         phone.untilTheEnd()
         assertEquals(1009, phone.closeCode)
-        assertEquals("a message may have 4194304 bytes and this one has more", phone.closeReason)
+        assertEquals("a message may have 4195328 bytes and this one has more", phone.closeReason)
     }
 
     /** One that reads nothing is closed, and the other never waits for it. */

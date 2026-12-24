@@ -1,6 +1,8 @@
 package io.github.youndie.kachok.remote.net
 
 import io.github.youndie.kachok.wire.Refusal
+import io.github.youndie.kachok.wire.Reply
+import io.github.youndie.kachok.wire.Request
 import io.github.youndie.kachok.wire.Snapshot
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.Serializable
@@ -58,6 +60,12 @@ public interface Backend {
     public suspend fun pair(request: PairingRequest): PairingAnswer
 }
 
+/** One connection's way to the computer. */
+public fun interface Line {
+    /** False when it did not go out. True says only that it did: whether it was done is in what comes back. */
+    public suspend fun send(request: Request): Boolean
+}
+
 /** What a phone knows about its computer at this moment. */
 public sealed interface Connection {
     /** Asked and not answered yet; also after a connection was lost, while it is tried again. */
@@ -68,6 +76,16 @@ public sealed interface Connection {
         /** What the computer calls itself. */
         public val name: String,
         public val snapshot: Snapshot?,
+        /** Where what this phone asks for goes, for as long as this connection is one. */
+        public val line: Line,
+    ) : Connection
+
+    /**
+     * What the computer said to something this phone asked for: `added` or `refused`. The connection is what it
+     * was before it.
+     */
+    public class Answered(
+        public val reply: Reply,
     ) : Connection
 
     /** Nobody answered: it is off, or somewhere else, or this phone is. It is tried again. */

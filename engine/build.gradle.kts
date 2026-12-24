@@ -35,6 +35,8 @@ kotlin {
             implementation(kotlin("test"))
             implementation(wip.kotlinx.coroutines.test)
         }
+        // `:wire` checks a magnet link before it is sent, and one table goes through both (B-232).
+        jvmTest { resources.srcDir(rootProject.file("wire/src/tables/resources")) }
     }
 }
 

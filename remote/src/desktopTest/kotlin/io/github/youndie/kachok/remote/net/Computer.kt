@@ -67,6 +67,9 @@ internal class Computer(
         pairs += JSON.decodeFromString<Request>((incoming.receive() as Frame.Text).readText()) as Request.Pair
     }
 
+    suspend fun DefaultWebSocketServerSession.readRequest(): Request =
+        JSON.decodeFromString<Request>((incoming.receive() as Frame.Text).readText())
+
     suspend fun DefaultWebSocketServerSession.welcome() {
         readHello()
         say(Reply.Welcome("desk", Version.CURRENT))

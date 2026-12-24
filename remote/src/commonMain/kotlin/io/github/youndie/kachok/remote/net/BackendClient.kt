@@ -14,6 +14,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -35,7 +36,7 @@ import kotlin.time.Duration.Companion.seconds
  * The phone's end of the `:wire` socket
  * ([B-203](../../../../../../../../../../docs/backlog/B-203-the-module-the-phone-s-app-is.md)).
  *
- * It is let in and it listens. What a person does to the torrents from the phone is the next stage.
+ * It is let in, it listens, and it sends what a person asks for ([Connection.Connected.line]).
  */
 public class BackendClient(
     private val localNetwork: LocalNetwork = LocalNetwork.Open,
@@ -112,6 +113,8 @@ public class BackendClient(
     /** One connection from its beginning to its end, and what is so after it. */
     private suspend fun FlowCollector<Connection>.attempt(pairing: Pairing): Connection {
         var session: DefaultClientWebSocketSession? = null
+        // Asked before the socket: one that was just closed takes what it will never send.
+        val going = Job()
         try {
             val answer =
                 withTimeoutOrNull(timing.answer) {
@@ -122,8 +125,10 @@ public class BackendClient(
                 }
             return when (answer) {
                 is Reply.Welcome -> {
-                    emit(Connection.Connected(answer.name, snapshot = null))
-                    follow(checkNotNull(session), answer.name)
+                    val open = checkNotNull(session)
+                    val line = Line { request -> going.isActive && open.say(request) }
+                    emit(Connection.Connected(answer.name, snapshot = null, line))
+                    follow(open, answer.name, line)
                     Connection.Connecting
                 }
 
@@ -136,6 +141,7 @@ public class BackendClient(
                 }
             }
         } finally {
+            going.cancel()
             session?.hangUp()
         }
     }
@@ -143,12 +149,15 @@ public class BackendClient(
     private suspend fun DefaultClientWebSocketSession.greet(pairing: Pairing): Reply? =
         answerTo(Request.Hello(pairing.deviceId, pairing.token, Version.CURRENT)) { it is Reply.Welcome }
 
+    private suspend fun DefaultClientWebSocketSession.say(request: Request): Boolean =
+        quietly { send(Frame.Text(json.encodeToString<Request>(request))) } != null
+
     /** The reply that [isAnswer], or a refusal; null when the connection ended without either. */
     private suspend fun DefaultClientWebSocketSession.answerTo(
         request: Request,
         isAnswer: (Reply) -> Boolean,
     ): Reply? {
-        quietly { send(Frame.Text(json.encodeToString<Request>(request))) } ?: return null
+        if (!say(request)) return null
         while (true) {
             val reply = next() ?: return null
             if (isAnswer(reply) || reply is Reply.Refused) return reply
@@ -156,20 +165,33 @@ public class BackendClient(
     }
 
     /**
-     * Every snapshot newer than the one before it. The count is of this connection: a computer that was
+     * Every answer, and every snapshot newer than the one before it. The count is of this connection: a computer that was
      * restarted begins again at one, and against the last connection's number everything it says would
      * be old.
      */
     private suspend fun FlowCollector<Connection>.follow(
         session: DefaultClientWebSocketSession,
         name: String,
+        line: Line,
     ) {
         var newest = 0L
         while (true) {
             val reply = withTimeoutOrNull(timing.silence) { session.next() } ?: return
-            if (reply !is Reply.State || reply.snapshot.sequence <= newest) continue
-            newest = reply.snapshot.sequence
-            emit(Connection.Connected(name, reply.snapshot))
+            when (reply) {
+                is Reply.State -> {
+                    if (reply.snapshot.sequence <= newest) continue
+                    newest = reply.snapshot.sequence
+                    emit(Connection.Connected(name, reply.snapshot, line))
+                }
+
+                is Reply.Added, is Reply.Refused -> {
+                    emit(Connection.Answered(reply))
+                }
+
+                is Reply.Welcome, is Reply.Paired -> {
+                    // Said once, before this.
+                }
+            }
         }
     }
 

@@ -2,7 +2,9 @@ package io.github.youndie.kachok.remote.net
 
 import io.github.youndie.kachok.wire.Refusal
 import io.github.youndie.kachok.wire.Reply
+import io.github.youndie.kachok.wire.Request
 import io.github.youndie.kachok.wire.Version
+import io.github.youndie.kachok.wire.wireName
 import io.ktor.server.websocket.DefaultWebSocketServerSession
 import io.ktor.websocket.Frame
 import kotlinx.coroutines.CoroutineScope
@@ -13,6 +15,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
@@ -163,6 +166,45 @@ class BackendClientTest {
                         .mapNotNull { state -> (state as? Connection.Connected)?.snapshot?.sequence }
                         .first()
                 assertEquals(4, seen)
+            }
+        }
+
+    @Test
+    fun whatIsAskedForReachesTheComputerAndItsAnswersComeBack(): Unit =
+        test {
+            computer({
+                welcome()
+                val asked = readRequest()
+                say(Reply.Refused(asked.wireName, (asked as Request.Pause).infoHash))
+                say(Reply.Added("cd"))
+                // Out of turn, and nothing to say about it.
+                say(Reply.Welcome("desk", Version.CURRENT))
+                snapshot(1)
+            }) {
+                val states =
+                    client
+                        .connection(it.pairing())
+                        .onEach { state ->
+                            val connected = state as? Connection.Connected
+                            if (connected != null && connected.snapshot == null) {
+                                assertEquals(true, connected.line.send(Request.Pause("ab")))
+                            }
+                        }.take(5)
+                        .toList()
+                assertEquals(listOf("Connecting", "Connected", "Answered", "Answered", "Connected"), states.names())
+                val refused = assertIs<Reply.Refused>(assertIs<Connection.Answered>(states[2]).reply)
+                assertEquals("pause" to "ab", refused.request to refused.why)
+                assertEquals("cd", assertIs<Reply.Added>(assertIs<Connection.Answered>(states[3]).reply).infoHash)
+                assertEquals(1L, assertIs<Connection.Connected>(states[4]).snapshot?.sequence)
+            }
+        }
+
+    @Test
+    fun overAConnectionThatHasEndedNothingGoesOut(): Unit =
+        test {
+            computer({ welcome() }) {
+                val states = client.connection(it.pairing()).take(3).toList()
+                assertEquals(false, assertIs<Connection.Connected>(states[1]).line.send(Request.Pause("ab")))
             }
         }
 
@@ -485,6 +527,8 @@ class BackendClientTest {
         private val session: DefaultWebSocketServerSession,
     ) : DefaultWebSocketServerSession by session {
         suspend fun readHello(): Unit = with(computer) { session.readHello() }
+
+        suspend fun readRequest() = with(computer) { session.readRequest() }
 
         suspend fun welcome(): Unit = with(computer) { session.welcome() }
 

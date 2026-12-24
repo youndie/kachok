@@ -117,7 +117,7 @@ devices, the identity and the code of this user's client, under one directory.
 * **Until it has said who it is** a connection has five seconds, a request head and messages of 4 KiB, and one of
   eight places; a ninth takes the place of the oldest. It is told one `refused` and closed, whatever it asked. It
   has five seconds again after `paired`.
-* **After that** a message may have 4 MiB, which is a `.torrent` of about 150,000 pieces. A longer one closes the
+* **After that** a message may have 4 MiB and 1 KiB, which is a `.torrent` of 3 MiB: about 150,000 pieces. A longer one closes the
   connection with 1009 and the limit in words; the size is checked before anything of that size is allocated.
 * **One connection a device.** A newer one closes the older with 4000: a phone that lost its network is back before
   this side has noticed.

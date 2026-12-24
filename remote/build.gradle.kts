@@ -65,6 +65,7 @@ kotlin {
             implementation(libs.ktor.client.okhttp)
             implementation(compose.desktop.currentOs)
         }
+        getByName("desktopTest").resources.srcDir(rootProject.file("wire/src/tables/resources"))
         getByName("desktopTest").dependencies {
             implementation(kotlin("test"))
             implementation(wip.kotlinx.coroutines.test)

@@ -46,5 +46,7 @@ kotlin {
             implementation(kotlin("test"))
             implementation(wip.kotlinx.serialization.json)
         }
+        // Tables that go through two modules' code, which have to agree and do not depend on each other (B-232).
+        jvmTest { resources.srcDir("src/tables/resources") }
     }
 }
