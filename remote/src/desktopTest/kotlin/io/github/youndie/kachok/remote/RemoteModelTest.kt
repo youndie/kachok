@@ -1,8 +1,12 @@
 package io.github.youndie.kachok.remote
 
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import io.github.youndie.kachok.remote.RemoteState.Over
 import io.github.youndie.kachok.remote.RemoteState.Standing
 import io.github.youndie.kachok.remote.RemoteState.Tab
+import io.github.youndie.kachok.remote.adding.Adding
+import io.github.youndie.kachok.remote.adding.TorrentFile
+import io.github.youndie.kachok.remote.list.Answer
 import io.github.youndie.kachok.remote.list.RowState
 import io.github.youndie.kachok.remote.list.TorrentList
 import io.github.youndie.kachok.remote.net.Backend
@@ -30,6 +34,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlin.io.encoding.Base64
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -449,12 +454,12 @@ class RemoteModelTest {
             press(RemoteAction.Ask(Request.SetLimits(1, 2, 3)))
             press(RemoteAction.Ask(Request.AddMagnet("magnet:?1")))
             press(RemoteAction.Ask(Request.AddMagnet("magnet:?2")))
-            press(RemoteAction.Ask(Request.AddTorrent("AAAA")))
-            assertEquals(listOf("setLimits", "addMagnet", "addTorrent"), waiting(), "one of a kind")
+            press(RemoteAction.Ask(Request.AddTorrent("YWJj")))
+            assertEquals(listOf("setLimits", "addMagnet magnet:?1", "addTorrent abc"), waiting(), "one of a kind")
             snapshot(torrent("a"))
             assertEquals(3, waiting().size)
             says(Connection.Answered(Reply.Added("a")))
-            assertEquals(listOf("setLimits", "addTorrent"), waiting())
+            assertEquals(listOf("setLimits", "addTorrent abc"), waiting())
             says(Connection.Answered(Reply.Added("b")))
             assertEquals(listOf("setLimits"), waiting())
         }
@@ -743,6 +748,214 @@ class RemoteModelTest {
             assertEquals(false, shows<RemoteState.Client>().takesCommands)
         }
 
+    // ---- the page where a torrent is added (B-209)
+
+    @Test
+    fun aLinkIsSentAndThePageLeadsToTheListWhenItIsAdded(): Unit =
+        listed {
+            press(RemoteAction.Add)
+            assertEquals(true, model.state.value.goesBack)
+            type(" $MAGNET\n")
+            press(RemoteAction.Send)
+            assertEquals(listOf("addMagnet $MAGNET"), sent)
+            assertEquals(listOf("addMagnet $MAGNET"), waiting())
+            snapshot(torrent("another"))
+            assertNotNull(adding(), "a snapshot is not the answer")
+            press(RemoteAction.Send)
+            assertEquals(1, sent.size, "one at a time")
+            says(Connection.Answered(Reply.Added("a")))
+            assertNull(adding())
+            assertEquals(emptyList(), waiting())
+        }
+
+    @Test
+    fun whatIsNoLinkIsNotSent(): Unit =
+        listed {
+            press(RemoteAction.Add)
+            press(RemoteAction.Send)
+            type("https://example.org/file.iso")
+            press(RemoteAction.Send)
+            assertEquals(emptyList(), sent)
+        }
+
+    @Test
+    fun aFileIsSentAsItsBytes(): Unit =
+        listed {
+            press(RemoteAction.Add)
+            press(RemoteAction.ChooseFile)
+            assertEquals(1, pickerOpened)
+            model.choose(TorrentFile("a.torrent", "d4:infoe".encodeToByteArray()))
+            press(RemoteAction.Send)
+            assertEquals(listOf("addTorrent d4:infoe"), sent)
+        }
+
+    @Test
+    fun aFileThatIsTooLargeOrUnreadableIsNotSent(): Unit =
+        listed {
+            press(RemoteAction.Add)
+            val most = Request.AddTorrent.MAX_BYTES
+            for (bytes in listOf(null, ByteArray(most + 1))) {
+                model.choose(TorrentFile("a.torrent", bytes))
+                press(RemoteAction.Send)
+            }
+            assertEquals(emptyList(), sent)
+            model.choose(TorrentFile("a.torrent", ByteArray(most)))
+            press(RemoteAction.Send)
+            assertEquals(1, sent.size)
+        }
+
+    /** Never both, so nobody has to know which of the two would be sent. */
+    @Test
+    fun aLinkTakesThePlaceOfAFileAndAFileThatOfALink(): Unit =
+        listed {
+            press(RemoteAction.Add)
+            type(MAGNET)
+            model.choose(TorrentFile("a.torrent", ByteArray(1)))
+            assertEquals("" to "a.torrent", adding()?.let { "${it.link.text}" to it.file?.name })
+            press(RemoteAction.LinkTyped)
+            assertEquals("a.torrent", adding()?.file?.name, "the field was emptied by the file itself")
+            type("m")
+            assertNull(adding()?.file)
+            model.choose(TorrentFile("b.torrent", ByteArray(1)))
+            press(RemoteAction.TakeFileBack)
+            assertNull(adding()?.file)
+            assertNotNull(adding())
+        }
+
+    @Test
+    fun aRefusalIsOfWhatWasSentAndGoesWithIt(): Unit =
+        listed {
+            press(RemoteAction.Add)
+            type(MAGNET)
+            press(RemoteAction.Send)
+            says(Connection.Answered(Reply.Refused("addMagnet", "this set already has it")))
+            assertEquals("this set already has it", saidOfWhatWasSent())
+            assertEquals(MAGNET, "${adding()?.link?.text}")
+            press(RemoteAction.LinkTyped)
+            assertEquals("this set already has it", saidOfWhatWasSent(), "nothing was typed")
+            type("$MAGNET&dn=other")
+            assertNull(answer())
+
+            press(RemoteAction.Send)
+            says(Connection.Answered(Reply.Refused("addMagnet", "nor this")))
+            press(RemoteAction.Send)
+            assertNull(answer(), "asked again")
+            says(Connection.Answered(Reply.Refused("addMagnet", "still not")))
+            press(RemoteAction.Back)
+            assertNull(adding())
+            assertNull(answer(), "it was read")
+        }
+
+    /** The page is not there to say it any more, and the list is. */
+    @Test
+    fun aRefusalAfterThePageWasLeftIsSaidOverTheList(): Unit =
+        listed {
+            press(RemoteAction.Add)
+            type(MAGNET)
+            press(RemoteAction.Send)
+            press(RemoteAction.Back)
+            press(RemoteAction.Add)
+            type("$MAGNET&dn=other")
+            says(Connection.Answered(Reply.Refused("addMagnet", "this set already has it")))
+            assertNull(saidOfWhatWasSent(), "it is of the other one")
+            assertEquals("this set already has it", answer()?.why)
+        }
+
+    @Test
+    fun aWordThatComesForAPageThatWasLeftDoesNotCloseTheNextOne(): Unit =
+        listed {
+            press(RemoteAction.Add)
+            type(MAGNET)
+            press(RemoteAction.Send)
+            press(RemoteAction.Back)
+            press(RemoteAction.Add)
+            type("$MAGNET&dn=other")
+            says(Connection.Answered(Reply.Added("a")))
+            assertNotNull(adding())
+            says(Connection.Answered(Reply.Added("b")))
+            assertNotNull(adding(), "nobody asked")
+        }
+
+    @Test
+    fun afterFiveSecondsNothingWasAddedUntilItWas(): Unit =
+        listed {
+            press(RemoteAction.Add)
+            type(MAGNET)
+            press(RemoteAction.Send)
+            repeat(5) {
+                advanceTimeBy(1.seconds)
+                snapshot(torrent("a"))
+            }
+            assertEquals("The computer did not answer.", saidOfWhatWasSent())
+            assertEquals(MAGNET, "${adding()?.link?.text}")
+            says(Connection.Answered(Reply.Added("a")))
+            assertNull(adding(), "it was only late")
+            assertNull(answer())
+        }
+
+    /** One letter is not yet wrong; a text that was pasted, or left, is whole. */
+    @Test
+    fun aLinkIsCalledWrongOnceItIsWhole(): Unit =
+        listed {
+            press(RemoteAction.Add)
+
+            fun isWrong() = adding()?.isJudged
+            type("h")
+            type("ht")
+            assertEquals(false, isWrong())
+            press(RemoteAction.LinkLeft)
+            assertEquals(true, isWrong())
+            type("htt")
+            assertEquals(true, isWrong(), "it stays until it is right")
+            type("")
+            assertEquals(false, isWrong())
+            press(RemoteAction.LinkLeft)
+            assertEquals(false, isWrong(), "nothing is not wrong")
+            type("magnet")
+            assertEquals(false, isWrong(), "a keyboard gives whole words")
+            type("https://example.org")
+            assertEquals(true, isWrong())
+            type(MAGNET)
+            assertEquals(false, isWrong())
+            press(RemoteAction.LinkLeft)
+            assertEquals(false, isWrong())
+        }
+
+    @Test
+    fun withTheConnectionGoneNothingIsSentAndAllOfItStays(): Unit =
+        listed {
+            press(RemoteAction.Add)
+            type(MAGNET)
+            says(Connection.Unanswered)
+            press(RemoteAction.Send)
+            assertEquals(emptyList(), sent)
+            assertEquals(MAGNET, "${adding()?.link?.text}")
+            snapshot()
+            press(RemoteAction.Send)
+            assertEquals(1, sent.size)
+        }
+
+    /** Android closes an app it cannot see, and the file picker is another app. */
+    @Test
+    fun whatWasTypedIsThereInTheNextRunOfTheApp(): Unit =
+        phone(paired = DESK, draft = MAGNET) {
+            assertEquals(MAGNET, "${adding()?.link?.text}")
+            assertEquals(MAGNET, model.draft)
+            model.choose(TorrentFile("a.torrent", ByteArray(1)))
+            assertEquals("a.torrent", adding()?.file?.name)
+            press(RemoteAction.Back)
+            assertNull(model.draft)
+        }
+
+    @Test
+    fun aFileThatIsChosenBeforeThePairingIsReadOpensThePage(): Unit =
+        phone(inSight = false) {
+            model.choose(TorrentFile("a.torrent", ByteArray(1)))
+            typed("192.168.0.20", "K7Q2-M4XD")
+            backend.answers(PairingAnswer.Paired(DESK))
+            assertEquals("a.torrent", adding()?.file?.name)
+        }
+
     @Test
     fun forgettingAsksFirst(): Unit =
         phone(paired = DESK) {
@@ -765,9 +978,11 @@ class RemoteModelTest {
         val backend: Scripted,
         val store: PairingStore,
         private val settings: () -> Int,
+        private val picker: () -> Int,
         private val scope: TestScope,
     ) {
         val settingsOpened: Int get() = settings()
+        val pickerOpened: Int get() = picker()
 
         inline fun <reified T : RemoteState> shows(): T = assertIs<T>(model.state.value)
 
@@ -813,6 +1028,19 @@ class RemoteModelTest {
 
         fun waiting(): List<String> = shows<RemoteState.Client>().waiting.map { it.inWords() }
 
+        fun adding(): Adding? = shows<RemoteState.Client>().adding
+
+        fun answer(): Answer? = shows<RemoteState.Client>().answer
+
+        /** What the page says of what it sent. */
+        fun saidOfWhatWasSent(): String? = answer()?.takeIf { it.to != null && it.to === adding()?.sent }?.why
+
+        /** As the field does it: the text first, and then that it is another one. */
+        fun type(link: String) {
+            assertNotNull(adding()).link.setTextAndPlaceCursorAtEnd(link)
+            press(RemoteAction.LinkTyped)
+        }
+
         fun page(): String? =
             shows<RemoteState.Client>().details?.let { "${it.infoHash} ${it.tab}${if (it.isGone) " gone" else ""}" }
 
@@ -831,6 +1059,8 @@ class RemoteModelTest {
                     is Request.Resume -> infoHash
                     is Request.Remove -> infoHash
                     is Request.RemoveWithData -> infoHash
+                    is Request.AddMagnet -> link
+                    is Request.AddTorrent -> Base64.decode(base64).decodeToString()
                     else -> ""
                 }
             return "$wireName $torrent".trim()
@@ -871,6 +1101,7 @@ class RemoteModelTest {
         inSight: Boolean = true,
         scans: Scan = Scan.Cancelled,
         scanner: Scanner = Scanner { scans },
+        draft: String? = null,
         body: suspend Phone.() -> Unit,
     ): Unit =
         runTest {
@@ -885,11 +1116,13 @@ class RemoteModelTest {
                         opened++
                     }
                 }
-            val model = RemoteModel(backend, store, scanner, network, "a phone", backgroundScope)
+            var picked = 0
+            val model =
+                RemoteModel(backend, store, scanner, network, { picked++ }, "a phone", backgroundScope, draft = draft)
             // Said by the activity once it is, so a model nobody told anything is out of sight.
             if (inSight) model.setInSight(true)
             runCurrent()
-            Phone(model, backend, store, { opened }, this).body()
+            Phone(model, backend, store, { opened }, { picked }, this).body()
         }
 
     /** A phone that is connected and has a list of [torrents] in front of it. */
@@ -919,6 +1152,7 @@ class RemoteModelTest {
     )
 
     private companion object {
+        const val MAGNET = "magnet:?xt=urn:btih:e4f2c1a9d3b7a05c8812f4e6b09d17c3a5e26f08"
         const val LINK = "kachok://pair?host=192.168.0.20&host=10.0.0.7&port=6890&code=K7Q2M4XD"
         val DESK = Pairing(listOf("192.168.0.20"), 6890, "phone-1", "secret", "desk")
     }

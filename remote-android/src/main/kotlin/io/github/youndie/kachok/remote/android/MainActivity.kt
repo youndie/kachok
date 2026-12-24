@@ -9,12 +9,14 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import io.github.youndie.kachok.remote.RemoteAction
 import io.github.youndie.kachok.remote.RemoteApp
 import io.github.youndie.kachok.remote.RemoteModel
+import io.github.youndie.kachok.remote.adding.readTorrentFile
 import io.github.youndie.kachok.remote.net.AndroidLocalNetwork
 import io.github.youndie.kachok.remote.net.BackendClient
 import io.github.youndie.kachok.remote.net.LoggedBackend
@@ -25,6 +27,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 
 /**
  * The phone's app in an activity, edge to edge. What the phone is doing lives as long as this does: turning
@@ -34,6 +37,12 @@ class MainActivity : ComponentActivity() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var answer = CompletableDeferred<Boolean>()
     private val question = registerForActivityResult(RequestPermission()) { answer.complete(it) }
+
+    /** Every kind of file: not every app that keeps them says `application/x-bittorrent`. */
+    private val files =
+        registerForActivityResult(OpenDocument()) { uri ->
+            if (uri != null) scope.launch { model.choose(contentResolver.readTorrentFile(uri)) }
+        }
 
     private lateinit var client: BackendClient
     private lateinit var model: RemoteModel
@@ -57,8 +66,10 @@ class MainActivity : ComponentActivity() {
                 AndroidPairingStore(this),
                 SystemScanner(this).apply { fetch() },
                 localNetwork,
+                { files.launch(arrayOf("*/*")) },
                 phoneName(),
                 scope,
+                draft = savedInstanceState?.getString(DRAFT),
             )
         setContent {
             val state by model.state.collectAsState()
@@ -70,6 +81,11 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         model.setInSight(true)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        model.draft?.let { outState.putString(DRAFT, it) }
     }
 
     override fun onStop() {
@@ -86,4 +102,8 @@ class MainActivity : ComponentActivity() {
     /** What its owner called it, and the model where nobody did. */
     private fun phoneName(): String =
         Settings.Global.getString(contentResolver, Settings.Global.DEVICE_NAME) ?: Build.MODEL
+
+    private companion object {
+        const val DRAFT = "draft"
+    }
 }

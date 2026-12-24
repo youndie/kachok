@@ -231,7 +231,7 @@ internal fun AnswerBand(
                 BasicText(
                     answer.why,
                     Modifier.weight(1f).padding(vertical = 4.dp),
-                    (if (answer.unanswered == null) type.figure else type.body).copy(color = RemoteColours.error),
+                    (if (answer.isNone) type.body else type.figure).copy(color = RemoteColours.error),
                 )
             }
             GlyphButton(Glyphs.Close, Ink.errorDetail, "Dismiss", onDismiss)

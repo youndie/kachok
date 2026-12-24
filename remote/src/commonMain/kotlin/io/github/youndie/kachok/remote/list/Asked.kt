@@ -18,8 +18,10 @@ import kotlin.time.Duration.Companion.seconds
 public class Answer(
     /** For the person: the computer's sentence, or that there was none. */
     public val why: String,
-    /** What was asked, when the computer said nothing to it. */
-    internal val unanswered: Request? = null,
+    /** What was asked. Null where the computer spoke of something that nobody waited for. */
+    internal val to: Request? = null,
+    /** The computer said nothing to it. */
+    internal val isNone: Boolean = false,
 )
 
 /**
@@ -57,7 +59,7 @@ internal class Asked(
             scope.launch(start = CoroutineStart.LAZY) {
                 withTimeoutOrNull(within) { if (line.send(request)) awaitCancellation() }
                 asked.removeAll { it.request === request }
-                answer = Answer(UNANSWERED, request)
+                answer = Answer(UNANSWERED, request, isNone = true)
                 changed()
             }
         asked += Waiting(request, deadline)
@@ -69,12 +71,17 @@ internal class Asked(
     fun see(snapshot: Snapshot) {
         settle(asked.filter { it.request.isShownBy(snapshot) })
         // Late, and it was done after all.
-        if (answer?.unanswered?.isShownBy(snapshot) == true) answer = null
+        if (answer?.let { it.isNone && it.to?.isShownBy(snapshot) == true } == true) answer = null
     }
 
-    fun hear(reply: Reply.Added) {
-        settle(asked.filter { it.request is Request.AddMagnet || it.request is Request.AddTorrent }.take(1))
+    /** Says which request it was the answer to. It may come late, after the phone had said that there was none. */
+    fun hearAdded(): Request? {
+        val done = asked.firstOrNull { it.request.isAdding }
+        val late = answer?.takeIf { done == null && it.isNone && it.to?.isAdding == true }
+        settle(listOfNotNull(done))
+        if (late != null) answer = null
         changed()
+        return done?.request ?: late?.to
     }
 
     /**
@@ -83,8 +90,9 @@ internal class Asked(
      * files that could not be deleted are, after the torrent has gone.
      */
     fun hear(refused: Reply.Refused) {
-        settle(asked.filter { it.request.wireName == refused.request }.take(1))
-        answer = Answer(refused.why)
+        val refusedOne = asked.firstOrNull { it.request.wireName == refused.request }
+        settle(listOfNotNull(refusedOne))
+        answer = Answer(refused.why, refusedOne?.request)
         changed()
     }
 
@@ -95,7 +103,7 @@ internal class Asked(
     fun end() {
         val last = asked.lastOrNull() ?: return
         settle(asked.toList())
-        answer = Answer(UNANSWERED, last.request)
+        answer = Answer(UNANSWERED, last.request, isNone = true)
     }
 
     fun dismiss() {
@@ -116,6 +124,8 @@ internal class Asked(
 /** What two requests have to share for one to wait for the other: the torrent, or their kind when it has none. */
 private val Request.about: Any
     get() = torrent ?: this::class
+
+internal val Request.isAdding: Boolean get() = this is Request.AddMagnet || this is Request.AddTorrent
 
 internal val Request.torrent: String?
     get() =

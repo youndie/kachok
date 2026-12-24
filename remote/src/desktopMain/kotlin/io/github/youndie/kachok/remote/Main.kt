@@ -23,8 +23,9 @@ public fun main(): Unit =
                     PairingStore.InMemory(),
                     Scanner { Scanner.Scan.NoScanner },
                     LocalNetwork.Open,
-                    "kachok on a desk",
-                    scope,
+                    picker = {},
+                    phone = "kachok on a desk",
+                    scope = scope,
                 ).apply { setInSight(true) }
             }
         Window(

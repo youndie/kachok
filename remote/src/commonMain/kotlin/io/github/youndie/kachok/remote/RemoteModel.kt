@@ -1,10 +1,15 @@
 package io.github.youndie.kachok.remote
 
+import androidx.compose.foundation.text.input.TextFieldState
 import io.github.youndie.kachok.remote.RemoteState.Over
+import io.github.youndie.kachok.remote.adding.Adding
+import io.github.youndie.kachok.remote.adding.FilePicker
+import io.github.youndie.kachok.remote.adding.TorrentFile
 import io.github.youndie.kachok.remote.list.Answer
 import io.github.youndie.kachok.remote.list.Asked
 import io.github.youndie.kachok.remote.list.Row
 import io.github.youndie.kachok.remote.list.TorrentList
+import io.github.youndie.kachok.remote.list.isAdding
 import io.github.youndie.kachok.remote.list.list
 import io.github.youndie.kachok.remote.net.Backend
 import io.github.youndie.kachok.remote.net.Connection
@@ -46,11 +51,14 @@ public class RemoteModel(
     private val store: PairingStore,
     private val scanner: Scanner,
     private val localNetwork: LocalNetwork,
+    private val picker: FilePicker,
     /** What the computer lists this phone as. */
     private val phone: String,
     private val scope: CoroutineScope,
     /** Without an answer for this long, the address the phone remembers may be another computer's. */
     private val lostAfter: Duration = 30.seconds,
+    /** The [draft] of the app that Android closed. */
+    draft: String? = null,
 ) {
     private val shown = MutableStateFlow<RemoteState>(RemoteState.Starting)
     public val state: StateFlow<RemoteState> = shown.asStateFlow()
@@ -65,6 +73,12 @@ public class RemoteModel(
     private var isOutOfDate = false
     private var line: Line? = null
     private val asked = Asked(scope) { showList() }
+
+    /** Not only while it is shown: the person may have to pair first. */
+    private var adding: Adding? = draft?.let { Adding(TextFieldState(it)) }
+
+    /** What is typed on the page where a torrent is added, or null while it is not open. A chosen file is not kept: it may be large. */
+    public val draft: String? get() = adding?.link?.text?.toString()
 
     /** Whether the scanner was asked for already and had not come: after that nobody knows when it will. */
     private var isScannerLate = false
@@ -87,36 +101,32 @@ public class RemoteModel(
     public fun act(action: RemoteAction) {
         when (action) {
             RemoteAction.Scan -> scan()
-
             RemoteAction.TypeInstead -> type()
-
             is RemoteAction.Pair -> pairTyped(action)
-
             RemoteAction.Back -> if (shown.value is RemoteState.Client) closeWhatIsOpen() else back()
-
             RemoteAction.PairAgain -> welcome()
-
             RemoteAction.Forget -> open(Over.Forgetting)
-
             RemoteAction.ConfirmForget -> forget(said = null)
-
             RemoteAction.OpenSettings -> localNetwork.openSettings()
-
-            // The page it leads to is B-209.
-            RemoteAction.Add -> Unit
-
+            RemoteAction.Add -> add(Adding())
+            RemoteAction.LinkTyped -> adding?.let { change(it, it.typed()) }
+            RemoteAction.LinkLeft -> adding?.let { add(it.left()) }
+            RemoteAction.ChooseFile -> picker.open()
+            RemoteAction.TakeFileBack -> adding?.let { change(it, it.chose(null)) }
+            RemoteAction.Send -> adding?.let(::send)
             is RemoteAction.Open -> visit(action.infoHash)
-
             is RemoteAction.Show -> client { it.but(details = it.details?.on(action.tab)) }
-
             is RemoteAction.OpenActions -> open(Over.Actions(action.infoHash))
-
             is RemoteAction.AskToRemove -> open(Over.Removing(action.infoHash, action.withData))
-
             is RemoteAction.Ask -> ask(action.request)
-
             RemoteAction.Dismiss -> asked.dismiss()
         }
+    }
+
+    /** What came of [FilePicker.open], if anything was chosen. */
+    public fun choose(file: TorrentFile) {
+        val before = adding ?: Adding()
+        change(before, before.chose(file))
     }
 
     private fun instead(what: suspend CoroutineScope.() -> Unit) {
@@ -230,7 +240,7 @@ public class RemoteModel(
         val paired = pairing ?: return welcome()
         snapshot = null
         asked.dismiss()
-        show(RemoteState.Client(paired.name, "${Address(paired.hosts.first(), paired.port)}"))
+        show(RemoteState.Client(paired.name, "${Address(paired.hosts.first(), paired.port)}", adding = adding))
         instead {
             inSight.collectLatest { if (it) watch(paired) }
         }
@@ -292,7 +302,8 @@ public class RemoteModel(
     private fun hear(reply: Reply) {
         when (reply) {
             is Reply.Added -> {
-                asked.hear(reply)
+                val done = asked.hearAdded()
+                if (done != null && done === adding?.sent) add(null)
             }
 
             is Reply.Refused -> {
@@ -311,9 +322,39 @@ public class RemoteModel(
         open(null)
     }
 
+    private fun add(page: Adding?) {
+        adding = page
+        client { it.but(adding = page) }
+    }
+
+    /** What was said to the page as it was is not about the page as it is. */
+    private fun change(
+        from: Adding,
+        to: Adding?,
+    ) {
+        if (from === to) return
+        if (from.sent != null && asked.answer?.to === from.sent) asked.dismiss()
+        add(to)
+    }
+
+    private fun send(page: Adding) {
+        val line = line.takeIf { isCurrent } ?: return
+        val request = page.request() ?: return
+        if (asked.waiting.any { it.isAdding }) return
+        change(page, page.sent(request))
+        asked.ask(line, request)
+    }
+
     /** What stands over the page before the page itself. The list is left by the system: a second press in a hurry changes nothing. */
-    private fun closeWhatIsOpen(): Unit =
-        client { if (it.over != null) it.but(over = null) else it.but(details = null) }
+    private fun closeWhatIsOpen() {
+        val shown = shown.value as? RemoteState.Client ?: return
+        val page = shown.adding
+        when {
+            shown.over != null -> open(null)
+            page != null -> change(page, null)
+            else -> client { it.but(details = null) }
+        }
+    }
 
     private fun visit(infoHash: String): Unit =
         client {
@@ -428,6 +469,7 @@ public class RemoteModel(
         said: String? = this.said,
         isLost: Boolean = this.isLost,
         details: RemoteState.Details? = this.details,
+        adding: Adding? = this.adding,
         over: Over? = this.over,
         list: TorrentList? = this.list,
         takesCommands: Boolean = this.takesCommands,
@@ -441,6 +483,7 @@ public class RemoteModel(
         said,
         isLost,
         details,
+        adding,
         over,
         list,
         takesCommands,

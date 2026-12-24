@@ -114,11 +114,14 @@ internal class RemoteType(
         fontSize = size,
         lineHeight = line,
         // JetBrains Mono redraws `://` and `::` with its alternates, and an address is full of them. The others have none.
-        fontFeatureSettings = "\"calt\" 0",
+        fontFeatureSettings = NO_ALTERNATES,
         // Every line has the whole of its height, the first and the last too, as the canvas's do.
         lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
     )
 }
+
+/** Without the quotes that CSS has: Skia, which draws the pictures, takes them for a part of the name. Android reads both. */
+internal const val NO_ALTERNATES: String = "calt 0"
 
 internal val LocalRemoteType: ProvidableCompositionLocal<RemoteType> =
     staticCompositionLocalOf { error("outside RemoteTheme") }

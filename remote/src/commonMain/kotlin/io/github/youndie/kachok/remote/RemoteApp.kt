@@ -10,6 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import io.github.youndie.kachok.remote.adding.AddScreen
 import io.github.youndie.kachok.remote.details.DetailsScreen
 import io.github.youndie.kachok.remote.list.ListScreen
 import io.github.youndie.kachok.remote.pairing.ConnectingScreen
@@ -63,8 +64,12 @@ internal fun RemoteApp(
             }
 
             is RemoteState.Client -> {
-                val details = state.details
-                if (details == null) ListScreen(state, onAction) else DetailsScreen(state, details, onAction)
+                val (adding, details) = state.adding to state.details
+                when {
+                    adding != null -> AddScreen(state, adding, onAction)
+                    details != null -> DetailsScreen(state, details, onAction)
+                    else -> ListScreen(state, onAction)
+                }
             }
         }
     }

@@ -1,5 +1,6 @@
 package io.github.youndie.kachok.remote
 
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -34,6 +35,8 @@ import androidx.compose.ui.unit.dp
 import io.github.youndie.kachok.remote.RemoteState.Over
 import io.github.youndie.kachok.remote.RemoteState.Standing
 import io.github.youndie.kachok.remote.RemoteState.Tab
+import io.github.youndie.kachok.remote.adding.Adding
+import io.github.youndie.kachok.remote.adding.TorrentFile
 import io.github.youndie.kachok.remote.details.fastestFirst
 import io.github.youndie.kachok.remote.list.Answer
 import io.github.youndie.kachok.remote.list.Row
@@ -106,6 +109,9 @@ class RemoteAppTest {
                     ),
                     listOf("Resume: [Ask Resume]"),
                     listOf("Back to the list: [Back]"),
+                    listOf("Choose a .torrent file: [ChooseFile]"),
+                    listOf("Back: [Back]", "Add: [Send]"),
+                    listOf("Take the file back: [TakeFileBack]", "Add: [Send]"),
                 ),
                 asked,
             )
@@ -186,6 +192,12 @@ class RemoteAppTest {
                     client(Over.Actions("one"), waiting = listOf(Request.Pause("one"))) to "Pause",
                     client(Over.Actions("one"), waiting = listOf(Request.Pause("one"))) to "Remove",
                     page("one", takesCommands = false) to "Pause",
+                    client(adding = Adding()) to "Add",
+                    client(adding = adding("https://example.org")) to "Add",
+                    client(adding = Adding(file = TorrentFile("a", null))) to "Add",
+                    client(adding = adding(LINK), takesCommands = false) to "Add",
+                    client(adding = adding(LINK), waiting = listOf(Request.AddMagnet("another"))) to "Sending",
+                    client(adding = adding(LINK), waiting = listOf(Request.AddTorrent(""))) to "Choose a .torrent file",
                     page("one", waiting = listOf(Request.Pause("one"))) to "Pause sent",
                     page("two", waiting = listOf(Request.Resume("two"))) to "Resume sent",
                     client(removing, takesCommands = false) to "Remove and delete",
@@ -396,6 +408,71 @@ class RemoteAppTest {
             onNodeWithText("a").assertIsDisplayed()
         }
 
+    /** What is typed is said to the model as it is typed, and that it is done when the field is left. */
+    @Test
+    fun theFieldSaysWhenSomethingIsTypedAndWhenItIsLeft(): Unit =
+        app {
+            val adding = Adding()
+            show(client(adding = adding))
+            pressed.clear()
+            field("Magnet link").performTextInput("magnet:?")
+            waitForIdle()
+            assertEquals("magnet:?", "${adding.link.text}")
+            assertEquals(listOf<RemoteAction>(RemoteAction.LinkTyped), pressed.toList())
+            field("Magnet link").performImeAction()
+            waitForIdle()
+            assertEquals(listOf(RemoteAction.LinkTyped, RemoteAction.LinkLeft), pressed.toList())
+        }
+
+    @Test
+    fun whileItIsSentNothingOfItCanBeChanged(): Unit =
+        app {
+            show(client(adding = Adding(file = FILE), waiting = listOf(Request.AddTorrent(""))))
+            onAllNodesWithContentDescription("Take the file back").assertCountEquals(0)
+            onNode(hasSetTextAction()).assertDoesNotExist()
+        }
+
+    /** The computer's sentence only where it is of what was sent from here, and its own of the file before it. */
+    @Test
+    fun whatIsWrongIsSaidOverTheButton(): Unit =
+        app {
+            val sent = Request.AddMagnet(LINK)
+            val page = adding(LINK).sent(sent)
+            val tooLarge = TorrentFile("a", ByteArray(Request.AddTorrent.MAX_BYTES + 1))
+            val pages =
+                listOf(
+                    client(adding = page, answer = Answer("this set has it", sent)) to "this set has it",
+                    client(adding = page, answer = Answer("this set has it", Request.AddMagnet(LINK))) to null,
+                    client(adding = adding(LINK), answer = Answer("one.bin was not deleted")) to null,
+                    client(adding = page, answer = Answer("The computer did not answer.", sent, isNone = true)) to
+                        "The computer did not answer.",
+                    client(adding = Adding(file = tooLarge)) to "The file is too large.",
+                    client(adding = Adding(file = TorrentFile("a", null))) to "The file cannot be read.",
+                    client(adding = adding("magnet:?dn=a").left()) to "This magnet link has no info hash in it.",
+                    client(adding = adding("a").left()) to "This is not a magnet link. One begins with magnet:?",
+                    client(adding = adding("a")) to null,
+                )
+            for ((shown, words) in pages) {
+                show(shown)
+                val said =
+                    pages.mapNotNull { it.second }.toSet().filter {
+                        onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty()
+                    }
+                assertEquals(listOfNotNull(words), said)
+            }
+        }
+
+    @Test
+    fun aLinkSaysItsHashAndAFileItsNameAndSize(): Unit =
+        app {
+            show(client(adding = adding("$LINK&dn=a")))
+            onNodeWithText("e4f2c1a9d3b7a05c8812f4e6b09d17c3a5e26f08").assertIsDisplayed()
+            show(client(adding = Adding(file = FILE)))
+            onNodeWithText("a.torrent").assertIsDisplayed()
+            onNodeWithText("2.00 KiB").assertIsDisplayed()
+            onNodeWithText("A link pasted here takes the place of the file.").assertIsDisplayed()
+        }
+
     /** Pressed beside a sheet, it closes; pressed on it, nothing happens. */
     @Test
     fun aPressBesideASheetClosesIt(): Unit =
@@ -443,6 +520,11 @@ class RemoteAppTest {
         ).joinToString(" ")
 
     private companion object {
+        const val LINK = "magnet:?xt=urn:btih:e4f2c1a9d3b7a05c8812f4e6b09d17c3a5e26f08"
+        val FILE = TorrentFile("a.torrent", ByteArray(2048))
+
+        fun adding(link: String) = Adding(TextFieldState(link))
+
         const val MAGNET = "ab1200000000000000000000000000000000cd34"
 
         val LISTED: TorrentList =
@@ -459,6 +541,7 @@ class RemoteAppTest {
             standing: Standing = Standing.CONNECTED,
             isLost: Boolean = false,
             details: RemoteState.Details? = null,
+            adding: Adding? = null,
             list: TorrentList? = LISTED,
             takesCommands: Boolean = true,
             isOutOfDate: Boolean = false,
@@ -471,6 +554,7 @@ class RemoteAppTest {
             said = null,
             isLost,
             details,
+            adding,
             over,
             list,
             takesCommands,
@@ -516,6 +600,9 @@ class RemoteAppTest {
                 page("one") to listOf("Back", "Pause", "Files", "Peers", "Trackers"),
                 page("two") to listOf("Resume"),
                 page("one", isGone = true) to listOf("Back to the list"),
+                client(adding = Adding()) to listOf("Choose a .torrent file"),
+                client(adding = adding(LINK)) to listOf("Back", "Add"),
+                client(adding = Adding(file = FILE)) to listOf("Take the file back", "Add"),
             )
     }
 }
