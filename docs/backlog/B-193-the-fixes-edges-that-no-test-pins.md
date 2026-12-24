@@ -62,7 +62,7 @@ The whole run, including lines changed by other commits since `0644df1~1`:
 
 ## Not holes
 
-- **`SingleInstance.replace`'s retry** (#160): it only runs on Windows, where a reader holds the
+- **The retry of the rename over the lock file** (#160), held since by `ReplaceTest` ([B-237](B-237-what-a-client-changed-is-lost.md)): it only runs on Windows, where a reader holds the
   lock file open. The Windows CI job runs `SingleInstanceTest` against it, but mutation testing
   runs on macOS and Linux.
 - **Messages of `require` and `check`** in `BufferPool` and `SharedBlockBudget`: their text and

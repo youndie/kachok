@@ -17,6 +17,8 @@ import io.github.youndie.kachok.wire.Reply
 import io.github.youndie.kachok.wire.Request
 import io.github.youndie.kachok.wire.Snapshot
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -26,6 +28,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.nio.file.Path
 import java.util.Base64
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -87,6 +90,9 @@ public class Backend(
     private val sampled =
         java.util.concurrent.atomic
             .AtomicLong()
+
+    /** The last of what was asked about each thing, while it goes on. */
+    private val going = ConcurrentHashMap<String, Job>()
 
     @Volatile
     private var stopping = false
@@ -164,10 +170,48 @@ public class Backend(
             }
 
             else -> {
-                scope.launch { carryOut(connection, remote, request) }
+                inTurn(request.about()) { carryOut(connection, remote, request) }
             }
         }
     }
+
+    /**
+     * After whatever was asked before it [about] the same thing, by anybody (B-237). What has nothing
+     * before it waits for nobody: a move takes as long as the copying does.
+     */
+    private fun inTurn(
+        about: String?,
+        carryOut: suspend () -> Unit,
+    ) {
+        if (about == null) {
+            scope.launch { carryOut() }
+            return
+        }
+        val turn =
+            going.compute(about) { _, before ->
+                scope.launch(start = CoroutineStart.LAZY) {
+                    before?.join()
+                    carryOut()
+                }
+            } ?: return
+        turn.invokeOnCompletion { going.remove(about, turn) }
+        turn.start()
+    }
+
+    /** What is lost when two of these change places. */
+    private fun Request.about(): String? =
+        when (this) {
+            is Request.Pause -> infoHash
+            is Request.Resume -> infoHash
+            is Request.Recheck -> infoHash
+            is Request.Announce -> infoHash
+            is Request.Sequential -> infoHash
+            is Request.Move -> infoHash
+            is Request.Remove -> infoHash
+            is Request.RemoveWithData -> infoHash
+            is Request.SetLimits -> LIMITS
+            is Request.AddTorrent, is Request.AddMagnet, is Request.Pair, is Request.Hello -> null
+        }
 
     /** Every request is named here, so that a new one is a decision and does not slip through. */
     private fun Request.isForARemote(): Boolean =
@@ -403,6 +447,9 @@ public class Backend(
     private fun snapshot(): Snapshot = set.snapshot(sampled.incrementAndGet(), fetches.states)
 
     private companion object {
+        /** No info hash, and so nobody's. */
+        const val LIMITS = "limits"
+
         const val NOTHING_TO_PAIR = "this socket is for programs on this computer and pairs with nobody"
         const val ALREADY_KNOWN = "this connection has already said who it is"
         const val NOT_FOR_A_REMOTE = "not available to a remote"

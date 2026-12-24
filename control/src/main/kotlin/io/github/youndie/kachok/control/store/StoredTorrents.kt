@@ -2,6 +2,7 @@ package io.github.youndie.kachok.control.store
 
 import io.github.youndie.kachok.control.configDirectory
 import io.github.youndie.kachok.control.mcp.McpKeeper
+import io.github.youndie.kachok.control.replaceFile
 import io.github.youndie.kachok.engine.hex
 import io.github.youndie.kachok.engine.metainfo.Metainfo
 import io.github.youndie.kachok.engine.metainfo.MetainfoParser
@@ -9,7 +10,6 @@ import io.github.youndie.kachok.engine.metainfo.MetainfoWriter
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
-import java.nio.file.StandardCopyOption
 import java.util.Properties
 import kotlin.io.path.name
 
@@ -304,7 +304,7 @@ private fun writeAtomically(
 ) {
     val temporary = file.resolveSibling("${file.fileName}.new")
     Files.newOutputStream(temporary).use(write)
-    Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+    replaceFile(temporary, file)
 }
 
 private const val PROPERTIES_SUFFIX = ".properties"

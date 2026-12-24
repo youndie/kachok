@@ -1,5 +1,6 @@
 package io.github.youndie.kachok.control.store
 
+import io.github.youndie.kachok.control.replaceFile
 import io.github.youndie.kachok.engine.runtime.SetLimits
 import io.github.youndie.kachok.engine.runtime.TorrentSet
 import kotlinx.coroutines.CoroutineScope
@@ -9,7 +10,6 @@ import kotlinx.coroutines.launch
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
-import java.nio.file.StandardCopyOption
 import java.util.Properties
 
 /**
@@ -76,7 +76,7 @@ public fun saveLimits(
     Files.createDirectories(file.parent)
     val temporary = file.resolveSibling("${file.fileName}.new")
     Files.newBufferedWriter(temporary).use { properties.store(it, "kachok: limits for the whole client") }
-    Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+    replaceFile(temporary, file)
 }
 
 /**

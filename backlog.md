@@ -79,7 +79,7 @@ which is also the order of work.
 | [B-41](docs/backlog/B-41-android-and-ios-targets.md) `[ ]` | Phase 3: Android and iOS targets on the engine | P3 | XL | B-39 |
 | [B-87](docs/backlog/B-87-a-server-with-a-web-face.md) `[ ]` | Phase 3: a headless server with a web face, installable on a box that is always on | P3 | XL | B-80 |
 
-## Closed (212)
+## Closed (213)
 
 **M0 — The build and its gates**
 
@@ -119,6 +119,7 @@ which is also the order of work.
 - [B-153](docs/backlog/B-153-the-queue-order-survives-a-restart.md) `[x]` - The remembered torrents come back in the order they were added, so the download queue keeps its order across a restart
 - [B-154](docs/backlog/B-154-each-torrent-gets-its-share-of-the-dials.md) `[x]` - Each transferring torrent gets an equal share of the client's dials in flight
 - [B-174](docs/backlog/B-174-the-block-memory-is-one-budget-for-the-client.md) `[x]` - The pieces open across the client fit the direct memory they live in
+- [B-237](docs/backlog/B-237-what-a-client-changed-is-lost.md) `[x]` - What a client of the socket changed can be lost
 
 **M4 — A download, end to end**
 
