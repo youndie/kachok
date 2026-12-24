@@ -29,13 +29,20 @@ class RemoteThemeTest {
         runComposeUiTest {
             lateinit var name: AnnotatedString
             var cyrillic: FontFamily? = null
+            var features: String? = null
             setContent {
                 RemoteTheme {
                     name = inBothScripts("The Й: лекции 2026")
                     cyrillic = LocalRemoteType.current.cyrillic
+                    features = LocalRemoteType.current.figure.fontFeatureSettings
                 }
             }
             waitForIdle()
+            assertEquals(
+                "\"calt\" 0",
+                features,
+                "JetBrains Mono redraws :// with its alternates, and the canvas has none",
+            )
             assertEquals("The Й: лекции 2026", name.text)
             assertEquals(listOf("Й", "лекции"), name.spanStyles.map { name.text.substring(it.start, it.end) })
             assertEquals(listOf(cyrillic, cyrillic), name.spanStyles.map { it.item.fontFamily })

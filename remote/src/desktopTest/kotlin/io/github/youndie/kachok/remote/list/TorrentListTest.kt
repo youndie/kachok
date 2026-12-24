@@ -42,6 +42,7 @@ class TorrentListTest {
                 ).list(isCurrent = true).rows.single()
             assertEquals(says to percent, row.state.name.lowercase() to (row.percent?.toString() ?: "-"), line)
             assertEquals("writer loop failed".takeIf { error == "yes" }, row.why, line)
+            assertTrue(row.isNamed, line)
         }
     }
 

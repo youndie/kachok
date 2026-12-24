@@ -12,7 +12,7 @@ internal object Figures {
             scaled /= KIB
             unit++
         }
-        if (unit == 0) return "$value B"
+        if (unit == 0) return "$value ${UNITS[0]}"
         val decimals =
             when {
                 scaled >= 100 -> 0
