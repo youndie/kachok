@@ -45,6 +45,7 @@ which is also the order of work.
 | `remote-1-door` | Remote 1 — The door | A client that accepts remotes refuses everything unpaired; a phone can be paired and revoked; walked. |
 | `remote-2-control` | Remote 2 — The list in a pocket | A paired phone shows the list and does what the toolbar does; walked. Provisional until its feature is analysed. |
 | `remote-3-out` | Remote 3 — Out of the repository | The study has its verdicts; iOS. Provisional. |
+| `remote-4-web` | Remote 4 — The remote in a browser | The client serves its remote as a page on the port the phones use; a link with a code opens it already let in; walked. Not part of the pipeline study. |
 
 ## Marks
 
@@ -52,12 +53,16 @@ which is also the order of work.
 
 <!-- BEGIN INDEX -->
 
-## Open (15)
+## Open (19)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
 | [B-175](docs/backlog/B-175-a-piece-waits-on-its-slowest-peer-outside-the-endgame.md) `[~]` | An idle peer takes over a block a slow peer has sat on, before the endgame | P1 | S | B-174 |
 | [B-213](docs/backlog/B-213-the-study-s-verdicts.md) `[ ]` | The pipeline study's verdicts | P1 | S | B-194, B-211 |
+| [B-252](docs/backlog/B-252-the-listener-serves-a-page.md) `[ ]` | The listener serves a page, and lets that page connect | P1 | M | - |
+| [B-253](docs/backlog/B-253-the-remote-is-built-for-a-browser.md) `[ ]` | The remote is built for a browser, and a link lets it in | P1 | L | B-252 |
+| [B-254](docs/backlog/B-254-the-switch-for-the-remote-in-a-browser.md) `[ ]` | The switch for the remote in a browser, and its link | P1 | M | B-252, B-253 |
+| [B-255](docs/backlog/B-255-the-walk-through-the-remote-in-a-browser.md) `[ ]` | The walk through the remote in a browser | P1 | S | B-254 |
 | [B-189](docs/backlog/B-189-the-readme-says-what-an-unsigned-installer-looks-like.md) `[ ]` | The README says what an unsigned installer looks like on first start, platform by platform | P2 | S | B-187 |
 | [B-220](docs/backlog/B-220-a-silent-tracker-holds-up-a-stop.md) `[ ]` | A tracker that never answers holds a stop back, and the record waits behind it | P2 | S | - |
 | [B-235](docs/backlog/B-235-a-torrent-that-cannot-be-opened-cannot-be-removed.md) `[ ]` | A remembered torrent that cannot be opened cannot be removed | P2 | S | - |

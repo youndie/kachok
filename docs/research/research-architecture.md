@@ -1984,6 +1984,31 @@ any of them.
 **Left out:** where a torrent is saved is not shown; a magnet being fetched is forgotten when the client closes, as the window's own
 are today.
 
+### D22. The remote is also a page, and the client serves it
+
+**Decision** (2026-12-25). The phone's app is built for a browser too, and the client that accepts remotes serves it, at the
+address and the port the phones use. The owner asked for the page, for the switch in the settings and for the port; asked
+who is let in, the owner chose a link with a key over letting in the whole home network.
+
+| What | Decided | Why |
+|---|---|---|
+| which interface | `:remote`, with a `wasmJs` target | it depends on `:wire` alone (D20). `:ui` is written against the engine's types, which is what [B-80](../backlog/B-80-the-ui-moves-to-commonmain.md) still waits for |
+| who is let in | the pairing of D18 and nothing beside it. The link carries the code that is on the screen, and the browser becomes a device with a token, listed and revoked like a phone | a second way in is a second thing to get wrong. **Rejected by the owner:** everybody on the network, without a key: a remote can delete files |
+| where the code is in the link | after `#` | a browser does not send that part to anybody, and the page takes it out of the address when it has read it |
+| one QR code | with the page on, the code on the screen is the page's link; the app's scanner reads it as well | two codes side by side is a person scanning the wrong one |
+| the switch | its own, off by default, and of use only while remotes are accepted | whoever has the app needs no page |
+| the port | the listener's own | one door, one rule in a firewall |
+| whose page may connect | one whose `Origin` is the `Host` it asked, which is an address and not a name | a foreign page cannot forge its origin. A name can be made to point here by its owner, an address cannot |
+| where the page is | files beside the application, not in its jars | it is megabytes, and the window's heap is 64 MB; a build without them has no page and says so |
+
+**What it does not change:** D18's cleartext. Whoever can alter the network's traffic could alter the page as well.
+
+| Claim it rests on | State |
+|---|---|
+| Compose Multiplatform 1.13 draws `:remote` in a browser as on the phone | *hypothesis*, for [B-253](../backlog/B-253-the-remote-is-built-for-a-browser.md) |
+| a page from a cleartext address can do what the remote needs. It is no secure context, so there is no clipboard interface for it | *hypothesis*, the same item |
+| how large the page is, and how long it takes to open on a home network | not measured, for [B-255](../backlog/B-255-the-walk-through-the-remote-in-a-browser.md) |
+
 ## 3. Risks and open questions
 
 **Risk 1 — measured, and it did not happen.** Carrier pinning and compensation hiding a thread

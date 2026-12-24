@@ -1,0 +1,37 @@
+---
+id: B-252
+title: "The listener serves a page, and lets that page connect"
+status: open
+priority: P1
+size: M
+stage: remote-4-web
+---
+
+# B-252 — The listener serves a page, and lets that page connect
+
+The remotes' port speaks WebSocket and nothing else: a browser that opens it is told so, and a page that connects to it is
+refused, because `RemoteListener` allows no `Origin` at all. Both are right without a page and in the way of one
+([D22](../research/research-architecture.md#d22-the-remote-is-also-a-page-and-the-client-serves-it)).
+
+- **The decision and its reason.** `WebSocketServer` answers `GET` and `HEAD` with the files of a directory it was given. It
+  is written here, like the socket, because the run-time images are measured and a server library is not in them. It reads a
+  file as it sends it: the page is megabytes and the window's heap is 64 MB.
+- **A page may connect when its `Origin` is the `Host` it asked, and that is an IPv4 address or `localhost`.** A name is refused
+  for the page and for the socket: whoever owns a name can point it at this computer, and their page would then be of the
+  same origin.
+- **Fetching the page is not being a stranger who says nothing.** A stranger has five seconds and one place of eight; a page
+  of several files on a slow network needs longer, and must not push out a phone that is saying hello. The files get places
+  and a deadline of their own.
+- Rejected: Ktor's server, or the JDK's `jdk.httpserver`: a second listener or a second port, and a module in two images.
+- Not covered: the page itself, and the switch. Without a directory the port behaves as today.
+
+- AC: with a directory, its files come with their types, compressed where a compressed one lies beside it, and are not sent
+  again to a browser that has them. A path out of the directory, a file that is not there and a method that is not `GET` or
+  `HEAD` are refused.
+- AC: a page from that port connects and is asked who it is like everybody. One from any other origin, and one under a name,
+  is refused.
+- AC: a page cannot be put into a frame of another site, and can run no script but its own.
+- AC: eight slow readers of the page do not keep a phone from connecting, and a reader that stops reading is hung up on.
+- AC: without a directory everything on that port is as before.
+- Anchors: `control/src/main/kotlin/io/github/youndie/kachok/control/socket/WebSocketServer.kt`,
+  `control/src/main/kotlin/io/github/youndie/kachok/control/remote/RemoteListener.kt`
