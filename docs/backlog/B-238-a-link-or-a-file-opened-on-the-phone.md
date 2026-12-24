@@ -1,7 +1,7 @@
 ---
 id: B-238
 title: "A magnet link or a `.torrent` opened on the phone leads to the add page"
-status: open
+status: wip
 priority: P2
 size: S
 stage: remote-2-control
