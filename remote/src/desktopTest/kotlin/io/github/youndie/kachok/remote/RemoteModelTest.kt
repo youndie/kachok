@@ -2,6 +2,7 @@ package io.github.youndie.kachok.remote
 
 import io.github.youndie.kachok.remote.RemoteState.Over
 import io.github.youndie.kachok.remote.RemoteState.Standing
+import io.github.youndie.kachok.remote.RemoteState.Tab
 import io.github.youndie.kachok.remote.list.RowState
 import io.github.youndie.kachok.remote.list.TorrentList
 import io.github.youndie.kachok.remote.net.Backend
@@ -678,6 +679,67 @@ class RemoteModelTest {
             assertEquals("192.168.0.20:6891", shows<RemoteState.Client>().address)
         }
 
+    // ---- one torrent's page (B-208)
+
+    @Test
+    fun aTorrentHasAPageAndAMagnetHasNone(): Unit =
+        listed {
+            says(connected("desk", Snapshot(listOf(torrent("one")), fetching = listOf(FetchState("magnet")))))
+            for (hash in listOf("magnet", "nobody's")) {
+                press(RemoteAction.Open(hash))
+                assertNull(page(), hash)
+            }
+            press(RemoteAction.Open("one"))
+            assertEquals("one FILES", page())
+            assertEquals(true, model.state.value.goesBack)
+            press(RemoteAction.Show(Tab.PEERS))
+            assertEquals("one PEERS", page())
+            snapshot(torrent("one"), torrent("two"))
+            assertEquals("one PEERS", page(), "a snapshot is no press")
+            press(RemoteAction.Back)
+            assertNull(page())
+            assertEquals("desk", shows<RemoteState.Client>().name, "the list")
+            assertEquals(false, model.state.value.goesBack)
+        }
+
+    /** The sheet over the list is closed by the page, and Back closes what is over the page before the page. */
+    @Test
+    fun aPageTakesThePlaceOfWhatWasOverTheList(): Unit =
+        listed(torrent("one")) {
+            press(RemoteAction.OpenActions("one"))
+            press(RemoteAction.Open("one"))
+            assertEquals(null to "one FILES", over() to page())
+            press(RemoteAction.OpenActions("one"))
+            press(RemoteAction.Back)
+            assertEquals(null to "one FILES", over() to page())
+        }
+
+    @Test
+    fun aPageWhoseTorrentIsRemovedSaysSoUntilItIsLeft(): Unit =
+        listed(torrent("one"), torrent("two")) {
+            press(RemoteAction.Open("one"))
+            snapshot(torrent("one"))
+            assertEquals("one FILES", page(), "another one left")
+            snapshot(torrent("two"))
+            assertEquals("one FILES gone", page())
+            snapshot(torrent("one"), torrent("two"))
+            assertEquals("one FILES gone", page(), "it is there again")
+            press(RemoteAction.Back)
+            press(RemoteAction.Open("one"))
+            assertEquals("one FILES", page())
+        }
+
+    @Test
+    fun aPageStaysWhenTheConnectionGoesAndWhenSomethingIsAskedFor(): Unit =
+        listed(torrent("one")) {
+            press(RemoteAction.Open("one"))
+            press(RemoteAction.Ask(Request.Pause("one")))
+            assertEquals(listOf("pause one") to "one FILES", waiting() to page())
+            says(Connection.Unanswered)
+            assertEquals("one FILES", page())
+            assertEquals(false, shows<RemoteState.Client>().takesCommands)
+        }
+
     @Test
     fun forgettingAsksFirst(): Unit =
         phone(paired = DESK) {
@@ -747,6 +809,9 @@ class RemoteModelTest {
         fun list(): TorrentList = assertNotNull(shows<RemoteState.Client>().list)
 
         fun waiting(): List<String> = shows<RemoteState.Client>().waiting.map { it.inWords() }
+
+        fun page(): String? =
+            shows<RemoteState.Client>().details?.let { "${it.infoHash} ${it.tab}${if (it.isGone) " gone" else ""}" }
 
         fun over(): String? =
             when (val over = shows<RemoteState.Client>().over) {

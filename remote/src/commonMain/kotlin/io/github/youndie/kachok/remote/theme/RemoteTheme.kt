@@ -88,6 +88,7 @@ internal class RemoteType(
 ) {
     val headline = style(serif, FontWeight.SemiBold, 28.sp, 34.sp)
     val body = style(sans, FontWeight.Normal, 16.sp, 24.sp)
+    val title = style(sans, FontWeight.Medium, 20.sp, 28.sp)
     val strong = style(sans, FontWeight.Medium, 16.sp, 24.sp)
     val button = style(sans, FontWeight.SemiBold, 16.sp, 24.sp)
     val label = style(sans, FontWeight.Medium, 14.sp, 20.sp)

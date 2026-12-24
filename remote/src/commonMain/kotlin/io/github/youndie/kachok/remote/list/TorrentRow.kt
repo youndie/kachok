@@ -98,6 +98,7 @@ internal fun TorrentRow(
     row: Row,
     sent: String?,
     onPress: () -> Unit,
+    onLongPress: () -> Unit,
 ) {
     val type = LocalRemoteType.current
     val look = row.state.look
@@ -106,7 +107,7 @@ internal fun TorrentRow(
         Modifier
             .fillMaxWidth()
             .background(if (isError) Ink.errorTint else Color.Transparent)
-            .combinedClickable(onLongClickLabel = "What can be done", onLongClick = onPress, onClick = onPress)
+            .combinedClickable(onLongClickLabel = "What can be done", onLongClick = onLongPress, onClick = onPress)
             .heightIn(min = 81.dp)
             .padding(start = 24.dp, top = 11.dp, end = 24.dp, bottom = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -157,7 +158,7 @@ internal fun TorrentRow(
 }
 
 @Composable
-private fun Bar(
+internal fun Bar(
     row: Row,
     look: Look,
     modifier: Modifier,

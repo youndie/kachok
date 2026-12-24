@@ -10,6 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import io.github.youndie.kachok.remote.details.DetailsScreen
 import io.github.youndie.kachok.remote.list.ListScreen
 import io.github.youndie.kachok.remote.pairing.ConnectingScreen
 import io.github.youndie.kachok.remote.pairing.ManualScreen
@@ -37,13 +38,39 @@ internal fun RemoteApp(
     if (state is RemoteState.Client) LaunchedEffect(Unit) { code.clearText() }
     RemoteTheme {
         when (state) {
-            RemoteState.Starting -> Box(Modifier.fillMaxSize().background(RemoteColours.surface))
-            is RemoteState.Welcome -> WelcomeScreen(state, onAction)
-            is RemoteState.Manual -> ManualScreen(state, address, code, onAction)
-            is RemoteState.Connecting -> ConnectingScreen(state, onAction)
-            is RemoteState.Refused -> RefusedScreen(state, onAction)
-            is RemoteState.Unreachable -> UnreachableScreen(state, onAction)
-            is RemoteState.Client -> ListScreen(state, onAction)
+            RemoteState.Starting -> {
+                Box(Modifier.fillMaxSize().background(RemoteColours.surface))
+            }
+
+            is RemoteState.Welcome -> {
+                WelcomeScreen(state, onAction)
+            }
+
+            is RemoteState.Manual -> {
+                ManualScreen(state, address, code, onAction)
+            }
+
+            is RemoteState.Connecting -> {
+                ConnectingScreen(state, onAction)
+            }
+
+            is RemoteState.Refused -> {
+                RefusedScreen(state, onAction)
+            }
+
+            is RemoteState.Unreachable -> {
+                UnreachableScreen(state, onAction)
+            }
+
+            is RemoteState.Client -> {
+                if (state.details ==
+                    null
+                ) {
+                    ListScreen(state, onAction)
+                } else {
+                    DetailsScreen(state, state.details, onAction)
+                }
+            }
         }
     }
 }
