@@ -1,0 +1,40 @@
+{
+  "id": "B-233",
+  "kind": "item",
+  "feature": "feature-remote-control",
+  "date": "2026-12-24",
+  "commit": "6f3c66ed834e5cc6d63efc234eee444c594c40f5",
+  "ledger_minutes": 3,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "whether a phone is sent every file of every torrent",
+      "found_by": "analysis",
+      "where": "B-233, as it was filed",
+      "ended_as": "decision",
+      "changed": "docs/services/control.md"
+    }
+  ],
+  "shows": null,
+  "rounds": null,
+  "pictures_compared": 0,
+  "pictures_differing": 0,
+  "mutants": 0,
+  "killed": 0,
+  "timed_out": 0,
+  "survived": 0,
+  "equivalent": 0,
+  "tests_added": 0,
+  "defects_found": [],
+  "mutation_wall_seconds": 0,
+  "notes": {
+    "commit": "the commit of main the item was rebased on: the change's own id is not known while this is written",
+    "shows": "nothing is drawn by this item",
+    "rounds": "nothing is drawn by this item",
+    "pictures_compared": "none",
+    "pictures_differing": "none",
+    "mutants": "a measurement and a decision: no code changed, so nothing was mutated",
+    "tests_added": "none",
+    "defects_found": "none"
+  }
+}

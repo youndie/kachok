@@ -1,0 +1,176 @@
+10:05:05 UTC
+plain still: 171 KiB/s, processor 3 % of a core
+parse us: n 21 median 3575 max 4559 chars 161513
+Total frames rendered: 591;Janky frames: 5 (0.85%);50th percentile: 25ms;90th percentile: 27ms;95th percentile: 27ms;99th percentile: 29ms;Number Slow UI thread: 0;
+plain still: 163 KiB/s, processor 2 % of a core
+parse us: n 21 median 3018 max 3922 chars 161513
+Total frames rendered: 594;Janky frames: 4 (0.67%);50th percentile: 24ms;90th percentile: 27ms;95th percentile: 27ms;99th percentile: 29ms;Number Slow UI thread: 0;
+
+10:06:38 UTC
+many still: 1425 KiB/s, processor 7 % of a core
+parse us: n 21 median 5791 max 13371 chars 1406713
+Total frames rendered: 117;Janky frames: 99 (84.62%);50th percentile: 97ms;90th percentile: 250ms;95th percentile: 350ms;99th percentile: 400ms;Number Slow UI thread: 60;
+many still: 1357 KiB/s, processor 5 % of a core
+parse us: n 21 median 5956 max 13172 chars 1406713
+Total frames rendered: 379;Janky frames: 54 (14.25%);50th percentile: 28ms;90th percentile: 57ms;95th percentile: 125ms;99th percentile: 200ms;Number Slow UI thread: 27;
+
+10:08:51 UTC
+one-list still: 1226 KiB/s, processor 6 % of a core
+parse us: n 21 median 5757 max 6273 chars 1271007
+Total frames rendered: 10;Janky frames: 10 (100.00%);50th percentile: 17ms;90th percentile: 17ms;95th percentile: 17ms;99th percentile: 17ms;Number Slow UI thread: 0;
+one-files still: 1250 KiB/s, processor 5 % of a core
+parse us: n 21 median 5370 max 7169 chars 1271007
+Total frames rendered: 133;Janky frames: 127 (95.49%);50th percentile: 77ms;90th percentile: 200ms;95th percentile: 250ms;99th percentile: 450ms;Number Slow UI thread: 65;
+one-files still: 1287 KiB/s, processor 5 % of a core
+parse us: n 22 median 5847 max 15129 chars 1271008
+Total frames rendered: 208;Janky frames: 116 (55.77%);50th percentile: 38ms;90th percentile: 150ms;95th percentile: 250ms;99th percentile: 350ms;Number Slow UI thread: 47;
+
+10:13:01 UTC
+plain still: 163 KiB/s, processor 2 % of a core
+parse us: n 21 median 2092 max 2568 chars 161513
+Total frames rendered: 591;Janky frames: 7 (1.18%);50th percentile: 17ms;90th percentile: 26ms;95th percentile: 27ms;99th percentile: 28ms;Number Slow UI thread: 0;
+many still: 1425 KiB/s, processor 4 % of a core
+parse us: n 21 median 5141 max 6642 chars 1406713
+Total frames rendered: 591;Janky frames: 8 (1.35%);50th percentile: 26ms;90th percentile: 27ms;95th percentile: 28ms;99th percentile: 30ms;Number Slow UI thread: 1;
+plain still: 163 KiB/s, processor 2 % of a core
+parse us: n 21 median 2123 max 2611 chars 161513
+Total frames rendered: 587;Janky frames: 9 (1.53%);50th percentile: 17ms;90th percentile: 25ms;95th percentile: 26ms;99th percentile: 27ms;Number Slow UI thread: 0;
+many still: 1357 KiB/s, processor 3 % of a core
+parse us: n 20 median 5284 max 7015 chars 1406713
+Total frames rendered: 589;Janky frames: 6 (1.02%);50th percentile: 26ms;90th percentile: 27ms;95th percentile: 29ms;99th percentile: 42ms;Number Slow UI thread: 1;
+11:13  up 19:25, 4 users, load averages: 3.79 5.89 8.64
+
+10:15:20 UTC
+one-files still: 1226 KiB/s, processor 3 % of a core
+parse us: n 21 median 4523 max 5805 chars 1271007
+Total frames rendered: 568;Janky frames: 15 (2.64%);50th percentile: 25ms;90th percentile: 27ms;95th percentile: 28ms;99th percentile: 32ms;Number Slow UI thread: 0;
+one-files still: 1184 KiB/s, processor 5 % of a core
+parse us: n 21 median 4925 max 16944 chars 1271007
+Total frames rendered: 180;Janky frames: 128 (71.11%);50th percentile: 48ms;90th percentile: 150ms;95th percentile: 250ms;99th percentile: 400ms;Number Slow UI thread: 57;
+one-files still: 1287 KiB/s, processor 6 % of a core
+parse us: n 21 median 5128 max 12544 chars 1271008
+Total frames rendered: 400;Janky frames: 83 (20.75%);50th percentile: 29ms;90th percentile: 69ms;95th percentile: 150ms;99th percentile: 250ms;Number Slow UI thread: 37;
+
+10:18:40 UTC
+
+10:21:48 UTC
+plain load 4.98 6.03 7.82
+Total frames rendered: 530;Janky frames: 72 (13.58%);90th percentile: 48ms;99th percentile: 57ms;Number Slow UI thread: 41;
+many load 6.08 6.26 7.85
+Total frames rendered: 429;Janky frames: 108 (25.17%);90th percentile: 53ms;99th percentile: 69ms;Number Slow UI thread: 57;
+plain load 7.26 6.61 7.91
+Total frames rendered: 466;Janky frames: 64 (13.73%);90th percentile: 48ms;99th percentile: 57ms;Number Slow UI thread: 29;
+many load 6.86 6.58 7.87
+Total frames rendered: 495;Janky frames: 114 (23.03%);90th percentile: 57ms;99th percentile: 73ms;Number Slow UI thread: 76;
+plain load 7.18 6.70 7.87
+Total frames rendered: 524;Janky frames: 72 (13.74%);90th percentile: 48ms;99th percentile: 57ms;Number Slow UI thread: 32;
+many load 8.98 7.21 8.01
+Total frames rendered: 441;Janky frames: 97 (22.00%);90th percentile: 53ms;99th percentile: 73ms;Number Slow UI thread: 51;
+
+10:29:03 UTC
+
+
+10:34:24 UTC
+many a load 7.39 9.21 9.32 | read+parse us n 10 median 10082 max 16227 | Total frames rendered: 574;Janky frames: 6 (1.05%);90th percentile: 27ms;99th percentile: 32ms;Number Slow UI thread: 1;
+many b load 7.98 9.23 9.32 | read+parse us n 10 median 12151 max 17923 | Total frames rendered: 573;Janky frames: 6 (1.05%);90th percentile: 27ms;99th percentile: 31ms;Number Slow UI thread: 0;
+
+10:37:53 UTC
+many a load 6.91 8.85 9.18 | read+parse us n 10 median 9772 max 13639 | Total frames rendered: 576;Janky frames: 7 (1.22%);90th percentile: 27ms;99th percentile: 32ms;Number Slow UI thread: 0;
+many b load 6.07 8.54 9.06 | read+parse us n 11 median 12528 max 19051 | Total frames rendered: 577;Janky frames: 4 (0.69%);90th percentile: 27ms;99th percentile: 29ms;Number Slow UI thread: 1;
+many a load 6.34 8.46 9.02 | read+parse us n 10 median 9627 max 12039 | Total frames rendered: 576;Janky frames: 4 (0.69%);90th percentile: 28ms;99th percentile: 34ms;Number Slow UI thread: 0;
+many b load 6.36 8.34 8.97 | read+parse us n 10 median 14224 max 18673 | Total frames rendered: 579;Janky frames: 4 (0.69%);90th percentile: 27ms;99th percentile: 29ms;Number Slow UI thread: 0;
+many a load 7.62 8.46 8.99 | read+parse us n 10 median 10306 max 13124 | Total frames rendered: 572;Janky frames: 7 (1.22%);90th percentile: 27ms;99th percentile: 31ms;Number Slow UI thread: 0;
+many b load 6.94 8.24 8.90 | read+parse us n 10 median 12153 max 14775 | Total frames rendered: 574;Janky frames: 7 (1.22%);90th percentile: 26ms;99th percentile: 31ms;Number Slow UI thread: 0;
+many a load 6.00 7.94 8.78 | read+parse us n 10 median 10680 max 15918 | Total frames rendered: 575;Janky frames: 7 (1.22%);90th percentile: 27ms;99th percentile: 32ms;Number Slow UI thread: 1;
+many b load 4.89 7.56 8.62 | read+parse us n 11 median 15912 max 19738 | Total frames rendered: 575;Janky frames: 6 (1.04%);90th percentile: 27ms;99th percentile: 32ms;Number Slow UI thread: 0;
+many a load 4.56 7.30 8.50 | read+parse us n 10 median 10334 max 15304 | Total frames rendered: 571;Janky frames: 8 (1.40%);90th percentile: 30ms;99th percentile: 38ms;Number Slow UI thread: 0;
+many b load 5.15 7.23 8.45 | read+parse us n 10 median 13826 max 16619 | Total frames rendered: 573;Janky frames: 7 (1.22%);90th percentile: 29ms;99th percentile: 36ms;Number Slow UI thread: 0;
+
+10:42:55 UTC
+load 3.84 6.39 8.04
+one-files still: 1226 KiB/s, processor 3 % of a core
+parse us: n 21 median 4696 max 5730 chars 1271007
+Total frames rendered: 567;Janky frames: 21 (3.70%);50th percentile: 25ms;90th percentile: 28ms;95th percentile: 30ms;99th percentile: 34ms;Number Slow UI thread: 0;
+load 4.68 6.34 7.96
+one-files still: 1287 KiB/s, processor 4 % of a core
+parse us: n 21 median 4701 max 5753 chars 1271007
+Total frames rendered: 568;Janky frames: 20 (3.52%);50th percentile: 26ms;90th percentile: 28ms;95th percentile: 31ms;99th percentile: 34ms;Number Slow UI thread: 1;
+load 3.27 5.80 7.70
+one-files still: 1323 KiB/s, processor 5 % of a core
+parse us: n 21 median 5197 max 11116 chars 1271008
+Total frames rendered: 527;Janky frames: 64 (12.14%);50th percentile: 27ms;90th percentile: 42ms;95th percentile: 48ms;99th percentile: 65ms;Number Slow UI thread: 16;
+load 5.19 5.98 7.70
+one-files still: 1287 KiB/s, processor 4 % of a core
+parse us: n 21 median 4917 max 6533 chars 1271008
+Total frames rendered: 497;Janky frames: 112 (22.54%);50th percentile: 30ms;90th percentile: 48ms;95th percentile: 53ms;99th percentile: 69ms;Number Slow UI thread: 30;
+load 7.72 6.68 7.86
+plain still: 163 KiB/s, processor 1 % of a core
+parse us: n 21 median 1469 max 4042 chars 161513
+load 9.60 7.18 8.00
+plain still: 163 KiB/s, processor 1 % of a core
+parse us: n 21 median 1465 max 17891 chars 161513
+load 11.95 7.98 8.25
+plain still: 155 KiB/s, processor 1 % of a core
+parse us: n 21 median 1879 max 4565 chars 161513
+
+12:00 to 12:15, the same process scrolled again and again, with the processor use of everything but the emulator beside it (100 % is a core)
+one-files 1 | others 178.8 % | pss 97067 | Total frames rendered: 209;Janky frames: 113 (54.07%);90th percentile: 150ms;99th percentile: 400ms;Number Slow UI thread: 45;
+one-files 2 | others 259.1 % | pss 94383 | Total frames rendered: 239;Janky frames: 92 (38.49%);90th percentile: 150ms;99th percentile: 400ms;Number Slow UI thread: 44;
+one-files 3 | others 19.7 % | pss 80712 | Total frames rendered: 376;Janky frames: 74 (19.68%);90th percentile: 57ms;99th percentile: 200ms;Number Slow UI thread: 27;
+one-files 4 | others 529.9 % | pss 101513 | Total frames rendered: 171;Janky frames: 111 (64.91%);90th percentile: 150ms;99th percentile: 450ms;Number Slow UI thread: 53;
+one-files 5 | others 180 % | pss 98517 | Total frames rendered: 442;Janky frames: 127 (28.73%);90th percentile: 53ms;99th percentile: 97ms;Number Slow UI thread: 42;
+one-files 6 | others 307.1 % | pss 97553 | Total frames rendered: 463;Janky frames: 162 (34.99%);90th percentile: 48ms;99th percentile: 69ms;Number Slow UI thread: 70;
+one-files 7 | others 318.2 % | pss 82053 | Total frames rendered: 475;Janky frames: 145 (30.53%);90th percentile: 53ms;99th percentile: 69ms;Number Slow UI thread: 68;
+one-files 8 | others 307.6 % | pss 79870 | Total frames rendered: 431;Janky frames: 158 (36.66%);90th percentile: 53ms;99th percentile: 65ms;Number Slow UI thread: 65;
+one-files 9 | others 302.4 % | pss 104398 | Total frames rendered: 466;Janky frames: 156 (33.48%);90th percentile: 53ms;99th percentile: 69ms;Number Slow UI thread: 65;
+one-files 10 | others 304.1 % | pss 83822 | Total frames rendered: 459;Janky frames: 162 (35.29%);90th percentile: 53ms;99th percentile: 65ms;Number Slow UI thread: 79;
+one-files 11 | others 301.1 % | pss 100242 | Total frames rendered: 483;Janky frames: 135 (27.95%);90th percentile: 48ms;99th percentile: 69ms;Number Slow UI thread: 59;
+one-files 12 | others 299.9 % | pss 97598 | Total frames rendered: 462;Janky frames: 167 (36.15%);90th percentile: 53ms;99th percentile: 65ms;Number Slow UI thread: 72;
+plain 1 | others 289.3 % | pss 94742 | Total frames rendered: 442;Janky frames: 74 (16.74%);90th percentile: 53ms;99th percentile: 61ms;Number Slow UI thread: 43;
+plain 2 | others 290.6 % | pss 92902 | Total frames rendered: 484;Janky frames: 79 (16.32%);90th percentile: 53ms;99th percentile: 73ms;Number Slow UI thread: 50;
+plain 3 | others 311.9 % | pss 93851 | Total frames rendered: 455;Janky frames: 77 (16.92%);90th percentile: 53ms;99th percentile: 65ms;Number Slow UI thread: 45;
+plain 4 | others 295.5 % | pss 92630 | Total frames rendered: 518;Janky frames: 87 (16.80%);90th percentile: 48ms;99th percentile: 65ms;Number Slow UI thread: 59;
+plain 5 | others 295.5 % | pss 80492 | Total frames rendered: 498;Janky frames: 66 (13.25%);90th percentile: 48ms;99th percentile: 65ms;Number Slow UI thread: 48;
+plain 6 | others 286.2 % | pss 95592 | Total frames rendered: 538;Janky frames: 61 (11.34%);90th percentile: 48ms;99th percentile: 57ms;Number Slow UI thread: 40;
+plain 7 | others 284.3 % | pss 82284 | Total frames rendered: 542;Janky frames: 62 (11.44%);90th percentile: 48ms;99th percentile: 57ms;Number Slow UI thread: 35;
+plain 8 | others 45 % | pss 94505 | Total frames rendered: 460;Janky frames: 51 (11.09%);90th percentile: 46ms;99th percentile: 117ms;Number Slow UI thread: 19;
+many 1 | others 31.9 % | pss 106485 | Total frames rendered: 232;Janky frames: 96 (41.38%);90th percentile: 97ms;99th percentile: 250ms;Number Slow UI thread: 34;
+many 2 | others 334.6 % | pss 111168 | Total frames rendered: 449;Janky frames: 144 (32.07%);90th percentile: 57ms;99th percentile: 101ms;Number Slow UI thread: 76;
+many 3 | others 325.4 % | pss 91348 | Total frames rendered: 446;Janky frames: 151 (33.86%);90th percentile: 61ms;99th percentile: 77ms;Number Slow UI thread: 85;
+many 4 | others 402.4 % | pss 88228 | Total frames rendered: 413;Janky frames: 126 (30.51%);90th percentile: 57ms;99th percentile: 69ms;Number Slow UI thread: 75;
+many 5 | others 392.2 % | pss 113364 | Total frames rendered: 393;Janky frames: 132 (33.59%);90th percentile: 57ms;99th percentile: 109ms;Number Slow UI thread: 68;
+many 6 | others 323.3 % | pss 110068 | Total frames rendered: 454;Janky frames: 147 (32.38%);90th percentile: 61ms;99th percentile: 73ms;Number Slow UI thread: 80;
+many 7 | others 315.2 % | pss 110032 | Total frames rendered: 399;Janky frames: 133 (33.33%);90th percentile: 57ms;99th percentile: 85ms;Number Slow UI thread: 68;
+many 8 | others 365.4 % | pss 112100 | Total frames rendered: 395;Janky frames: 141 (35.70%);90th percentile: 61ms;99th percentile: 93ms;Number Slow UI thread: 67;
+
+a parses in the main thread, b outside it
+many-a 1 | others 302.5 % | pss 66516 | Total frames rendered: 418;Janky frames: 133 (31.82%);90th percentile: 65ms;99th percentile: 117ms;Number Slow UI thread: 92;
+many-a 2 | others 375.3 % | pss 69808 | Total frames rendered: 400;Janky frames: 123 (30.75%);90th percentile: 57ms;99th percentile: 89ms;Number Slow UI thread: 74;
+many-a 3 | others 377.9 % | pss 70830 | Total frames rendered: 427;Janky frames: 139 (32.55%);90th percentile: 61ms;99th percentile: 77ms;Number Slow UI thread: 73;
+many-a 4 | others 424 % | pss 70763 | Total frames rendered: 355;Janky frames: 119 (33.52%);90th percentile: 57ms;99th percentile: 73ms;Number Slow UI thread: 50;
+many-a 5 | others 333.2 % | pss 71235 | Total frames rendered: 443;Janky frames: 150 (33.86%);90th percentile: 61ms;99th percentile: 85ms;Number Slow UI thread: 89;
+many-b 1 | others 359.9 % | pss 61720 | Total frames rendered: 418;Janky frames: 148 (35.41%);90th percentile: 61ms;99th percentile: 93ms;Number Slow UI thread: 104;
+many-b 2 | others 422.6 % | pss 70643 | Total frames rendered: 396;Janky frames: 132 (33.33%);90th percentile: 61ms;99th percentile: 77ms;Number Slow UI thread: 82;
+many-b 3 | others 372.8 % | pss 72074 | Total frames rendered: 383;Janky frames: 145 (37.86%);90th percentile: 65ms;99th percentile: 133ms;Number Slow UI thread: 79;
+many-b 4 | others 338.3 % | pss 71431 | Total frames rendered: 405;Janky frames: 128 (31.60%);90th percentile: 61ms;99th percentile: 73ms;Number Slow UI thread: 76;
+many-b 5 | others 409.2 % | pss 72855 | Total frames rendered: 380;Janky frames: 117 (30.79%);90th percentile: 57ms;99th percentile: 117ms;Number Slow UI thread: 62;
+many-a 1 | others 319.3 % | pss 61907 | Total frames rendered: 453;Janky frames: 146 (32.23%);90th percentile: 61ms;99th percentile: 77ms;Number Slow UI thread: 92;
+many-a 2 | others 301.4 % | pss 69782 | Total frames rendered: 406;Janky frames: 125 (30.79%);90th percentile: 57ms;99th percentile: 73ms;Number Slow UI thread: 79;
+many-a 3 | others 424.2 % | pss 70009 | Total frames rendered: 318;Janky frames: 120 (37.74%);90th percentile: 61ms;99th percentile: 89ms;Number Slow UI thread: 62;
+many-a 4 | others 329.1 % | pss 71229 | Total frames rendered: 446;Janky frames: 146 (32.74%);90th percentile: 61ms;99th percentile: 109ms;Number Slow UI thread: 78;
+many-a 5 | others 330.5 % | pss 70941 | Total frames rendered: 453;Janky frames: 148 (32.67%);90th percentile: 57ms;99th percentile: 85ms;Number Slow UI thread: 77;
+many-b 1 | others 321.2 % | pss 61974 | Total frames rendered: 444;Janky frames: 147 (33.11%);90th percentile: 61ms;99th percentile: 81ms;Number Slow UI thread: 100;
+many-b 2 | others 339.8 % | pss 70044 | Total frames rendered: 419;Janky frames: 142 (33.89%);90th percentile: 61ms;99th percentile: 77ms;Number Slow UI thread: 93;
+many-b 3 | others 333.4 % | pss 70955 | Total frames rendered: 421;Janky frames: 145 (34.44%);90th percentile: 61ms;99th percentile: 85ms;Number Slow UI thread: 98;
+many-b 4 | others 389.5 % | pss 72829 | Total frames rendered: 369;Janky frames: 128 (34.69%);90th percentile: 61ms;99th percentile: 85ms;Number Slow UI thread: 62;
+many-b 5 | others 375 % | pss 71834 | Total frames rendered: 434;Janky frames: 135 (31.11%);90th percentile: 57ms;99th percentile: 73ms;Number Slow UI thread: 76;
+many-a 1 | others 315.9 % | pss 61751 | Total frames rendered: 368;Janky frames: 135 (36.68%);90th percentile: 61ms;99th percentile: 85ms;Number Slow UI thread: 76;
+many-a 2 | others 453.9 % | pss 70103 | Total frames rendered: 365;Janky frames: 134 (36.71%);90th percentile: 61ms;99th percentile: 97ms;Number Slow UI thread: 80;
+many-a 3 | others 369 % | pss 70065 | Total frames rendered: 353;Janky frames: 125 (35.41%);90th percentile: 61ms;99th percentile: 89ms;Number Slow UI thread: 64;
+many-a 4 | others 334.6 % | pss 70861 | Total frames rendered: 347;Janky frames: 127 (36.60%);90th percentile: 61ms;99th percentile: 101ms;Number Slow UI thread: 61;
+many-a 5 | others 324 % | pss 70997 | Total frames rendered: 435;Janky frames: 140 (32.18%);90th percentile: 61ms;99th percentile: 81ms;Number Slow UI thread: 82;
+many-b 1 | others 381.9 % | pss 62139 | Total frames rendered: 417;Janky frames: 146 (35.01%);90th percentile: 61ms;99th percentile: 77ms;Number Slow UI thread: 107;
+many-b 2 | others 330.7 % | pss 69685 | Total frames rendered: 401;Janky frames: 140 (34.91%);90th percentile: 57ms;99th percentile: 77ms;Number Slow UI thread: 76;
+many-b 3 | others 359.5 % | pss 71123 | Total frames rendered: 399;Janky frames: 140 (35.09%);90th percentile: 61ms;99th percentile: 85ms;Number Slow UI thread: 85;
+many-b 4 | others 368.2 % | pss 70864 | Total frames rendered: 425;Janky frames: 142 (33.41%);90th percentile: 61ms;99th percentile: 81ms;Number Slow UI thread: 85;
+many-b 5 | others 446.2 % | pss 81464 | Total frames rendered: 399;Janky frames: 131 (32.83%);90th percentile: 57ms;99th percentile: 77ms;Number Slow UI thread: 74;

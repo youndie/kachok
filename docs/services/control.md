@@ -104,6 +104,9 @@ that list.
 `added`, with the hash, answers `addTorrent` once the torrent is in the list, and `addMagnet` once the fetch has begun. Only
 the client that asked gets it. A removal whose files could not be deleted is one `refused`: the first file, and how many more.
 
+**A snapshot is whole for a phone too**, every file of every torrent: about 140 bytes a file, so 1.4 MB a second for ten thousand of them.
+Measured and left so ([B-233](../backlog/B-233-a-snapshot-of-many-files-every-second.md)).
+
 **What the disk refuses is a `refused` in words**, whichever request it was, and a failed `tools/call` for an agent
 ([B-241](../backlog/B-241-an-add-that-the-disk-refuses-is-not-answered.md)). An addition names the torrent, the folder and the reason, and leaves none of its files.
 
