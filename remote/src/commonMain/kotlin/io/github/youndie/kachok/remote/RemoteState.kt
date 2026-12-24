@@ -4,7 +4,7 @@ import io.github.youndie.kachok.remote.list.Answer
 import io.github.youndie.kachok.remote.list.TorrentList
 import io.github.youndie.kachok.wire.Request
 
-/** What the app shows: the five states of `screen-pairing`, and the list of `screen-torrents` after them. */
+/** What the app shows: the five states of `screen-pairing`, and after them the list and a torrent of it. */
 public sealed interface RemoteState {
     /** Whether the system's back is the app's here, or leaves it. */
     public val goesBack: Boolean get() = true
@@ -51,6 +51,8 @@ public sealed interface RemoteState {
         public val said: String? = null,
         /** It has not answered for so long that its address may be another one by now. */
         public val isLost: Boolean = false,
+        /** The torrent whose page is open; null on the list. */
+        public val details: Details? = null,
         /** What stands over the list. */
         public val over: Over? = null,
         /** What the computer last said, or null before it said anything while this page is open. */
@@ -64,10 +66,20 @@ public sealed interface RemoteState {
         /** What came of a request, until it is dismissed or another one's takes its place. */
         public val answer: Answer? = null,
     ) : RemoteState {
-        override val goesBack: Boolean get() = over != null
+        override val goesBack: Boolean get() = over != null || details != null
     }
 
     public enum class Standing { CONNECTED, CONNECTING, UNANSWERED, NOT_PERMITTED }
+
+    /** One torrent's page. */
+    public class Details(
+        public val infoHash: String,
+        public val tab: Tab = Tab.FILES,
+        /** It left the list while its page was open, and one that is added again does not bring the page back. */
+        public val isGone: Boolean = false,
+    )
+
+    public enum class Tab { FILES, PEERS, TRACKERS }
 
     /** One of these at a time, and the system's back closes it. */
     public sealed interface Over {
@@ -109,6 +121,15 @@ public sealed interface RemoteAction {
     public data object OpenSettings : RemoteAction
 
     public data object Add : RemoteAction
+
+    /** A torrent's page. A magnet has none. */
+    public class Open(
+        public val infoHash: String,
+    ) : RemoteAction
+
+    public class Show(
+        public val tab: RemoteState.Tab,
+    ) : RemoteAction
 
     public class OpenActions(
         public val infoHash: String,

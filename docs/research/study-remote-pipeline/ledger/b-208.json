@@ -1,0 +1,120 @@
+{
+  "id": "B-208",
+  "kind": "item",
+  "feature": "feature-remote-control",
+  "date": "2026-12-24",
+  "commit": "7a651dbf1aaa42b80ca4de340c8e99e05e5da650",
+  "ledger_minutes": 5,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "what stands in the place of the sizes of a torrent that is being checked",
+      "found_by": "implementation",
+      "where": "B-208, drawing the page",
+      "ended_as": "decision",
+      "changed": "quirk in docs/screens/screen-torrent-details.md"
+    },
+    {
+      "n": 2,
+      "what": "what the third tab says of a torrent that has no trackers",
+      "found_by": "implementation",
+      "where": "B-208, drawing the page",
+      "ended_as": "decision",
+      "changed": "fixture TorrentDetails_NoTrackers, named in docs/screens/screen-torrent-details.md"
+    },
+    {
+      "n": 3,
+      "what": "how far the name stands from a band over it: the canvas gives the distance from the arrow only",
+      "found_by": "implementation",
+      "where": "B-208, drawing the page",
+      "ended_as": "decision",
+      "changed": "decision in docs/backlog/B-208"
+    },
+    {
+      "n": 4,
+      "what": "whether the tabs move up when the rates go with the connection",
+      "found_by": "implementation",
+      "where": "B-208, drawing the page",
+      "ended_as": "decision",
+      "changed": "decision in docs/backlog/B-208"
+    },
+    {
+      "n": 5,
+      "what": "a sentence or a name longer than the page, over tabs that must stay",
+      "found_by": "implementation",
+      "where": "B-208, drawing the page",
+      "ended_as": "decision",
+      "changed": "quirk in docs/screens/screen-torrent-details.md"
+    },
+    {
+      "n": 6,
+      "what": "the canvas's own peers are in an order that its note does not allow",
+      "found_by": "implementation",
+      "where": "B-208, drawing the page",
+      "ended_as": "decision",
+      "changed": "quirk in docs/screens/screen-torrent-details.md"
+    },
+    {
+      "n": 7,
+      "what": "a torrent's share is above its only file's while it downloads",
+      "found_by": "implementation",
+      "where": "B-208, drawing the page",
+      "ended_as": "line",
+      "changed": "quirk in docs/screens/screen-torrent-details.md"
+    },
+    {
+      "n": 8,
+      "what": "an empty file has no share",
+      "found_by": "implementation",
+      "where": "B-208, drawing the page",
+      "ended_as": "decision",
+      "changed": "decision in docs/backlog/B-208"
+    },
+    {
+      "n": 9,
+      "what": "Back on a paired phone could run what Cancel of the last pairing would",
+      "found_by": "implementation",
+      "where": "B-208, drawing the page",
+      "ended_as": "decision",
+      "changed": "RemoteModel.kt"
+    },
+    {
+      "n": 10,
+      "what": "a tracker that refuses the connection is \"unreachable: null\"",
+      "found_by": "implementation",
+      "where": "B-208, drawing the page",
+      "ended_as": "item",
+      "changed": "docs/backlog/B-239"
+    }
+  ],
+  "shows": {
+    "rendered": 13
+  },
+  "rounds": null,
+  "pictures_compared": 13,
+  "pictures_differing": 0,
+  "mutants": 64,
+  "killed": 57,
+  "timed_out": 0,
+  "survived": 7,
+  "equivalent": 1,
+  "tests_added": 8,
+  "defects_found": [
+    "Back on the list runs what Cancel of the last pairing would"
+  ],
+  "mutation_wall_seconds": 66,
+  "notes": {
+    "commit": "the commit of main the item was started from: the change's own id is not known while this is written",
+    "shows": "the thirteen of the comparison itself, as in B-207",
+    "rounds": "none here: the pairs RQ3 asks for were measured in other items",
+    "pictures_compared": "every fixture of the page; both controls behaved",
+    "pictures_differing": "none",
+    "mutants": "the first run of :remote, over the lines the item changed; the second is in raw/b-208/mutation-remote-after-tests.txt",
+    "timed_out": "none",
+    "survived": "four are the size and the line of the page's title, which the goldens hold; two were one hole in the tests; one was the defect",
+    "equivalent": "a list that is not there while one of its rows is pressed, in RemoteModel 360",
+    "tests_added": "four of the model and four of the page; a row of three more pages in two tests that were there",
+    "defects_found": "by RemoteModel 318, whose mutant could not be killed without asking for what the code did",
+    "gaps": "numbers 9 and 10 were found by a mutant and by the live run, which found_by does not tell from the implementation"
+  }
+}

@@ -3,6 +3,7 @@ package io.github.youndie.kachok.remote
 import io.github.youndie.kachok.remote.RemoteState.Over
 import io.github.youndie.kachok.remote.list.Answer
 import io.github.youndie.kachok.remote.list.Asked
+import io.github.youndie.kachok.remote.list.Row
 import io.github.youndie.kachok.remote.list.TorrentList
 import io.github.youndie.kachok.remote.list.list
 import io.github.youndie.kachok.remote.net.Backend
@@ -91,7 +92,7 @@ public class RemoteModel(
 
             is RemoteAction.Pair -> pairTyped(action)
 
-            RemoteAction.Back -> if (isUnderSomething()) open(null) else back()
+            RemoteAction.Back -> if (shown.value is RemoteState.Client) closeWhatIsOpen() else back()
 
             RemoteAction.PairAgain -> welcome()
 
@@ -103,6 +104,10 @@ public class RemoteModel(
 
             // The page it leads to is B-209.
             RemoteAction.Add -> Unit
+
+            is RemoteAction.Open -> visit(action.infoHash)
+
+            is RemoteAction.Show -> client { it.but(details = it.details?.on(action.tab)) }
 
             is RemoteAction.OpenActions -> open(Over.Actions(action.infoHash))
 
@@ -306,7 +311,20 @@ public class RemoteModel(
         open(null)
     }
 
-    private fun isUnderSomething() = (shown.value as? RemoteState.Client)?.over != null
+    /** What stands over the page before the page itself. The list is left by the system: a second press in a hurry changes nothing. */
+    private fun closeWhatIsOpen(): Unit =
+        client { if (it.over != null) it.but(over = null) else it.but(details = null) }
+
+    private fun visit(infoHash: String): Unit =
+        client {
+            val isThere = it.list.has(infoHash) { row -> row.torrent != null }
+            if (isThere) it.but(over = null, details = RemoteState.Details(infoHash)) else it
+        }
+
+    private fun RemoteState.Details.on(tab: RemoteState.Tab) = RemoteState.Details(infoHash, tab, isGone)
+
+    private fun RemoteState.Details.stillIn(list: TorrentList?) =
+        RemoteState.Details(infoHash, tab, isGone || !list.has(infoHash))
 
     private fun open(over: Over?): Unit = client { it.but(over = over) }
 
@@ -314,6 +332,7 @@ public class RemoteModel(
         client {
             val list = snapshot?.list(isCurrent)
             it.but(
+                details = it.details?.stillIn(list),
                 over = it.over?.takeIf { over -> over.isOf(list) },
                 list = list,
                 takesCommands = isCurrent && line != null,
@@ -332,8 +351,13 @@ public class RemoteModel(
                 is Over.Removing -> infoHash
                 Over.Forgetting -> return true
             }
-        return list?.rows.orEmpty().any { it.infoHash == infoHash }
+        return list.has(infoHash)
     }
+
+    private fun TorrentList?.has(
+        infoHash: String,
+        and: (Row) -> Boolean = { true },
+    ) = this?.rows.orEmpty().any { it.infoHash == infoHash && and(it) }
 
     private fun tell(connection: Connection) {
         when (connection) {
@@ -403,6 +427,7 @@ public class RemoteModel(
         standing: RemoteState.Standing = this.standing,
         said: String? = this.said,
         isLost: Boolean = this.isLost,
+        details: RemoteState.Details? = this.details,
         over: Over? = this.over,
         list: TorrentList? = this.list,
         takesCommands: Boolean = this.takesCommands,
@@ -415,6 +440,7 @@ public class RemoteModel(
         standing,
         said,
         isLost,
+        details,
         over,
         list,
         takesCommands,

@@ -1,0 +1,70 @@
+Incremental mode: 64 of 618 mutants are on lines changed since 'origin/main'.
+Running 64 mutants for :remote against desktop (baseline 10927ms, timeout 163s)
+  desktop: 2 of 64 mutants are never executed by the tests and survive without being run; the rest are verified by 6 test classes on average.
+[1/64] SURVIVED RemoteModel.kt:110 replaced '?.' with '!!'
+[2/64] SURVIVED RemoteModel.kt:363 replaced '?.' with '!!'
+[3/64] KILLED RemoteModel.kt:363 replaced return value with false
+[4/64] KILLED RemoteModel.kt:363 replaced return value with true
+[5/64] KILLED RemoteModel.kt:363 replaced return value with false
+[6/64] KILLED RemoteModel.kt:363 replaced return value with true
+[7/64] KILLED RemoteState.kt:69 negated '=='
+[8/64] KILLED RemoteState.kt:69 removed '!'
+[9/64] KILLED RemoteState.kt:69 negated '=='
+[10/64] KILLED RemoteState.kt:69 removed '!'
+[11/64] KILLED RemoteState.kt:69 replaced '||' with '&&'
+[12/64] KILLED RemoteState.kt:69 replaced return value with false
+[13/64] KILLED RemoteState.kt:69 replaced return value with true
+[14/64] KILLED RemoteState.kt:79 replaced 'false' with 'true'
+[15/64] SURVIVED RemoteTheme.kt:91 replaced '20' with '21'
+[16/64] SURVIVED RemoteTheme.kt:91 replaced '20' with '19'
+[17/64] SURVIVED RemoteTheme.kt:91 replaced '28' with '29'
+[18/64] SURVIVED RemoteTheme.kt:91 replaced '28' with '27'
+[19/64] KILLED RemoteModel.kt:95 negated '=='
+[20/64] KILLED RemoteModel.kt:95 removed '!'
+[21/64] KILLED RemoteModel.kt:316 negated '=='
+[22/64] KILLED RemoteModel.kt:316 replaced 'false' with 'true'
+[23/64] KILLED RemoteModel.kt:317 negated '=='
+[24/64] KILLED RemoteModel.kt:317 removed '!'
+[25/64] KILLED RemoteModel.kt:318 replaced return value with false
+[26/64] SURVIVED RemoteModel.kt:318 replaced return value with true
+[27/64] KILLED RemoteModel.kt:323 negated '=='
+[28/64] KILLED RemoteModel.kt:323 removed '!'
+[29/64] KILLED RemoteModel.kt:323 replaced return value with false
+[30/64] KILLED RemoteModel.kt:323 replaced return value with true
+[31/64] KILLED RemoteModel.kt:330 removed '!'
+[32/64] KILLED RemoteModel.kt:330 replaced '||' with '&&'
+[33/64] KILLED RemoteModel.kt:338 replaced '?.' with '!!'
+[34/64] KILLED RemoteModel.kt:335 removed call to 'client'
+[35/64] KILLED RemoteModel.kt:357 replaced return value with false
+[36/64] KILLED RemoteModel.kt:357 replaced return value with true
+[37/64] KILLED RemoteModel.kt:362 replaced 'true' with 'false'
+[38/64] KILLED RemoteModel.kt:363 negated '=='
+[39/64] KILLED RemoteModel.kt:363 replaced '&&' with '||'
+[40/64] KILLED DetailsScreen.kt:256 negated '=='
+[41/64] KILLED DetailsScreen.kt:256 replaced "Files" with ""
+[42/64] KILLED DetailsScreen.kt:257 negated '=='
+[43/64] KILLED DetailsScreen.kt:257 replaced "Peers" with ""
+[44/64] KILLED DetailsScreen.kt:258 negated '=='
+[45/64] KILLED DetailsScreen.kt:258 replaced "Trackers" with ""
+[46/64] KILLED DetailsScreen.kt:255 replaced return value with ""
+[47/64] KILLED DetailsScreen.kt:262 negated '=='
+[48/64] KILLED DetailsScreen.kt:263 replaced " of " with ""
+[49/64] KILLED DetailsScreen.kt:263 replaced " pieces" with ""
+[50/64] KILLED DetailsScreen.kt:265 replaced " of " with ""
+[51/64] KILLED DetailsScreen.kt:262 replaced return value with ""
+[52/64] KILLED Tabs.kt:56 negated '=='
+[53/64] KILLED Tabs.kt:56 replaced '100' with '101'
+[54/64] KILLED Tabs.kt:56 replaced '100' with '99'
+[55/64] KILLED Tabs.kt:56 replaced "%" with ""
+[56/64] KILLED Tabs.kt:56 replaced "Not wanted" with ""
+[57/64] KILLED Tabs.kt:56 replaced return value with ""
+[58/64] KILLED Tabs.kt:115 replaced return value with 0
+[59/64] KILLED Tabs.kt:115 replaced return value with ""
+[60/64] KILLED Tabs.kt:115 replaced return value with emptyList()
+[61/64] KILLED Tabs.kt:163 replaced "NotTried" with ""
+[62/64] KILLED Tabs.kt:163 negated '=='
+[63/64] KILLED Tabs.kt:163 replaced "Not tried" with ""
+[64/64] KILLED Tabs.kt:163 replaced return value with ""
+Mutation testing summary for :remote
+  3 untested behaviors, 4 other survivors
+  64 mutants: 57 killed, 0 timed out, 7 survived, 0 ignored (baseline), 0 errors

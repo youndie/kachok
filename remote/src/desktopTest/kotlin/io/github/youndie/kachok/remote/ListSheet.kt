@@ -6,9 +6,12 @@ import io.github.youndie.kachok.remote.RemoteState.Standing
 import io.github.youndie.kachok.remote.list.Answer
 import io.github.youndie.kachok.remote.list.list
 import io.github.youndie.kachok.wire.FetchState
+import io.github.youndie.kachok.wire.FileState
+import io.github.youndie.kachok.wire.PeerState
 import io.github.youndie.kachok.wire.Request
 import io.github.youndie.kachok.wire.Snapshot
 import io.github.youndie.kachok.wire.TorrentState
+import io.github.youndie.kachok.wire.TrackerState
 import io.github.youndie.viddik.annotations.ViddikScreenshot
 
 /** One picture for each state of `screen-torrents`, with its sample data. */
@@ -135,8 +138,8 @@ private const val LECTURES = "1e"
 private const val ARCH = "a4"
 private const val FETCHED = "e4f2c1a9d3b75a08e6614fbd2709c83a11f76f08"
 private const val FAILED = "7c1d09b2e88f43a6150cd97e3bb42f6a58d1a93e"
-private const val MIB = 1024L * 1024
-private const val GIB = 1024 * MIB
+internal const val MIB = 1024L * 1024
+internal const val GIB = 1024 * MIB
 
 /** The rows of the canvas, which has its sample data from B-206. */
 private val SAMPLE =
@@ -162,7 +165,7 @@ private val SAMPLE =
             ),
     )
 
-private fun torrent(
+internal fun torrent(
     infoHash: String,
     name: String,
     gibibytes: Double,
@@ -175,6 +178,9 @@ private fun torrent(
     queued: Boolean = false,
     isComplete: Boolean = false,
     error: String? = null,
+    files: List<FileState> = emptyList(),
+    peers: List<PeerState> = emptyList(),
+    trackers: List<TrackerState> = emptyList(),
 ) = TorrentState(
     infoHash,
     name,
@@ -189,4 +195,7 @@ private fun torrent(
     queued = queued,
     isComplete = isComplete,
     sessionError = error,
+    files = files,
+    peers = peers,
+    trackers = trackers,
 )

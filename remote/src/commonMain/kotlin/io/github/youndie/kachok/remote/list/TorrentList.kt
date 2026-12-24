@@ -110,7 +110,7 @@ private fun TorrentState.rowState(): RowState =
         else -> RowState.DOWNLOADING
     }
 
-private fun percent(
+internal fun percent(
     part: Long,
     whole: Long,
 ): Int? = if (whole <= 0) null else (part * 100 / whole).toInt()

@@ -140,7 +140,7 @@ internal fun Rate(
 }
 
 @Composable
-private fun GlyphButton(
+internal fun GlyphButton(
     glyph: ImageVector,
     ink: Color,
     says: String,
@@ -157,7 +157,7 @@ internal fun Hairline(ink: Color): Unit = Box(Modifier.fillMaxWidth().height(1.d
 
 /** That what is under it is not of now, and what to do about it where there is something. */
 @Composable
-private fun StandingBand(
+internal fun StandingBand(
     state: RemoteState.Client,
     onAction: (RemoteAction) -> Unit,
 ) {
@@ -218,7 +218,7 @@ private fun Band(
 
 /** What came of a request, until somebody has read it. */
 @Composable
-private fun AnswerBand(
+internal fun AnswerBand(
     answer: Answer,
     onDismiss: () -> Unit,
 ) {
@@ -257,7 +257,10 @@ private fun Rows(
 ) {
     LazyColumn(Modifier.fillMaxSize().alpha(if (state.isOutOfDate) 0.6f else 1f)) {
         items(list.rows, key = { it.infoHash }) { row ->
-            TorrentRow(row, state.sent(row)) { onAction(RemoteAction.OpenActions(row.infoHash)) }
+            val actions = RemoteAction.OpenActions(row.infoHash)
+            // All there is to know of a magnet is on its sheet.
+            val press = if (row.torrent == null) actions else RemoteAction.Open(row.infoHash)
+            TorrentRow(row, state.sent(row), onPress = { onAction(press) }, onLongPress = { onAction(actions) })
             Hairline(Ink.raised)
         }
     }

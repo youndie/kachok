@@ -1,0 +1,65 @@
+Incremental mode: 59 of 613 mutants are on lines changed since 'origin/main'.
+Running 59 mutants for :remote against desktop (baseline 12425ms, timeout 186s)
+  desktop: 1 of 59 mutants are never executed by the tests and survive without being run; the rest are verified by 6 test classes on average.
+[1/59] SURVIVED RemoteModel.kt:360 replaced '?.' with '!!'
+[2/59] KILLED RemoteState.kt:69 negated '=='
+[3/59] KILLED RemoteState.kt:69 removed '!'
+[4/59] KILLED RemoteState.kt:69 negated '=='
+[5/59] KILLED RemoteState.kt:69 removed '!'
+[6/59] KILLED RemoteState.kt:69 replaced '||' with '&&'
+[7/59] KILLED RemoteState.kt:69 replaced return value with false
+[8/59] KILLED RemoteState.kt:69 replaced return value with true
+[9/59] KILLED RemoteState.kt:79 replaced 'false' with 'true'
+[10/59] SURVIVED RemoteTheme.kt:91 replaced '20' with '21'
+[11/59] SURVIVED RemoteTheme.kt:91 replaced '20' with '19'
+[12/59] SURVIVED RemoteTheme.kt:91 replaced '28' with '29'
+[13/59] SURVIVED RemoteTheme.kt:91 replaced '28' with '27'
+[14/59] KILLED RemoteModel.kt:95 negated '=='
+[15/59] KILLED RemoteModel.kt:110 replaced '?.' with '!!'
+[16/59] KILLED RemoteModel.kt:316 negated '=='
+[17/59] KILLED RemoteModel.kt:316 removed '!'
+[18/59] KILLED RemoteModel.kt:320 negated '=='
+[19/59] KILLED RemoteModel.kt:320 removed '!'
+[20/59] KILLED RemoteModel.kt:320 replaced return value with false
+[21/59] KILLED RemoteModel.kt:320 replaced return value with true
+[22/59] KILLED RemoteModel.kt:327 removed '!'
+[23/59] KILLED RemoteModel.kt:327 replaced '||' with '&&'
+[24/59] KILLED RemoteModel.kt:335 replaced '?.' with '!!'
+[25/59] KILLED RemoteModel.kt:332 removed call to 'client'
+[26/59] KILLED RemoteModel.kt:354 replaced return value with false
+[27/59] KILLED RemoteModel.kt:354 replaced return value with true
+[28/59] KILLED RemoteModel.kt:359 replaced 'true' with 'false'
+[29/59] KILLED RemoteModel.kt:360 negated '=='
+[30/59] KILLED RemoteModel.kt:360 replaced '&&' with '||'
+[31/59] KILLED RemoteModel.kt:360 replaced return value with false
+[32/59] KILLED RemoteModel.kt:360 replaced return value with true
+[33/59] KILLED RemoteModel.kt:360 replaced return value with false
+[34/59] KILLED RemoteModel.kt:360 replaced return value with true
+[35/59] KILLED DetailsScreen.kt:256 negated '=='
+[36/59] KILLED DetailsScreen.kt:256 replaced "Files" with ""
+[37/59] KILLED DetailsScreen.kt:257 negated '=='
+[38/59] KILLED DetailsScreen.kt:257 replaced "Peers" with ""
+[39/59] KILLED DetailsScreen.kt:258 negated '=='
+[40/59] KILLED DetailsScreen.kt:258 replaced "Trackers" with ""
+[41/59] KILLED DetailsScreen.kt:255 replaced return value with ""
+[42/59] KILLED DetailsScreen.kt:262 negated '=='
+[43/59] KILLED DetailsScreen.kt:263 replaced " of " with ""
+[44/59] KILLED DetailsScreen.kt:263 replaced " pieces" with ""
+[45/59] KILLED DetailsScreen.kt:265 replaced " of " with ""
+[46/59] KILLED DetailsScreen.kt:262 replaced return value with ""
+[47/59] KILLED Tabs.kt:56 negated '=='
+[48/59] KILLED Tabs.kt:56 replaced '100' with '101'
+[49/59] KILLED Tabs.kt:56 replaced '100' with '99'
+[50/59] KILLED Tabs.kt:56 replaced "%" with ""
+[51/59] KILLED Tabs.kt:56 replaced "Not wanted" with ""
+[52/59] KILLED Tabs.kt:56 replaced return value with ""
+[53/59] KILLED Tabs.kt:115 replaced return value with 0
+[54/59] KILLED Tabs.kt:115 replaced return value with ""
+[55/59] KILLED Tabs.kt:115 replaced return value with emptyList()
+[56/59] KILLED Tabs.kt:163 replaced "NotTried" with ""
+[57/59] KILLED Tabs.kt:163 negated '=='
+[58/59] KILLED Tabs.kt:163 replaced "Not tried" with ""
+[59/59] KILLED Tabs.kt:163 replaced return value with ""
+Mutation testing summary for :remote
+  1 untested behaviors, 4 other survivors
+  59 mutants: 54 killed, 0 timed out, 5 survived, 0 ignored (baseline), 0 errors

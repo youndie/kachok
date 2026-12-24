@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -16,6 +17,7 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.longClick
@@ -31,15 +33,20 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import io.github.youndie.kachok.remote.RemoteState.Over
 import io.github.youndie.kachok.remote.RemoteState.Standing
+import io.github.youndie.kachok.remote.RemoteState.Tab
+import io.github.youndie.kachok.remote.details.fastestFirst
 import io.github.youndie.kachok.remote.list.Answer
 import io.github.youndie.kachok.remote.list.Row
 import io.github.youndie.kachok.remote.list.RowState
 import io.github.youndie.kachok.remote.list.TorrentList
 import io.github.youndie.kachok.remote.list.list
 import io.github.youndie.kachok.wire.FetchState
+import io.github.youndie.kachok.wire.FileState
+import io.github.youndie.kachok.wire.PeerState
 import io.github.youndie.kachok.wire.Request
 import io.github.youndie.kachok.wire.Snapshot
 import io.github.youndie.kachok.wire.TorrentState
+import io.github.youndie.kachok.wire.TrackerState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -90,6 +97,15 @@ class RemoteAppTest {
                     listOf("Remove and delete: [Ask RemoveWithData]", "Cancel: [Back]"),
                     listOf("Remove: [Ask Remove]"),
                     listOf("Forget: [ConfirmForget]", "Keep it: [Back]"),
+                    listOf(
+                        "Back: [Back]",
+                        "Pause: [Ask Pause]",
+                        "Files: [Show FILES]",
+                        "Peers: [Show PEERS]",
+                        "Trackers: [Show TRACKERS]",
+                    ),
+                    listOf("Resume: [Ask Resume]"),
+                    listOf("Back to the list: [Back]"),
                 ),
                 asked,
             )
@@ -138,16 +154,23 @@ class RemoteAppTest {
             onNodeWithText("This app may not use the local network", substring = true).assertIsDisplayed()
         }
 
-    /** A tap and a long press both, until a torrent has a page of its own (B-208). */
+    /** A tap opens a torrent's page and a long press its sheet; a magnet has no page. */
     @Test
-    fun aRowOpensWhatCanBeDoneToItsTorrent(): Unit =
+    fun aRowOpensItsTorrentAndWhatCanBeDoneToIt(): Unit =
         app {
             show(client(list = LISTED))
-            onNodeWithText("one.iso").performClick()
-            waitForIdle()
-            onNodeWithText("ab12…cd34").performTouchInput { longClick() }
-            waitForIdle()
-            assertEquals(listOf("one", MAGNET), pressed.map { (it as RemoteAction.OpenActions).infoHash })
+            for (name in listOf("one.iso", "ab12…cd34")) {
+                onNodeWithText(name).performClick()
+                waitForIdle()
+                onNodeWithText(name).performTouchInput { longClick() }
+                waitForIdle()
+            }
+            assertEquals(
+                listOf("Open one", "OpenActions one", "OpenActions $MAGNET", "OpenActions $MAGNET"),
+                pressed.map {
+                    "${it.inWords()} ${(it as? RemoteAction.Open)?.infoHash ?: (it as RemoteAction.OpenActions).infoHash}"
+                },
+            )
         }
 
     /** Nothing is asked for that cannot be sent, and nothing twice. */
@@ -162,6 +185,9 @@ class RemoteAppTest {
                     client(Over.Actions("one"), takesCommands = false) to "Remove with data",
                     client(Over.Actions("one"), waiting = listOf(Request.Pause("one"))) to "Pause",
                     client(Over.Actions("one"), waiting = listOf(Request.Pause("one"))) to "Remove",
+                    page("one", takesCommands = false) to "Pause",
+                    page("one", waiting = listOf(Request.Pause("one"))) to "Pause sent",
+                    page("two", waiting = listOf(Request.Resume("two"))) to "Resume sent",
                     client(removing, takesCommands = false) to "Remove and delete",
                     client(removing, waiting = listOf(Request.Remove("one"))) to "Remove and delete",
                 )
@@ -265,6 +291,111 @@ class RemoteAppTest {
             }
         }
 
+    /** Each tab is the snapshot's own list, and a file that is not wanted says so where its share would be. */
+    @Test
+    fun theTabsAreTheSnapshots(): Unit =
+        app {
+            val torrent =
+                TorrentState(
+                    "one",
+                    "one.iso",
+                    totalLength = 10,
+                    pieceCount = 1,
+                    files =
+                        listOf(
+                            FileState("a", length = 200, verifiedBytes = 199),
+                            FileState("b", length = 2048, verifiedBytes = 2048, wanted = false),
+                            FileState("empty", length = 0, verifiedBytes = 0),
+                        ),
+                    peers =
+                        listOf(
+                            PeerState("192.0.2.1:1", "Deluge 2.2", downBytesPerSecond = 2048),
+                            PeerState("192.0.2.2:2", ""),
+                        ),
+                    trackers =
+                        listOf(
+                            TrackerState("udp://a", "Working"),
+                            TrackerState("udp://b", "Failed", "Connection refused"),
+                            TrackerState("udp://c", "NotTried"),
+                            TrackerState("udp://d", "Asleep"),
+                        ),
+                )
+            val said =
+                mapOf(
+                    Tab.FILES to listOf("a", "200 B", "99%", "b", "2.00 KiB", "Not wanted", "empty", "0 B", "100%"),
+                    Tab.PEERS to
+                        listOf(
+                            "2 connected, the fastest first",
+                            "192.0.2.1:1",
+                            "Deluge 2.2",
+                            "2.00 KiB/s",
+                            "192.0.2.2:2",
+                            "—",
+                            "0 B/s",
+                        ),
+                    Tab.TRACKERS to
+                        listOf(
+                            "udp://a",
+                            "Working",
+                            "udp://b",
+                            "Failed",
+                            "Connection refused",
+                            "udp://c",
+                            "Not tried",
+                            "udp://d",
+                            "Asleep",
+                        ),
+                )
+            for ((tab, words) in said) {
+                show(page("one", tab, list = Snapshot(listOf(torrent)).list(isCurrent = true)))
+                assertEquals(words, wordsIn(onNode(hasScrollToIndexAction())), "$tab")
+            }
+            // Of a computer that does not answer, nothing is known that is a rate.
+            show(
+                page("one", Tab.PEERS, list = Snapshot(listOf(torrent)).list(isCurrent = false), takesCommands = false),
+            )
+            onAllNodesWithText("B/s", substring = true).assertCountEquals(0)
+            onNodeWithText("192.0.2.1:1").assertIsDisplayed()
+        }
+
+    @Test
+    fun theFastestPeerIsFirstAndEqualOnesAreByAddress(): Unit =
+        assertEquals(
+            listOf("c", "a", "b", "d"),
+            listOf("d" to 0L, "b" to 0L, "c" to 5L, "a" to 1L)
+                .map { (address, rate) -> PeerState(address, "", downBytesPerSecond = rate) }
+                .fastestFirst()
+                .map { it.address },
+        )
+
+    @Test
+    fun ofATorrentThatIsBeingCheckedItSaysThePieces(): Unit =
+        app {
+            val checking = TorrentState("one", "one.iso", 10, 100, verifiedPieces = 31, verifyingOf = 100)
+            show(page("one", list = Snapshot(listOf(checking)).list(isCurrent = true)))
+            onNodeWithText("31 of 100 pieces").assertIsDisplayed()
+            show(page("one"))
+            onNodeWithText("0 B of 10 B").assertIsDisplayed()
+        }
+
+    /** A torrent's own sentence is whole here, however long, and leaves something for what is under the tabs. */
+    @Test
+    fun aLongSentenceDoesNotTakeThePage(): Unit =
+        app {
+            val failed =
+                TorrentState(
+                    "one",
+                    "one.iso",
+                    10,
+                    1,
+                    sessionError = "the disk is full ".repeat(200),
+                    files = listOf(FileState("a", 1, 1)),
+                )
+            show(page("one", list = Snapshot(listOf(failed)).list(isCurrent = true)))
+            onNodeWithText("Files").assertIsDisplayed()
+            onNodeWithText("a").assertIsDisplayed()
+        }
+
     /** Pressed beside a sheet, it closes; pressed on it, nothing happens. */
     @Test
     fun aPressBesideASheetClosesIt(): Unit =
@@ -293,6 +424,13 @@ class RemoteAppTest {
     private fun ComposeUiTest.button(name: String): SemanticsNodeInteraction =
         onNode(hasClickAction() and (hasText(name) or hasContentDescription(name)))
 
+    private fun wordsIn(list: SemanticsNodeInteraction): List<String> =
+        list
+            .fetchSemanticsNode()
+            .children
+            .flatMap { it.config.getOrElse(SemanticsProperties.Text) { emptyList() } }
+            .map { it.text }
+
     private fun ComposeUiTest.field(name: String): SemanticsNodeInteraction =
         onNode(hasSetTextAction() and hasContentDescription(name))
 
@@ -301,6 +439,7 @@ class RemoteAppTest {
             this::class.simpleName,
             (this as? RemoteAction.Ask)?.request?.let { it::class.simpleName },
             (this as? RemoteAction.AskToRemove)?.let { "withData".takeIf { withData } },
+            (this as? RemoteAction.Show)?.tab,
         ).joinToString(" ")
 
     private companion object {
@@ -319,6 +458,7 @@ class RemoteAppTest {
             over: Over? = null,
             standing: Standing = Standing.CONNECTED,
             isLost: Boolean = false,
+            details: RemoteState.Details? = null,
             list: TorrentList? = LISTED,
             takesCommands: Boolean = true,
             isOutOfDate: Boolean = false,
@@ -330,12 +470,28 @@ class RemoteAppTest {
             standing,
             said = null,
             isLost,
+            details,
             over,
             list,
             takesCommands,
             isOutOfDate,
             waiting,
             answer,
+        )
+
+        fun page(
+            infoHash: String,
+            tab: Tab = Tab.FILES,
+            isGone: Boolean = false,
+            list: TorrentList? = LISTED,
+            takesCommands: Boolean = true,
+            waiting: List<Request> = emptyList(),
+        ) = client(
+            details = RemoteState.Details(infoHash, tab, isGone),
+            list = list,
+            takesCommands = takesCommands,
+            isOutOfDate = !takesCommands,
+            waiting = waiting,
         )
 
         val PAGES: List<Pair<RemoteState, List<String>>> =
@@ -357,6 +513,9 @@ class RemoteAppTest {
                 client(Over.Removing("one", withData = true)) to listOf("Remove and delete", "Cancel"),
                 client(Over.Removing("one", withData = false)) to listOf("Remove"),
                 client(Over.Forgetting) to listOf("Forget", "Keep it"),
+                page("one") to listOf("Back", "Pause", "Files", "Peers", "Trackers"),
+                page("two") to listOf("Resume"),
+                page("one", isGone = true) to listOf("Back to the list"),
             )
     }
 }
