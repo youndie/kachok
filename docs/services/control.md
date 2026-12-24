@@ -221,6 +221,8 @@ for ([B-215](../backlog/B-215-what-the-socket-changes-is-kept.md)). `serve --rem
 [B-217](../backlog/B-217-serve-remote-is-the-machine-s-one-client.md); `serve` without it passes none, because it has no list. The window passes the one its own clicks write to.
 A new torrent is told before its files are looked at: it is in every snapshot from then on, and a pause that
 came first would be written down for a torrent the list does not have.
+What is asked about one torrent is carried out in the order it was asked, whichever client asked, and so is what
+is asked about the limits (B-237). Requests about different torrents do not wait for each other.
 
 ### The torrent list, and who opens it
 
@@ -246,8 +248,11 @@ The window reads a port that no longer answers as "gone" and renames its own fil
 straight away. On Windows that rename fails with `AccessDeniedException` while any other handle has
 the old file open, and the yielding holder used to have it open: it closed the port first and
 only then read its secret back and deleted the file. Now everything the holder does to the file is
-over before the port goes away. The rename in `writeLock` is also retried for up to a second while
-it is refused, because other launches, agents and scanners read the file too.
+over before the port goes away. The rename is also retried for up to a second while it is refused, because
+other launches, agents and scanners read the file too. Everything else this module and the window keep in a
+file is replaced by the same function, `replaceFile`
+([B-237](../backlog/B-237-what-a-client-changed-is-lost.md)): the list, the limits, what is kept of the phones,
+the window's settings.
 
 **Opening it is one loop, and one torrent's failure is that torrent's**
 ([B-138](../backlog/B-138-one-missing-drive-does-not-cost-the-list.md)). `reopenStored` opens each

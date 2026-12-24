@@ -1,9 +1,9 @@
 package io.github.youndie.kachok.control.remote
 
+import io.github.youndie.kachok.control.replaceFile
 import java.nio.file.FileSystems
 import java.nio.file.Files
 import java.nio.file.Path
-import java.nio.file.StandardCopyOption
 import java.nio.file.attribute.FileAttribute
 import java.nio.file.attribute.PosixFilePermissions
 import java.util.Properties
@@ -38,7 +38,7 @@ internal object PrivateFiles {
         Files.newOutputStream(temporary).use { out ->
             Properties().apply { putAll(values) }.store(out, null)
         }
-        Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+        replaceFile(temporary, file)
     }
 
     fun load(file: Path): Properties = Properties().apply { Files.newInputStream(file).use { load(it) } }

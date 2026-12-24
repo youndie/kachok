@@ -461,6 +461,36 @@ class BackendTest {
         }
     }
 
+    /** A person who presses twice means the second. Each change of places ended half of them the other way. */
+    @Test
+    fun whatIsAskedAboutOneTorrentIsDoneInTheOrderItWasAsked(): Unit =
+        serving(keeper = StoredTorrentsKeeper(store)) { local, _, listening, socket ->
+            val hash = add(local, listening, socket)
+            await("the torrent is in the list") { remembered() != null }
+            for (round in 1..20) {
+                val order = round % 2 == 1
+                socket.send(Request.Pause(hash))
+                socket.send(Request.Resume(hash))
+                socket.send(Request.Sequential(hash, on = !order))
+                socket.send(Request.Sequential(hash, on = order))
+                await("the last of round $round") { remembered()?.sequential == order }
+                assertEquals(false, remembered()?.paused, "round $round")
+            }
+            listening.awaitSnapshot { it.torrents.single().run { !paused && !sequential } }
+        }
+
+    @Test
+    fun theLimitsAreTheOnesAskedForLast(): Unit =
+        serving { _, _, listening, socket ->
+            for (round in 1..20) {
+                for (limit in 1..10) socket.send(Request.SetLimits(downloadBytesPerSecond = round * 100L + limit))
+                Thread.sleep(50)
+                socket.send(Request.SetLimits(uploadBytesPerSecond = round.toLong()))
+                val limits = listening.awaitSnapshot { it.uploadLimitBytesPerSecond == round.toLong() }
+                assertEquals(round * 100L + 10, limits.downloadLimitBytesPerSecond, "round $round")
+            }
+        }
+
     @Test
     fun whatAClientMovedIsWhereItIsAfterARestart() {
         val elsewhere = root.resolve("elsewhere")

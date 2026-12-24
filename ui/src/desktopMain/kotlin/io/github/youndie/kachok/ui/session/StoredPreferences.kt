@@ -1,6 +1,7 @@
 package io.github.youndie.kachok.ui.session
 
 import io.github.youndie.kachok.control.configDirectory
+import io.github.youndie.kachok.control.replaceFile
 import io.github.youndie.kachok.ui.theme.InterfaceKit
 import io.github.youndie.kachok.ui.theme.material.MaterialColours
 import io.github.youndie.kachok.ui.theme.material.SchemeStyle
@@ -8,7 +9,6 @@ import io.github.youndie.kachok.ui.theme.oldge.OldgeKit
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
-import java.nio.file.StandardCopyOption
 import java.util.Properties
 
 /**
@@ -144,7 +144,7 @@ internal fun savePreferences(
         Files.createDirectories(file.parent)
         val temporary = file.resolveSibling("${file.fileName}.new")
         Files.newOutputStream(temporary).use { properties.store(it, "kachok") }
-        Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+        replaceFile(temporary, file)
     } catch (unwritable: IOException) {
         // Not fatal and not silent: the window goes on working with settings that will not outlive
         // it, and the reason is on stderr rather than in a dialog nobody can act on.
