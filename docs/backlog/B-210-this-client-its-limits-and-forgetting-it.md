@@ -1,7 +1,7 @@
 ---
 id: B-210
 title: "This client, on the phone: its limits, and forgetting it"
-status: open
+status: wip
 priority: P2
 size: M
 stage: remote-2-control
