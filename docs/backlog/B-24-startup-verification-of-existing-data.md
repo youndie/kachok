@@ -38,7 +38,10 @@ for it first.
 * **The trust in the record is bounded by the write ordering, not by a check.** A record can only
   over-claim if it was written for pieces that were then lost, and [B-23](B-23-atomic-resume-file.md)
   writes it after the flush precisely so that cannot happen. `aRecordThatOverclaimsIsStillTrusted…`
-  states the trade-off as a test rather than leaving it implied.
+  states the trade-off as a test rather than leaving it implied. **Not the only way, it turned out:** somebody who deletes a
+  file loses its pieces too, and the record vouched for the zeros of the file made in its place. Since
+  [B-240](B-240-a-file-that-is-gone-is-seeded-as-zeros.md) a piece whose place was not on the disk when the torrent was opened is taken out of the
+  record first. What is left is trusted as before.
 * **Every block read for checking is released.** A verification pass costs the memory of a few
   blocks, not of a torrent, because it borrows from the same pool the download uses.
 

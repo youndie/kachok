@@ -45,6 +45,9 @@ checked, and nothing else. Anything it does not vouch for is re-hashed at start-
 * At start-up, every piece the record does not mark verified is read from disk and hashed; a
   matching hash marks it verified, a mismatch leaves it unrequested. Adding a torrent whose files
   already exist without a record is the same path over every piece.
+* A piece is not taken from the record when its file was not there, or ended before the piece does, at the moment the torrent
+  was opened ([B-240](../backlog/B-240-a-file-that-is-gone-is-seeded-as-zeros.md)). The record is written anew without it before
+  anything is hashed. The other pieces are taken and are not read.
 * Clean shutdown order: stop announcing (`event=stopped`), close peers, `force()` every file,
   write the record, exit. `SIGINT` starts that sequence with a bounded timeout.
 
@@ -129,6 +132,19 @@ start ── read <name>.resume ──▶ hash check of unverified pieces on the
 * **Then:** the first one's record is still there and the second one's is gone.
 * **Automated:** `TorrentSetResumeDirectoryTest#removingATorrentWithItsDataTakesTheRecordAndWithoutItKeepsIt`
 
+### Scenario: A file deleted between two runs is downloaded again
+* **Given:** a finished torrent of three pieces over two files, the second piece in both, and its record.
+* **When:** the second file is deleted and the torrent is opened.
+* **Then:** it has the first piece, which is not read, and the record on the disk says the same. A client that ends right there says it
+  again at its next start, when the file is in its place and full of zeros.
+* **Automated:** `AFileThatIsGoneTest#aDeletedFileTakesItsPiecesAndNoOthers`, `AFileThatIsGoneTest#aClientThatEndedRightAfterDoesNotForget`
+
+### Scenario: A file cut short keeps what is before the cut
+* **Given:** the same torrent.
+* **When:** its second file is cut where the second piece ends, and once one byte before that.
+* **Then:** the first two pieces are left, and the first one only.
+* **Automated:** `AFileThatIsGoneTest#aShortFileTakesWhatReachesPastItsEnd`, `AFileThatIsGoneTest#oneByteLessAndTheSecondPieceIsGoneToo`
+
 ### Scenario: SIGINT during a download stops cleanly
 * **Given:** a download in progress against a local tracker and fake peers.
 * **When:** the process receives `SIGINT`.
@@ -148,10 +164,11 @@ start ── read <name>.resume ──▶ hash check of unverified pieces on the
 
 * **File sizes prove nothing.** Every file has its full length from the moment it is created, so
   the only question a start-up check can ask is the hash. There is no size short cut and there will
-  not be one.
+  not be one. The other way round a size does prove something: what lies past the end of a file is not there (B-240).
 * **The record is trusted, and that trust is bounded by the write ordering.** It can only
   over-claim if it was written for pieces that were later lost, which is what writing it after the
-  flush prevents.
+  flush prevents. Somebody who deletes a file loses them too, and that is asked for when the files are opened. A file
+  *changed* by somebody, with its length as it was, is not noticed: *Force re-check* is for that.
 
 * **Re-hashing after a crash is the design, not a bug.** Deferred `force()` (research D4) means a
   crash can lose page-cache data; the record's honesty is what makes that safe, and the visible
