@@ -1,7 +1,7 @@
 ---
 id: B-245
 title: "Three sentences on the phone say one thing twice"
-status: open
+status: wip
 priority: P3
 size: S
 stage: remote-2-control

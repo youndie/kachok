@@ -72,7 +72,7 @@ which is also the order of work.
 | [B-236](docs/backlog/B-236-tests-ask-the-router-of-the-home.md) `[ ]` | Every test that makes a TorrentSet asks the home's router for a port | P3 | S | - |
 | [B-239](docs/backlog/B-239-a-tracker-that-is-unreachable-null.md) `[ ]` | A tracker that refuses the connection is "unreachable: null" | P3 | S | - |
 | [B-244](docs/backlog/B-244-a-plus-in-a-magnet-s-name-is-a-plus.md) `[ ]` | The name in a link is "From+a+link" | P3 | S | - |
-| [B-245](docs/backlog/B-245-three-sentences-say-one-thing-twice.md) `[ ]` | Three sentences on the phone say one thing twice | P3 | S | - |
+| [B-245](docs/backlog/B-245-three-sentences-say-one-thing-twice.md) `[~]` | Three sentences on the phone say one thing twice | P3 | S | - |
 | [B-246](docs/backlog/B-246-a-jetbrains-runtime-writes-a-new-file-in-full.md) `[ ]` | On a JetBrains Runtime a new torrent's files are written out in full | P3 | S | - |
 | [B-248](docs/backlog/B-248-a-short-key-of-the-handshake-is-not-tested.md) `[ ]` | A short key of the encrypted handshake is padded, and no test sees it | P3 | S | - |
 | [B-37](docs/backlog/B-37-v2-and-hybrid-torrents.md) `[?]` | v2 and hybrid torrents (BEP 52): SHA-256 piece layers | P3 | L | B-04 |

@@ -6,6 +6,7 @@ import io.github.youndie.kachok.engine.runtime.TorrentRuntime
 import io.github.youndie.kachok.engine.runtime.TorrentSet
 import java.io.IOException
 import java.nio.file.AccessDeniedException
+import java.nio.file.DirectoryNotEmptyException
 import java.nio.file.FileAlreadyExistsException
 import java.nio.file.FileSystemException
 import java.nio.file.NoSuchFileException
@@ -35,9 +36,18 @@ public fun TorrentSet.addOrSayWhy(
 internal fun IOException.inWords(): String =
     when {
         this !is FileSystemException -> message
-        reason != null -> "$file: $reason"
-        this is AccessDeniedException -> "$file: access denied"
+        why() != null -> "$file: ${why()}"
         this is FileAlreadyExistsException -> "$file is in the way"
         this is NoSuchFileException -> "$file is not there"
         else -> message
     } ?: toString()
+
+/** The reason alone, for a sentence that has named the file already (B-245). Null when there is none to give. */
+internal fun IOException.why(): String? =
+    when {
+        this !is FileSystemException -> message
+        reason != null -> reason
+        this is AccessDeniedException -> "access denied"
+        this is DirectoryNotEmptyException -> "it is a folder, and not empty"
+        else -> null
+    }

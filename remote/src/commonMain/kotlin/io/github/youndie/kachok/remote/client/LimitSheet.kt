@@ -57,8 +57,16 @@ internal fun LimitSheet(
             focus = focus,
         ) {
             if (limit.isRate && typed != null) {
+                val said = limit.inWords(typed)
                 BasicText(
-                    if (typed == 0L) Limit.NONE else "${sheet.field.text} ${limit.unit} = ${limit.inWords(typed)}",
+                    when {
+                        typed == 0L -> said
+
+                        // The unit it is typed in. The line keeps its place, so nothing jumps at the fourth digit.
+                        said.endsWith(limit.unit) -> ""
+
+                        else -> "${sheet.field.text} ${limit.unit} = $said"
+                    },
                     Modifier.padding(top = 8.dp),
                     LocalRemoteType.current.figure.copy(color = Ink.hint),
                 )

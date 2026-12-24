@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -16,6 +17,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToIndexAction
@@ -31,6 +33,7 @@ import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.youndie.kachok.remote.RemoteState.Over
 import io.github.youndie.kachok.remote.RemoteState.Standing
@@ -252,6 +255,9 @@ class RemoteAppTest {
             val said =
                 listOf(
                     limited("5120") to "5120 KiB/s = 5.00 MiB/s",
+                    // The same unit again would be the same words again (B-245).
+                    limited("1023") to null,
+                    limited("1024") to "1024 KiB/s = 1.00 MiB/s",
                     limited("0") to "No limit",
                     limited("") to null,
                     limited("5120", Limit.ACTIVE) to null,
@@ -309,6 +315,38 @@ class RemoteAppTest {
             onAllNodesWithText("a file is left").assertCountEquals(0)
             show(client(isAboutIt = true, list = LIMITED, answer = Answer("a file is left")))
             onNodeWithText("a file is left").assertIsDisplayed()
+        }
+
+    /** Four digits have the other unit under them, three have nothing, and the button is not moved by that. */
+    @Test
+    fun theSheetDoesNotJumpWhileANumberIsTyped(): Unit =
+        app {
+            fun top(typed: String): Dp {
+                show(limited(typed))
+                return button("Set").getUnclippedBoundsInRoot().top
+            }
+            assertEquals(top("1024"), top("102"))
+        }
+
+    /** Words, and a bar beside them: whoever listens to the row hears them once (B-245). */
+    @Test
+    fun aMagnetBeingFetchedIsSaidOnce(): Unit =
+        app {
+            show(
+                client(
+                    list =
+                        TorrentList(
+                            listOf(Row("one", "one.iso", true, RowState.METADATA, null, null, null, null)),
+                            null,
+                        ),
+                ),
+            )
+            val row = onNode(hasClickAction() and hasText("one.iso")).fetchSemanticsNode().config
+            val heard =
+                row[SemanticsProperties.Text].map { it.text } +
+                    row.getOrElse(SemanticsProperties.ContentDescription) { emptyList() }
+            assertEquals(listOf("one.iso", "Getting the metadata"), heard)
+            assertEquals(ProgressBarRangeInfo.Indeterminate, row[SemanticsProperties.ProgressBarRangeInfo])
         }
 
     @Test

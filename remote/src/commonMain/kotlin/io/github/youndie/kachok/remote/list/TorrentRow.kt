@@ -164,7 +164,7 @@ internal fun Bar(
     modifier: Modifier,
 ) {
     if (row.state == RowState.METADATA) {
-        return Travelling(look.words, modifier, RemoteColours.primary.copy(alpha = 0.55f), piece = 0.34f)
+        return Travelling(says = null, modifier, RemoteColours.primary.copy(alpha = 0.55f), piece = 0.34f)
     }
     val track = if (row.state == RowState.ERROR) Ink.errorTrack else Ink.rule
     Box(
