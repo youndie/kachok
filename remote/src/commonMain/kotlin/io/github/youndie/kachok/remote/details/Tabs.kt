@@ -104,7 +104,7 @@ private fun FirstLine(count: Int) {
                 append(" connected, the fastest first")
             }
         },
-        Modifier.padding(start = 24.dp, top = 10.dp, end = 24.dp, bottom = 9.dp),
+        Modifier.padding(start = 24.dp, top = 10.dp, end = 24.dp, bottom = 10.dp),
         type.hint.copy(color = Ink.hint),
     )
     Hairline(Ink.raised)

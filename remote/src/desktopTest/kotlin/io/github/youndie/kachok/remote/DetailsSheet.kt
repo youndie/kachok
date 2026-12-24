@@ -172,7 +172,7 @@ private val OPENED =
                 "archlinux-2026.09.01-x86_64.iso",
                 1.3,
                 17,
-                downloaded = 0.221,
+                downloaded = 0.2211,
                 error = "No space left on device",
                 files = listOf(file("archlinux-2026.09.01-x86_64.iso", 1.3, 17)),
             ),
