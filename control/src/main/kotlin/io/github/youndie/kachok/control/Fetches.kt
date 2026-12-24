@@ -18,7 +18,9 @@ import kotlinx.coroutines.withContext
 
 /**
  * The magnets that are not torrents yet, and the ones that never became one
- * ([B-216](../../../../../../../../../docs/backlog/B-216-the-backend-fetches-a-magnet.md)).
+ * ([B-216](../../../../../../../../../docs/backlog/B-216-the-backend-fetches-a-magnet.md)). And the torrents of the
+ * list that cannot be opened ([B-242](../../../../../../../../../docs/backlog/B-242-a-torrent-that-waits-for-its-disk-is-in-no-list.md)):
+ * every row that has no torrent, for every surface alike.
  *
  * Beside the [TorrentSet] and not in it: a fetch has no session, no files and no port.
  *
@@ -37,21 +39,47 @@ public class Fetches(
         val failure: String? = null,
     )
 
+    /** A torrent of the list without its files. */
+    private class Unopened(
+        val name: String,
+        val why: String,
+        val forget: () -> Unit,
+    )
+
     private val lock = Any()
     private val byInfoHash = LinkedHashMap<String, Fetch>()
+    private val unopened = LinkedHashMap<String, Unopened>()
 
     /**
      * In the order they were asked for, without those whose torrent is here: it is in the other list then, and one
-     * hash is one row. A failed one goes for good when its torrent comes another way, from a file say.
+     * hash is one row. A failed one goes for good when its torrent comes another way, from a file say. So does one
+     * that could not be opened.
      */
     public val states: List<FetchState>
         get() =
             synchronized(lock) {
                 byInfoHash.entries.removeAll { (hash, fetch) -> fetch.failure != null && here(hash) != null }
+                unopened.keys.removeAll { here(it) != null }
                 byInfoHash
                     .filterKeys { here(it) == null }
-                    .map { (hash, fetch) -> FetchState(hash, fetch.link.displayName, fetch.failure) }
+                    .map { (hash, fetch) -> FetchState(hash, fetch.link.displayName, fetch.failure) } +
+                    unopened
+                        .filterKeys { it !in byInfoHash }
+                        .map { (hash, torrent) -> FetchState(hash, torrent.name, torrent.why, isRemembered = true) }
             }
+
+    /**
+     * A torrent of the list is not open, and [why]. It is a row until its torrent is here or somebody removes it, which
+     * is when [forget] is called.
+     */
+    public fun unopened(
+        infoHash: String,
+        name: String,
+        why: String,
+        forget: () -> Unit,
+    ) {
+        synchronized(lock) { unopened[infoHash] = Unopened(name, why, forget) }
+    }
 
     /**
      * Starts fetching [link]. What it returns ends with null when the torrent is open and with the sentence when
@@ -106,9 +134,10 @@ public class Fetches(
 
     /** Takes it off the list, and ends the fetch. Whatever it was opening is open when this returns. */
     public suspend fun remove(infoHash: String): Boolean {
-        val fetch = synchronized(lock) { byInfoHash.remove(infoHash) } ?: return false
-        fetch.job.cancelAndJoin()
-        return true
+        val (fetch, torrent) = synchronized(lock) { byInfoHash.remove(infoHash) to unopened.remove(infoHash) }
+        torrent?.forget?.invoke()
+        fetch?.job?.cancelAndJoin()
+        return fetch != null || torrent != null
     }
 
     public companion object {

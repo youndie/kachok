@@ -326,6 +326,7 @@ internal class ClientModel(
                     reopenStored(
                         remembered,
                         torrents,
+                        fetches,
                         open = { stored, metainfo ->
                             open(
                                 set,

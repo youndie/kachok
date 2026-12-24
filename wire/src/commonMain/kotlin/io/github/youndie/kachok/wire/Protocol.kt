@@ -65,20 +65,30 @@ public class Snapshot(
     /**
      * The magnets whose torrents are not here yet, in the order they were asked for, and the ones that never
      * came ([B-216](../../../../../../../../docs/backlog/B-216-the-backend-fetches-a-magnet.md)). Not among
-     * [torrents]: there is no size and no session to say anything of.
+     * [torrents]: there is no size and no session to say anything of. After them the torrents of the list that
+     * cannot be opened, which have no session either: [FetchState.isRemembered].
      */
     public val fetching: List<FetchState> = emptyList(),
 )
 
-/** A magnet that is being fetched, or that was given up. [Request.Remove] takes either off the list. */
+/**
+ * A magnet that is being fetched, or that was given up, or a torrent that is not open. [Request.Remove] takes each of
+ * them off the list.
+ */
 @Serializable
 public class FetchState(
     /** As [TorrentState.infoHash], and the torrent will have the same. */
     public val infoHash: String,
     /** What the link calls it, which need not be what the torrent is called. */
     public val name: String? = null,
-    /** Why it was given up. Null while it is being fetched. */
+    /** Why it was given up, or is not open. Null while it is being fetched. */
     public val failure: String? = null,
+    /**
+     * No magnet but a torrent of the list that cannot be opened, say because its disk is not there
+     * ([B-242](../../../../../../../../docs/backlog/B-242-a-torrent-that-waits-for-its-disk-is-in-no-list.md)). It
+     * leaves files behind when it is removed. A client that does not know this field shows a failure and its reason.
+     */
+    public val isRemembered: Boolean = false,
 )
 
 /**

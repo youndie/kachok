@@ -35,8 +35,10 @@ public class Row(
     public val rates: Rates?,
     /** The sentence of [RowState.ERROR]. */
     public val why: String?,
-    /** Null for a magnet, of which nothing is known but its row. */
+    /** Null for a magnet, of which nothing is known but its row, and for a torrent that is not open. */
     public val torrent: TorrentState?,
+    /** On the computer, or on a disk that is not in it just now (B-242). False for a magnet. */
+    public val hasFiles: Boolean,
 )
 
 public enum class RowState {
@@ -84,6 +86,7 @@ private fun TorrentState.row(isCurrent: Boolean): Row {
         rates = Rates(downBytesPerSecond, upBytesPerSecond).takeIf { isCurrent },
         why = sessionError,
         torrent = this,
+        hasFiles = true,
     )
 }
 
@@ -98,6 +101,7 @@ private fun FetchState.row(): Row =
         rates = null,
         why = failure,
         torrent = null,
+        hasFiles = isRemembered,
     )
 
 /**

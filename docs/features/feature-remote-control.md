@@ -166,9 +166,7 @@ Android 16 and `kachok serve --remote`, 2026-12-24 ([B-207](../backlog/B-207-the
 
 ## 5. Known gaps
 
-What [the walk](../backlog/B-211-the-walk-through-control.md) of 2026-12-24 found and nobody has fixed yet:
-
-* A torrent that waits for a disk that is not there is not in the list ([B-242](../backlog/B-242-a-torrent-that-waits-for-its-disk-is-in-no-list.md)).
+None is known. What [the walk](../backlog/B-211-the-walk-through-control.md) of 2026-12-24 found is fixed.
 
 ## 6. Out of scope
 

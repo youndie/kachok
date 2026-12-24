@@ -95,6 +95,9 @@ that list.
 * **One that was given up stays**, for every client to see, until it is removed or sent again. The swarm takes a minute or more to
   say nothing, and whoever asked may have gone.
 * **`remove` and `removeWithData` take it off** and end the fetch. One that has become a torrent meanwhile is removed as one.
+* **A torrent of the list that cannot be opened is there too** ([B-242](../backlog/B-242-a-torrent-that-waits-for-its-disk-is-in-no-list.md)), with
+  `isRemembered` and the reason, and with "kachok tries again until it can be opened." while that is so. Removed, it is forgotten
+  and none of its files is touched, with `removeWithData` as well: which they are is not known without opening it.
 * **Refused at once:** what is no magnet, a torrent that is here, a magnet that is being fetched.
 * **It is not kept.** A client that closes forgets it.
 * **It is one list for one engine** ([B-234](../backlog/B-234-every-fetch-is-in-one-list.md)). A magnet the window, a phone or an agent

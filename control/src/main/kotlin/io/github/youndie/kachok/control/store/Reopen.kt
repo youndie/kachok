@@ -1,5 +1,6 @@
 package io.github.youndie.kachok.control.store
 
+import io.github.youndie.kachok.control.Fetches
 import io.github.youndie.kachok.engine.metainfo.Metainfo
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
@@ -19,6 +20,8 @@ import kotlin.time.Duration.Companion.seconds
  * `FileSystemException: Unable to determine if root directory exists`. Nothing said so where a
  * person would see it: the list was simply empty.
  *
+ * Each that is not open has a row in [rows] that says why, and *Remove* works on it.
+ *
  * Two kinds of failure, told apart by what retrying could change:
  * - [IllegalArgumentException] is the set refusing — the torrent is already open (an agent added
  *   it in the moment since the start) or its files belong to another. Reported, not retried.
@@ -33,6 +36,8 @@ import kotlin.time.Duration.Companion.seconds
 public suspend fun reopenStored(
     stored: List<StoredTorrent>,
     store: Path,
+    /** Where the ones that are not open have their rows (B-242). */
+    rows: Fetches,
     open: suspend (StoredTorrent, Metainfo) -> Unit,
     report: (String) -> Unit,
     retryAfter: List<Duration> = DEFAULT_RETRIES,
@@ -54,8 +59,10 @@ public suspend fun reopenStored(
                     throw cancelled
                 } catch (refused: IllegalArgumentException) {
                     report("${entry.name} was not reopened: ${refused.message}")
+                    rows.unopened(entry, store, refused.message ?: refused.toString())
                     false
                 } catch (unavailable: Exception) {
+                    rows.unopened(entry, store, "${unavailable.message ?: unavailable}. $TRIED_AGAIN")
                     if (reported.add(entry.infoHash)) {
                         report("${entry.name} cannot be opened yet (${unavailable.message}); trying again")
                     }
@@ -67,6 +74,18 @@ public suspend fun reopenStored(
         attempt++
     }
 }
+
+private fun Fetches.unopened(
+    entry: StoredTorrent,
+    store: Path,
+    why: String,
+) {
+    // Removed while it was being tried.
+    if (!Files.exists(store.resolve("${entry.infoHash}$PROPERTIES"))) return
+    unopened(entry.infoHash, entry.name, why) { forgetTorrent(store, entry.infoHash) }
+}
+
+private const val TRIED_AGAIN = "kachok tries again until it can be opened."
 
 private const val PROPERTIES = ".properties"
 
