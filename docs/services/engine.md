@@ -107,7 +107,7 @@ What exists on `main` today:
 | `.../engine/session/Session.kt` | the orchestrator: peers, tracker loop, writer, one timer, all under one `SupervisorJob` |
 | `.../engine/hash/MessageDigestPieceHasher.kt` (jvmMain) | SHA-1 on a bounded dispatcher, with a pool of digests and the `JvmBlock` seam |
 | `.../engine/storage/DownloadedFiles.kt` (jvmMain) | a removed torrent's files deleted, and the folders of its own they leave empty — never the folder it was saved into; the window, the MCP server and a move all prune through it (B-191) |
-| `.../engine/storage/FileSet.kt` (jvmMain) | the torrent's files, created `CREATE_NEW` + `SPARSE` (the only open that makes a file sparse on Windows, B-146), sized with `setLength`, and kept open for positional writes |
+| `.../engine/storage/FileSet.kt` (jvmMain) | the torrent's files, created `CREATE_NEW` + `SPARSE` (the only open that makes a file sparse on Windows, B-146), sized with `setLength`, and kept open for positional writes; what it had made is deleted when it cannot open them all (B-241) |
 | `engine/src/commonTest/kotlin/io/github/youndie/kachok/engine/` | 169 tests across every package; the session's nine run entirely on fakes; the fixtures are embedded strings, because a KMP test source set has no resources |
 
 The layout the backlog builds toward, under `engine/src/commonMain/kotlin/io/github/youndie/kachok/engine/`
