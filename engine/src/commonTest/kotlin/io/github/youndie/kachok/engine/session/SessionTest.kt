@@ -2906,6 +2906,16 @@ class SessionTest {
             testScheduler.runCurrent()
             assertEquals(null, session.state.value.sessionError)
 
+            // Each is called by its name.
+            storage.failFlush = true
+            session.send(Command.Recheck)
+            testScheduler.runCurrent()
+            assertEquals("check: the disk went away", session.state.value.sessionError)
+            storage.failFlush = false
+            session.send(Command.Recheck)
+            testScheduler.runCurrent()
+            assertEquals(null, session.state.value.sessionError)
+
             job.cancelAndJoin()
         }
 
