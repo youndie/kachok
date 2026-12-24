@@ -3,6 +3,7 @@ package io.github.youndie.kachok.control.mcp
 import io.github.youndie.kachok.control.Fetches
 import io.github.youndie.kachok.engine.hex
 import io.github.youndie.kachok.engine.io.EngineDispatchers
+import io.github.youndie.kachok.engine.metainfo.Metainfo
 import io.github.youndie.kachok.engine.runtime.TorrentSet
 import io.github.youndie.kachok.swarm.LocalSwarm
 import io.github.youndie.kachok.wire.Snapshot
@@ -19,6 +20,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import java.net.URLEncoder
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import kotlin.io.path.deleteRecursively
@@ -160,7 +162,7 @@ class McpServerTest {
         val calls = java.util.concurrent.CopyOnWriteArrayList<String>()
 
         override fun added(
-            metainfo: io.github.youndie.kachok.engine.metainfo.Metainfo,
+            metainfo: Metainfo,
             directory: Path,
             high: Set<Int>,
             sequential: Boolean,
@@ -598,6 +600,46 @@ class McpServerTest {
             assertContains(answer, "\"isError\":true")
             assertEquals("No torrents. add_torrent adds one.", driver.call("list_torrents").first)
         }
+
+    @Test
+    fun aMagnetIsTakenOffBesideATorrent(): Unit =
+        serving { local, driver ->
+            driver.call("add_torrent", addArguments(local))
+            driver.call("add_torrent", """{"source":"magnet:?xt=urn:btih:${"ab".repeat(20)}"}""")
+            val (removed, isRefused) = driver.call("remove_torrent", """{"info_hash":"${"ab".repeat(20)}"}""")
+            assertFalse(isRefused, removed)
+            assertContains(driver.call("list_torrents").first, "payload.bin")
+        }
+
+    /** It is on both lists for a moment, and what is asked for then is that it is on neither. */
+    @Test
+    fun aMagnetThatIsJustBecomingATorrentIsRemovedAsOne() {
+        val opened = CountDownLatch(1)
+        val goOn = CountDownLatch(1)
+        val keeper =
+            object : McpKeeper {
+                override fun added(
+                    metainfo: Metainfo,
+                    directory: Path,
+                    high: Set<Int>,
+                    sequential: Boolean,
+                ) {
+                    opened.countDown()
+                    goOn.await(10, TimeUnit.SECONDS)
+                }
+            }
+        serving(keeper, serveMetadata = true) { local, driver ->
+            driver.request("tools/call", """{"name":"add_torrent","arguments":${local.addMagnet()}}""")
+            assertTrue(opened.await(10, TimeUnit.SECONDS), "it was opened")
+            val hash = local.metainfo.infoHash.hex()
+            val asked =
+                driver.request("tools/call", """{"name":"remove_torrent","arguments":{"info_hash":"$hash"}}""")
+            Thread.sleep(300)
+            goOn.countDown()
+            assertContains(driver.frames.reply(asked).toString(), "Removed payload.bin from the list")
+            assertEquals("No torrents. add_torrent adds one.", driver.call("list_torrents").first)
+        }
+    }
 
     @Test
     fun aMagnetNobodyAnswersForIsRefusedAndStaysWithItsSentence(): Unit =
