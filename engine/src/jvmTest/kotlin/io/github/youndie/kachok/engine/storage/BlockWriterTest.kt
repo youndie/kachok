@@ -80,6 +80,8 @@ class BlockWriterTest {
             }
         }
 
+        override fun foundLength(file: Int): Long = 0
+
         override fun transferSpan(
             file: Int,
             position: Long,

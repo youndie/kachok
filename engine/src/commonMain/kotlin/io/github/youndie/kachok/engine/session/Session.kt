@@ -375,7 +375,24 @@ public class Session(
      * swarm for it first.
      */
     public suspend fun restore(hasher: PieceHasher) {
-        verify(resume?.load(), hasher)
+        verify(resume?.load()?.let { withoutWhatIsGone(it) }, hasher)
+    }
+
+    /**
+     * [record] without the pieces whose file somebody deleted, or cut short, since it was written.
+     *
+     * **Saved before anything is hashed.** The files have been opened and have their full length again,
+     * so the next start cannot see that one of them was gone. A client that ended during the check would
+     * leave a record that vouches for zeros
+     * ([B-240](../../../../../../../../docs/backlog/B-240-a-file-that-is-gone-is-seeded-as-zeros.md)).
+     */
+    private suspend fun withoutWhatIsGone(record: ResumeRecord): ResumeRecord {
+        val left = Bitfield(metainfo.pieceCount)
+        (0 until metainfo.pieceCount)
+            .filter { record.verified[it] && storage.wasThere(PieceIndex(it)) }
+            .forEach(left::set)
+        if (left.cardinality == record.verified.cardinality) return record
+        return ResumeRecord(record.infoHash, left, record.uploaded, record.downloaded).also { resume?.save(it) }
     }
 
     /**

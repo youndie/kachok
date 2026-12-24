@@ -28,6 +28,14 @@ public interface Storage {
      */
     public suspend fun readPiece(piece: PieceIndex): List<Block>?
 
+    /**
+     * Whether the place of [piece] was on the disk when the storage was opened.
+     *
+     * Not whether the piece is right, which only its hash says. A `false` is certain: a file that had
+     * to be made, or made longer, has nothing of what was written to it before, whatever a record says.
+     */
+    public fun wasThere(piece: PieceIndex): Boolean = true
+
     /** Asks the platform to make what has been written durable. Called on a timer, not per piece. */
     public suspend fun flush()
 }

@@ -40,7 +40,8 @@ public class StartupVerifier(
             val piece = PieceIndex(index)
             if (record != null && record.verified[index]) {
                 // Trusted, and this is the whole value of the record: not re-hashing a torrent
-                // every time it is opened.
+                // every time it is opened. What its files no longer hold was taken out of it before
+                // this (`Session.restore`, B-240).
                 verified.set(index)
             } else if (hashMatches(piece)) {
                 verified.set(index)
