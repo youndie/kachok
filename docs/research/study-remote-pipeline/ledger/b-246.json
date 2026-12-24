@@ -1,0 +1,45 @@
+{
+  "id": "B-246",
+  "kind": "item",
+  "feature": "feature-remote-control",
+  "date": "2026-12-24",
+  "commit": "86b94f62f30a1f9d47cbfadd75f55dd3f009cc31",
+  "ledger_minutes": 3,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "which of the ways to give a file its length is right on a disk without holes",
+      "found_by": "implementation",
+      "where": "B-246, measuring them",
+      "ended_as": "decision",
+      "changed": "docs/backlog/B-246"
+    }
+  ],
+  "shows": null,
+  "rounds": null,
+  "pictures_compared": 0,
+  "pictures_differing": 0,
+  "mutants": null,
+  "killed": null,
+  "timed_out": null,
+  "survived": null,
+  "equivalent": null,
+  "tests_added": 0,
+  "defects_found": [],
+  "mutation_wall_seconds": null,
+  "notes": {
+    "commit": "the commit of main the item was started from: the change's own id is not known while this is written",
+    "shows": "no screen changed",
+    "rounds": "no reference",
+    "pictures_compared": "none",
+    "pictures_differing": "none",
+    "mutants": "the change is in the build files",
+    "killed": "the change is in the build files",
+    "timed_out": "the change is in the build files",
+    "survived": "the change is in the build files",
+    "equivalent": "the change is in the build files",
+    "mutation_wall_seconds": "the change is in the build files",
+    "tests_added": "an existing test, on another runtime",
+    "defects_found": "none"
+  }
+}

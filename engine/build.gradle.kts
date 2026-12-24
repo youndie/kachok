@@ -40,6 +40,12 @@ kotlin {
     }
 }
 
+// The build takes whichever Java 25 it finds, and on a JetBrains one a new file is sparse only with this. Both launchers
+// say so as well (B-246).
+tasks.withType<Test>().configureEach {
+    systemProperty("jbr.java.io.use.nio", "false")
+}
+
 // The upload read path comparison of B-30. Not part of `build`: it takes minutes and it measures
 // this machine's page cache as much as this code.
 tasks.register<JavaExec>("uploadPathBench") {

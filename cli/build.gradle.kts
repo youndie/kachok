@@ -52,6 +52,10 @@ val kachokJvmFlags =
         // memory` under exactly the load the client was raised to handle. The pool allocates
         // lazily, so this is a limit and not a reservation.
         "-XX:MaxDirectMemorySize=192m",
+        // JetBrains Runtime lengthens a file by writing zeros to its end, and a torrent of 50 GiB would be 50 GiB of
+        // writing before its first block. With this it calls the system, as every other runtime does (B-246). Those
+        // do not know the property.
+        "-Djbr.java.io.use.nio=false",
     )
 
 /**

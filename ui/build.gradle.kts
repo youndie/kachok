@@ -120,6 +120,8 @@ compose.desktop {
                 "-XX:+UseCompactObjectHeaders",
                 "-Xmx$maxHeap",
                 "-XX:MaxDirectMemorySize=192m",
+                // A new file is sparse on JetBrains Runtime too, as in the headless client (B-246).
+                "-Djbr.java.io.use.nio=false",
             )
 
         // **The release variant ships, and its classes are the ones that were compiled** (B-173).
@@ -448,7 +450,7 @@ tasks.matching { it.name.startsWith("package") }.configureEach { dependsOn(versi
 // are the evidence for whatever it says.
 tasks.withType<Test>().configureEach {
     maxHeapSize = maxHeap
-    jvmArgs("-XX:+UseG1GC", "-XX:+UseCompactObjectHeaders")
+    jvmArgs("-XX:+UseG1GC", "-XX:+UseCompactObjectHeaders", "-Djbr.java.io.use.nio=false")
 }
 
 viddik {
