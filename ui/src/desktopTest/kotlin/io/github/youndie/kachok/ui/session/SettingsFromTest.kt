@@ -1,5 +1,6 @@
 package io.github.youndie.kachok.ui.session
 
+import io.github.youndie.kachok.engine.runtime.SetLimits
 import io.github.youndie.kachok.engine.session.SessionConfig
 import io.github.youndie.kachok.engine.tracker.TrackerProtocol
 import io.github.youndie.kachok.ui.settings.RemoteSettings
@@ -45,6 +46,25 @@ class SettingsFromTest {
             assertTrue(!setting(label).changed, label)
         }
         assertEquals(0L, defaults.uploadLimitBytesPerSecond, "and zero is what the engine means by it")
+    }
+
+    /** An agent, or a phone. The limits it left alone are not among those that say they were changed. */
+    @Test
+    fun aLimitThatSomebodyElseSetIsWhatTheRowsShow() {
+        val limits =
+            SetLimits(
+                downloadBytesPerSecond = 5120 * 1024,
+                maxActiveDownloads = 3,
+                maxConnections = SetLimits.RECOMMENDED_MAX_CONNECTIONS,
+                maxDialsInFlight = SetLimits.RECOMMENDED_MAX_DIALS,
+            )
+        val rows =
+            settingsOf(Preferences(directory = DEFAULT_DIRECTORY).withLimits(limits)).sections.flatMap { it.settings }
+        assertEquals(
+            mapOf("Download limit" to "5 120", "Downloads at once" to "3"),
+            rows.filter { it.changed }.associate { it.label to it.value },
+        )
+        assertEquals("no limit", rows.single { it.label == "Upload limit" }.value)
     }
 
     /** A value that is no longer the default is the one thing this screen highlights. */

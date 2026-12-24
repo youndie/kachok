@@ -1087,6 +1087,14 @@ class RemoteModelTest {
         }
 
     @Test
+    fun beforeTheComputerSaidAnythingThereIsNothingToEdit(): Unit =
+        phone(paired = DESK) {
+            press(RemoteAction.OpenClient)
+            press(RemoteAction.Edit(Limit.DOWNLOAD))
+            assertNull(editing())
+        }
+
+    @Test
     fun onlyTheLimitThatWasTypedIsSentAndTheSheetStaysUntilItIsSo(): Unit =
         aboutIt {
             val sets =
@@ -1158,6 +1166,39 @@ class RemoteModelTest {
             press(RemoteAction.Edit(Limit.UPLOAD))
             says(connected("desk", limits(1, 8, 3)))
             assertNotNull(editing(), "opened again, and nothing was sent from it")
+        }
+
+    @Test
+    fun aRefusedLimitIsStillSaidWhenSomebodyElseSetsIt(): Unit =
+        aboutIt {
+            press(RemoteAction.Edit(Limit.UPLOAD))
+            press(RemoteAction.SetLimit(9))
+            says(Connection.Answered(Reply.Refused("setLimits", "no")))
+            says(connected("desk", limits(1, 9, 3)))
+            assertEquals("no", answer()?.why)
+            assertNotNull(editing())
+        }
+
+    /** What waits for a torrent is nothing to the limits. */
+    @Test
+    fun aLimitWaitsForNothingButAnotherLimit(): Unit =
+        listed(torrent("a")) {
+            press(RemoteAction.Ask(Request.Pause("a")))
+            press(RemoteAction.OpenClient)
+            press(RemoteAction.Edit(Limit.UPLOAD))
+            press(RemoteAction.SetLimit(9))
+            assertEquals(listOf("pause a", "setLimits null 9 null"), sent)
+        }
+
+    /** The connection is still there; what is known of the computer is not of now. */
+    @Test
+    fun fiveSecondsWithoutASnapshotNothingIsSet(): Unit =
+        aboutIt {
+            press(RemoteAction.Edit(Limit.DOWNLOAD))
+            advanceTimeBy(6.seconds)
+            runCurrent()
+            press(RemoteAction.SetLimit(1))
+            assertEquals(emptyList(), sent)
         }
 
     @Test

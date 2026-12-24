@@ -236,8 +236,13 @@ class RemoteAppTest {
             show(client(isAboutIt = true, list = null, takesCommands = false))
             onAllNodesWithText("limit", substring = true).assertCountEquals(0)
             onAllNodesWithContentDescription("Connecting").assertCountEquals(1)
-            show(client(isAboutIt = true, list = null, takesCommands = false, isLost = true))
-            onAllNodesWithContentDescription("Connecting").assertCountEquals(0)
+            for (page in listOf(
+                client(isAboutIt = true, list = null, takesCommands = false, isLost = true),
+                client(isAboutIt = true, list = null, takesCommands = false, standing = Standing.NOT_PERMITTED),
+            )) {
+                show(page)
+                onAllNodesWithContentDescription("Connecting").assertCountEquals(0)
+            }
             button("Forget this client").assertIsEnabled()
         }
 
@@ -268,10 +273,10 @@ class RemoteAppTest {
                 field("Active downloads").performTextInput(typed)
                 button("Set").assertIsNotEnabled()
             }
-            field("Active downloads").performTextInput("999999999")
+            field("Active downloads").performTextInput("100200300")
             pressed.clear()
             field("Active downloads").performImeAction()
-            assertEquals(listOf("SetLimit 999999999"), pressed.map { it.inWords() })
+            assertEquals(listOf("SetLimit 100200300"), pressed.map { it.inWords() })
         }
 
     @Test
@@ -282,6 +287,16 @@ class RemoteAppTest {
                 field("Download limit, KiB/s").performImeAction()
             }
             assertEquals(emptyList(), pressed)
+        }
+
+    /** It answered and did not let the phone in: that is said before there is a list, and without five seconds of silence. */
+    @Test
+    fun whatTheComputerSaidInTheDoorIsSaidAtOnce(): Unit =
+        app {
+            for (isAboutIt in listOf(false, true)) {
+                show(client(isAboutIt = isAboutIt, list = null, takesCommands = false, said = "not ready yet"))
+                onNodeWithText("not ready yet").assertIsDisplayed()
+            }
         }
 
     /** In the sheet what is about it, and on the page what is not. */
@@ -636,11 +651,12 @@ class RemoteAppTest {
             isOutOfDate: Boolean = false,
             waiting: List<Request> = emptyList(),
             answer: Answer? = null,
+            said: String? = null,
         ) = RemoteState.Client(
             "desk",
             "192.168.0.20:6890",
             standing,
-            said = null,
+            said,
             isLost,
             details,
             isAboutIt,
