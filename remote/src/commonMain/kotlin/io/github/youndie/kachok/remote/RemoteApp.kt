@@ -11,6 +11,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import io.github.youndie.kachok.remote.adding.AddScreen
+import io.github.youndie.kachok.remote.client.ClientScreen
 import io.github.youndie.kachok.remote.details.DetailsScreen
 import io.github.youndie.kachok.remote.list.ListScreen
 import io.github.youndie.kachok.remote.pairing.ConnectingScreen
@@ -68,6 +69,7 @@ internal fun RemoteApp(
                 when {
                     adding != null -> AddScreen(state, adding, onAction)
                     details != null -> DetailsScreen(state, details, onAction)
+                    state.isAboutIt -> ClientScreen(state, onAction)
                     else -> ListScreen(state, onAction)
                 }
             }

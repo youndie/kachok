@@ -30,6 +30,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
@@ -43,6 +44,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -279,6 +282,13 @@ internal fun Field(
     placeholder: String = "",
     isWrong: Boolean = false,
     isReadOnly: Boolean = false,
+    /** False where what stands over it says what it is. */
+    isNamed: Boolean = true,
+    /** At its end, for what a number in it is of. */
+    unit: String = "",
+    /** What can be typed into it, if not everything. */
+    only: InputTransformation? = null,
+    focus: FocusRequester = remember { FocusRequester() },
     /** It had the keyboard and has not any more. */
     onLeave: () -> Unit = {},
     under: @Composable () -> Unit,
@@ -296,11 +306,18 @@ internal fun Field(
         }
     Column {
         // Said by the field itself, once.
-        BasicText(name, Modifier.clearAndSetSemantics {}, type.label.copy(color = Ink.body))
+        if (isNamed) {
+            BasicText(
+                name,
+                Modifier.padding(bottom = 8.dp).clearAndSetSemantics {},
+                type.label.copy(color = Ink.body),
+            )
+        }
         BasicTextField(
             state,
-            Modifier.padding(top = 8.dp).fillMaxWidth().semantics { contentDescription = name },
+            Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = name },
             readOnly = isReadOnly,
+            inputTransformation = only,
             textStyle = type.field.copy(color = RemoteColours.onSurface),
             keyboardOptions = keyboard,
             onKeyboardAction = onDone,
@@ -308,17 +325,21 @@ internal fun Field(
             interactionSource = touches,
             cursorBrush = SolidColor(RemoteColours.primary),
             decorator = { typed ->
-                Box(
+                Row(
                     Modifier
                         .heightIn(min = 52.dp)
                         .border(1.dp, rule, Corner)
                         .padding(horizontal = 15.dp),
-                    contentAlignment = Alignment.CenterStart,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (state.text.isEmpty()) {
-                        BasicText(placeholder, Modifier.clearAndSetSemantics {}, type.field.copy(color = Ink.hint))
+                    val beside = Modifier.clearAndSetSemantics {}
+                    Box(Modifier.weight(1f), Alignment.CenterStart) {
+                        if (state.text.isEmpty()) BasicText(placeholder, beside, type.field.copy(color = Ink.hint))
+                        typed()
                     }
-                    typed()
+                    if (unit.isNotEmpty()) {
+                        BasicText(unit, beside.padding(start = 12.dp), type.field.copy(color = Ink.hint))
+                    }
                 }
             },
         )

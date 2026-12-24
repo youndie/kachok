@@ -49,6 +49,7 @@ import io.github.youndie.kachok.remote.list.Rate
 import io.github.youndie.kachok.remote.list.Rates
 import io.github.youndie.kachok.remote.list.RowState
 import io.github.youndie.kachok.remote.list.StandingBand
+import io.github.youndie.kachok.remote.list.isToldOf
 import io.github.youndie.kachok.remote.list.look
 import io.github.youndie.kachok.remote.list.sent
 import io.github.youndie.kachok.remote.theme.Body
@@ -94,7 +95,7 @@ internal fun DetailsScreen(
                 state.answer?.let { AnswerBand(it) { onAction(RemoteAction.Dismiss) } }
                 Column(ofNow.heightIn(max = most).verticalScroll(rememberScrollState())) {
                     // Under a band the name keeps the distance it has from the way back.
-                    val isUnderBand = state.isOutOfDate || state.answer != null
+                    val isUnderBand = state.isToldOf || state.answer != null
                     Head(row, torrent, if (isUnderBand) 16.dp else 4.dp)
                 }
             }

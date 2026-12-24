@@ -43,6 +43,15 @@ internal object Glyphs {
         )
     }
 
+    val Next: ImageVector by lazy {
+        glyph(
+            "Next",
+            "M522 480 358 316Q347 305 347 290Q347 276 358 265Q369 254 384 254Q398 254 409 265L599 455Q604 460 606 " +
+                "466Q609 473 609 480Q609 487 606 494Q604 500 599 505L409 695Q398 706 384 706Q370 705 359 694Q348 683 " +
+                "348 668Q348 654 359 643Z",
+        )
+    }
+
     val Link: ImageVector by lazy {
         glyph(
             "Link",

@@ -6,6 +6,7 @@ import io.github.youndie.kachok.remote.RemoteState.Standing
 import io.github.youndie.kachok.remote.RemoteState.Tab
 import io.github.youndie.kachok.remote.adding.Adding
 import io.github.youndie.kachok.remote.adding.TorrentFile
+import io.github.youndie.kachok.remote.client.Limit
 import io.github.youndie.kachok.remote.list.Answer
 import io.github.youndie.kachok.remote.list.RowState
 import io.github.youndie.kachok.remote.list.TorrentList
@@ -37,9 +38,12 @@ import kotlinx.coroutines.test.runTest
 import kotlin.io.encoding.Base64
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
@@ -455,13 +459,13 @@ class RemoteModelTest {
             press(RemoteAction.Ask(Request.AddMagnet("magnet:?1")))
             press(RemoteAction.Ask(Request.AddMagnet("magnet:?2")))
             press(RemoteAction.Ask(Request.AddTorrent("YWJj")))
-            assertEquals(listOf("setLimits", "addMagnet magnet:?1", "addTorrent abc"), waiting(), "one of a kind")
+            assertEquals(listOf("setLimits 1 2 3", "addMagnet magnet:?1", "addTorrent abc"), waiting(), "one of a kind")
             snapshot(torrent("a"))
             assertEquals(3, waiting().size)
             says(Connection.Answered(Reply.Added("a")))
-            assertEquals(listOf("setLimits", "addTorrent abc"), waiting())
+            assertEquals(listOf("setLimits 1 2 3", "addTorrent abc"), waiting())
             says(Connection.Answered(Reply.Added("b")))
-            assertEquals(listOf("setLimits"), waiting())
+            assertEquals(listOf("setLimits 1 2 3"), waiting())
         }
 
     @Test
@@ -470,7 +474,7 @@ class RemoteModelTest {
             press(RemoteAction.Ask(Request.SetLimits(1, 2, 3)))
             for ((down, up, active) in listOf(listOf(0, 2, 3), listOf(1, 0, 3), listOf(1, 2, 0))) {
                 says(connected("desk", limits(down, up, active)))
-                assertEquals(listOf("setLimits"), waiting())
+                assertEquals(listOf("setLimits 1 2 3"), waiting())
             }
             says(connected("desk", limits(1, 2, 3)))
             assertEquals(emptyList(), waiting())
@@ -1060,6 +1064,156 @@ class RemoteModelTest {
             assertEquals(emptyList(), sent)
         }
 
+    /** The page of the computer itself, with 5 MiB/s down, no limit up and 3 at once. */
+    private fun aboutIt(body: suspend Phone.() -> Unit): Unit =
+        listed {
+            says(connected("desk", limits(5 * MIB.toInt(), 0, 3)))
+            press(RemoteAction.OpenClient)
+            body()
+        }
+
+    @Test
+    fun aLimitBeginsWithWhatItIsInWhatItIsTypedIn(): Unit =
+        aboutIt {
+            val begins =
+                Limit.entries.map {
+                    press(RemoteAction.Edit(it))
+                    "${editing()?.field?.text}".also { press(RemoteAction.Back) }
+                }
+            assertEquals(listOf("5120", "", "3"), begins)
+            assertTrue(shows<RemoteState.Client>().isAboutIt, "each went back to the page")
+            press(RemoteAction.Back)
+            assertFalse(shows<RemoteState.Client>().isAboutIt)
+        }
+
+    @Test
+    fun beforeTheComputerSaidAnythingThereIsNothingToEdit(): Unit =
+        phone(paired = DESK) {
+            press(RemoteAction.OpenClient)
+            press(RemoteAction.Edit(Limit.DOWNLOAD))
+            assertNull(editing())
+        }
+
+    @Test
+    fun onlyTheLimitThatWasTypedIsSentAndTheSheetStaysUntilItIsSo(): Unit =
+        aboutIt {
+            val sets =
+                listOf(
+                    Triple(Limit.DOWNLOAD, 1L, limits(1, 0, 3)),
+                    Triple(Limit.UPLOAD, 2L, limits(1, 2, 3)),
+                    Triple(Limit.ACTIVE, 0L, limits(1, 2, 0)),
+                )
+            var before = limits(5 * MIB.toInt(), 0, 3)
+            for ((limit, value, after) in sets) {
+                press(RemoteAction.Edit(limit))
+                val field = editing()?.field
+                press(RemoteAction.SetLimit(value))
+                press(RemoteAction.SetLimit(value + 1))
+                assertEquals(1, waiting().size)
+                says(connected("desk", before))
+                assertSame(field, editing()?.field, "still open, with what was typed")
+                says(connected("desk", after))
+                assertNull(editing())
+                before = after
+            }
+            assertEquals(listOf("setLimits 1 null null", "setLimits null 2 null", "setLimits null null 0"), sent)
+            assertTrue(shows<RemoteState.Client>().isAboutIt)
+        }
+
+    @Test
+    fun whatIsRefusedStaysTypedAndItsSentenceGoesWithTheSheet(): Unit =
+        aboutIt {
+            press(RemoteAction.Edit(Limit.DOWNLOAD))
+            val sheet = assertNotNull(editing())
+            sheet.field.setTextAndPlaceCursorAtEnd("7")
+            press(RemoteAction.SetLimit(7168))
+            says(Connection.Answered(Reply.Refused("setLimits", "no")))
+            assertEquals("7", "${editing()?.field?.text}")
+            assertSame(editing()?.sent, assertNotNull(answer()).to)
+
+            press(RemoteAction.SetLimit(7168))
+            assertNull(answer(), "asked again")
+            says(Connection.Answered(Reply.Refused("setLimits", "no")))
+            press(RemoteAction.Back)
+            assertNull(editing())
+            assertNull(answer(), "left")
+        }
+
+    @Test
+    fun whatIsSaidOfSomethingElseOutlivesTheSheet(): Unit =
+        aboutIt {
+            says(Connection.Answered(Reply.Refused("removeWithData", "a file could not be deleted")))
+            press(RemoteAction.Edit(Limit.DOWNLOAD))
+            press(RemoteAction.Back)
+            assertEquals("a file could not be deleted", answer()?.why)
+        }
+
+    @Test
+    fun aLimitThatWasSetAfterAllClosesItsSheetAndNoOther(): Unit =
+        aboutIt {
+            press(RemoteAction.Edit(Limit.UPLOAD))
+            press(RemoteAction.SetLimit(9))
+            advanceTimeBy(5.seconds)
+            runCurrent()
+            assertEquals("The computer did not answer.", answer()?.why)
+            says(connected("desk", limits(1, 9, 3)))
+            assertNull(editing())
+            assertNull(answer())
+
+            press(RemoteAction.Edit(Limit.UPLOAD))
+            press(RemoteAction.SetLimit(8))
+            press(RemoteAction.Back)
+            press(RemoteAction.Edit(Limit.UPLOAD))
+            says(connected("desk", limits(1, 8, 3)))
+            assertNotNull(editing(), "opened again, and nothing was sent from it")
+        }
+
+    @Test
+    fun aRefusedLimitIsStillSaidWhenSomebodyElseSetsIt(): Unit =
+        aboutIt {
+            press(RemoteAction.Edit(Limit.UPLOAD))
+            press(RemoteAction.SetLimit(9))
+            says(Connection.Answered(Reply.Refused("setLimits", "no")))
+            says(connected("desk", limits(1, 9, 3)))
+            assertEquals("no", answer()?.why)
+            assertNotNull(editing())
+        }
+
+    /** What waits for a torrent is nothing to the limits. */
+    @Test
+    fun aLimitWaitsForNothingButAnotherLimit(): Unit =
+        listed(torrent("a")) {
+            press(RemoteAction.Ask(Request.Pause("a")))
+            press(RemoteAction.OpenClient)
+            press(RemoteAction.Edit(Limit.UPLOAD))
+            press(RemoteAction.SetLimit(9))
+            assertEquals(listOf("pause a", "setLimits null 9 null"), sent)
+        }
+
+    /** The connection is still there; what is known of the computer is not of now. */
+    @Test
+    fun fiveSecondsWithoutASnapshotNothingIsSet(): Unit =
+        aboutIt {
+            press(RemoteAction.Edit(Limit.DOWNLOAD))
+            advanceTimeBy(6.seconds)
+            runCurrent()
+            press(RemoteAction.SetLimit(1))
+            assertEquals(emptyList(), sent)
+        }
+
+    @Test
+    fun withNobodyToTellNothingIsSet(): Unit =
+        aboutIt {
+            press(RemoteAction.SetLimit(1))
+            press(RemoteAction.Edit(Limit.DOWNLOAD))
+            says(Connection.Unanswered)
+            advanceTimeBy(6.seconds)
+            runCurrent()
+            press(RemoteAction.SetLimit(1))
+            assertEquals(emptyList(), sent)
+            assertNotNull(editing(), "it stays with what was typed")
+        }
+
     @Test
     fun forgettingAsksFirst(): Unit =
         phone(paired = DESK) {
@@ -1134,6 +1288,8 @@ class RemoteModelTest {
 
         fun adding(): Adding? = shows<RemoteState.Client>().adding
 
+        fun editing(): Over.Editing? = shows<RemoteState.Client>().over as? Over.Editing
+
         fun answer(): Answer? = shows<RemoteState.Client>().answer
 
         /** What the page says of what it sent. */
@@ -1153,6 +1309,7 @@ class RemoteModelTest {
                 null -> null
                 is Over.Actions -> "actions ${over.infoHash}"
                 is Over.Removing -> "removing ${over.infoHash}${if (over.withData) " with data" else ""}"
+                is Over.Editing -> "editing ${over.limit}"
                 Over.Forgetting -> "forgetting"
             }
 
@@ -1164,6 +1321,7 @@ class RemoteModelTest {
                     is Request.Remove -> infoHash
                     is Request.RemoveWithData -> infoHash
                     is Request.AddMagnet -> link
+                    is Request.SetLimits -> "$downloadBytesPerSecond $uploadBytesPerSecond $maxActiveDownloads"
                     is Request.AddTorrent -> Base64.decode(base64).decodeToString()
                     else -> ""
                 }

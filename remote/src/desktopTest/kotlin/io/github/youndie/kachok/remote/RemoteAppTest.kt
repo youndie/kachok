@@ -37,6 +37,7 @@ import io.github.youndie.kachok.remote.RemoteState.Standing
 import io.github.youndie.kachok.remote.RemoteState.Tab
 import io.github.youndie.kachok.remote.adding.Adding
 import io.github.youndie.kachok.remote.adding.TorrentFile
+import io.github.youndie.kachok.remote.client.Limit
 import io.github.youndie.kachok.remote.details.fastestFirst
 import io.github.youndie.kachok.remote.list.Answer
 import io.github.youndie.kachok.remote.list.Row
@@ -90,8 +91,8 @@ class RemoteAppTest {
                     listOf("Try again: [Back]"),
                     listOf("Try again: [Back]"),
                     listOf("Try again: [Back]", "Open the phone's settings: [OpenSettings]"),
-                    listOf("desk: forgetting it: [Forget]", "Add a torrent: [Add]"),
-                    listOf("Pair again: [PairAgain]", "desk: forgetting it: [Forget]"),
+                    listOf("desk: its limits, and forgetting it: [OpenClient]", "Add a torrent: [Add]"),
+                    listOf("Pair again: [PairAgain]", "desk: its limits, and forgetting it: [OpenClient]"),
                     listOf("Open settings: [OpenSettings]"),
                     listOf("Dismiss: [Dismiss]"),
                     listOf("Pause: [Ask Pause]", "Remove: [AskToRemove]", "Remove with data: [AskToRemove withData]"),
@@ -100,6 +101,15 @@ class RemoteAppTest {
                     listOf("Remove and delete: [Ask RemoveWithData]", "Cancel: [Back]"),
                     listOf("Remove: [Ask Remove]"),
                     listOf("Forget: [ConfirmForget]", "Keep it: [Back]"),
+                    listOf(
+                        "Back: [Back]",
+                        "Download limit: [Edit DOWNLOAD]",
+                        "Upload limit: [Edit UPLOAD]",
+                        "Active downloads: [Edit ACTIVE]",
+                        "Forget this client: [Forget]",
+                    ),
+                    listOf("Set: [SetLimit 7168]", "No limit: [SetLimit 0]"),
+                    listOf("Set: [SetLimit 7]"),
                     listOf(
                         "Back: [Back]",
                         "Pause: [Ask Pause]",
@@ -192,6 +202,12 @@ class RemoteAppTest {
                     client(Over.Actions("one"), waiting = listOf(Request.Pause("one"))) to "Pause",
                     client(Over.Actions("one"), waiting = listOf(Request.Pause("one"))) to "Remove",
                     page("one", takesCommands = false) to "Pause",
+                    client(isAboutIt = true, list = LIMITED, takesCommands = false) to "Download limit",
+                    limited("7", takesCommands = false) to "Set",
+                    limited("7", takesCommands = false) to "No limit",
+                    limited("") to "Set",
+                    limited("7", waiting = listOf(Request.SetLimits(0))) to "Sending",
+                    limited("7", waiting = listOf(Request.SetLimits(0))) to "No limit",
                     client(adding = Adding()) to "Add",
                     client(adding = adding("https://example.org")) to "Add",
                     client(adding = Adding(file = TorrentFile("a", null))) to "Add",
@@ -209,6 +225,90 @@ class RemoteAppTest {
             }
             show(client(Over.Actions("one"), waiting = listOf(Request.Pause("two"))))
             button("Pause").assertIsEnabled()
+        }
+
+    /** Zero in words, a rate in the unit that suits it, a count as it is. */
+    @Test
+    fun aLimitIsReadInWhatSuitsIt(): Unit =
+        app {
+            show(client(isAboutIt = true, list = LIMITED))
+            for (words in listOf("5.00 KiB/s", "No limit", "3")) onNodeWithText(words).assertIsDisplayed()
+            show(client(isAboutIt = true, list = null, takesCommands = false))
+            onAllNodesWithText("limit", substring = true).assertCountEquals(0)
+            onAllNodesWithContentDescription("Connecting").assertCountEquals(1)
+            for (page in listOf(
+                client(isAboutIt = true, list = null, takesCommands = false, isLost = true),
+                client(isAboutIt = true, list = null, takesCommands = false, standing = Standing.NOT_PERMITTED),
+            )) {
+                show(page)
+                onAllNodesWithContentDescription("Connecting").assertCountEquals(0)
+            }
+            button("Forget this client").assertIsEnabled()
+        }
+
+    @Test
+    fun whatIsTypedIsSaidInTheOtherUnitToo(): Unit =
+        app {
+            val said =
+                listOf(
+                    limited("5120") to "5120 KiB/s = 5.00 MiB/s",
+                    limited("0") to "No limit",
+                    limited("") to null,
+                    limited("5120", Limit.ACTIVE) to null,
+                )
+            for ((page, words) in said) {
+                show(page)
+                onAllNodesWithText("=", substring = true).assertCountEquals(if (words?.contains("=") == true) 1 else 0)
+                // Its own button says so too.
+                if (words != null) onAllNodesWithText(words).assertCountEquals(if (words == "No limit") 2 else 1)
+            }
+        }
+
+    /** Whatever is pasted, a count has to go into an `Int`. */
+    @Test
+    fun aLimitIsDigitsAndNotTooManyOfThem(): Unit =
+        app {
+            show(limited("", Limit.ACTIVE))
+            for (typed in listOf("-1", "1.5", "1234567890", "٣")) {
+                field("Active downloads").performTextInput(typed)
+                button("Set").assertIsNotEnabled()
+            }
+            field("Active downloads").performTextInput("109200300")
+            pressed.clear()
+            field("Active downloads").performImeAction()
+            assertEquals(listOf("SetLimit 109200300"), pressed.map { it.inWords() })
+        }
+
+    @Test
+    fun theKeyboardSetsNothingThatTheButtonWouldNot(): Unit =
+        app {
+            for (page in listOf(limited(""), limited("7", takesCommands = false))) {
+                show(page)
+                field("Download limit, KiB/s").performImeAction()
+            }
+            assertEquals(emptyList(), pressed)
+        }
+
+    /** It answered and did not let the phone in: that is said before there is a list, and without five seconds of silence. */
+    @Test
+    fun whatTheComputerSaidInTheDoorIsSaidAtOnce(): Unit =
+        app {
+            for (isAboutIt in listOf(false, true)) {
+                show(client(isAboutIt = isAboutIt, list = null, takesCommands = false, said = "not ready yet"))
+                onNodeWithText("not ready yet").assertIsDisplayed()
+            }
+        }
+
+    /** In the sheet what is about it, and on the page what is not. */
+    @Test
+    fun aRefusedLimitIsSaidInItsSheet(): Unit =
+        app {
+            show(limited("7", answer = Answer("not now", SET)))
+            onNodeWithText("not now").assertIsDisplayed()
+            show(limited("7", answer = Answer("a file is left", Request.SetLimits(downloadBytesPerSecond = 7))))
+            onAllNodesWithText("a file is left").assertCountEquals(0)
+            show(client(isAboutIt = true, list = LIMITED, answer = Answer("a file is left")))
+            onNodeWithText("a file is left").assertIsDisplayed()
         }
 
     @Test
@@ -518,6 +618,8 @@ class RemoteAppTest {
             (this as? RemoteAction.Ask)?.request?.let { it::class.simpleName },
             (this as? RemoteAction.AskToRemove)?.let { "withData".takeIf { withData } },
             (this as? RemoteAction.Show)?.tab,
+            (this as? RemoteAction.Edit)?.limit,
+            (this as? RemoteAction.SetLimit)?.value,
         ).joinToString(" ")
 
     private companion object {
@@ -542,19 +644,22 @@ class RemoteAppTest {
             standing: Standing = Standing.CONNECTED,
             isLost: Boolean = false,
             details: RemoteState.Details? = null,
+            isAboutIt: Boolean = false,
             adding: Adding? = null,
             list: TorrentList? = LISTED,
             takesCommands: Boolean = true,
             isOutOfDate: Boolean = false,
             waiting: List<Request> = emptyList(),
             answer: Answer? = null,
+            said: String? = null,
         ) = RemoteState.Client(
             "desk",
             "192.168.0.20:6890",
             standing,
-            said = null,
+            said,
             isLost,
             details,
+            isAboutIt,
             adding,
             over,
             list,
@@ -562,6 +667,31 @@ class RemoteAppTest {
             isOutOfDate,
             waiting,
             answer,
+        )
+
+        val LIMITED: TorrentList =
+            Snapshot(downloadLimitBytesPerSecond = 5120, maxActiveDownloads = 3).list(isCurrent = true)
+
+        fun editing(
+            limit: Limit,
+            typed: String,
+        ) = Over.Editing(limit, TextFieldState(typed), SET)
+
+        val SET = Request.SetLimits(downloadBytesPerSecond = 7)
+
+        fun limited(
+            typed: String,
+            limit: Limit = Limit.DOWNLOAD,
+            takesCommands: Boolean = true,
+            waiting: List<Request> = emptyList(),
+            answer: Answer? = null,
+        ) = client(
+            editing(limit, typed),
+            isAboutIt = true,
+            list = LIMITED,
+            takesCommands = takesCommands,
+            waiting = waiting,
+            answer = answer,
         )
 
         fun page(
@@ -588,8 +718,9 @@ class RemoteAppTest {
                 RemoteState.Refused("no") to listOf("Try again"),
                 RemoteState.Unreachable("a") to listOf("Try again"),
                 RemoteState.Unreachable("a", isPermitted = false) to listOf("Try again", "Open the phone's settings"),
-                client(list = LISTED) to listOf("desk: forgetting it", "Add a torrent"),
-                client(standing = Standing.UNANSWERED, isLost = true) to listOf("Pair again", "desk: forgetting it"),
+                client(list = LISTED) to listOf("desk: its limits, and forgetting it", "Add a torrent"),
+                client(standing = Standing.UNANSWERED, isLost = true) to
+                    listOf("Pair again", "desk: its limits, and forgetting it"),
                 client(standing = Standing.NOT_PERMITTED) to listOf("Open settings"),
                 client(answer = Answer("no torrent here")) to listOf("Dismiss"),
                 client(Over.Actions("one")) to listOf("Pause", "Remove", "Remove with data"),
@@ -597,7 +728,11 @@ class RemoteAppTest {
                 client(Over.Actions(MAGNET)) to listOf("Remove"),
                 client(Over.Removing("one", withData = true)) to listOf("Remove and delete", "Cancel"),
                 client(Over.Removing("one", withData = false)) to listOf("Remove"),
-                client(Over.Forgetting) to listOf("Forget", "Keep it"),
+                client(Over.Forgetting, isAboutIt = true) to listOf("Forget", "Keep it"),
+                client(isAboutIt = true, list = LIMITED) to
+                    listOf("Back", "Download limit", "Upload limit", "Active downloads", "Forget this client"),
+                limited("7") to listOf("Set", "No limit"),
+                limited("7", Limit.ACTIVE) to listOf("Set"),
                 page("one") to listOf("Back", "Pause", "Files", "Peers", "Trackers"),
                 page("two") to listOf("Resume"),
                 page("one", isGone = true) to listOf("Back to the list"),

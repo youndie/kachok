@@ -1,0 +1,149 @@
+Incremental mode: 104 of 789 mutants are on lines changed since 'HEAD~2'.
+Running 104 mutants for :remote against desktop (baseline 18929ms, timeout 283s)
+  desktop: 3 of 104 mutants are never executed by the tests and survive without being run; the rest are verified by 13 test classes on average.
+[1/104] SURVIVED RemoteModel.kt:361 replaced '?.' with '!!'
+[2/104] SURVIVED RemoteModel.kt:365 replaced '?.' with '!!'
+[3/104] SURVIVED RemoteModel.kt:365 replaced '?.' with '!!'
+[4/104] KILLED Limit.kt:24 negated '=='
+[5/104] KILLED Limit.kt:25 negated '=='
+[6/104] KILLED Limit.kt:23 negated '=='
+[7/104] KILLED RemoteModel.kt:381 replaced '?.' with '!!'
+[8/104] KILLED RemoteModel.kt:381 replaced '&&' with '||'
+[9/104] KILLED RemoteModel.kt:389 negated '=='
+[10/104] KILLED RemoteModel.kt:389 removed '!'
+[11/104] KILLED RemoteModel.kt:390 replaced '?.' with '!!'
+[12/104] KILLED RemoteModel.kt:394 negated '=='
+[13/104] KILLED RemoteModel.kt:394 removed '!'
+[14/104] KILLED RemoteModel.kt:399 replaced 'false' with 'true'
+[15/104] KILLED RemoteModel.kt:438 negated '=='
+[16/104] KILLED RemoteModel.kt:438 replaced '||' with '&&'
+[17/104] KILLED RemoteModel.kt:438 replaced 'true' with 'false'
+[18/104] KILLED RemoteState.kt:60 replaced 'false' with 'true'
+[19/104] KILLED RemoteState.kt:76 negated '=='
+[20/104] KILLED RemoteState.kt:76 removed '!'
+[21/104] KILLED RemoteState.kt:76 negated '=='
+[22/104] KILLED RemoteState.kt:76 removed '!'
+[23/104] KILLED RemoteState.kt:76 replaced '||' with '&&'
+[24/104] KILLED RemoteState.kt:76 negated '=='
+[25/104] KILLED RemoteState.kt:76 removed '!'
+[26/104] KILLED RemoteState.kt:76 replaced '||' with '&&'
+[27/104] KILLED RemoteState.kt:76 replaced '||' with '&&'
+[28/104] KILLED RemoteState.kt:76 replaced return value with false
+[29/104] KILLED RemoteState.kt:76 replaced return value with true
+[30/104] KILLED Limit.kt:29 replaced '0' with '1'
+[31/104] KILLED Limit.kt:29 replaced '0' with '-1'
+[32/104] KILLED TorrentList.kt:68 replaced return value with 0
+[33/104] KILLED Limit.kt:22 replaced return value with 0
+[34/104] KILLED Limit.kt:29 negated '=='
+[35/104] KILLED Limit.kt:29 replaced '1024' with '1025'
+[36/104] KILLED Limit.kt:29 replaced '1024' with '1023'
+[37/104] KILLED Limit.kt:29 replaced '/' with '*'
+[38/104] KILLED Limit.kt:29 replaced return value with ""
+[39/104] KILLED Limit.kt:44 negated '=='
+[40/104] KILLED Limit.kt:45 negated '=='
+[41/104] KILLED Limit.kt:46 negated '=='
+[42/104] KILLED Asked.kt:72 replaced return value with false
+[43/104] KILLED Asked.kt:72 replaced return value with true
+[44/104] KILLED Asked.kt:74 replaced return value with false
+[45/104] SURVIVED Asked.kt:74 replaced return value with true
+[46/104] KILLED Asked.kt:74 replaced '?.' with '!!'
+[47/104] KILLED Asked.kt:74 replaced '?.' with '!!'
+[48/104] KILLED Asked.kt:74 replaced return value with false
+[49/104] KILLED Asked.kt:74 replaced return value with true
+[50/104] KILLED Asked.kt:74 replaced '?.' with '!!'
+[51/104] KILLED Asked.kt:76 negated '=='
+[52/104] KILLED Asked.kt:76 removed '!'
+[53/104] KILLED Asked.kt:77 replaced return value with emptyList()
+[54/104] KILLED Asked.kt:75 removed call to 'settle'
+[55/104] KILLED ListScreen.kt:96 removed '!'
+[56/104] SURVIVED ListScreen.kt:96 replaced '||' with '&&'
+[57/104] KILLED ListScreen.kt:96 negated '=='
+[58/104] KILLED ListScreen.kt:96 removed '!'
+[59/104] KILLED ListScreen.kt:96 replaced '&&' with '||'
+[60/104] KILLED ListScreen.kt:96 replaced '||' with '&&'
+[61/104] KILLED ListScreen.kt:96 replaced return value with false
+[62/104] KILLED ListScreen.kt:96 replaced return value with true
+[63/104] KILLED Limit.kt:18 replaced return value with false
+[64/104] KILLED Limit.kt:18 replaced return value with true
+[65/104] KILLED RemoteModel.kt:109 negated '=='
+[66/104] KILLED RemoteModel.kt:109 replaced 'true' with 'false'
+[67/104] KILLED RemoteModel.kt:312 replaced '?.' with '!!'
+[68/104] KILLED RemoteModel.kt:365 negated '=='
+[69/104] KILLED RemoteModel.kt:371 replaced return value with false
+[70/104] SURVIVED RemoteModel.kt:371 replaced return value with true
+[71/104] KILLED RemoteModel.kt:371 negated '=='
+[72/104] KILLED RemoteModel.kt:372 negated '=='
+[73/104] KILLED RemoteModel.kt:373 replaced return value with false
+[74/104] SURVIVED RemoteModel.kt:373 replaced return value with true
+[75/104] KILLED RemoteModel.kt:374 removed call to 'dismissWhatIsSaidIn'
+[76/104] KILLED RemoteModel.kt:376 removed call to 'open'
+[77/104] KILLED RemoteModel.kt:377 removed call to 'ask'
+[78/104] KILLED RemoteModel.kt:381 negated '=='
+[79/104] KILLED RemoteModel.kt:381 removed '!'
+[80/104] KILLED Limit.kt:32 replaced '1024' with '1025'
+[81/104] KILLED Limit.kt:32 replaced '1024' with '1023'
+[82/104] KILLED Limit.kt:32 replaced '*' with '/'
+[83/104] KILLED Limit.kt:32 replaced return value with 0
+[84/104] KILLED Limit.kt:32 replaced '?.' with '!!'
+[85/104] KILLED Limit.kt:37 replaced '0' with '1'
+[86/104] KILLED Limit.kt:37 replaced '0' with '-1'
+[87/104] KILLED Limit.kt:37 negated '=='
+[88/104] KILLED Limit.kt:37 replaced "No limit" with ""
+[89/104] KILLED Limit.kt:36 replaced return value with ""
+[90/104] KILLED LimitSheet.kt:90 replaced '9' with '10'
+[91/104] KILLED LimitSheet.kt:90 replaced '9' with '8'
+[92/104] KILLED LimitSheet.kt:90 replaced '<=' with '<'
+[93/104] KILLED LimitSheet.kt:90 negated '<='
+[94/104] KILLED LimitSheet.kt:90 replaced '..' with 'until'
+[95/104] SURVIVED LimitSheet.kt:90 replaced range start '0' with '1'
+[96/104] KILLED LimitSheet.kt:90 replaced return value with false
+[97/104] KILLED LimitSheet.kt:90 replaced return value with true
+[98/104] KILLED LimitSheet.kt:90 replaced '&&' with '||'
+[99/104] KILLED LimitSheet.kt:91 removed '!'
+[100/104] KILLED ListScreen.kt:92 negated '=='
+[101/104] KILLED ListScreen.kt:92 replaced '||' with '&&'
+[102/104] KILLED ListScreen.kt:92 replaced return value with false
+[103/104] KILLED ListScreen.kt:92 replaced return value with true
+[104/104] KILLED ListScreen.kt:96 negated '=='
+Mutation testing summary for :remote
+  7 untested behaviors, 0 other survivors
+  104 mutants: 96 killed, 0 timed out, 8 survived, 0 ignored (baseline), 0 errors
+  Mutation score: 92.3%
+  By mutation kind (weakest first):
+    range-boundary          50.0%  1 of 2 survived
+    safe-call               70.0%  3 of 10 survived
+    empty-return            88.5%  3 of 26 survived
+    logical-operator        90.0%  1 of 10 survived
+    negate-conditional     100.0%  0 of 24 survived
+    remove-not             100.0%  0 of 10 survived
+    number-literal         100.0%  0 of 10 survived
+    boolean-literal        100.0%  0 of 4 survived
+    void-call-removal      100.0%  0 of 4 survived
+    math                   100.0%  0 of 2 survived
+    string-literal         100.0%  0 of 1 survived
+    conditional-boundary   100.0%  0 of 1 survived
+  Worst files:
+    RemoteModel.kt: 5
+    Asked.kt: 1
+    LimitSheet.kt: 1
+    ListScreen.kt: 1
+  Untested behavior, most actionable first:
+    - ListScreen.kt:96: replaced '||' with '&&'
+    - LimitSheet.kt:90: replaced range start '0' with '1'
+    - RemoteModel.kt:361: replaced '?.' with '!!'
+    - RemoteModel.kt:365: replaced '?.' with '!!' (x2)
+    - RemoteModel.kt:371: replaced return value with true
+    - RemoteModel.kt:373: replaced return value with true
+    - Asked.kt:74: replaced return value with true
+HTML report: file:/home/youndie/kachok-mut207/remote/build/reports/mutation-test/mutation-report.html
+Also written: mutation-report.md/.json, mutations.xml (PIT/SonarQube), mutation-report.sarif (GitHub code scanning), stryker-report.json in /home/youndie/kachok-mut207/remote/build/reports/mutation-test
+
+[Incubating] Problems report is available at: file:///home/youndie/kachok-mut207/build/reports/problems/problems-report.html
+
+
+
+For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+24 actionable tasks: 11 executed, 13 up-to-date
+Configuration cache entry stored.
+MUTDONE 0 288 s

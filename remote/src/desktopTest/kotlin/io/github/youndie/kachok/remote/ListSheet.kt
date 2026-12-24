@@ -78,10 +78,6 @@ internal fun TorrentsRemoveKeeping(): Unit = Sheet(over = Over.Removing(LECTURES
 internal fun TorrentsRemoveMagnet(): Unit =
     Sheet(standing = Standing.UNANSWERED, over = Over.Removing(FETCHED, withData = false))
 
-@ViddikScreenshot(name = "Forgetting", group = "Torrents", width = 390, height = 844)
-@Composable
-internal fun TorrentsForgetting(): Unit = Sheet(over = Over.Forgetting)
-
 @ViddikScreenshot(name = "Sent", group = "Torrents", width = 390, height = 844)
 @Composable
 internal fun TorrentsSent(): Unit =

@@ -1,11 +1,13 @@
 package io.github.youndie.kachok.remote
 
+import androidx.compose.foundation.text.input.TextFieldState
 import io.github.youndie.kachok.remote.adding.Adding
+import io.github.youndie.kachok.remote.client.Limit
 import io.github.youndie.kachok.remote.list.Answer
 import io.github.youndie.kachok.remote.list.TorrentList
 import io.github.youndie.kachok.wire.Request
 
-/** What the app shows: the five states of `screen-pairing`, and after them the list, a torrent of it, and adding one. */
+/** What the app shows: the five states of `screen-pairing`, and after them the list and what it leads to. */
 public sealed interface RemoteState {
     /** Whether the system's back is the app's here, or leaves it. */
     public val goesBack: Boolean get() = true
@@ -54,6 +56,8 @@ public sealed interface RemoteState {
         public val isLost: Boolean = false,
         /** The torrent whose page is open; null on the list. */
         public val details: Details? = null,
+        /** The page of the computer itself is open: its limits, and forgetting it. */
+        public val isAboutIt: Boolean = false,
         /** The page where a torrent is added, when it is open: over the list, or over a torrent's page. */
         public val adding: Adding? = null,
         /** What stands over the list. */
@@ -69,7 +73,7 @@ public sealed interface RemoteState {
         /** What came of a request, until it is dismissed or another one's takes its place. */
         public val answer: Answer? = null,
     ) : RemoteState {
-        override val goesBack: Boolean get() = over != null || adding != null || details != null
+        override val goesBack: Boolean get() = over != null || adding != null || details != null || isAboutIt
     }
 
     public enum class Standing { CONNECTED, CONNECTING, UNANSWERED, NOT_PERMITTED }
@@ -98,6 +102,14 @@ public sealed interface RemoteState {
         ) : Over
 
         public data object Forgetting : Over
+
+        /** Where a limit is typed. [field] is one object for as long as this is open. */
+        public class Editing internal constructor(
+            public val limit: Limit,
+            public val field: TextFieldState,
+            /** What was last asked for from here. */
+            internal val sent: Request? = null,
+        ) : Over
     }
 }
 
@@ -116,6 +128,18 @@ public sealed interface RemoteAction {
     public data object Back : RemoteAction
 
     public data object PairAgain : RemoteAction
+
+    /** The page of the computer itself. */
+    public data object OpenClient : RemoteAction
+
+    public class Edit(
+        public val limit: Limit,
+    ) : RemoteAction
+
+    /** The limit whose sheet is open, to this. */
+    public class SetLimit(
+        public val value: Long,
+    ) : RemoteAction
 
     public data object Forget : RemoteAction
 

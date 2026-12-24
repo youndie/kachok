@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import io.github.youndie.kachok.remote.RemoteAction
 import io.github.youndie.kachok.remote.RemoteState
 import io.github.youndie.kachok.remote.RemoteState.Over
+import io.github.youndie.kachok.remote.client.LimitSheet
 import io.github.youndie.kachok.remote.theme.Body
 import io.github.youndie.kachok.remote.theme.Corner
 import io.github.youndie.kachok.remote.theme.Glyph
@@ -61,7 +62,10 @@ internal fun Over(
     onAction: (RemoteAction) -> Unit,
 ) {
     fun row(infoHash: String) = state.list?.rows?.firstOrNull { it.infoHash == infoHash }
-    Box(Modifier.fillMaxSize(), if (over is Over.Actions) Alignment.BottomCenter else Alignment.Center) {
+    Box(
+        Modifier.fillMaxSize(),
+        if (over is Over.Actions || over is Over.Editing) Alignment.BottomCenter else Alignment.Center,
+    ) {
         // Beside what is over it and not around it: a button is one thing to whoever listens, with all that is in it.
         Box(
             Modifier
@@ -73,6 +77,7 @@ internal fun Over(
         when (over) {
             is Over.Actions -> row(over.infoHash)?.let { Actions(state, it, onAction) }
             is Over.Removing -> row(over.infoHash)?.let { Removing(state, it, over.withData, onAction) }
+            is Over.Editing -> Sheet(over.limit.title) { LimitSheet(state, over, onAction) }
             Over.Forgetting -> Forgetting(state.name, onAction)
         }
     }
@@ -80,6 +85,28 @@ internal fun Over(
 
 /** The page under a sheet hears nothing of a finger on it. */
 private fun Modifier.holdsTaps(): Modifier = pointerInput(Unit) { }
+
+/** It stands on the lower edge, or on the keyboard. */
+@Composable
+private fun Sheet(
+    title: String,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        Modifier
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+            .fillMaxWidth()
+            .background(Ink.raisedRule, SheetCorner)
+            .padding(top = 1.dp)
+            .background(Ink.raised, SheetCorner)
+            .holdsTaps()
+            .semantics { paneTitle = title }
+            .verticalScroll(rememberScrollState())
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
+            .padding(top = 23.dp, bottom = 16.dp),
+        content = content,
+    )
+}
 
 @Composable
 private fun Actions(
@@ -90,19 +117,7 @@ private fun Actions(
     val type = LocalRemoteType.current
     val sent = state.sent(row)
     val canAsk = state.takesCommands && sent == null
-    Column(
-        Modifier
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
-            .fillMaxWidth()
-            .background(Ink.raisedRule, SheetCorner)
-            .padding(top = 1.dp)
-            .background(Ink.raised, SheetCorner)
-            .holdsTaps()
-            .semantics { paneTitle = row.name }
-            .verticalScroll(rememberScrollState())
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
-            .padding(top = 23.dp, bottom = 16.dp),
-    ) {
+    Sheet(row.name) {
         Column(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 15.dp)) {
             BasicText(
                 if (row.isNamed) inBothScripts(row.name) else inBothScripts(row.infoHash),
