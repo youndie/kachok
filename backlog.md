@@ -52,7 +52,7 @@ which is also the order of work.
 
 <!-- BEGIN INDEX -->
 
-## Open (23)
+## Open (24)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -75,6 +75,7 @@ which is also the order of work.
 | [B-244](docs/backlog/B-244-a-plus-in-a-magnet-s-name-is-a-plus.md) `[ ]` | The name in a link is "From+a+link" | P3 | S | - |
 | [B-245](docs/backlog/B-245-three-sentences-say-one-thing-twice.md) `[ ]` | Three sentences on the phone say one thing twice | P3 | S | - |
 | [B-246](docs/backlog/B-246-a-jetbrains-runtime-writes-a-new-file-in-full.md) `[ ]` | On a JetBrains Runtime a new torrent's files are written out in full | P3 | S | - |
+| [B-248](docs/backlog/B-248-a-short-key-of-the-handshake-is-not-tested.md) `[ ]` | A short key of the encrypted handshake is padded, and no test sees it | P3 | S | - |
 | [B-37](docs/backlog/B-37-v2-and-hybrid-torrents.md) `[?]` | v2 and hybrid torrents (BEP 52): SHA-256 piece layers | P3 | L | B-04 |
 | [B-40](docs/backlog/B-40-wasmjs-ui-is-a-client-of-the-headless-engine.md) `[ ]` | The browser build of the UI is a client of the headless engine | P3 | L | B-80 |
 | [B-41](docs/backlog/B-41-android-and-ios-targets.md) `[ ]` | Phase 3: Android and iOS targets on the engine | P3 | XL | B-39 |

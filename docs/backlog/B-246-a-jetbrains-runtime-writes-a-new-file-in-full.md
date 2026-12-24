@@ -30,5 +30,6 @@ disk has less.
 - AC: a decision: the property in the launchers, a refusal to build a package on such a runtime, or a way to set the length that no
   runtime changes. `FileChannel` cannot lengthen a file; a byte written at the end can, and what each file system makes of that is
   to be measured.
-- AC: a test that fails on a runtime where a new file is not sparse.
+- AC: `FileSetTest.aFreshFileIsSparseRatherThanPreallocated` passes on that runtime. It fails there now, and nothing runs it there: the
+  build takes whichever Java 25 it finds, and on the computer of this item that was the JetBrains one.
 - Anchors: `engine/src/jvmMain/kotlin/io/github/youndie/kachok/engine/storage/FileSet.kt`, `ui/build.gradle.kts`

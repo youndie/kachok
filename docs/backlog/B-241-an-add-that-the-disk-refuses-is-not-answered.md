@@ -67,4 +67,12 @@ both.
 **Seen live**, on an emulator with Android 16 against the window with its downloads on a volume of 60 MiB: the same torrent of 160 MiB, and
 the phone said "payload.bin cannot be saved in …/Downloads: No space left on device". The volume was empty afterwards.
 
-**Mutants:** @@MUT@@
+**Mutants:** 31 on the item's lines, 23 killed on the first run. Reading the other eight found two things: a condition that nothing needed, and folders left behind
+when the making of them fails half way, which has a test since. On the last run 23 of 28. Two of the five are words for standard error. One changes nothing. One is a
+file that appears between the look and the making of it, and one is the closing of channels when a later one cannot be opened, though every
+file could be sized; no test makes either happen.
+
+The first runs did not begin: the mutation plugin gave `Crypto.kt` and `Crypto.jvm.kt` one table, so the class did not load. That is fixed in its next
+version (youndie/kaputt#35). Until this repository has it, `:engine` and what is tested through it are mutated in a copy with one of the two
+renamed, and so the raw files name `CryptoJvm.kt`. One of its mutants survived and is older than this item:
+[B-248](B-248-a-short-key-of-the-handshake-is-not-tested.md).
