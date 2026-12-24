@@ -353,10 +353,13 @@ internal fun Hint(text: String) {
     BasicText(text, Modifier.padding(top = 8.dp), LocalRemoteType.current.hint.copy(color = Ink.hint))
 }
 
-/** Nobody knows how long: a piece of the bar goes along its track, and starts where the design drew it. */
+/**
+ * Nobody knows how long: a piece of the bar goes along its track, and starts where the design drew it.
+ * It [says] what is going on only where no words beside it do.
+ */
 @Composable
 internal fun Travelling(
-    says: String,
+    says: String?,
     modifier: Modifier = Modifier,
     ink: Color = RemoteColours.primary,
     piece: Float = PIECE,
@@ -383,7 +386,7 @@ internal fun Travelling(
             .height(4.dp)
             .clip(CircleShape)
             .semantics {
-                contentDescription = says
+                says?.let { contentDescription = it }
                 progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
             }.drawBehind {
                 drawRect(Ink.rule)

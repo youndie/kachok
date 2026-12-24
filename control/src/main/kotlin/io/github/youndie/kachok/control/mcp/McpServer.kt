@@ -7,6 +7,7 @@ import io.github.youndie.kachok.control.begin
 import io.github.youndie.kachok.control.inWords
 import io.github.youndie.kachok.control.onTheWire
 import io.github.youndie.kachok.control.snapshot
+import io.github.youndie.kachok.control.why
 import io.github.youndie.kachok.engine.hex
 import io.github.youndie.kachok.engine.metainfo.MagnetParser
 import io.github.youndie.kachok.engine.metainfo.Metainfo
@@ -561,7 +562,9 @@ public class McpServer(
         // The files and the folders they leave empty, as the window does it (B-191): files alone
         // left a multi-file torrent's empty folder in the save directory.
         val kept =
-            DownloadedFiles.delete(paths, runtime.directory).map { (path, why) -> "$path (${why.message})" }
+            DownloadedFiles.delete(paths, runtime.directory).map { (path, failed) ->
+                "$path${failed.why()?.let { " ($it)" }.orEmpty()}"
+            }
         return if (kept.isEmpty()) {
             Outcome("Removed $name and deleted its ${paths.size} file(s).")
         } else {

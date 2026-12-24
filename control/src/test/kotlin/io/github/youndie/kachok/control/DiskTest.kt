@@ -2,6 +2,7 @@ package io.github.youndie.kachok.control
 
 import java.io.IOException
 import java.nio.file.AccessDeniedException
+import java.nio.file.DirectoryNotEmptyException
 import java.nio.file.FileAlreadyExistsException
 import java.nio.file.FileSystemException
 import java.nio.file.NoSuchFileException
@@ -28,6 +29,21 @@ class DiskTest {
         assertEquals(
             "/a: Operation not permitted",
             AccessDeniedException("/a", null, "Operation not permitted").inWords(),
+        )
+    }
+
+    /** For a sentence that has the file in it already. One nobody explains has nothing after it. */
+    @Test
+    fun theReasonAloneDoesNotNameTheFileAgain() {
+        assertEquals(
+            listOf("No space left on device", "access denied", "it is a folder, and not empty", null, "gone"),
+            listOf(
+                FileSystemException("/a", null, "No space left on device"),
+                AccessDeniedException("/a"),
+                DirectoryNotEmptyException("/a"),
+                FileSystemException("/a"),
+                IOException("gone"),
+            ).map { it.why() },
         )
     }
 

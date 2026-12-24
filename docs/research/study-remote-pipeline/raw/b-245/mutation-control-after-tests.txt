@@ -1,0 +1,23 @@
+Incremental mode: 20 of 2838 mutants are on lines changed since 'origin/main'.
+Running 20 mutants for :control against jvm (baseline 287236ms, timeout 4308s)
+[1/20] SURVIVED McpServer.kt:566 replaced '?.' with '!!'
+[2/20] SURVIVED Backend.kt:329 replaced '?.' with '!!'
+[3/20] KILLED Disk.kt:50 replaced "access denied" with ""
+[4/20] KILLED Disk.kt:37 negated '=='
+[5/20] KILLED Disk.kt:37 replaced return value with ""
+[6/20] KILLED Disk.kt:49 negated '=='
+[7/20] KILLED Disk.kt:49 removed '!'
+[8/20] KILLED Disk.kt:51 replaced "it is a folder, and not empty" with ""
+[9/20] KILLED Disk.kt:39 negated '=='
+[10/20] KILLED Disk.kt:39 removed '!'
+[11/20] KILLED Disk.kt:39 replaced ": " with ""
+[12/20] KILLED McpServer.kt:566 replaced " (" with ""
+[13/20] KILLED McpServer.kt:566 replaced ")" with ""
+[14/20] KILLED McpServer.kt:566 replaced return value with ""
+[15/20] KILLED McpServer.kt:566 replaced return value with ""
+[16/20] KILLED Backend.kt:329 replaced ": " with ""
+[17/20] KILLED Backend.kt:329 replaced return value with ""
+[18/20] KILLED Backend.kt:332 replaced "removeWithData" with ""
+[19/20] KILLED Backend.kt:332 replaced " was not deleted" with ""
+[20/20] KILLED Backend.kt:328 replaced '?.' with '!!'
+  20 mutants: 18 killed, 0 timed out, 2 survived, 0 ignored (baseline), 0 errors

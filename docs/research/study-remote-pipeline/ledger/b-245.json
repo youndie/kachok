@@ -1,0 +1,43 @@
+{
+  "id": "B-245",
+  "kind": "item",
+  "feature": "feature-remote-control",
+  "date": "2026-12-24",
+  "commit": "6f3c66ed834e5cc6d63efc234eee444c594c40f5",
+  "ledger_minutes": 3,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "what stands under a number that has no other unit",
+      "found_by": "implementation",
+      "where": "B-245, changing the sheet",
+      "ended_as": "decision",
+      "changed": "docs/screens/screen-remote-client.md"
+    }
+  ],
+  "shows": null,
+  "rounds": null,
+  "pictures_compared": 0,
+  "pictures_differing": 0,
+  "mutants": 20,
+  "killed": 14,
+  "timed_out": 0,
+  "survived": 6,
+  "equivalent": 0,
+  "tests_added": 4,
+  "defects_found": [],
+  "mutation_wall_seconds": 533,
+  "notes": {
+    "commit": "the commit of main the item was rebased on: the change's own id is not known while this is written",
+    "shows": "no picture changed: viddikVerify passed as it was",
+    "rounds": "no picture changed",
+    "pictures_compared": "none",
+    "pictures_differing": "none",
+    "mutants": "of :control, the first run, without the five that are B-241's lines; :remote has none on the lines changed",
+    "timed_out": "none",
+    "survived": "four were an agent's sentence, which no test read; the same '?.' in both sentences is left",
+    "equivalent": "none",
+    "tests_added": "two of :control, two of :remote; two more were made stricter",
+    "defects_found": "none"
+  }
+}

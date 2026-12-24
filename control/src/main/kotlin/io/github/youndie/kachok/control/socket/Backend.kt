@@ -6,6 +6,7 @@ import io.github.youndie.kachok.control.begin
 import io.github.youndie.kachok.control.inWords
 import io.github.youndie.kachok.control.mcp.McpKeeper
 import io.github.youndie.kachok.control.snapshot
+import io.github.youndie.kachok.control.why
 import io.github.youndie.kachok.engine.hex
 import io.github.youndie.kachok.engine.metainfo.MagnetParser
 import io.github.youndie.kachok.engine.metainfo.Metainfo
@@ -324,10 +325,11 @@ public class Backend(
                     // The one rule for what a removed torrent may take away with it (B-191): its
                     // files, and the folders of its own that they leave empty.
                     val left = DownloadedFiles.delete(paths, runtime.directory)
-                    left.firstOrNull()?.let { (path, why) ->
+                    left.firstOrNull()?.let { (path, failed) ->
+                        val because = failed.why()?.let { ": $it" }.orEmpty()
                         // One sentence, whatever their number: a client shows one, and it would be the last.
                         val others = if (left.size > 1) "; and ${left.size - 1} more" else ""
-                        refuse(connection, "removeWithData", "$path was not deleted: ${why.message}$others")
+                        refuse(connection, "removeWithData", "$path was not deleted$because$others")
                     }
                 }
             }

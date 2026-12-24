@@ -52,7 +52,7 @@ which is also the order of work.
 
 <!-- BEGIN INDEX -->
 
-## Open (23)
+## Open (22)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -72,7 +72,6 @@ which is also the order of work.
 | [B-236](docs/backlog/B-236-tests-ask-the-router-of-the-home.md) `[ ]` | Every test that makes a TorrentSet asks the home's router for a port | P3 | S | - |
 | [B-239](docs/backlog/B-239-a-tracker-that-is-unreachable-null.md) `[ ]` | A tracker that refuses the connection is "unreachable: null" | P3 | S | - |
 | [B-244](docs/backlog/B-244-a-plus-in-a-magnet-s-name-is-a-plus.md) `[ ]` | The name in a link is "From+a+link" | P3 | S | - |
-| [B-245](docs/backlog/B-245-three-sentences-say-one-thing-twice.md) `[ ]` | Three sentences on the phone say one thing twice | P3 | S | - |
 | [B-246](docs/backlog/B-246-a-jetbrains-runtime-writes-a-new-file-in-full.md) `[ ]` | On a JetBrains Runtime a new torrent's files are written out in full | P3 | S | - |
 | [B-248](docs/backlog/B-248-a-short-key-of-the-handshake-is-not-tested.md) `[ ]` | A short key of the encrypted handshake is padded, and no test sees it | P3 | S | - |
 | [B-37](docs/backlog/B-37-v2-and-hybrid-torrents.md) `[?]` | v2 and hybrid torrents (BEP 52): SHA-256 piece layers | P3 | L | B-04 |
@@ -80,7 +79,7 @@ which is also the order of work.
 | [B-41](docs/backlog/B-41-android-and-ios-targets.md) `[ ]` | Phase 3: Android and iOS targets on the engine | P3 | XL | B-39 |
 | [B-87](docs/backlog/B-87-a-server-with-a-web-face.md) `[ ]` | Phase 3: a headless server with a web face, installable on a box that is always on | P3 | XL | B-80 |
 
-## Closed (226)
+## Closed (227)
 
 **M0 — The build and its gates**
 
@@ -354,6 +353,7 @@ which is also the order of work.
 - [B-234](docs/backlog/B-234-every-fetch-is-in-one-list.md) `[x]` - A magnet the window or an agent fetches is seen by every client
 - [B-238](docs/backlog/B-238-a-link-or-a-file-opened-on-the-phone.md) `[x]` - A magnet link or a `.torrent` opened on the phone leads to the add page
 - [B-241](docs/backlog/B-241-an-add-that-the-disk-refuses-is-not-answered.md) `[x]` - A torrent that the disk refuses is not answered
+- [B-245](docs/backlog/B-245-three-sentences-say-one-thing-twice.md) `[x]` - Three sentences on the phone say one thing twice
 
 **Remote 3 — Out of the repository**
 

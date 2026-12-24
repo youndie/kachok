@@ -589,8 +589,8 @@ class BackendTest {
             socket.send(Request.RemoveWithData(hash))
             val refused = listening.awaitRefusal()
             assertEquals("removeWithData", refused.request)
-            assertContains(refused.why, "$inTheWay was not deleted")
-            assertFalse("more" in refused.why, "it is the only one: ${refused.why}")
+            val why = if (windows) "access denied" else "it is a folder, and not empty"
+            assertEquals("$inTheWay was not deleted: $why", refused.why)
             assertEquals(emptyList(), loadStoredTorrents(store))
             assertFalse(Files.exists(root.resolve("bundle/two.bin")), "the other file went all the same")
             if (windows) Files.setAttribute(inTheWay, "dos:readonly", false)
