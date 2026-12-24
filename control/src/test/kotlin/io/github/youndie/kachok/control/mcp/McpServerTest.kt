@@ -525,6 +525,24 @@ class McpServerTest {
             assertContains(listed, "No torrents")
         }
 
+    /** Which file stayed and why, each once (B-245). */
+    @Test
+    fun aFileThatCannotBeDeletedIsNamedWithTheReason(): Unit =
+        serving { local, driver ->
+            if (System.getProperty("os.name").startsWith("Windows")) return@serving
+            val (added, _) = driver.call("add_torrent", addArguments(local))
+            val hash = Regex("info_hash: ([0-9a-f]{40})").find(added)!!.groupValues[1]
+            driver.call("wait_for_completion", """{"info_hash":"$hash","timeout_seconds":60}""")
+            val inTheWay = root.resolve("payload.bin")
+            Files.delete(inTheWay)
+            Files.createDirectory(inTheWay)
+            Files.writeString(inTheWay.resolve("inside"), "")
+
+            val (removed, refused) = driver.call("remove_torrent", """{"info_hash":"$hash","delete_data":true}""")
+            assertTrue(refused, removed)
+            assertTrue(removed.endsWith("could not be deleted: $inTheWay (it is a folder, and not empty)"), removed)
+        }
+
     /** The one rule of the transport: an unknown method is an error frame, and a bad line is too. */
     @Test
     fun whatIsNotUnderstoodIsAnsweredWithAnErrorFrameNotSilence(): Unit =
