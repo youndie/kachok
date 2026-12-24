@@ -1,7 +1,7 @@
 ---
 id: B-212
 title: "An APK a person can install"
-status: open
+status: dropped
 priority: P2
 size: M
 stage: remote-3-out
@@ -17,3 +17,8 @@ desktop client and would be where an APK is built.
 - AC, once that is answered: a release carries an APK that installs on a phone that never saw the
   project; the README says where it is and what it is signed with.
 - Anchors: `.github/workflows/distributions.yml`
+
+## Decision — 2026-12-24, the owner
+
+**Dropped: a person builds the app for themselves.** The command is in [remote](../services/remote.md) §3. Nothing is published, so
+there is nothing to sign.

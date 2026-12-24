@@ -11,8 +11,7 @@ blocked_by: [B-207, B-216]
 
 # B-209 — Adding a magnet and a `.torrent` from the phone
 
-Whether a link or a file opened on the phone leads here is the owner's question (research, Open question 8) and is in no line
-below. Where the torrent is saved is not said: it is the computer's own directory.
+A link or a file opened elsewhere on the phone leads here too, and that is [B-238](B-238-a-link-or-a-file-opened-on-the-phone.md)'s. Where the torrent is saved is not said: it is the computer's own directory.
 
 - AC: a magnet and a `.torrent` both reach the backend's default directory and both lists.
 - AC: text that is not a magnet is not sent, and the phone says what is wrong with it. Nor is a file over the contract's limit.

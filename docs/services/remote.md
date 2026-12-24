@@ -8,7 +8,7 @@ owner: unassigned
 depends_on:
   - wire
 publishes:
-  - "nothing yet: CI builds the APK and keeps none; where a person gets one is research Open question 6"
+  - "nothing: a person builds the APK for themselves (§3), and CI builds one and keeps none"
 ---
 
 # remote

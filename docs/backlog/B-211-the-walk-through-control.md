@@ -6,7 +6,7 @@ priority: P1
 size: S
 stage: remote-2-control
 epic: feature-remote-control
-blocked_by: [B-208, B-209, B-210]
+blocked_by: [B-208, B-209, B-210, B-238]
 ---
 
 # B-211 — The walk through the list, on the window and a phone
