@@ -4,7 +4,7 @@ import io.github.youndie.kachok.remote.list.Answer
 import io.github.youndie.kachok.remote.list.TorrentList
 import io.github.youndie.kachok.wire.Request
 
-/** What the app shows: the five states of `screen-pairing`, and what comes after them. */
+/** What the app shows: the five states of `screen-pairing`, and the list of `screen-torrents` after them. */
 public sealed interface RemoteState {
     /** Whether the system's back is the app's here, or leaves it. */
     public val goesBack: Boolean get() = true
@@ -41,20 +41,18 @@ public sealed interface RemoteState {
         public val isPermitted: Boolean = true,
     ) : RemoteState
 
-    /**
-     * Paired. It stands in for the list of torrents, which is the next stage
-     * ([B-207](../../../../../../../../../docs/backlog/B-207-the-list-on-the-phone.md)).
-     */
+    /** Paired: the computer's torrents. */
     public class Client(
         public val name: String,
+        /** Where it is asked for, for whoever has to look why it does not answer. */
+        public val address: String,
         public val standing: Standing = Standing.CONNECTING,
-        /** Null until the computer has said. */
-        public val torrents: Int? = null,
         /** The computer's sentence, when it answered and did not let the phone in this time. */
         public val said: String? = null,
         /** It has not answered for so long that its address may be another one by now. */
         public val isLost: Boolean = false,
-        public val isForgetting: Boolean = false,
+        /** What stands over the list. */
+        public val over: Over? = null,
         /** What the computer last said, or null before it said anything while this page is open. */
         public val list: TorrentList? = null,
         /** There is somebody to send a command to, and [list] is of now. */
@@ -66,10 +64,26 @@ public sealed interface RemoteState {
         /** What came of a request, until it is dismissed or another one's takes its place. */
         public val answer: Answer? = null,
     ) : RemoteState {
-        override val goesBack: Boolean get() = false
+        override val goesBack: Boolean get() = over != null
     }
 
     public enum class Standing { CONNECTED, CONNECTING, UNANSWERED, NOT_PERMITTED }
+
+    /** One of these at a time, and the system's back closes it. */
+    public sealed interface Over {
+        /** What can be done to one torrent, or to a magnet. */
+        public class Actions(
+            public val infoHash: String,
+        ) : Over
+
+        /** Asked before it is sent. */
+        public class Removing(
+            public val infoHash: String,
+            public val withData: Boolean,
+        ) : Over
+
+        public data object Forgetting : Over
+    }
 }
 
 /** What a person can press. */
@@ -83,7 +97,7 @@ public sealed interface RemoteAction {
         public val code: String,
     ) : RemoteAction
 
-    /** The arrow, Cancel, Try again and the system's own back: each leads to where this was started from. */
+    /** The arrow, Cancel, Try again and the system's own back: each leads to where this was started from, or closes what stands over it. */
     public data object Back : RemoteAction
 
     public data object PairAgain : RemoteAction
@@ -92,9 +106,18 @@ public sealed interface RemoteAction {
 
     public data object ConfirmForget : RemoteAction
 
-    public data object KeepClient : RemoteAction
-
     public data object OpenSettings : RemoteAction
+
+    public data object Add : RemoteAction
+
+    public class OpenActions(
+        public val infoHash: String,
+    ) : RemoteAction
+
+    public class AskToRemove(
+        public val infoHash: String,
+        public val withData: Boolean,
+    ) : RemoteAction
 
     /** One of the requests a remote may send. Nothing comes of it while the page [RemoteState.Client.takesCommands] not. */
     public class Ask(

@@ -1,5 +1,12 @@
 package io.github.youndie.kachok.remote.theme
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.StartOffset
+import androidx.compose.animation.core.StartOffsetType
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -14,6 +21,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -35,15 +43,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -103,7 +115,7 @@ internal fun Body(
 internal fun Body(
     text: String,
     modifier: Modifier = Modifier,
-): Unit = Body(AnnotatedString(text), modifier)
+): Unit = Body(inBothScripts(text), modifier)
 
 /** [text] with what stands between asterisks as the design has the names of things on the computer. */
 internal fun named(text: String): AnnotatedString =
@@ -194,8 +206,18 @@ internal fun Ruled(
     ) { content() }
 }
 
-/** The three weights a button has on the phone. */
-internal enum class Press { FILLED, OUTLINED, TEXT }
+/** The weights a button has on the phone. */
+internal enum class Press {
+    FILLED,
+    OUTLINED,
+    TEXT,
+
+    /** What cannot be undone. */
+    DANGER,
+
+    /** The way out of a question. */
+    QUIET,
+}
 
 @Composable
 internal fun PhoneButton(
@@ -204,27 +226,35 @@ internal fun PhoneButton(
     modifier: Modifier = Modifier,
     press: Press = Press.FILLED,
     glyph: ImageVector? = null,
+    isEnabled: Boolean = true,
 ) {
+    val isPlain = press == Press.TEXT || press == Press.QUIET
+    val isSolid = press == Press.FILLED || press == Press.DANGER
     val ink =
-        when (press) {
-            Press.FILLED -> Ink.onPrimary
-            Press.OUTLINED -> RemoteColours.onSurface
-            Press.TEXT -> RemoteColours.primary
+        when {
+            !isEnabled -> Ink.hint
+            press == Press.FILLED -> Ink.onPrimary
+            press == Press.DANGER -> Ink.onError
+            press == Press.OUTLINED -> RemoteColours.onSurface
+            press == Press.QUIET -> Ink.body
+            else -> RemoteColours.primary
         }
     val type = LocalRemoteType.current
     val look =
-        when (press) {
-            Press.FILLED -> Modifier.background(RemoteColours.primary)
-            Press.OUTLINED -> Modifier.border(BorderStroke(1.dp, Ink.outline), Corner)
-            Press.TEXT -> Modifier
+        when {
+            isSolid && !isEnabled -> Modifier.background(Ink.disabled)
+            press == Press.FILLED -> Modifier.background(RemoteColours.primary)
+            press == Press.DANGER -> Modifier.background(RemoteColours.error)
+            press == Press.OUTLINED -> Modifier.border(BorderStroke(1.dp, Ink.outline), Corner)
+            else -> Modifier
         }
     Row(
         modifier
             .fillMaxWidth()
-            .heightIn(min = if (press == Press.TEXT) 48.dp else 52.dp)
+            .heightIn(min = if (isPlain) 48.dp else 52.dp)
             .clip(Corner)
             .then(look)
-            .clickable(role = Role.Button, onClick = onPress)
+            .clickable(isEnabled, role = Role.Button, onClick = onPress)
             .padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
@@ -232,16 +262,7 @@ internal fun PhoneButton(
         glyph?.let { Glyph(it, ink, Modifier.size(22.dp)) }
         BasicText(
             text,
-            style =
-                (
-                    if (press ==
-                        Press.FILLED
-                    ) {
-                        type.button
-                    } else {
-                        type.strong
-                    }
-                ).copy(color = ink, textAlign = TextAlign.Center),
+            style = (if (isSolid) type.button else type.strong).copy(color = ink, textAlign = TextAlign.Center),
         )
     }
 }
@@ -283,3 +304,45 @@ internal fun Field(
         BasicText(hint, Modifier.padding(top = 8.dp), type.hint.copy(color = Ink.hint))
     }
 }
+
+/** Nobody knows how long: a piece of the bar goes along its track, and starts where the design drew it. */
+@Composable
+internal fun Travelling(
+    says: String,
+    modifier: Modifier = Modifier,
+    ink: Color = RemoteColours.primary,
+    piece: Float = PIECE,
+) {
+    val start by rememberInfiniteTransition().animateFloat(
+        initialValue = -piece,
+        targetValue = 1f,
+        animationSpec =
+            infiniteRepeatable(
+                tween(ONCE_MILLIS, easing = LinearEasing),
+                initialStartOffset =
+                    StartOffset((ONCE_MILLIS * (DRAWN_AT + piece) / (1f + piece)).toInt(), StartOffsetType.FastForward),
+            ),
+    )
+    Box(
+        modifier
+            .fillMaxWidth()
+            .height(4.dp)
+            .clip(CircleShape)
+            .semantics {
+                contentDescription = says
+                progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
+            }.drawBehind {
+                drawRect(Ink.rule)
+                drawRoundRect(
+                    ink,
+                    Offset(size.width * start, 0f),
+                    Size(size.width * piece, size.height),
+                    CornerRadius(size.height / 2),
+                )
+            },
+    )
+}
+
+private const val PIECE = 0.38f
+private const val DRAWN_AT = 0.24f
+private const val ONCE_MILLIS = 1_400
