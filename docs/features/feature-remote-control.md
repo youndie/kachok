@@ -166,6 +166,8 @@ Android 16 and `kachok serve --remote`, 2026-12-24 ([B-207](../backlog/B-207-the
 
 ## 5. Known gaps
 
+None is known. What [the walk](../backlog/B-211-the-walk-through-control.md) of 2026-12-24 found is fixed.
+
 ## 6. Out of scope
 
 * Choosing where a torrent is saved, and moving one: the directory is in the computer's file system.
