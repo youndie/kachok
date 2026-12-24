@@ -318,6 +318,16 @@ class ListenersPageTest {
         assertEquals(listOf(false, true, true), slow.map { it.isStillSent() })
     }
 
+    @Test
+    fun aFileThatWasSentTakesNobodysPlace() {
+        Files.write(directory.resolve("large"), ByteArray(24 * 1024 * 1024))
+        // Of more places than two, because the last one is given back a moment after the browser has the file.
+        val listener = listen(WebSocketServer.Guard(fetching = 60.seconds, fetchingAtOnce = 4), WebPage.at(directory))
+        val slow = listener.slow()
+        repeat(12) { assertEquals("200 OK", listener.get("/").status) }
+        assertTrue(slow.isStillSent())
+    }
+
     /** Somebody who was sent the first line of a large file and has not read on. */
     private fun RemoteListener.slow(): Slow = Slow(port).also { open += it }
 
