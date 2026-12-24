@@ -1,0 +1,61 @@
+{
+  "id": "B-216",
+  "kind": "item",
+  "feature": "feature-remote-control",
+  "date": "2026-12-24",
+  "commit": "1fd82d3f0118f9bb2417e102cf7fa43e3bd296ba",
+  "ledger_minutes": 3,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "what is said of a magnet whose torrent the set refuses",
+      "found_by": "implementation",
+      "where": "B-216, the code",
+      "ended_as": "decision",
+      "changed": "it is a failed magnet, with the set's sentence"
+    },
+    {
+      "n": 2,
+      "what": "which list has a torrent while its files are looked at",
+      "found_by": "implementation",
+      "where": "B-216, the code",
+      "ended_as": "decision",
+      "changed": "the torrents, and it is started after it has left the other list"
+    },
+    {
+      "n": 3,
+      "what": "whether the version of the contract is raised",
+      "found_by": "implementation",
+      "where": "B-216, the code",
+      "ended_as": "decision",
+      "changed": "it is not: an older client reads past what it does not know"
+    }
+  ],
+  "shows": null,
+  "rounds": null,
+  "pictures_compared": null,
+  "pictures_differing": null,
+  "mutants": 56,
+  "killed": 46,
+  "timed_out": 6,
+  "survived": 4,
+  "equivalent": 0,
+  "tests_added": 4,
+  "defects_found": [
+    "a torrent that was removed while its files were being looked at ended in a stack trace on stderr, one from a file as well as one from a magnet"
+  ],
+  "mutation_wall_seconds": 549,
+  "notes": {
+    "commit": "the commit of main the item was started from: the change's own id is not known while this is written",
+    "shows": "the item draws no screen",
+    "rounds": "the item draws no screen",
+    "pictures_compared": "the item draws no screen",
+    "pictures_differing": "the item draws no screen",
+    "mutants": "of :control, on the changed lines, against FetchesTest and BackendTest, in a namespace without a network",
+    "survived": "of the first run that went to its end. One before it was ended at its thirty-first mutant and had six, and three of the tests were written between the two. After the tests and the fix: 56 mutants, 47 killed, 9 timed out",
+    "equivalent": "none of the four",
+    "tests_added": "four, and three that were there assert more",
+    "defects_found": "by the test written for a survivor: exceptions in what carries a request out are looked at now",
+    "mutation_wall_seconds": "of that run; the one after the tests took 466"
+  }
+}
