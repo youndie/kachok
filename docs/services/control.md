@@ -138,7 +138,8 @@ devices, the identity and the code of this user's client, under one directory.
 * **Refused to a remote**, as `notForRemote`: `recheck`, `announce`, `sequential`, `move`, and a `directory` in
   `addTorrent` or `addMagnet`. They name a place on this computer's disk, or have no control on the phone
   (research D19).
-* **No page may connect**, of any site: a request with an `Origin` is answered 403.
+* **No page may connect but its own**: a request with an `Origin` is answered 403. With a page (below) the one exception is
+  the `Origin` that is the `Host` that was asked, when that is an IPv4 address or `localhost`. It is asked who it is like everybody.
 * **The port is the caller's and never another one.** A taken one is the system's exception. It is not told to
   `PortMapper`, which maps the peers' port and has no way to hear of this one.
 * **`close` returns when the port is free**, or after a second. Linux keeps a socket for as long as a thread is inside
@@ -150,10 +151,22 @@ devices, the identity and the code of this user's client, under one directory.
   ([B-231](../backlog/B-231-a-vpn-s-address-stands-before-the-home-s.md)). **The name** is the first label
   of the host name, or "kachok at" and the address when the name is missing, `localhost` or an address.
 
+**The page** ([B-252](../backlog/B-252-the-listener-serves-a-page.md)). `RemoteListener.page` is the files of a directory, `WebPage`, or null.
+Nothing sets it yet, and without one a browser is told that this port speaks WebSocket.
+
+* `GET` and `HEAD` of the files that were in the directory when it was opened, looked up by name, so that no path leads out of it.
+  `x.gz` beside `x` is `x` for a browser that takes gzip. A browser asks each time whether it has the newest: `ETag`, 304.
+* **Under an address and not under a name**, 421 otherwise. Whoever owns a name can point it at this computer, and their page would be of
+  the same origin.
+* **No other site's frame, and no script but its own**: a content security policy that names this address's socket.
+* **Whoever fetches a file is no stranger**: a minute for each and one of twenty-four places, so that a slow browser does not keep a phone out.
+  Until the request is read it is one, for a moment.
+* **Taken away**, it hangs up on the browsers that are connected, with 1008, and on no phone. They stay devices.
+
 **What the token does not protect against.** Nothing is encrypted. Whoever can read the network's traffic (the
 router, or a device that can make itself one) reads the token, the list and every name in it, and may use the token
 from anywhere on that network until the device is revoked. Whoever can alter the traffic sends commands, and one of
-them deletes files. A phone has no way to tell this computer from another that took its address, and gives that one
+them deletes files; the page, too, can be altered on its way. A phone has no way to tell this computer from another that took its address, and gives that one
 its token. The token keeps out the other devices of the home and nothing more. Anybody on the network can also be a
 nuisance: five wrong codes cancel the one on the screen, and somebody who keeps opening connections takes the place
 of a phone that has not said `hello` yet.
