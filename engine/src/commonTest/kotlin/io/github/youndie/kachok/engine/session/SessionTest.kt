@@ -1247,8 +1247,10 @@ class SessionTest {
         sequential: Boolean = false,
         timeSource: kotlin.time.TimeSource = kotlin.time.TimeSource.Monotonic,
         dht: io.github.youndie.kachok.engine.dht.Dht? = null,
+        resume: io.github.youndie.kachok.engine.resume.ResumeStore? = null,
     ) = Session(
         metainfo = metainfo,
+        resume = resume,
         peerId = ourPeerId,
         timeSource = timeSource,
         dht = dht,
@@ -2328,6 +2330,54 @@ class SessionTest {
             assertEquals(null, session.state.value.sessionError)
 
             job.cancelAndJoin()
+        }
+
+    /**
+     * A record that vouches for a file which had to be made again is put right before the check reads
+     * anything: the check takes minutes, and a client that ends during it finds the file in its place at
+     * the next start.
+     */
+    @Test
+    fun aRecordIsPutRightBeforeTheDiskIsRead() =
+        runTest {
+            val metainfo = torrent(pieces = 3)
+            val events = mutableListOf<String>()
+            val storage =
+                object : Storage {
+                    override suspend fun write(
+                        piece: PieceIndex,
+                        blocks: List<Block>,
+                    ) = Unit
+
+                    override suspend fun readPiece(piece: PieceIndex): List<Block>? =
+                        null.also { events += "read ${piece.value}" }
+
+                    override fun wasThere(piece: PieceIndex): Boolean = piece.value != 1
+
+                    override suspend fun flush() = Unit
+                }
+            val resume =
+                object : io.github.youndie.kachok.engine.resume.ResumeStore {
+                    override suspend fun load() =
+                        io.github.youndie.kachok.engine.resume.ResumeRecord(
+                            infoHash = metainfo.infoHash,
+                            verified = Bitfield(3).also { (0..2).forEach(it::set) },
+                            uploaded = 7,
+                            downloaded = 9,
+                        )
+
+                    override suspend fun save(record: io.github.youndie.kachok.engine.resume.ResumeRecord) {
+                        val kept = (0..2).filter { record.verified[it] }
+                        events += "saved $kept, ${record.uploaded} up, ${record.downloaded} down"
+                    }
+                }
+            val hasher = AgreeableHasher(metainfo)
+            val tracker = FakeTracker(emptyList())
+            val session = session(metainfo, FakeDialer(metainfo.infoHash), tracker, storage, hasher, resume = resume)
+            session.restore(hasher)
+
+            assertEquals(listOf("saved [0, 2], 7 up, 9 down", "read 1"), events)
+            assertEquals(2, session.state.value.completedPieces)
         }
 
     /** And a paused torrent is still paused when the pass ends. */

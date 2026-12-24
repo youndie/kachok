@@ -57,6 +57,14 @@ public interface SpanSink {
         buffer: ByteBuffer,
     ): Int
 
+    /**
+     * How much of file [file] was there when it was opened, before it was given its full length.
+     *
+     * The last moment at which a file somebody deleted can be told from one that is whole: opened, it
+     * has its length again and nothing but zeros in it (B-240).
+     */
+    public fun foundLength(file: Int): Long = Long.MAX_VALUE
+
     public fun flushAll()
 }
 
@@ -156,6 +164,9 @@ public class FileStorage(
         blocks.forEach { it.release() }
         return null
     }
+
+    override fun wasThere(piece: PieceIndex): Boolean =
+        layout.spansOfPiece(piece).all { it.position + it.length <= sink.foundLength(it.file) }
 
     override suspend fun flush() {
         sink.flushAll()

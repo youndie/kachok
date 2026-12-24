@@ -40,6 +40,8 @@ import java.nio.file.attribute.UserDefinedFileAttributeView
 public class FileSet private constructor(
     private val channels: List<FileChannel>,
     public val paths: List<Path>,
+    /** How much of each file was on the disk before [open] gave it its length: nothing of one it made. */
+    private val found: List<Long>,
 ) : SpanSink,
     AutoCloseable {
     public fun channel(file: Int): FileChannel = channels[file]
@@ -93,6 +95,8 @@ public class FileSet private constructor(
         }
         return total
     }
+
+    override fun foundLength(file: Int): Long = found[file]
 
     override fun flushAll() {
         flush()
@@ -176,6 +180,7 @@ public class FileSet private constructor(
             val made = mutableListOf<Path>()
             val grown = mutableListOf<Pair<Path, Long>>()
             val channels = mutableListOf<FileChannel>()
+            val found = mutableListOf<Long>()
             try {
                 paths.forEach { makeFolder(it.parent, made) }
                 paths.forEachIndexed { index, path ->
@@ -187,6 +192,7 @@ public class FileSet private constructor(
                     } else if (Files.isRegularFile(path)) {
                         grown += path to Files.size(path)
                     }
+                    found += if (fresh) 0 else Files.size(path)
                     size(path, metainfo.files[index].length)
                     if (fresh) mark(path)
                 }
@@ -197,7 +203,7 @@ public class FileSet private constructor(
                 made.asReversed().forEach { path -> quietly(path) { Files.deleteIfExists(path) } }
                 throw failed
             }
-            return FileSet(channels, paths)
+            return FileSet(channels, paths, found)
         }
 
         /** `createDirectories`, which does not say what was there before it. */
