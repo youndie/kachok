@@ -65,6 +65,24 @@ internal fun AddMagnetSheet() {
     }
 }
 
+/** Back after a try that failed (B-247): the disk's sentence, and *Add* as it was. */
+@ViddikScreenshot(name = "failed", group = "add", width = 672, height = 760)
+@Composable
+internal fun AddFailedSheet() {
+    KachokTheme {
+        Box(
+            Modifier.fillMaxSize().background(KachokTheme.colors.surface),
+            contentAlignment = Alignment.Center,
+        ) {
+            val name = "debian-13.1.0-amd64-DVD-1.iso"
+            val folder = "/home/study/Downloads/iso"
+            AddTorrentDialog(
+                designTorrentToAdd.failed("$name cannot be saved in $folder: $folder/$name: access denied"),
+            )
+        }
+    }
+}
+
 /** The two ways in that are not a dialog: a drag over the window, and a link already copied. */
 @ViddikScreenshot(name = "gestures", group = "add", width = 912, height = 432)
 @Composable

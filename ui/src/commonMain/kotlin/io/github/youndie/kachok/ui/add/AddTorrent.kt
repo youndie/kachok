@@ -83,11 +83,14 @@ internal data class AddTorrentState(
     val canAdd: Boolean = true,
     val whyNot: String? = null,
 ) {
-    /** The same recognition, saved somewhere else. */
-    internal fun savingTo(path: String): AddTorrentState = copy(saveTo = path)
+    /** The same recognition, saved somewhere else. What was wrong with the last folder is not said of this one. */
+    internal fun savingTo(path: String): AddTorrentState = copy(saveTo = path, canAdd = true, whyNot = null)
 
     /** The same recognition, with the button off and a reason beside it. */
     internal fun refused(reason: String): AddTorrentState = copy(canAdd = false, whyNot = reason)
+
+    /** Tried, and it did not work. *Add* stays: what was in the way may be gone by the next press. */
+    internal fun failed(reason: String): AddTorrentState = copy(whyNot = reason)
 
     /**
      * One file ticked or unticked, and the summary line kept honest about it.

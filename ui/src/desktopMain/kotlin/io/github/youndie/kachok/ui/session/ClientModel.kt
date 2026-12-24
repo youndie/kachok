@@ -4,6 +4,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import io.github.youndie.kachok.control.Fetches
 import io.github.youndie.kachok.control.SingleInstance
+import io.github.youndie.kachok.control.addOrSayWhy
 import io.github.youndie.kachok.control.begin
 import io.github.youndie.kachok.control.mcp.McpServer
 import io.github.youndie.kachok.control.socket.Backend
@@ -23,7 +24,6 @@ import io.github.youndie.kachok.control.store.reopenStored
 import io.github.youndie.kachok.engine.hex
 import io.github.youndie.kachok.engine.io.EngineDispatchers
 import io.github.youndie.kachok.engine.metainfo.Metainfo
-import io.github.youndie.kachok.engine.metainfo.MetainfoParser
 import io.github.youndie.kachok.engine.runtime.RuntimeOptions
 import io.github.youndie.kachok.engine.runtime.SetLimits
 import io.github.youndie.kachok.engine.runtime.SetOptions
@@ -43,6 +43,7 @@ import io.github.youndie.kachok.ui.heapUsed
 import io.github.youndie.kachok.ui.main.SortOrder
 import io.github.youndie.kachok.ui.open
 import io.github.youndie.kachok.ui.remove.RemoveState
+import io.github.youndie.kachok.ui.torrentAt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -54,7 +55,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import java.nio.file.Files
+import java.io.IOException
 import java.nio.file.Path
 import kotlin.coroutines.coroutineContext
 import kotlin.time.Duration.Companion.seconds
@@ -162,6 +163,12 @@ internal class ClientModel(
     /** The client's own limits as the settings screen last left them (B-151); conflated likewise. */
     val limited: Channel<SetLimits> = Channel(Channel.CONFLATED)
     val commanded: Channel<TorrentCommand> = Channel(Channel.UNLIMITED)
+
+    /**
+     * What could not be added, on its way back into the dialog with the reason
+     * ([B-247](../../../../../../../../docs/backlog/B-247-an-add-the-disk-refuses-closes-the-window.md)).
+     */
+    private val returned: Channel<Pending> = Channel(Channel.UNLIMITED)
 
     /** Where the last torrent actually went, back from the engine loop. Only the latest is the answer. */
     val saved: Channel<String> = Channel(Channel.CONFLATED)
@@ -320,34 +327,23 @@ internal class ClientModel(
                         remembered,
                         torrents,
                         open = { stored, metainfo ->
-                            val before = set.torrents.toSet()
-                            try {
-                                open(
-                                    set,
-                                    metainfo,
-                                    preferences.value.withDirectory(stored.directory),
-                                    scope,
-                                    unwanted = stored.unwanted,
-                                    sequential = stored.sequential,
-                                    paused = stored.paused,
-                                    high = stored.high,
-                                )
-                            } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                                throw cancelled
-                            } catch (failed: Exception) {
-                                // Nothing left behind, so the next try is not refused as a duplicate.
-                                (set.torrents - before).forEach { set.remove(it) }
-                                throw failed
-                            }
+                            open(
+                                set,
+                                metainfo,
+                                preferences.value.withDirectory(stored.directory),
+                                scope,
+                                unwanted = stored.unwanted,
+                                sequential = stored.sequential,
+                                paused = stored.paused,
+                                high = stored.high,
+                            )
                         },
                         report = { System.err.println("kachok: $it") },
                     )
                 }
-                initial?.let { path ->
-                    val metainfo = MetainfoParser.parse(Files.readAllBytes(path))
-                    if (set.torrents.none { it.metainfo.infoHash.hex() == metainfo.infoHash.hex() }) {
-                        open(set, metainfo, preferences.value, scope)
-                        rememberTorrent(torrents, metainfo, preferences.value.directory)
+                initial?.let { torrentAt(it, preferences.value.directory) }?.let { named ->
+                    if (set.torrents.none { it.metainfo.infoHash == named.metainfo?.infoHash }) {
+                        open(set, named, scope, torrents)?.let { returned.send(it) }
                     }
                 }
             }
@@ -426,7 +422,7 @@ internal class ClientModel(
                                 } catch (refused: IllegalArgumentException) {
                                     moveProblems.value += command.infoHash to refused.message.orEmpty()
                                     continue
-                                } catch (unmovable: java.io.IOException) {
+                                } catch (unmovable: IOException) {
                                     moveProblems.value += command.infoHash to "cannot move to $to: ${unmovable.message}"
                                     continue
                                 }
@@ -458,33 +454,18 @@ internal class ClientModel(
             var asked = false
             var stopTicks = 0
             while (true) {
+                // One at a time, and never over a dialog somebody has open.
+                if (pending.value == null) returned.tryReceive().getOrNull()?.let { pending.value = it }
                 dhtWanted.tryReceive().getOrNull()?.let { set.useDht(it) }
                 while (true) {
                     val next = accepted.tryReceive().getOrNull() ?: break
                     // Where *this* torrent goes was decided in its own dialog; everything else
                     // about it comes from the settings.
-                    next.metainfo?.let {
-                        open(
-                            set,
-                            it,
-                            preferences.value.withDirectory(next.shown.saveTo),
-                            scope,
-                            unwanted = next.unwanted(),
-                            sequential = next.shown.sequential,
-                        )
-                        // Written after the session opened, not before: `add` refuses a torrent
-                        // whose files another one owns, and a list that remembered the refusal
-                        // would reopen the collision on every start.
-                        rememberTorrent(
-                            torrents,
-                            it,
-                            saveTo = next.shown.saveTo,
-                            unwanted = next.unwanted(),
-                            sequential = next.shown.sequential,
-                        )
+                    if (next.metainfo != null) {
+                        val failed = open(set, next, scope, torrents)
                         // So the next add dialog opens where this one ended. The *setting* is left
                         // alone: browsing elsewhere once is not a person changing their default.
-                        saved.trySend(next.shown.saveTo)
+                        if (failed == null) saved.trySend(next.shown.saveTo) else returned.send(failed)
                     }
                     next.magnet?.let { link ->
                         saved.trySend(next.shown.saveTo)
@@ -582,6 +563,35 @@ internal class ClientModel(
     }
 
     /**
+     * The torrent of a dialog, open and remembered; or the dialog again, with why not.
+     *
+     * The disk refuses, and so does the set: the dialog asked it before *Add* was pressed, and an agent or a phone
+     * may have been quicker since.
+     */
+    private suspend fun open(
+        set: TorrentSet,
+        wanted: Pending,
+        scope: CoroutineScope,
+        torrents: Path,
+    ): Pending? {
+        val metainfo = wanted.metainfo ?: return null
+        val shown = wanted.shown
+        val unwanted = wanted.unwanted()
+        val sequential = shown.sequential
+        try {
+            open(set, metainfo, preferences.value.withDirectory(shown.saveTo), scope, unwanted, sequential)
+        } catch (refused: IllegalArgumentException) {
+            return wanted.failed(refused.message ?: "$refused")
+        } catch (disk: IOException) {
+            return wanted.failed(disk.message ?: "$disk")
+        }
+        // Written after the session opened, not before: `add` refuses a torrent whose files another one owns, and a
+        // list that remembered the refusal would reopen the collision on every start.
+        rememberTorrent(torrents, metainfo, shown.saveTo, unwanted = unwanted, sequential = sequential)
+        return null
+    }
+
+    /**
      * The torrent of a magnet, into the folder and the order its dialog said. It is in the list before its files are
      * looked at: that can take minutes, and nobody could take it off while it did.
      */
@@ -593,7 +603,7 @@ internal class ClientModel(
         torrents: Path,
     ) {
         val options = preferences.value.withDirectory(shown.saveTo).runtimeOptions(sequential = shown.sequential)
-        val runtime = set.add(metainfo, options)
+        val runtime = set.addOrSayWhy(metainfo, options)
         rememberTorrent(torrents, metainfo, saveTo = shown.saveTo, sequential = shown.sequential)
         scope.launch { set.begin(runtime, scope) }
     }
