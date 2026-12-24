@@ -1,0 +1,60 @@
+{
+  "id": "B-238",
+  "kind": "item",
+  "feature": "feature-remote-control",
+  "date": "2026-12-24",
+  "commit": "bb314274dcef52b9f2c9d04709765c7ab1d87a50",
+  "ledger_minutes": 3,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "a file whose address has neither a name nor a type",
+      "found_by": "implementation",
+      "where": "B-238, the manifest and its live run",
+      "ended_as": "decision",
+      "changed": "decision in docs/backlog/B-238"
+    },
+    {
+      "n": 2,
+      "what": "the last link comes once more from the list of recent apps",
+      "found_by": "implementation",
+      "where": "B-238, the manifest and its live run",
+      "ended_as": "decision",
+      "changed": "decision in docs/backlog/B-238"
+    },
+    {
+      "n": 3,
+      "what": "what becomes of a sheet that is open when a link comes",
+      "found_by": "implementation",
+      "where": "B-238, the manifest and its live run",
+      "ended_as": "decision",
+      "changed": "entry point in docs/screens/screen-add-torrent.md"
+    }
+  ],
+  "shows": null,
+  "rounds": null,
+  "pictures_compared": null,
+  "pictures_differing": null,
+  "mutants": 4,
+  "killed": 4,
+  "timed_out": 0,
+  "survived": 0,
+  "equivalent": 0,
+  "tests_added": 3,
+  "defects_found": [],
+  "mutation_wall_seconds": 58,
+  "notes": {
+    "commit": "the commit of main that B-209 was started from: this item was written on top of that one, before it was merged",
+    "shows": "none: the item draws nothing",
+    "rounds": "none: the item draws nothing",
+    "pictures_compared": "none: the item draws nothing",
+    "pictures_differing": "none: the item draws nothing",
+    "mutants": "over the lines the item changed after B-209; the manifest and the activity have none",
+    "timed_out": "none",
+    "survived": "none",
+    "equivalent": "none",
+    "tests_added": "all of the model",
+    "defects_found": "none",
+    "gaps": "numbers 1 and 2 are the manifest's and the activity's, which no test sees"
+  }
+}

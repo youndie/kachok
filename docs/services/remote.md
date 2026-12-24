@@ -149,6 +149,9 @@ iOS is its own stage ([B-214](../backlog/B-214-the-app-on-ios.md)).
   will not stop this app from talking in the clear to anybody. The app has one place that opens a connection,
   and at home that connection is not encrypted (research
   [D18](../research/research-architecture.md#d18-a-phone-is-let-in-by-a-code-shown-on-the-computer-and-keeps-a-token-of-its-own)).
+- **Android offers it for `magnet:` links and for `.torrent` files**, which it knows by their type, or by a name in the file's address.
+  An address with neither, and there are such, is not offered; the picker on the page of adding shows that file. The activity is `singleTask`, so
+  a second link comes to the app that is open.
 - **No backup**: a pairing's token would be in it.
 - **Ktor's OkHttp engine**, on the phone and on the desk, so that what the tests talk through is what the phone
   does. Ktor's Android engine has no WebSockets, and CIO would be a second TCP and TLS client beside the one

@@ -1,7 +1,7 @@
 ---
 id: B-238
 title: "A magnet link or a `.torrent` opened on the phone leads to the add page"
-status: wip
+status: done
 priority: P2
 size: S
 stage: remote-2-control
@@ -23,3 +23,29 @@ The owner's answer to [research Open question 8](../research/research-architectu
 - AC: on a phone that is not paired it leads to pairing, and the link or the file is on the add page after that.
 - AC: tried on a phone or an emulator, against the computer's address on the network.
 - Anchors: `remote-android/src/main/AndroidManifest.xml`, `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/RemoteModel.kt`
+
+## What was done
+
+Android offers the app for `magnet:` links, for files of the type `application/x-bittorrent`, and for any whose address ends in `.torrent`.
+What is opened is put into [the page of adding](../screens/screen-add-torrent.md), over whatever was shown, and is judged at once: a link that
+came whole is not being typed.
+
+**Decided on the way:**
+
+- A file whose address has no name in it and whose type is `application/octet-stream` is not offered: the app would be offered for every
+  file that nobody knows.
+- From the list of recent apps Android hands over the last link once more. It is not taken: it was added, or left.
+
+**Mutants:** 4, all killed.
+
+**The live run**, on an emulator with Android 16 against `kachok serve --remote`:
+
+- Two links and a broken one, tapped in Android's own viewer of HTML pages, came to the page, each in the place of the one before, with one
+  activity all along. The broken one said what is wrong with it.
+- A `.torrent` tapped in Files, with the app closed, was on the page; so was one of seven mebibytes, "The file is too large." One the app
+  was given no right to read: "The file cannot be read."
+- With the pairing deleted, a link led to the pairing, and was on the page after it.
+- Android says of an address with a name that ends in `.torrent` and the type `application/octet-stream` that it is this app's, and of `x.iso` that it is
+  not.
+- Not tried: Chrome, whose first start asks to accept its terms, a real phone, and an Android before 12, where names are matched by
+  patterns.

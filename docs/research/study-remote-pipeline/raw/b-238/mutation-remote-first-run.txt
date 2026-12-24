@@ -1,0 +1,10 @@
+Incremental mode: 4 of 718 mutants are on lines changed since 'origin/feat/b-209-adding-from-the-phone'.
+Running 4 mutants for :remote against desktop (baseline 11624ms, timeout 174s)
+  desktop: 0 of 4 mutants are never executed by the tests and survive without being run; the rest are verified by 3 test classes on average.
+[1/4] KILLED RemoteModel.kt:129 negated '=='
+[2/4] KILLED RemoteModel.kt:128 removed call to 'open'
+[3/4] KILLED RemoteModel.kt:129 removed call to 'change'
+[4/4] KILLED RemoteModel.kt:134 removed call to 'open'
+Mutation testing summary for :remote
+  0 untested behaviors, 0 other survivors
+  4 mutants: 4 killed, 0 timed out, 0 survived, 0 ignored (baseline), 0 errors
