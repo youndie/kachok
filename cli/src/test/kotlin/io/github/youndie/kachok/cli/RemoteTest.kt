@@ -3,7 +3,7 @@ package io.github.youndie.kachok.cli
 import io.github.youndie.kachok.cli.serve.Phone
 import io.github.youndie.kachok.cli.serve.Serving
 import io.github.youndie.kachok.cli.serve.Text
-import io.github.youndie.kachok.cli.serve.atFreePort
+import io.github.youndie.kachok.cli.serve.atPort
 import io.github.youndie.kachok.control.SingleInstance
 import io.github.youndie.kachok.control.remote.RemoteAccess
 import io.github.youndie.kachok.control.remote.RemoteQuestion
@@ -64,7 +64,7 @@ class RemoteTest {
 
     @Test
     fun aSecondPhonePairsWithANewCodeAndALostOneIsShutOut() {
-        atFreePort(config)
+        atPort(config)
         Serving(config, root).use { serve ->
             assertEquals("kachok: no device is paired with this computer\n", ask(RemoteQuestion.Devices).out)
             serve.phone().use { lost ->
@@ -98,7 +98,7 @@ class RemoteTest {
 
     @Test
     fun aDeviceThatIsNotThereIsRefused() {
-        atFreePort(config)
+        atPort(config)
         Serving(config, root).use { serve ->
             serve.phone().use { it.pair(serve.code, "Pixel") }
             for (nobody in listOf("zz", "")) {

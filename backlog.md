@@ -80,7 +80,7 @@ which is also the order of work.
 | [B-41](docs/backlog/B-41-android-and-ios-targets.md) `[ ]` | Phase 3: Android and iOS targets on the engine | P3 | XL | B-39 |
 | [B-87](docs/backlog/B-87-a-server-with-a-web-face.md) `[ ]` | Phase 3: a headless server with a web face, installable on a box that is always on | P3 | XL | B-80 |
 
-## Closed (225)
+## Closed (226)
 
 **M0 — The build and its gates**
 
@@ -338,6 +338,7 @@ which is also the order of work.
 - [B-229](docs/backlog/B-229-last-connected-is-when-a-phone-came.md) `[x]` - "Last connected" is when a phone came and not when it was last there
 - [B-230](docs/backlog/B-230-without-a-window-nobody-says-how-to-get-another-code.md) `[x]` - Without a window neither side says how to get another code
 - [B-231](docs/backlog/B-231-a-vpn-s-address-stands-before-the-home-s.md) `[x]` - The address of a VPN stands before the one a phone can reach
+- [B-249](docs/backlog/B-249-a-test-takes-a-port-the-system-hands-out.md) `[x]` - Tests of serve --remote take a port the system hands to others too
 
 **Remote 2 — The list in a pocket**
 

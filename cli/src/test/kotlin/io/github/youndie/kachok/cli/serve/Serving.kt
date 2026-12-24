@@ -5,6 +5,7 @@ import java.net.ServerSocket
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.concurrent.thread
+import kotlin.random.Random
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -13,9 +14,17 @@ internal fun serveOptions(
     remote: Boolean = true,
 ) = ServeOptions(downloads, port = 0, peerPort = 0, dht = false, allowedOrigins = emptySet(), remote = remote)
 
-/** This computer's identity as an earlier run would have left it, at a port nobody has. */
-internal fun atFreePort(config: Path) {
-    val port = ServerSocket(0).use { it.localPort }
+/** Below what the systems hand out themselves: one of theirs may be somebody else's when it is opened again. */
+internal fun freePort(): Int =
+    generateSequence { Random.nextInt(20_000, 32_000) }.first { port ->
+        runCatching { ServerSocket(port).close() }.isSuccess
+    }
+
+/** This computer's identity as an earlier run would have left it, at [port]. */
+internal fun atPort(
+    config: Path,
+    port: Int = freePort(),
+) {
     val file = Files.createDirectories(config.resolve("remote")).resolve("instance.properties")
     Files.writeString(file, "instanceId=${"0f".repeat(16)}\nport=$port\n")
 }

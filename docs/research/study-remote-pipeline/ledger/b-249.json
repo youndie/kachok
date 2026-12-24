@@ -1,0 +1,41 @@
+{
+  "id": "B-249",
+  "kind": "item",
+  "feature": "feature-remote-pairing",
+  "date": "2026-12-24",
+  "commit": "3d69db8a349bcf68b3520c181e7730e0bbc940e6",
+  "ledger_minutes": 2,
+  "gaps": [
+    {
+      "n": 1,
+      "what": "which other tests find a port the way B-224 found wrong",
+      "found_by": "ci",
+      "where": "a run of B-245's pull request",
+      "ended_as": "item",
+      "changed": "B-249"
+    }
+  ],
+  "shows": null,
+  "rounds": null,
+  "pictures_compared": null,
+  "pictures_differing": null,
+  "mutants": 0,
+  "killed": 0,
+  "timed_out": 0,
+  "survived": 0,
+  "equivalent": 0,
+  "tests_added": 0,
+  "defects_found": [],
+  "mutation_wall_seconds": null,
+  "notes": {
+    "commit": "the commit of main the item was started from: the change's own id is not known while this is written",
+    "shows": "the item draws no screen",
+    "rounds": "the item draws no screen",
+    "pictures_compared": "the item draws no screen",
+    "pictures_differing": "the item draws no screen",
+    "mutants": "only tests changed: the item has no line of the program",
+    "mutation_wall_seconds": "only tests changed: the item has no line of the program",
+    "tests_added": "none: the helper of three test classes changed, and the two ways were measured beside each other (raw/b-249/runs.txt)",
+    "defects_found": "none in the program: CI found the item"
+  }
+}

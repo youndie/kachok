@@ -1,0 +1,10 @@
+CI, run 51576973829, pull request 224 (B-245), build on ubuntu-latest, 2026-12-24:
+  ServeRemembersTest > anAgentIsAttachedToItAndNotGivenAnEngineOfItsOwn() FAILED
+  'works once' was never printed. err: kachok: remotes cannot connect to port 39259: Address already in use
+
+A port is found, closed, and opened again 100 ms later, beside four threads that open a ServerSocket(0) a millisecond and hold a hundred each.
+Ubuntu 24.04 in WSL2, OpenJDK 25.0.5.1; ip_local_port_range there is 55540-59635 (4096 ports; the kernel's default is 32768-60999).
+  system (ServerSocket(0)):    taken 12 of 300, neighbours opened 5101
+  below  (20 000 to 32 000):   taken 0 of 300, neighbours opened 5068
+  system (ServerSocket(0)):    taken 5 of 300, neighbours opened 5035
+  below  (20 000 to 32 000):   taken 0 of 300, neighbours opened 4981
