@@ -95,7 +95,8 @@ class SaveToTest {
         assertContentEquals(swarm.content, Files.readAllBytes(chosen.resolve("payload.bin")))
         assertEquals(emptyList(), setting.listDirectoryEntries(), "something went to the folder from the settings")
         waitUntil(timeoutMillis = TIMEOUT) { loadStoredTorrents(torrents).size == 1 }
-        assertEquals(chosen.toString(), loadStoredTorrents(torrents).single().directory, "the next start would look elsewhere")
+        val remembered = loadStoredTorrents(torrents).single().directory
+        assertEquals(chosen.toString(), remembered, "the next start would look elsewhere")
         waitUntil(timeoutMillis = TIMEOUT) { model.preferences.value.addFrom == chosen.toString() }
         assertEquals(setting.toString(), model.preferences.value.directory, "browsing once rewrote the setting")
     }

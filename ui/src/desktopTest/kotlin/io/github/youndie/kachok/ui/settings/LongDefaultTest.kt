@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -82,7 +83,9 @@ class LongDefaultTest {
         runComposeUiTest {
             setContent { KachokTheme { SettingsScreen(settingsOf(Preferences(directory = "/srv/films"))) } }
             onNodeWithText("/srv/films").assertExists()
-            assertEquals(0, onAllNodesWithText("Downloads", substring = true).fetchSemanticsNodes().size)
+            // Both words: a row of the limits is called *Downloads at once*.
+            val default = hasText("default ", substring = true) and hasText("Downloads", substring = true)
+            assertEquals(0, onAllNodes(default).fetchSemanticsNodes().size)
         }
 
     @Test
