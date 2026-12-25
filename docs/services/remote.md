@@ -107,6 +107,8 @@ It is the app with another way in, for the one computer it came from (`ServedFro
 
 - **With a code in its link it pairs without a press.** The link is `PairingLink.page`, `http://192.168.0.20:6890/#code=K7Q2M4XD`; the app's
   scanner reads the same text. The code is out of the address bar before anything is drawn. A new link in a tab that is open loads the page again.
+- **Nothing is begun before somebody can see the page**, and the code stays in the address until then: a tab that was opened behind the others
+  may be frozen or loaded again, and a code is good once.
 - **A link that is spent does not matter to a browser that is let in**: it connects with what it has. One that is good pairs it again, as the same
   device.
 - **Without a code** it connects with what it kept, and one that kept nothing asks for the code.

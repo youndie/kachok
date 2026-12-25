@@ -34,3 +34,17 @@ internal external fun userAgent(): String
     }""",
 )
 internal external fun whenSeen(changed: (Boolean) -> Unit)
+
+/** Calls [seen] once, when somebody can see the page: at once, or when its tab comes to the front. */
+internal fun whenFirstSeen(seen: () -> Unit): Unit =
+    js(
+        """{
+        const look = () => {
+            if (document.visibilityState !== 'visible') return;
+            document.removeEventListener('visibilitychange', look);
+            seen();
+        };
+        document.addEventListener('visibilitychange', look);
+        look();
+    }""",
+    )

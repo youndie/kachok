@@ -21,8 +21,14 @@ import io.github.youndie.kachok.remote.theme.RemoteColours
 import kotlinx.coroutines.MainScope
 
 /** The page that the computer serves: the phone's app, for the computer it came from (research D22). */
-@OptIn(ExperimentalComposeUiApi::class)
 public fun main() {
+    // Safari lets a page run behind a question of its own, freezes it, and loads it again: the code was out of the address by
+    // then and spent. A tab opened behind the others has the same time to lose it.
+    whenFirstSeen(::start)
+}
+
+@OptIn(ExperimentalComposeUiApi::class)
+private fun start() {
     val served = ServedFrom.of(takeAddress(), hostname(), port())
     lateinit var model: RemoteModel
     val scope = MainScope()
