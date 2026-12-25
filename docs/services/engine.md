@@ -291,6 +291,13 @@ across the client. Explicitly choosing zero leaves the corresponding cap off.
   (48 by default) and the peer's advertised positive `reqq` apply. Rate-limited downloads use
   the existing token budget. A nearly finished piece can get one early backup per missing block
   after three seconds, for at most eight blocks and at most one sixteenth of that piece.
+* **A full table can still try a new address.** Once per optimistic pass the session can trade
+  one idle or consistently slow outgoing connection for an untried address. A choked seed gets
+  three minutes unless the whole table has been silent over the rate window with no download
+  limit. In that case the session can try one replacement after 30 seconds. A sender gets at
+  least 30 seconds from its first request and must be slow in both rate windows. The session
+  protects the sole source of any missing piece and peers receiving uploads. A pause keeps
+  recent productive outgoing addresses in memory for the next resume.
 * **The block memory is one budget for the client** (B-174). Each torrent's window is still derived
   from its own peers, but every piece is reserved whole from the set's `SharedBlockBudget` before it
   begins, and every torrent's pool lends from the set's one pool of direct buffers. Both are split

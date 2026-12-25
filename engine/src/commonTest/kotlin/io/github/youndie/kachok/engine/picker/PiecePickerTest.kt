@@ -256,6 +256,17 @@ class PiecePickerTest {
     }
 
     @Test
+    fun rotationProtectsTheOnlySourceUntilItsPieceIsComplete() {
+        val picker = PiecePicker(tenPieces, maxStartedPieces = 2, random = Random(5))
+        picker.peerWith(a, 0, 1)
+        picker.peerWith(b, 0)
+        assertTrue(picker.isSoleSource(a))
+        assertFalse(picker.isSoleSource(b))
+        picker.pieceVerified(PieceIndex(1))
+        assertFalse(picker.isSoleSource(a))
+    }
+
+    @Test
     fun aPeerThatLeavesTakesItsAvailabilityWithIt() {
         val picker = PiecePicker(tenPieces)
         picker.peerWith(a, 3)

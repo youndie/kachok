@@ -105,11 +105,70 @@ class SwarmRampTest {
         }
 
     @Test
+    fun aFullTableCanDiscoverAFasterPeerWithoutLosingALateSeed(): Unit =
+        runTest {
+            val peers =
+                listOf(
+                    Sender(unchokeAfter = 75_000),
+                    Sender(blockMillis = 100),
+                    Sender(unchokeAfter = 200_000, hasPieces = false),
+                    Sender(unchokeAfter = 200_000),
+                    Sender(blockMillis = 6),
+                )
+            val trial = runSwarm("full", peers, seconds = 100, connections = 4)
+            assertTrue(trial.sent[0] > 4_000, "late seed lost: ${trial.summary}")
+            assertTrue(trial.sent[4] > 1_000, "no rotation: ${trial.summary}")
+        }
+
+    @Test
+    fun twentySilentSeatsStillProbeAndKeepTheDelayedSeed(): Unit =
+        runTest {
+            val starved = MutableList<Behaviour>(20) { Sender(unchokeAfter = 200_000) }
+            starved[7] = Sender(unchokeAfter = 95_000)
+            val trial = runSwarm("waiting", starved + Sender(), seconds = 110, connections = 20)
+            assertTrue(trial.mibAt(55) >= 48, "all slots waited: ${trial.summary}")
+            assertTrue(trial.sent[7] >= 3_000, "a late sender was lost: ${trial.summary}")
+        }
+
+    @Test
+    fun twentyStalledUnchokedSendersCannotHoldTheWholeTable(): Unit =
+        runTest {
+            val stalled = List(20) { Sender(blockMillis = 90_000) }
+            val trial = runSwarm("stalled", stalled + Sender(), seconds = 55, connections = 20)
+            assertTrue(trial.mibAt(55) >= 48, "a request out is not evidence of progress: ${trial.summary}")
+        }
+
+    @Test
     fun retriesDoNotConsumeTheWholeExplorationBudget(): Unit =
         runTest {
             val result = runSwarm("retry rate", List(80) { Timeout }, seconds = 39)
             assertTrue(result.dialling.take(5).max() >= 60, "slow first pass")
             assertEquals(20, result.dialling.last(), "a second pass flooded the connection table")
+        }
+
+    @Test
+    fun aSlowButBusyTableMakesRoomWithoutDroppingTheBestSender(): Unit =
+        runTest {
+            val peers =
+                listOf(Sender(blockMillis = 20), Sender(blockMillis = 1_500), Sender(blockMillis = 40), Sender())
+            val trial = runSwarm("slow table", peers, seconds = 55, connections = 3)
+            assertTrue(trial.sent[0] >= 2_500, "lost the fastest sender: ${trial.summary}")
+            assertTrue(trial.sent[3] >= 3_000, "a full table never tried the next peer: ${trial.summary}")
+        }
+
+    @Test
+    fun aLateSeedAndAnAcceleratingPeerSurviveAnEarlyBurstAndDisconnect(): Unit =
+        runTest {
+            // Rounded five-second bands from a public transfer, with the original endpoints
+            // and contents omitted. One sender sped up over 25s, another went quiet after 9s.
+            val rising = Sender(bands = listOf(50, 9, 8, 6, 3, 4, 4, 4, 5, 5, 4, 4))
+            val late = Sender(unchokeAfter = 45_000, blockMillis = 6)
+            val burst = Sender(blockMillis = 3, disconnectAfter = 9_000)
+            val trial = runSwarm("bursts", listOf(rising, late, burst, Timeout), seconds = 65, connections = 3)
+            assertTrue(trial.sent[0] >= 11_000, "rising sender was lost: ${trial.summary}")
+            assertTrue(trial.sent[1] >= 3_000, "late peer was lost: ${trial.summary}")
+            assertTrue(trial.sent[2] > 2_000, "the initial burst was missed: ${trial.summary}")
+            assertTrue(trial.mibAt(65) >= 240, trial.summary)
         }
 
     @Test

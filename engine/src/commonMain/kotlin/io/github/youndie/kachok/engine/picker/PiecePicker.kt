@@ -261,6 +261,12 @@ public class PiecePicker(
     /** Whether this peer claims the whole torrent — BEP 11's `added.f` seed flag. */
     public fun isSeed(peer: PeerAddress): Boolean = peers[peer]?.isComplete == true
 
+    /** Would rotating this peer leave any missing piece without a source? */
+    internal fun isSoleSource(peer: PeerAddress): Boolean {
+        val bits = peers[peer] ?: return false
+        return (0 until metainfo.pieceCount).any { availability[it] == 1 && bits[it] && !have[it] }
+    }
+
     /** True if there is anything this peer could give us. Drives `interested`/`not interested`. */
     public fun isInteresting(peer: PeerAddress): Boolean {
         val bitfield = peers[peer] ?: return false

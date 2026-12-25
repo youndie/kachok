@@ -1132,6 +1132,48 @@ public class Session(
     }
 
     /**
+     * Trade at most one slot per optimistic pass, and only for a new address. Prefer
+     * an idle peer with no useful pieces. A choked seed may yet unchoke us. Judge a
+     * sender only after it has actually had a chance to serve us, on both rate windows.
+     */
+    private fun rotateSlowPeer() {
+        if (paused || stopping || picker.isComplete || connected.size < maxPeers) return
+        if (known.none { it !in connected && it !in dialling && it !in failed }) return
+        val now = elapsedMillis()
+        val best = connected.values.maxOfOrNull { it.download.bytesPerSecond(now) } ?: return
+        // If nobody has sent anything in the whole rate window, sample one alternative
+        // earlier. The rest of the table can still unchoke us while it is being tried.
+        val stalled = download.isUnlimited && best == 0L
+        val grace = if (stalled) SAMPLE_MILLIS else SEED_GRACE_MILLIS
+        val slow = minOf(best / 8, 4L * PeerWire.BLOCK_SIZE)
+        val replace =
+            connected.values
+                .asSequence()
+                .filter { it.dialled && !it.peerInterested && it.upload.bytesPerSecond(now) == 0L }
+                .filter { link ->
+                    val rate = link.download.bytesPerSecond(now)
+                    val age = now - link.connectedAt
+                    when {
+                        !link.interested -> {
+                            age >= IDLE_GRACE_MILLIS && rate == 0L
+                        }
+
+                        link.choked -> {
+                            age >= grace && rate == 0L && link.outstanding == 0
+                        }
+
+                        else -> {
+                            download.isUnlimited && now - (link.firstRequestAt ?: now) >= SAMPLE_MILLIS &&
+                                (stalled || (rate < slow && link.recent.bytesPerSecond(now) < slow))
+                        }
+                    }
+                }.sortedWith(compareBy({ it.interested }, { it.download.bytesPerSecond(now) }, { it.connectedAt }))
+                .firstOrNull { !picker.isSoleSource(it.connection.address) } ?: return
+        replace.rotated = true
+        replace.connection.close()
+    }
+
+    /**
      * A slot was taken before launch. Even if Stop is ahead of this coroutine in the
      * dispatcher queue, it must start to give the slot back to the remaining torrents.
      */
@@ -1259,7 +1301,7 @@ public class Session(
         val failure = link.endedBy
         val name =
             failure?.let { it::class.simpleName }
-                ?: return if (link.everRequested) "peer closed" else "peer closed, never asked"
+                ?: return if (link.firstRequestAt != null) "peer closed" else "peer closed, never asked"
         val text = failure.message?.lowercase() ?: ""
         return when {
             name == "WireException" -> "protocol error"
@@ -1383,7 +1425,7 @@ public class Session(
             held.duplicate = true
             held.connection.close()
         }
-        val link = PeerLink(connection)
+        val link = PeerLink(connection, elapsedMillis())
         // Which side dialled decides what BEP 11 may say about this peer: the address an accepted
         // connection came from is an ephemeral port, not one anybody can dial back.
         link.dialled = dialled
@@ -1463,12 +1505,13 @@ public class Session(
                     when {
                         ours -> "closed by us"
                         link.duplicate -> "duplicate peer"
+                        link.rotated -> "rotated"
                         else -> disconnectReason(link)
                     }
                 disconnectReasons[reason] = (disconnectReasons[reason] ?: 0) + 1
                 // Only a peer that left on its own says anything about the choker; one this client
                 // hung up on at stop or pause was not given the chance to stay.
-                if (!ours) {
+                if (!ours && !link.rotated) {
                     interestOutcomeOf(link)?.let { outcome ->
                         interestOutcomes[outcome] = (interestOutcomes[outcome] ?: 0) + 1
                     }
@@ -2018,7 +2061,6 @@ public class Session(
             download.take(request.length.toLong())
             if (!link.send(Message.Request(request.piece, request.begin, request.length))) return
             link.outstanding++
-            link.everRequested = true
         }
     }
 
@@ -2118,6 +2160,7 @@ public class Session(
                 val rotate = sinceOptimistic >= config.optimisticInterval
                 if (rotate) sinceOptimistic = kotlin.time.Duration.ZERO
                 tick("choking") { chokePass(rotate) }
+                if (rotate) tick("rotation") { rotateSlowPeer() }
             }
             publishPeerCounts()
         }
@@ -2190,6 +2233,7 @@ public class Session(
     private suspend fun PeerLink.send(message: Message): Boolean =
         try {
             connection.send(message)
+            if (message is Message.Request && firstRequestAt == null) firstRequestAt = elapsedMillis()
             true
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
             throw cancelled
@@ -2332,14 +2376,16 @@ public class Session(
     /** What the session tracks about one connection: the protocol's two flags and the pipeline. */
     private class PeerLink(
         val connection: PeerConnection,
+        val connectedAt: Long,
     ) {
         var closedByUs = false
+        var rotated = false
 
         /** What ended this connection, or null when the peer simply closed it (B-105). */
         var endedBy: Exception? = null
 
-        /** Whether this client ever asked this peer for anything. A peer never asked has no reason to stay. */
-        var everRequested: Boolean = false
+        /** When our first request went out, in session milliseconds. */
+        var firstRequestAt: Long? = null
 
         /** This peer as a row: everything a reader is allowed to know, and nothing they can hold. */
         fun view(
@@ -2457,6 +2503,9 @@ public class Session(
 
         const val SHORT_LIST = 20
         val FIRST_CONNECT_TIMEOUT = 4.seconds
+        const val SAMPLE_MILLIS = 30_000L
+        const val IDLE_GRACE_MILLIS = 60_000L
+        const val SEED_GRACE_MILLIS = 180_000L
         const val PROBE_REQUESTS = 4
         const val DEFAULT_ANNOUNCE_SECONDS = 1800
         const val MIN_ANNOUNCE_SECONDS = 60
