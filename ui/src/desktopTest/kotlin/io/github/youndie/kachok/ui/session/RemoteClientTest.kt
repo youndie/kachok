@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
+import io.github.youndie.kachok.control.socket.WebPage
 import io.github.youndie.kachok.control.store.loadStoredTorrents
 import io.github.youndie.kachok.engine.hex
 import io.github.youndie.kachok.engine.metainfo.MagnetLink
@@ -25,6 +26,7 @@ import io.github.youndie.kachok.ui.theme.KachokTheme
 import io.github.youndie.kachok.wire.Reply
 import io.github.youndie.kachok.wire.Request
 import java.net.Socket
+import java.net.URI
 import java.net.URLEncoder
 import java.nio.file.Files
 import java.nio.file.Path
@@ -47,7 +49,7 @@ class RemoteClientTest {
     private val remote =
         root.resolve("remote").createDirectories().let { directory ->
             directory.resolve("instance.properties").writeText("instanceId=${"ab".repeat(16)}\nport=$port\n")
-            RemoteControl(root, addresses = { listOf("192.168.0.20") })
+            RemoteControl(root, addresses = { listOf("192.168.0.20") }, page = ::page)
         }
     private val settings = root.resolve("settings.properties")
     private var model: ClientModel? = null
@@ -58,6 +60,12 @@ class RemoteClientTest {
         await("the port is free again") { !answers() }
         root.toFile().deleteRecursively()
     }
+
+    private fun page() =
+        root.resolve("page").createDirectories().let {
+            it.resolve("index.html").writeText("the page")
+            WebPage.at(it)
+        }
 
     private fun client(isOn: Boolean) =
         ClientModel(Preferences(directory = root.toString(), remoteControl = isOn), remote = remote)
@@ -94,6 +102,15 @@ class RemoteClientTest {
         }
         await("the engine is closed") { stopped.isNotEmpty() }
         assertTrue(!answers(), "the port is free before anybody is told that the client is gone")
+    }
+
+    @Test
+    fun startedAgainItGivesBrowsersThePageAsItDidBefore() {
+        val kept = Preferences(directory = root.toString(), remoteControl = true, remotePage = true)
+        val client = ClientModel(kept, remote = remote).also { model = it }
+        client.start(initial = null, torrents = root.resolve("torrents"), onStopped = {})
+        await("it answers") { answers() }
+        assertEquals("the page", URI("http://127.0.0.1:$port/").toURL().readText())
     }
 
     @Test

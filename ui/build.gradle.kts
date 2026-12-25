@@ -108,6 +108,22 @@ kotlin {
 // The desktop application, with the JVM flags the research settled on: the same three the headless
 // client pins in `cli/build.gradle.kts`. A UI does not get to run a different VM from the one every
 // measurement was taken on, and `-Xmx128m` is the budget the whole engine is designed against.
+// The remote's page (B-254), as `:remote` packs it. A build of its own, for a browser, which is why the tests do not ask
+// for it: only what starts or packages the application does.
+val remotePage =
+    configurations.create("remotePage") {
+        isCanBeConsumed = false
+        attributes { attribute(Usage.USAGE_ATTRIBUTE, objects.named("kachok-page")) }
+    }
+dependencies { remotePage(projects.remote) }
+
+val applicationFiles by tasks.registering(Sync::class) {
+    description = "What lies beside the application: the remote's page."
+    from(remotePage) { into("common/page") }
+    into(layout.buildDirectory.dir("applicationFiles"))
+}
+tasks.matching { it.name == "prepareAppResources" }.configureEach { dependsOn(applicationFiles) }
+
 compose.desktop {
     application {
         mainClass = "io.github.youndie.kachok.ui.AppKt"
@@ -145,6 +161,8 @@ compose.desktop {
         // called `ui.exe` is one nobody recognises in a task list.
         nativeDistributions {
             packageName = "kachok"
+            // Files and not a jar's: the page is fourteen megabytes and the heap is sixty-four.
+            appResourcesRootDir.set(layout.buildDirectory.dir("applicationFiles"))
             description = "A BitTorrent client"
             vendor = "workinprogress"
 

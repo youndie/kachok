@@ -1,3 +1,5 @@
+import java.util.zip.GZIPOutputStream
+
 plugins {
     alias(wip.plugins.kotlinMultiplatform)
     alias(wip.plugins.composeMultiplatform)
@@ -103,4 +105,47 @@ compose.desktop {
 viddik {
     // Where the goldens are recorded and nowhere else, as in `:ui`.
     verifyOnCheck.set(System.getProperty("os.name").orEmpty().startsWith("Mac"))
+}
+
+/** The page as it is served: without the map of its source, and with each file packed beside it (`WebPage`). */
+abstract class PackPage : DefaultTask() {
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val built: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val packed: DirectoryProperty
+
+    @get:Inject
+    abstract val files: FileSystemOperations
+
+    @TaskAction
+    fun pack() {
+        val out = packed.get().asFile
+        files.sync {
+            from(built)
+            exclude("*.map")
+            into(out)
+        }
+        out.walk().filter { it.isFile }.toList().forEach { file ->
+            object : GZIPOutputStream(file.resolveSibling("${file.name}.gz").outputStream()) {
+                init {
+                    def.setLevel(9)
+                }
+            }.use { packed -> file.inputStream().use { it.copyTo(packed) } }
+        }
+    }
+}
+
+val packPage by tasks.registering(PackPage::class) {
+    description = "The page for a browser, ready to be served."
+    built.set(layout.buildDirectory.dir("dist/wasmJs/productionExecutable"))
+    dependsOn(tasks.named("wasmJsBrowserDistribution"))
+    packed.set(layout.buildDirectory.dir("page"))
+}
+
+configurations.create("page") {
+    isCanBeResolved = false
+    attributes { attribute(Usage.USAGE_ATTRIBUTE, objects.named("kachok-page")) }
+    outgoing.artifact(packPage.flatMap { it.packed }) { type = ArtifactTypeDefinition.DIRECTORY_TYPE }
 }

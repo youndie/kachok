@@ -10,6 +10,7 @@ import io.github.youndie.kachok.control.remote.RemoteDevice
 import io.github.youndie.kachok.control.remote.RemoteDevices
 import io.github.youndie.kachok.control.remote.RemoteListener
 import io.github.youndie.kachok.control.socket.Backend
+import io.github.youndie.kachok.control.socket.WebPage
 import io.github.youndie.kachok.ui.settings.QrModules
 import io.github.youndie.kachok.ui.settings.RemoteAction
 import io.github.youndie.kachok.ui.settings.RemoteBody
@@ -55,11 +56,17 @@ internal class RemoteControl(
     private val addresses: () -> List<String> = HomeNetwork::addresses,
     private val zone: ZoneId = ZoneId.systemDefault(),
     private val time: TimeSource = TimeSource.Monotonic,
+    /** What a browser is given; null in a build that was made without it. Reads the disk. */
+    private val page: () -> WebPage? = { null },
     /** Told who answers `kachok remote`, and null when this has ended. */
     private val desk: (RemoteDesk?) -> Unit = {},
 ) {
     private sealed interface Request {
         class Turn(
+            val on: Boolean,
+        ) : Request
+
+        class TurnPage(
             val on: Boolean,
         ) : Request
 
@@ -83,6 +90,11 @@ internal class RemoteControl(
     /** Off and on again is two requests and not none: it is how a taken port is tried once more. */
     fun turn(on: Boolean) {
         requests.trySend(Request.Turn(on))
+    }
+
+    /** Of use while the other switch is on, and kept while it is not. */
+    fun turnPage(on: Boolean) {
+        requests.trySend(Request.TurnPage(on))
     }
 
     /** The settings are on the screen. */
@@ -141,6 +153,12 @@ internal class RemoteControl(
         private var listening: Listening? = null
         private var failure: RemoteBody.BindFailed? = null
 
+        private val page = page()
+        private var isPageOn = false
+
+        /** What browsers are given now. */
+        private val served: WebPage? get() = page.takeIf { isPageOn }
+
         private var isShown = false
         private var isCodeInSight = false
         private var isPairingAnother = false
@@ -159,6 +177,11 @@ internal class RemoteControl(
             when (request) {
                 is Request.Turn -> {
                     if (request.on) listen() else stop()
+                }
+
+                is Request.TurnPage -> {
+                    isPageOn = request.on
+                    listening?.listener?.page = served
                 }
 
                 is Request.Shown -> {
@@ -191,6 +214,10 @@ internal class RemoteControl(
                     isPairingAnother = true
                 }
 
+                is RemoteAction.CopyLink, is RemoteAction.OpenLink -> {
+                    // The window's to do: this has neither a clipboard nor a browser.
+                }
+
                 is RemoteAction.AskToRevoke -> {
                     revoking = action.id
                 }
@@ -217,6 +244,7 @@ internal class RemoteControl(
                     failure = RemoteBody.BindFailed(access.identity.port, taken.message ?: taken.toString())
                     return
                 }
+            listener.page = served
             val changes = merge(codes.shown, listener.connected)
             listening = Listening(access, listener, scope.launch { changes.collect { requests.trySend(Request.Look) } })
             desk(RemoteDesk(access, listener, addresses))
@@ -281,7 +309,7 @@ internal class RemoteControl(
 
         fun state(): RemoteSettings {
             val rows = rows()
-            return RemoteSettings(body(rows), revoking = rows.firstOrNull { it.id == revoking })
+            return RemoteSettings(body(rows), revoking = rows.firstOrNull { it.id == revoking }, hasPage = page != null)
         }
 
         private fun body(rows: List<RemoteDeviceRow>): RemoteBody {
@@ -297,9 +325,11 @@ internal class RemoteControl(
             access: RemoteAccess,
             code: PairingCode,
         ): RemoteCode {
-            val link = access.link(code, here).text
-            val picture = picture?.takeIf { it.first == link } ?: (link to modulesOf(link)).also { picture = it }
-            return RemoteCode(code.text, timeLeft(code.left), picture.second)
+            val link = access.link(code, here)
+            val page = link.page.takeIf { served != null }
+            val text = page ?: link.text
+            val picture = picture?.takeIf { it.first == text } ?: (text to modulesOf(text)).also { picture = it }
+            return RemoteCode(code.text, timeLeft(code.left), picture.second, page)
         }
 
         private fun rows(): List<RemoteDeviceRow> {

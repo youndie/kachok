@@ -28,6 +28,8 @@ internal fun freePort(): Int =
 /** A phone that shares nothing with the listener but messages: the JDK's own client. */
 internal class PhoneSocket(
     port: Int,
+    /** Where the page is from that it speaks for, when it is a browser. */
+    origin: String? = null,
 ) : WebSocket.Listener,
     AutoCloseable {
     private val json = Json { ignoreUnknownKeys = true }
@@ -35,7 +37,11 @@ internal class PhoneSocket(
     private val told = LinkedBlockingQueue<String>()
     private val text = StringBuilder()
     private val socket =
-        http.newWebSocketBuilder().buildAsync(URI.create("ws://127.0.0.1:$port"), this).get(10, TimeUnit.SECONDS)
+        http
+            .newWebSocketBuilder()
+            .apply { origin?.let { header("Origin", it) } }
+            .buildAsync(URI.create("ws://127.0.0.1:$port"), this)
+            .get(10, TimeUnit.SECONDS)
 
     /** The other side ended it, or the connection broke. */
     @Volatile

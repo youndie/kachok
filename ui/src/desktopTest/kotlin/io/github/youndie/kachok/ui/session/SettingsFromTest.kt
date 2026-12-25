@@ -7,6 +7,7 @@ import io.github.youndie.kachok.ui.settings.RemoteSettings
 import io.github.youndie.kachok.ui.settings.Setting
 import io.github.youndie.kachok.ui.settings.SettingKey
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -158,6 +159,29 @@ class SettingsFromTest {
                 .single()
                 .toggle,
         )
+    }
+
+    /** The second switch is there when it can do something, and off. */
+    @Test
+    fun theRemoteInABrowserIsOfferedWithRemoteControlOnAndNeedsAPageInTheBuild() {
+        val off = Preferences(directory = "/tmp/x")
+        val on = off.toggled(SettingKey.RemoteControl, true)
+        val withPage = RemoteSettings(hasPage = true)
+        assertEquals(1, remoteSectionOf(off, withPage).settings.size)
+        assertEquals(1, remoteSectionOf(on, RemoteSettings()).settings.size)
+        val switch = remoteSectionOf(on, withPage).settings.last()
+        assertEquals(SettingKey.RemotePage, switch.key)
+        assertEquals(false, switch.toggle)
+        assertEquals("off", switch.default)
+        val both = on.toggled(SettingKey.RemotePage, true)
+        assertEquals(listOf(true, true), remoteSectionOf(both, withPage).settings.map { it.toggle })
+        assertTrue(remoteSectionOf(both, withPage).settings.all { it.enabled })
+
+        val without = remoteSectionOf(both, RemoteSettings(hasPage = false)).settings.last()
+        assertEquals(SettingKey.RemotePage, without.key)
+        assertEquals(false, without.toggle, "whatever the file says")
+        assertEquals(false, without.enabled)
+        assertContains(without.note.orEmpty(), "made without the page")
     }
 
     /** The one setting with a paragraph, and the reason it has one. */

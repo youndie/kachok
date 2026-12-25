@@ -23,6 +23,9 @@ import java.security.MessageDigest
 import java.security.spec.ECGenParameterSpec
 import javax.crypto.KeyAgreement
 import kotlin.concurrent.thread
+import kotlin.io.path.fileSize
+import kotlin.io.path.isRegularFile
+import kotlin.io.path.readText
 import kotlin.io.path.writeText
 
 /**
@@ -85,6 +88,7 @@ private val checks: List<Pair<String, () -> String>> =
         "sun.misc.Unsafe, which jdk.unsupported carries" to ::unsafeIsLoadable,
         "sha-1, every piece the client verifies" to ::sha1OfAKnownVector,
         "the launcher knows where it is" to ::theLauncherKnowsItsOwnPath,
+        "the page of the remote, with every file it names" to ::thePageIsThere,
     )
 
 /**
@@ -108,6 +112,20 @@ private fun theLauncherKnowsItsOwnPath(): String {
             ),
     ) { "jpackage.app-path names nothing: $path" }
     return path
+}
+
+/** With every file that its first one and its script name: one that was left out is a black page in a browser. */
+private fun thePageIsThere(): String {
+    val directory = checkNotNull(pageDirectory()) { "this launcher was not told where the application's files are" }
+    checkNotNull(packagedPage()) { "there is no page in $directory" }
+    val named =
+        Regex("(?:src|href)=\"([^\"]+)\"").findAll(directory.resolve("index.html").readText()).map { it.groupValues[1] }
+    val modules = Regex("[0-9a-f]{20}\\.wasm").findAll(directory.resolve("remote.js").readText()).map { it.value }
+    val files = (named + modules).toSet()
+    check(files.count { it.endsWith(".wasm") } == 2) { "its script names other modules than the two it has: $files" }
+    val missing = files.flatMap { listOf(it, "$it.gz") }.filterNot { directory.resolve(it).isRegularFile() }
+    check(missing.isEmpty()) { "missing: $missing" }
+    return "${files.size} files, ${files.sumOf { directory.resolve("$it.gz").fileSize() } / 1024} KiB packed"
 }
 
 /**

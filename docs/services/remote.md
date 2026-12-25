@@ -187,7 +187,7 @@ iOS is its own stage ([B-214](../backlog/B-214-the-app-on-ios.md)).
 - **Ktor's OkHttp engine**, on the phone and on the desk, so that what the tests talk through is what the phone
   does. Ktor's Android engine has no WebSockets, and CIO would be a second TCP and TLS client beside the one
   Android's own libraries bring.
-- **The page is 14 MB, of which Compose's own drawing library is seven**, and 5.4 MB packed with gzip. Node, Yarn and Binaryen are
+- **The page is 14 MB, of which Compose's own drawing library is seven**, and 5.2 MB packed with gzip. Node, Yarn and Binaryen are
   fetched by the Kotlin plugin, which is why `gradle.properties` has `sborka.repositoriesMode=PREFER_PROJECT`; the packages are fixed in
   `kotlin-js-store/`.
 - **No test runs in a browser.** What the page decides is common code and is tested on the desk; what only a browser shows was walked
@@ -199,7 +199,7 @@ iOS is its own stage ([B-214](../backlog/B-214-the-app-on-ios.md)).
 ```bash
 ./gradlew :remote-android:assembleDebug     # remote-android/build/outputs/apk/debug/
 ./gradlew :remote:run                       # on a desk
-./gradlew :remote:wasmJsBrowserDistribution # the page: remote/build/dist/wasmJs/productionExecutable/
+./gradlew :remote:packPage                  # the page as it is served, each file packed beside it: remote/build/page/
 LOCAL=1 ./gradlew :remote:viddikLoop        # the fixtures, as in ui.md
 ```
 

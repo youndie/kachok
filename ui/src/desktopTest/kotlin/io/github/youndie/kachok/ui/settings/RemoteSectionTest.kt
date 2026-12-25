@@ -13,6 +13,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -64,6 +65,8 @@ class RemoteSectionTest {
                 is RemoteAction.AskToRevoke -> "ask about ${action.id}"
                 RemoteAction.KeepDevice -> "keep"
                 is RemoteAction.Revoke -> "revoke ${action.id}"
+                is RemoteAction.CopyLink -> "copy ${action.link}"
+                is RemoteAction.OpenLink -> "open ${action.link}"
             }
     }
 
@@ -226,6 +229,39 @@ class RemoteSectionTest {
         }
 
     @Test
+    fun theLinkForABrowserIsCopiedAndOpened() =
+        runComposeUiTest {
+            var remote by mutableStateOf(RemoteSample.pairing)
+            window { remote }
+            onNodeWithContentDescription("Copy the link").assertDoesNotExist()
+            remote = RemoteSample.pairingBrowser
+            waitForIdle()
+            onNodeWithContentDescription("Copy the link").performScrollTo().performClick()
+            onNodeWithContentDescription("Open the link in this computer's browser").performScrollTo().performClick()
+            assertEquals(listOf("copy ${RemoteSample.PAGE}", "open ${RemoteSample.PAGE}"), said.takeLast(2))
+        }
+
+    /** The faces of the two kits differ in width by a third, and what is left of the row beside the code is one width. */
+    @Test
+    fun everyButtonOfTheCodeIsWholeInEveryKit() {
+        for (kit in listOf<KachokKit>(MaterialKit.Default, OldgeKit.Default)) {
+            runDesktopComposeUiTest(width = 744, height = 912) {
+                setContent { Sheet(RemoteSample.pairingBrowser, kit) }
+                for (name in listOf("Show a new code", "Copy the link", "Open it here")) {
+                    val label = onNodeWithText(name, useUnmergedTree = true).assertIsDisplayed()
+                    assertEquals(label.getUnclippedBoundsInRoot(), label.getBoundsInRoot(), "$name in $kit is cut")
+                    val laidOut = mutableListOf<TextLayoutResult>()
+                    val layout = label.fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult]
+                    assertEquals(true, layout.action?.invoke(laidOut))
+                    val missing = laidOut.single().multiParagraph.maxIntrinsicWidth - laidOut.single().size.width
+                    assertTrue(missing < 1f, "$name in $kit has $missing px less than it needs")
+                    assertEquals(1, laidOut.single().lineCount, "$name in $kit is folded")
+                }
+            }
+        }
+    }
+
+    @Test
     fun aNewCodeIsAskedFor() =
         runComposeUiTest {
             window { RemoteSample.pairing }
@@ -293,6 +329,7 @@ class RemoteSectionTest {
         for (kit in listOf<KachokKit>(MaterialKit.Default, OldgeKit.Default, OldgeKit.of(OldgeSkin.Crystal))) {
             for ((sample, text) in listOf(
                 RemoteSample.pairing to RemoteSample.LINK,
+                RemoteSample.pairingBrowser to RemoteSample.PAGE,
                 RemoteSample.pairingAnother to "${RemoteSample.LINK}&host=10.8.0.2&host=172.17.0.1",
             )) {
                 runComposeUiTest {

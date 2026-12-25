@@ -50,6 +50,8 @@ internal class RemoteSettings(
     val body: RemoteBody = RemoteBody.Nothing,
     /** The device a person is being asked about. */
     val revoking: RemoteDeviceRow? = null,
+    /** Whether this build has the page that a browser is given; null until somebody has looked. */
+    val hasPage: Boolean? = null,
 )
 
 internal sealed interface RemoteBody {
@@ -92,6 +94,8 @@ internal class RemoteCode(
     /** `1 min 40 s left`. */
     val left: String,
     val picture: QrModules,
+    /** What the picture says when it is a page's address: a browser that opens it is let in. */
+    val link: String? = null,
 )
 
 /** A QR code without the light border around it. */
@@ -120,6 +124,15 @@ internal sealed interface RemoteAction {
     data object NewCode : RemoteAction
 
     data object PairAnother : RemoteAction
+
+    class CopyLink(
+        val link: String,
+    ) : RemoteAction
+
+    /** In this computer's own browser. */
+    class OpenLink(
+        val link: String,
+    ) : RemoteAction
 
     class AskToRevoke(
         val id: String,
@@ -255,9 +268,19 @@ private fun CodeRow(
             horizontalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             Column(Modifier.weight(1f).fillMaxHeight()) {
-                Text("Pair a phone", style = LABEL, color = scheme.text)
+                val link = code?.link
                 Text(
-                    "Scan this with kachok on the phone, or type the address and this code there.",
+                    if (link == null) "Pair a phone" else "Pair a phone or a browser",
+                    style = LABEL,
+                    color = scheme.text,
+                )
+                Text(
+                    if (link == null) {
+                        "Scan this with kachok on the phone, or type the address and this code there."
+                    } else {
+                        "Scan this with the phone's camera to open the remote in its browser, or with kachok " +
+                            "on the phone. In another browser, open the address and type this code."
+                    },
                     style = NOTE,
                     color = scheme.textFaint,
                     modifier = Modifier.padding(top = 2.dp),
@@ -281,11 +304,22 @@ private fun CodeRow(
                         onAction(RemoteAction.NewCode)
                     }
                 }
+                link?.let {
+                    Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        KachokTheme.kit.SettingButton("Copy the link", "Copy the link") {
+                            onAction(RemoteAction.CopyLink(it))
+                        }
+                        KachokTheme.kit.SettingButton("Open it here", "Open the link in this computer's browser") {
+                            onAction(RemoteAction.OpenLink(it))
+                        }
+                    }
+                }
                 Spacer(Modifier.weight(1f))
                 Text(
                     "If the phone gets no answer, allow kachok through this computer's firewall.",
                     style = NOTE,
                     color = scheme.textFaint,
+                    modifier = Modifier.padding(top = 10.dp),
                 )
             }
             QrPicture(code?.picture)
