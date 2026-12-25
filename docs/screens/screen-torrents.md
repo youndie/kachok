@@ -77,7 +77,7 @@ The kept pairing's computer is asked at once. Back in sight the last list is the
 
 ## 4. Interactions
 
-- **A tap on a torrent** opens [its page](screen-torrent-details.md), and a long press its sheet. A magnet has no page, and both open its sheet.
+- **A tap on a torrent** opens [its page](screen-torrent-details.md), and a long press or a right click its sheet. A magnet has no page, and both open its sheet.
 - ***Pause*, *Resume*** close the sheet, and the row says "Pause sent" in the place of its state until a snapshot shows it.
 - ***Remove*, *Remove with data*** ask, in one dialog. For a magnet it says "Nothing of it has been downloaded yet."
 - **The system's back, or a press beside it,** closes the sheet or the dialog. It closes by itself when its torrent leaves the list.

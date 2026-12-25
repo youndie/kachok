@@ -137,6 +137,14 @@ abstract class PackPage : DefaultTask() {
     }
 }
 
+// It copies the scripts beside the module and looks at the module alone, so that a change of a `@JsFun` never left it (B-257).
+tasks.matching { it.name == "compileProductionExecutableKotlinWasmJsOptimize" }.configureEach {
+    inputs
+        .files(tasks.named("compileProductionExecutableKotlinWasmJs"))
+        .withPropertyName("scripts")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 val packPage by tasks.registering(PackPage::class) {
     description = "The page for a browser, ready to be served."
     built.set(layout.buildDirectory.dir("dist/wasmJs/productionExecutable"))

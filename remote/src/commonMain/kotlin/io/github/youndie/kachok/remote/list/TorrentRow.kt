@@ -16,10 +16,15 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.isSecondaryPressed
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -108,6 +113,7 @@ internal fun TorrentRow(
             .fillMaxWidth()
             .background(if (isError) Ink.errorTint else Color.Transparent)
             .combinedClickable(onLongClickLabel = "What can be done", onLongClick = onLongPress, onClick = onPress)
+            .onRightClick(onLongPress)
             .heightIn(min = 81.dp)
             .padding(start = 24.dp, top = 11.dp, end = 24.dp, bottom = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -152,6 +158,20 @@ internal fun TorrentRow(
                     )
                     Progress(row)
                 }
+            }
+        }
+    }
+}
+
+/** What a long press does, for whoever has a mouse: nobody holds its button down to see what comes. */
+@Composable
+private fun Modifier.onRightClick(act: () -> Unit): Modifier {
+    val latest by rememberUpdatedState(act)
+    return pointerInput(Unit) {
+        awaitPointerEventScope {
+            while (true) {
+                val event = awaitPointerEvent()
+                if (event.type == PointerEventType.Press && event.buttons.isSecondaryPressed) latest()
             }
         }
     }

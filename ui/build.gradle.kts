@@ -124,6 +124,11 @@ val applicationFiles by tasks.registering(Sync::class) {
 }
 tasks.matching { it.name == "prepareAppResources" }.configureEach { dependsOn(applicationFiles) }
 
+// The packaging does not look at these files itself: a page that had changed left the image up to date, with the old one in it (B-257).
+tasks.matching { it.name.startsWith("create") && "Distributable" in it.name }.configureEach {
+    inputs.files(applicationFiles).withPropertyName("applicationFiles").withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 compose.desktop {
     application {
         mainClass = "io.github.youndie.kachok.ui.AppKt"
