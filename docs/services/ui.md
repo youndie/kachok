@@ -346,9 +346,10 @@ it a different torrent for every `.torrent` whose keys are not sorted, and those
 * **The two rates are the UI's own arithmetic.** `SessionState` carries cumulative counters and
   nothing per-second; the design marks *speed down / up* `planned` for that reason, and `RateMeter`
   divides two samples by the time between them, against an injected `TimeSource`.
-* **There is no paused torrent.** The engine has `Command.Stop` and no paused state, the design
-  marks the row *planned*, and `PAUSED_IS_PLANNED` is asserted so that the day it changes somebody
-  has to come back.
+* **A re-check suspends transfers.** The session publishes the new piece count before flushing
+  the disk. While the count is incomplete, the window and phone show *Checking* ahead of
+  *Paused* and *Queued*. The desktop's *Pieces checked* field covers both start-up and
+  *Force re-check* ([B-264](../backlog/B-264-show-the-disk-check.md)).
 * **A window holds several torrents; a `Session` still holds one.** `TorrentSet` owns the listener,
   the DHT and the dispatcher, and there is a `BufferPool` per torrent because the cap is the
   back-pressure and back-pressure that is global lets a fast torrent starve a slow one (research
