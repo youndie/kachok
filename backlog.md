@@ -63,7 +63,7 @@ which is also the order of work.
 | [B-220](docs/backlog/B-220-a-silent-tracker-holds-up-a-stop.md) `[ ]` | A tracker that never answers holds a stop back, and the record waits behind it | P2 | S | - |
 | [B-235](docs/backlog/B-235-a-torrent-that-cannot-be-opened-cannot-be-removed.md) `[ ]` | A remembered torrent that cannot be opened cannot be removed | P2 | S | - |
 | [B-256](docs/backlog/B-256-the-page-draws-latin-and-cyrillic-only.md) `[ ]` | The page draws a Japanese name as boxes | P2 | M | - |
-| [B-257](docs/backlog/B-257-the-page-knows-a-finger-and-not-a-mouse.md) `[ ]` | On a computer the page answers a right click and Escape | P2 | S | - |
+| [B-257](docs/backlog/B-257-the-page-knows-a-finger-and-not-a-mouse.md) `[~]` | On a computer the page answers a right click and Escape | P2 | S | - |
 | [B-80](docs/backlog/B-80-the-ui-moves-to-commonmain.md) `[~]` | The UI moves to commonMain | P2 | L | B-79 |
 | [B-193](docs/backlog/B-193-the-fixes-edges-that-no-test-pins.md) `[ ]` | The edges of four recent fixes that no test pins down | P3 | M | - |
 | [B-214](docs/backlog/B-214-the-app-on-ios.md) `[ ]` | iOS: targets for `:wire` and `remote`, the app on a simulator, a walk | P3 | L | B-211 |

@@ -1,7 +1,7 @@
 ---
 id: B-257
 title: "On a computer the page answers a right click and Escape"
-status: open
+status: wip
 priority: P2
 size: S
 stage: remote-4-web
