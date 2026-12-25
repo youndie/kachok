@@ -38,7 +38,8 @@ public class BlockRequest(
  *    stragglers and cancel the losers. Without it a download ends at the speed of its slowest peer.
  *    A peer with nothing else to do may also take a block of a started piece that another peer has
  *    sat on for [STRAGGLER_MILLIS] (B-175): the client's budget keeps the pieces open few, and a
- *    few pieces each waiting on one slow peer are the whole download waiting on it.
+ *    few pieces each waiting on one slow peer are the whole download waiting on it. A peer that is
+ *    known to be faster does not wait that long: it steals the block at once (B-268).
  *
  * The number of pieces started at once is bounded ([maxStartedPieces]) because that bound *is* the
  * memory the download uses.
@@ -231,6 +232,7 @@ public class PiecePicker(
         val bitfield = peers.remove(peer) ?: return
         (0 until metainfo.pieceCount).forEach { if (bitfield[it]) availability[it]-- }
         started.values.forEach { it.forget(peer) }
+        queues.remove(peer)
     }
 
     /** A `bitfield` message: the peer's whole set, replacing whatever was assumed before. */
@@ -279,15 +281,21 @@ public class PiecePicker(
      * Returns fewer — or none — when the peer has nothing wanted, when the started-piece bound is
      * reached and this peer can contribute to none of them, or when everything is already asked
      * for and the download is not yet in endgame.
+     *
+     * [bytesPerSecond] is what this peer has been giving lately. With the blocks it owes it says
+     * when one asked of it now would arrive, which is what [stealFromSlower] compares. Zero is a
+     * peer nobody has measured: it steals nothing.
      */
     public fun next(
         peer: PeerAddress,
         count: Int,
         nowMillis: Long = 0L,
+        bytesPerSecond: Long = 0L,
     ): List<BlockRequest> {
         if (count <= 0) return emptyList()
         this.now = nowMillis
         val bitfield = peers[peer] ?: return emptyList()
+        queueOf(peer).pace = bytesPerSecond
         val requests = ArrayList<BlockRequest>(count)
 
         fillFromStarted(peer, bitfield, requests, count)
@@ -301,6 +309,7 @@ public class PiecePicker(
             if (isEndgame) {
                 fillFromEndgame(peer, bitfield, requests, count)
             } else {
+                stealFromSlower(peer, bitfield, requests, count)
                 fillFromStragglers(peer, bitfield, requests, count)
             }
         }
@@ -492,7 +501,7 @@ public class PiecePicker(
      * drift from it; keeping both mutations behind one pair of calls is what stops that.
      */
     private fun begin(index: Int) {
-        started[index] = PieceProgress(blockCount(index))
+        started[index] = PieceProgress(blockCount(index), ::queueOf)
         isStarted[index] = true
         startedAt[index] = now
     }
@@ -523,7 +532,10 @@ public class PiecePicker(
     private fun finish(index: Int) {
         // Only a piece that was begun holds blocks: a piece verified straight off the disk, or by a
         // second copy after it closed, gives back nothing it never took.
-        if (started.remove(index) != null) budget?.release(blockCount(index))
+        started.remove(index)?.let { progress ->
+            progress.abandon()
+            budget?.release(blockCount(index))
+        }
         isStarted[index] = false
         startedAt.remove(index)?.let { at ->
             // `now` is set by `next` and by `expire`, so it can lag a little behind the clock; the
@@ -583,6 +595,78 @@ public class PiecePicker(
                 into += request(index, block)
             }
         }
+    }
+
+    /**
+     * Blocks of started pieces that this peer would deliver well before the one that owes them:
+     * work stealing, with the peers as the workers (B-268).
+     *
+     * **Why the straggler rule is not enough.** The pieces open at once are bounded by memory, so
+     * enough slow peers between them hold every block of every open piece. A fast peer then drains
+     * what is left in a moment and waits [STRAGGLER_MILLIS] for more: beside 180
+     * simulated peers of 16 to 530 KiB/s, one good for 15.6 MiB/s gave 1.7.
+     *
+     * **Stolen by expected arrival, not by age.** How far off a block is comes from the queue it
+     * stands in: the blocks ahead of it, at the rate their peer gives now. It is taken when that is
+     * more than [STEAL_MARGIN_MILLIS] plus twice the wait here, so what is about to arrive is left
+     * alone and two peers of one speed do not trade blocks back and forth. The queue is read live
+     * because a date set when the block was asked for goes wrong with the first theft: whatever
+     * stood behind the stolen block comes sooner, and was stolen while already on the wire.
+     *
+     * The oldest pieces go first, because closing one is what frees the room, and each is searched
+     * from its end: blocks are asked for in order, so the end is the tail of somebody's queue.
+     *
+     * **At most one thief per block**, and the owner keeps its request until the first copy
+     * arrives and is cancelled then, as in the endgame. A thief that leaves costs nothing.
+     */
+    private fun stealFromSlower(
+        peer: PeerAddress,
+        bitfield: Bitfield,
+        into: MutableList<BlockRequest>,
+        count: Int,
+    ) {
+        if (queueOf(peer).pace <= 0) return
+        started.forEach { (index, progress) ->
+            if (into.size >= count) return
+            if (!bitfield[index] || have[index]) return@forEach
+            var from = progress.blocks - 1
+            while (into.size < count) {
+                val block = progress.steal(peer, from, now) ?: break
+                into += request(index, block)
+                from = block - 1
+            }
+        }
+    }
+
+    /** What each peer owes, in the order it was asked. */
+    private val queues = HashMap<PeerAddress, PeerQueue>()
+
+    private fun queueOf(peer: PeerAddress): PeerQueue = queues.getOrPut(peer) { PeerQueue() }
+
+    /**
+     * One peer's queue as two counters: every block asked of it takes a number, and every block it
+     * no longer owes moves the queue up by one.
+     *
+     * A block stolen from the end moves up the ones ahead of it as well, which did not move. They
+     * then look nearer than they are and are left alone, which is the harmless way to be wrong.
+     */
+    private class PeerQueue {
+        /** Bytes a second, or zero while nobody has measured it. */
+        var pace = 0L
+        private var asked = 0L
+        private var gone = 0L
+
+        fun ask(): Long = ++asked
+
+        fun moveUp() {
+            gone++
+        }
+
+        /** Milliseconds until the block numbered [number] should arrive. */
+        fun waitFor(number: Long): Long = (number - gone).coerceAtLeast(1) * PeerWire.BLOCK_SIZE * 1_000L / pace
+
+        /** The same for a block not asked for yet. */
+        fun waitForNext(): Long = waitFor(asked + 1)
     }
 
     /**
@@ -729,11 +813,30 @@ public class PiecePicker(
     /** Which blocks of one started piece have been asked of whom. */
     private class PieceProgress(
         val blocks: Int,
+        private val queueOf: (PeerAddress) -> PeerQueue,
     ) {
         /** Per block: which peers were asked, and when. The time is what makes expiry possible. */
         private val askedOf = arrayOfNulls<MutableMap<PeerAddress, Long>>(blocks)
         private val received = BooleanArray(blocks)
         private var remaining = blocks
+
+        /** Per block: the queue of the peer asked last, the number there, and when it was due. */
+        private val queue = arrayOfNulls<PeerQueue>(blocks)
+        private val number = LongArray(blocks)
+        private val dueAt = LongArray(blocks)
+
+        private fun ask(
+            block: Int,
+            peer: PeerAddress,
+            at: Long,
+        ) {
+            val asked = askedOf[block] ?: mutableMapOf<PeerAddress, Long>().also { askedOf[block] = it }
+            asked[peer] = at
+            val of = queueOf(peer)
+            queue[block] = of
+            number[block] = of.ask()
+            dueAt[block] = if (of.pace > 0) at + of.waitFor(number[block]) else at + UNMEASURED_MILLIS
+        }
 
         // Cap speculative traffic both as a fraction of a piece and in absolute blocks.
         val nearlyDone: Boolean get() = remaining in 1..minOf(blocks / 16, 8)
@@ -752,7 +855,7 @@ public class PiecePicker(
             val block =
                 (0 until blocks).firstOrNull { !received[it] && askedOf[it].isNullOrEmpty() }
                     ?: return null
-            askedOf[block] = mutableMapOf(peer to at)
+            ask(block, peer, at)
             return block
         }
 
@@ -764,8 +867,7 @@ public class PiecePicker(
             val block =
                 (0 until blocks).firstOrNull { !received[it] && peer !in (askedOf[it] ?: emptyMap()) }
                     ?: return null
-            val asked = askedOf[block] ?: mutableMapOf<PeerAddress, Long>().also { askedOf[block] = it }
-            asked[peer] = at
+            ask(block, peer, at)
             return block
         }
 
@@ -784,7 +886,37 @@ public class PiecePicker(
                 val asked = askedOf[block] ?: continue
                 if (oneBackup && asked.size > 1) continue
                 if (peer in asked || asked.values.any { it >= before }) continue
-                asked[peer] = at
+                ask(block, peer, at)
+                return block
+            }
+            return null
+        }
+
+        /**
+         * The last block at or before [from] that one other peer owes and [peer] would deliver much
+         * sooner — now asked of [peer] as well.
+         */
+        fun steal(
+            peer: PeerAddress,
+            from: Int,
+            at: Long,
+        ): Int? {
+            val mine = queueOf(peer)
+            val wait = STEAL_MARGIN_MILLIS + 2 * mine.waitForNext()
+            for (block in from downTo 0) {
+                if (received[block]) continue
+                val asked = askedOf[block] ?: continue
+                if (asked.size != 1) continue
+                val owner = queue[block] ?: continue
+                if (owner === mine) continue
+                // Overdue is as bad as far off. For a peer nobody has measured it is the only test:
+                // it is still earning its first sample (B-263), and taking its first blocks at once
+                // would leave it unmeasured for good.
+                val far = owner.pace > 0 && owner.waitFor(number[block]) > wait
+                if (!far && at - dueAt[block] <= wait) continue
+                // Last, because it compares addresses, and this loop runs over every open block.
+                if (peer in asked) continue
+                ask(block, peer, at)
                 return block
             }
             return null
@@ -798,9 +930,16 @@ public class PiecePicker(
             if (block !in 0 until blocks || received[block]) return emptyList()
             received[block] = true
             remaining--
-            val others = askedOf[block].orEmpty().keys.filter { it != from }
+            val asked = askedOf[block].orEmpty().keys
+            asked.forEach { queueOf(it).moveUp() }
+            val others = asked.filter { it != from }
             askedOf[block] = null
             return others
+        }
+
+        /** The piece is closing: whatever is still asked of somebody is not waited for any more. */
+        fun abandon() {
+            askedOf.forEach { asked -> asked?.keys?.forEach { queueOf(it).moveUp() } }
         }
 
         /** One block un-asked, rather than all of this peer's. */
@@ -810,14 +949,14 @@ public class PiecePicker(
         ) {
             if (block !in 0 until blocks) return
             val asked = askedOf[block] ?: return
-            asked.remove(peer)
+            if (asked.remove(peer) != null) queueOf(peer).moveUp()
             if (asked.isEmpty()) askedOf[block] = null
         }
 
         fun forget(peer: PeerAddress) {
             (0 until blocks).forEach { block ->
                 val asked = askedOf[block] ?: return@forEach
-                asked.remove(peer)
+                if (asked.remove(peer) != null) queueOf(peer).moveUp()
                 if (asked.isEmpty()) askedOf[block] = null
             }
         }
@@ -834,6 +973,7 @@ public class PiecePicker(
                     .filter { it.value < before }
                     .forEach { (peer, _) ->
                         asked.remove(peer)
+                        queueOf(peer).moveUp()
                         into += ExpiredRequest(peer, PieceIndex(index), block)
                     }
                 if (asked.isEmpty()) askedOf[block] = null
@@ -858,6 +998,16 @@ public class PiecePicker(
          */
         public const val STRAGGLER_MILLIS: Long = 10_000L
         private const val TAIL_MILLIS = 3_000L
+
+        /**
+         * How much sooner than its owner a thief must deliver a block, on top of twice its own wait
+         * (B-268). It covers what is already on the wire: a cancel needs half a round trip to reach
+         * the owner, and what it sent before that arrives twice.
+         */
+        internal const val STEAL_MARGIN_MILLIS: Long = 1_000L
+
+        /** How long a peer with no measured rate keeps its blocks to itself. */
+        internal const val UNMEASURED_MILLIS: Long = 3_000L
 
         /**
          * The pieces covering a piece-length of bytes at each end of each file, once, in order.

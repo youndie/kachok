@@ -55,6 +55,9 @@ happens in.
 * **Endgame covers the whole torrent.** When every block is either had or already asked for,
   the same block is asked of several peers and the losers are cancelled. Availability is part of the
   condition: what endgame waits for is the last *reachable* blocks.
+* **A fast peer is not held to the pace of slow ones.** When the open pieces are all on slow peers'
+  queues, a peer that would deliver a block much sooner is asked for it too, and the slow one is told
+  to stop ([B-268](../backlog/B-268-a-fast-peer-steals-from-slow-ones.md)).
 * **Encryption is offered, not demanded.** By default this client opens with MSE and dials again in
   the clear if the peer will not have it; `required` refuses a peer that cannot, `plaintext` is the
   control every encryption measurement compares against.
@@ -145,6 +148,16 @@ keep-alives, the `force()`, the request expiry, the choke pass, the peer exchang
   block is not offered to it again.
 * **Automated:** `PiecePickerTest#aRequestNobodyAnsweredIsOfferedToSomebodyElse`,
   `PiecePickerTest#anExpiredRequestIsNotOfferedTwiceToTheSamePeer`
+
+### Scenario: A fast peer takes blocks from the queues of slow ones
+* **Given:** as many pieces open as the client may hold, every missing block of them asked of a slow
+  peer, and a second peer that delivers much faster.
+* **When:** the fast peer has room for another request.
+* **Then:** it is asked for the block furthest back in the slow peer's queue, a block about to arrive
+  is left alone, and the slow peer is sent `cancel` when the copy arrives.
+* **Automated:** `PiecePickerTest#aFasterPeerStealsTheTailOfASlowPeersQueue`,
+  `PiecePickerTest#aBlockAboutToArriveIsNotStolen`,
+  `SessionTest#aPeerThatIsDeliveringStealsFromOneThatIsNot`
 
 ### Scenario: A full table still gives a new sender a chance
 * **Given:** twenty connections that have yet to send a block and one more address to try.

@@ -1,0 +1,40 @@
+B-268. A real session and picker on a virtual clock (SwarmRampTest's network), 40 simulated seconds.
+Slow peers: 60 ms away, 500 ms of their sending past recall. Fast: 1 ms a block (15.6 MiB/s), 2 ms away.
+even   = 180 peers at 104 ms a block (150 KiB/s)
+motley = 180 peers, 30 to each of 30, 60, 100, 200, 400 and 1000 ms a block
+xN     = N fast peers; late = the fast one unchokes after 10 s
+margin = STEAL_MARGIN_MILLIS; 1000000000 is no stealing at all
+fast, slow = MiB/s over the 40 s; dup = blocks that came twice, of all sent
+
+margin=1000000000 even 8M x3 fast=35.075 slow=25.225 MiB@20..40=67.2 dup=0 of 154456
+margin=1000000000 even 16M x1 fast=13.275 slow=25.225 MiB@20..40=43.2 dup=0 of 98616
+margin=1000000000 motley 4M x1 fast=10.0 slow=29.95 MiB@20..40=42.8 dup=280 of 102348
+margin=1000000000 motley 8M x1 fast=1.7 slow=27.825 MiB@20..40=31.2 dup=73 of 75639
+margin=1000000000 motley 16M x1 fast=0.8 slow=20.45 MiB@20..40=21.6 dup=12 of 54473
+margin=1000000000 motley 8M x1 late fast=1.325 slow=29.3 MiB@20..40=32.0 dup=26 of 78486
+margin=1000000000 motley 8M none fast=0.0 slow=29.825 MiB@20..40=32.4 dup=18 of 76357
+margin=1000 even 8M x3 fast=39.825 slow=25.225 MiB@20..40=74.4 dup=0 of 166608
+margin=1000 even 16M x1 fast=13.275 slow=25.225 MiB@20..40=43.2 dup=0 of 98616
+margin=1000 motley 4M x1 fast=13.275 slow=29.95 MiB@20..40=46.6 dup=796 of 110716
+margin=1000 motley 8M x1 fast=13.275 slow=29.95 MiB@20..40=46.8 dup=1608 of 110713
+margin=1000 motley 16M x1 fast=10.45 slow=29.65 MiB@20..40=41.6 dup=3159 of 102757
+margin=1000 motley 8M x1 late fast=9.35 slow=29.95 MiB@20..40=46.4 dup=951 of 100715
+margin=1000 motley 8M none fast=0.0 slow=29.95 MiB@20..40=32.0 dup=176 of 76720
+margin=600 even 8M x3 fast=39.825 slow=25.225 MiB@20..40=73.6 dup=379 of 166608
+margin=600 even 16M x1 fast=13.275 slow=25.225 MiB@20..40=43.2 dup=0 of 98616
+margin=600 motley 4M x1 fast=13.275 slow=29.95 MiB@20..40=47.8 dup=1317 of 110716
+margin=600 motley 8M x1 fast=13.275 slow=29.95 MiB@20..40=46.8 dup=2502 of 110715
+margin=600 motley 16M x1 fast=12.725 slow=29.95 MiB@20..40=44.8 dup=5369 of 109288
+margin=600 motley 8M x1 late fast=9.35 slow=29.95 MiB@20..40=43.6 dup=2152 of 100716
+margin=600 motley 8M none fast=0.0 slow=29.95 MiB@20..40=33.6 dup=199 of 76720
+
+The rows for 1000 and 600 above also let a peer nobody had measured steal its probing requests. That
+rule was taken out, and this is the code as merged, margin 1000, run on 2026-12-26:
+
+margin=1000 even 8M x3 fast=39.825 slow=25.225 MiB@20..40=74.4 dup=0 of 166608
+margin=1000 even 16M x1 fast=13.275 slow=25.225 MiB@20..40=43.2 dup=0 of 98616
+margin=1000 motley 4M x1 fast=13.275 slow=29.95 MiB@20..40=46.6 dup=797 of 110716
+margin=1000 motley 8M x1 fast=13.225 slow=29.95 MiB@20..40=47.2 dup=1561 of 110596
+margin=1000 motley 16M x1 fast=13.1 slow=29.925 MiB@20..40=48.0 dup=2129 of 110240
+margin=1000 motley 8M x1 late fast=9.325 slow=29.95 MiB@20..40=46.0 dup=1012 of 100598
+margin=1000 motley 8M none fast=0.0 slow=29.95 MiB@20..40=32.0 dup=175 of 76720

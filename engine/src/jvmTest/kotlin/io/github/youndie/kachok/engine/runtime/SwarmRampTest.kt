@@ -196,6 +196,41 @@ class SwarmRampTest {
             assertTrue(trial.highWater <= 4, "peer allowed four requests, got ${trial.highWater}")
         }
 
+    /**
+     * B-268: slow peers of many speeds hold a block of every open piece between them, and the window
+     * is full. Without stealing the fast one gave 1.7 MiB/s of its 16 here, and nobody was
+     * unreachable, silent or lying about it.
+     */
+    @Test
+    fun aFastPeerIsNotHeldToThePaceOfSlowOnes(): Unit =
+        runTest {
+            val trial = runSwarm("motley", motley() + near(), seconds = 30)
+            assertTrue(trial.sent.last() / BLOCKS_IN_MIB >= 30 * 8, "the fast peer stood idle: ${trial.sent.last()}")
+            assertTrue(trial.duplicates <= trial.sent.sum() / 20, "${trial.duplicates} blocks came twice")
+        }
+
+    /** It joins when every block is spoken for, with no rate to its name, and still gets up to speed. */
+    @Test
+    fun aFastPeerThatJoinsAFullWindowGetsUpToSpeed(): Unit =
+        runTest {
+            val trial = runSwarm("late", motley() + near(unchokeAfter = 10_000), seconds = 30)
+            assertTrue(trial.sent.last() / BLOCKS_IN_MIB >= 20 * 8, "the fast peer stood idle: ${trial.sent.last()}")
+        }
+
+    /** From 16 KiB/s to 530, each with half a second of its sending past recall. */
+    private fun motley(): List<Behaviour> =
+        List(180) { index ->
+            Sender(
+                blockMillis = listOf(30L, 60, 100, 200, 400, 1_000)[index % 6],
+                roundTrip = 60,
+                sendBuffer = 500,
+            )
+        }
+
+    /** A neighbour: 16 MiB/s, two milliseconds away. */
+    private fun near(unchokeAfter: Long = 0): Behaviour =
+        Sender(blockMillis = 1, roundTrip = 2, unchokeAfter = unchokeAfter, sendBuffer = 0)
+
     /** Multiple discovery orders, including addresses learned after the first tracker response. */
     @Test
     fun aShuffledSwarmReachesSpeedAcrossDifferentOrders(): Unit =
@@ -251,6 +286,12 @@ class SwarmRampTest {
         val dialDelay: Long = roundTrip,
         val bands: List<Long> = emptyList(),
         val disconnectAfter: Long? = null,
+        /**
+         * Milliseconds of its own sending a peer has already handed to the socket, which a cancel
+         * cannot take back; half a second in libtorrent. Null keeps the simpler model, where a
+         * cancelled block is never sent and leaves a gap where it would have been.
+         */
+        val sendBuffer: Long? = null,
     ) : Behaviour
 
     private class Result(
@@ -259,6 +300,7 @@ class SwarmRampTest {
         val highWater: Int,
         val firstPieceFinished: Boolean,
         val dialling: List<Int>,
+        val duplicates: Long,
     ) {
         fun mibAt(second: Int) = mib[second - 1]
 
@@ -348,6 +390,8 @@ class SwarmRampTest {
             network.highWater,
             network.firstPiece in storage.written,
             dialling,
+            session.state.value.duplicateBlocks
+                .toLong(),
         )
     }
 
@@ -412,6 +456,8 @@ class SwarmRampTest {
                 )
             private val pending = mutableMapOf<Pair<PieceIndex, Int>, Job>()
             private var available = 0L
+            private val queued = ArrayDeque<Pair<Message.Request, Long>>()
+            private var uplink: Job? = null
             private val started = clock.testScheduler.currentTime
             private val greetings =
                 clock.backgroundScope.launch {
@@ -438,6 +484,11 @@ class SwarmRampTest {
                 when (message) {
                     is Message.Request -> {
                         if (firstPiece == null) firstPiece = message.piece
+                        if (profile.sendBuffer != null) {
+                            queued += message to clock.testScheduler.currentTime + profile.roundTrip / 2
+                            if (uplink?.isActive != true) uplink = clock.backgroundScope.launch { drain() }
+                            return
+                        }
                         val key = message.piece to message.begin
                         val now = clock.testScheduler.currentTime
                         // Requests can overlap their round trips, but share one serial uplink.
@@ -458,10 +509,30 @@ class SwarmRampTest {
 
                     is Message.Cancel -> {
                         pending.remove(message.piece to message.begin)?.cancel()
+                        val sending = (profile.sendBuffer ?: 0L) / profile.blockMillis
+                        val at =
+                            queued.indexOfFirst { (asked, _) ->
+                                asked.piece == message.piece && asked.begin == message.begin
+                            }
+                        if (at > sending) queued.removeAt(at)
                     }
 
                     else -> {
                         return
+                    }
+                }
+            }
+
+            /** One block after another, each a trip away: what is cancelled makes room for the next. */
+            private suspend fun drain() {
+                while (queued.isNotEmpty()) {
+                    val (request, arrives) = queued.first()
+                    delay((arrives - clock.testScheduler.currentTime).coerceAtLeast(0) + profile.blockMillis)
+                    queued.removeFirst()
+                    clock.backgroundScope.launch {
+                        delay(profile.roundTrip / 2)
+                        sent[address] = (sent[address] ?: 0) + 1
+                        events.trySend(PeerEvent.BlockReceived(FakeBlock(request.piece, request.begin, request.length)))
                     }
                 }
             }
@@ -474,6 +545,7 @@ class SwarmRampTest {
 
             override fun close() {
                 greetings.cancel()
+                uplink?.cancel()
                 pending.values.forEach { it.cancel() }
                 events.close()
             }

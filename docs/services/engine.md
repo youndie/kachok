@@ -78,7 +78,7 @@ What exists on `main` today:
 | `.../engine/storage/Storage.kt` | where a verified piece goes |
 | `.../engine/storage/FileStorage.kt` (jvmMain) | one gathering write per file span, and the `SpanSink` seam that makes the call count assertable |
 | `.../engine/picker/Bitfield.kt` | which pieces something has, as a `LongArray` in BEP 3's bit order |
-| `.../engine/picker/PiecePicker.kt` | rarest-first with strict priority, the started-piece bound, endgame, and an idle peer taking over a slow peer's blocks before it (B-175) |
+| `.../engine/picker/PiecePicker.kt` | rarest-first with strict priority, the started-piece bound, endgame, and before it an idle peer taking over a slow peer's blocks: at once when it is measurably faster (B-268), after ten seconds when not (B-175) |
 | `.../engine/choke/Choker.kt`, `RateMeter.kt` | BEP 3's ten-second pass and optimistic unchoke, over a rolling rate window |
 | `.../engine/resume/ResumeRecord.kt` | what survives a restart, bencoded, and the store interface |
 | `.../engine/resume/FileResumeStore.kt` (jvmMain) | a temporary sibling and an `ATOMIC_MOVE`; a record left where it used to be kept is read and removed after the first good save (B-150) |
@@ -318,6 +318,13 @@ across the client. Explicitly choosing zero leaves the corresponding cap off. Th
   every request is older than `STRAGGLER_MILLIS`, and the slow peer is cancelled when the first copy
   arrives. A cancel takes the request out of the slow peer's `outstanding` at once and is
   remembered, so the copy or reject that may still follow is not counted twice.
+* **A fast peer does not wait those ten seconds: it steals** ([B-268](../backlog/B-268-a-fast-peer-steals-from-slow-ones.md)).
+  The picker keeps each peer's queue — the blocks it owes, in order, and the rate it gives now
+  (`RateMeter.pace`) — so it knows how far off every block is. A peer that would come away short takes
+  the blocks that are more than `STEAL_MARGIN_MILLIS` plus twice its own wait away, oldest piece first
+  and from its end. One thief per block; the owner is cancelled when the copy arrives. A peer nobody
+  has measured steals nothing, and keeps what it owes for three seconds. Stealing only happens when
+  the window is full, and stops by itself on a saturated line, where the fast peer's own wait grows.
 * **A command that fails is that command's failure.** The loop goes on to the next one and `sessionError` says
   which failed, unless it says something already; a stop ends the session whatever fails in it
   ([B-243](../backlog/B-243-a-torrent-removed-without-its-disk-comes-back.md)). `TorrentSet.remove` with
