@@ -6,6 +6,7 @@ import io.github.youndie.kachok.engine.dht.KrpcException
 import io.github.youndie.kachok.engine.dht.KrpcMessage
 import io.github.youndie.kachok.engine.dht.KrpcTransport
 import io.github.youndie.kachok.engine.peer.PeerAddress
+import io.github.youndie.kachok.engine.utp.UtpRefuser
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -34,6 +35,10 @@ import kotlin.time.Duration.Companion.seconds
  * That makes this a multiplexer, and the transaction id is what multiplexes: one reader coroutine
  * takes every datagram, looks its `t` up, and hands it to whoever asked. A reply nobody is waiting
  * for is dropped — on an open UDP port that is the ordinary case, not an error.
+ *
+ * **One kind of stranger is answered: a peer dialling µTP** (B-262). In a
+ * [io.github.youndie.kachok.engine.runtime.TorrentSet] this is the UDP port of the listener's
+ * number, so that is where its SYN arrives, and [UtpRefuser] sends it to TCP.
  */
 public class DatagramKrpcTransport(
     private val dispatcher: CoroutineDispatcher,
@@ -66,6 +71,7 @@ public class DatagramKrpcTransport(
      */
     public fun start(scope: CoroutineScope) {
         scope.launch(dispatcher) {
+            val utp = UtpRefuser()
             val buffer = ByteArray(MAX_DATAGRAM)
             while (!socket.isClosed) {
                 val datagram = DatagramPacket(buffer, buffer.size)
@@ -73,6 +79,11 @@ public class DatagramKrpcTransport(
                     socket.receive(datagram)
                 } catch (closed: IOException) {
                     return@launch
+                }
+                val refusal = utp.refusalOf(datagram.data, datagram.length)
+                if (refusal != null) {
+                    reply(refusal, datagram)
+                    continue
                 }
                 val message =
                     try {
@@ -120,15 +131,21 @@ public class DatagramKrpcTransport(
             }
         }
 
-    /** Sends the answer back where the query came from; a send that fails is a node that left. */
+    /** Answers the query where it came from; a send that fails is a node that left. */
     private fun answer(
         query: KrpcMessage.Query,
         datagram: DatagramPacket,
     ) {
         val respond = onQuery ?: return
-        val reply = Krpc.encode(respond(query, PeerAddress(datagram.address.hostAddress, datagram.port)))
+        reply(Krpc.encode(respond(query, PeerAddress(datagram.address.hostAddress, datagram.port))), datagram)
+    }
+
+    private fun reply(
+        bytes: ByteArray,
+        datagram: DatagramPacket,
+    ) {
         try {
-            socket.send(DatagramPacket(reply, reply.size, datagram.socketAddress))
+            socket.send(DatagramPacket(bytes, bytes.size, datagram.socketAddress))
         } catch (unreachable: IOException) {
             // UDP has no one to tell: the asker will time out, as it would on a lost datagram.
             return

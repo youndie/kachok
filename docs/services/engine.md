@@ -94,6 +94,7 @@ What exists on `main` today:
 | `.../engine/dht/RoutingTable.kt` | buckets by common prefix, eviction by failure |
 | `.../engine/dht/Dht.kt` | bootstrap, the walk towards its own id that fills the table, the iterative `get_peers` lookup, `announce_peer` |
 | `.../engine/dht/Responder.kt` | the answers to `ping`, `find_node`, `get_peers` and `announce_peer`; tokens and the peers announced here |
+| `.../engine/utp/UtpRefuser.kt` | the `ST_RESET` that answers a µTP SYN, and how many a second; there is no µTP here beyond it |
 | `.../engine/io/DatagramKrpcTransport.kt` (jvmMain) | one socket for the whole DHT, multiplexed by transaction id, answering the queries that arrive on it |
 | `.../engine/wire/PexMessage.kt` | BEP 11's `added` / `dropped` delta |
 | `.../engine/peer/CompactPeers.kt` | BEP 23's six bytes, shared by both trackers and by peer exchange |
@@ -521,6 +522,10 @@ them. Nothing is read from the environment by this module; that is [cli](cli.md)
   ephemeral port changed at every start and was forwarded nowhere, so only nodes this client had
   just written to could reach it. A taken port falls back to an ephemeral one and is reported
   ([B-143](../backlog/B-143-the-dht-port-is-the-listeners-and-forwarded.md)).
+* **A µTP dial is refused on that same port.** libtorrent tries µTP before TCP, and silence cost it three
+  seconds of timeouts. The reader answers a SYN with an `ST_RESET` before it tries KRPC, and answers no other
+  µTP packet. With the DHT off nobody is on the port and the peer waits as it did
+  ([B-262](../backlog/B-262-a-utp-syn-is-refused-and-not-ignored.md)).
 * **Eviction is by failure, never to make room.** A full bucket of good nodes refuses a new one:
   a known-good node is worth more than an unknown one, and one lost datagram is normal on UDP —
   two failures make a node replaceable.
