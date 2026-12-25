@@ -1507,7 +1507,8 @@ public class Session(
                 }
                 // Counted before anything else: these bytes came off the wire whatever becomes of
                 // them, and the rate this peer is giving us is what the choker ranks it by.
-                link.download.add(block.length.toLong(), elapsedMillis())
+                val receivedAt = elapsedMillis()
+                link.download.add(block.length.toLong(), receivedAt)
                 // Or a second copy of a block of a piece still open: the writer may have completed
                 // that piece already and removed its entry, and a copy reaching it then starts a
                 // fresh one that nothing completes — a pool buffer gone for the life of the
@@ -1524,6 +1525,7 @@ public class Session(
                     block.release()
                     publish { it.copy(duplicateBlocks = it.duplicateBlocks + 1) }
                 } else {
+                    link.recent.add(block.length.toLong(), receivedAt)
                     picker.blockReceived(address, block.piece, block.begin).forEach { other ->
                         connected[other]?.let { loser ->
                             // Out of the loser's pipeline now, not when its copy comes: a peer
@@ -1777,7 +1779,7 @@ public class Session(
      * be asked for, not how many.
      */
     private suspend fun requestAllowedFast(link: PeerLink) {
-        val room = config.pipelineDepth - link.outstanding
+        val room = requestRoom(link)
         if (room <= 0) return
         var left = room
         for (index in link.allowedFast.toList()) {
@@ -1976,6 +1978,20 @@ public class Session(
         if (interesting) requestMore(link)
     }
 
+    /**
+     * Probe new senders with a few requests, then keep roughly half a second of useful data
+     * on the wire. The longer rate window used for choking takes too long to follow a new peer.
+     * With a download cap, the token bucket already paces requests and may refill in bursts.
+     */
+    private fun requestRoom(link: PeerLink): Int {
+        val advertised = link.extensions?.requestQueueLength?.takeIf { it > 0 } ?: config.pipelineDepth
+        val limit = minOf(config.pipelineDepth, advertised)
+        if (!download.isUnlimited) return limit - link.outstanding
+        val rate = link.recent.bytesPerSecond(elapsedMillis())
+        val target = PROBE_REQUESTS + (rate / (2 * PeerWire.BLOCK_SIZE)).toInt()
+        return minOf(limit, target) - link.outstanding
+    }
+
     private suspend fun requestMore(link: PeerLink) {
         if (stopping || paused) return
         // BEP 6: a choked peer will still serve the pieces it named as `allowed fast`, and asking
@@ -1985,7 +2001,7 @@ public class Session(
             return
         }
         if (!link.interested) return
-        val room = config.pipelineDepth - link.outstanding
+        val room = requestRoom(link)
         if (room <= 0) return
         // Asked of the budget *before* the picker, because `next` marks the blocks it hands back as
         // in flight. Taking more than the limit pays for and then not sending them would leave the
@@ -2382,6 +2398,7 @@ public class Session(
         ): Long = (piece.toLong() shl Int.SIZE_BITS) or (begin.toLong() and 0xFFFF_FFFFL)
 
         /** What this peer is doing for us, and we for it, over the choker's window. */
+        val recent = RateMeter(windowSeconds = 2)
         val download: RateMeter = RateMeter()
         val upload: RateMeter = RateMeter()
 
@@ -2439,6 +2456,7 @@ public class Session(
 
         const val SHORT_LIST = 20
         val FIRST_CONNECT_TIMEOUT = 4.seconds
+        const val PROBE_REQUESTS = 4
         const val DEFAULT_ANNOUNCE_SECONDS = 1800
         const val MIN_ANNOUNCE_SECONDS = 60
         const val MILLIS_PER_SECOND = 1000L

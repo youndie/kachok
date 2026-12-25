@@ -76,6 +76,23 @@ class SwarmRampTest {
             assertTrue(trial.mibAt(55) >= 32, trial.summary)
         }
 
+    @Test
+    fun theFirstPieceIsFinishedEvenWhenOneSenderGoesSilent(): Unit =
+        runTest {
+            val peers = listOf(Sender(blockMillis = 60_000), Sender(roundTrip = 50))
+            val trial = runSwarm("silent", peers, seconds = 9)
+            assertTrue(trial.firstPieceFinished, "the first piece still has a hole: ${trial.summary}")
+            assertTrue(trial.mibAt(9) >= 32, trial.summary)
+        }
+
+    @Test
+    fun aPeersAdvertisedRequestQueueIsRespected(): Unit =
+        runTest {
+            val trial = runSwarm("small queue", listOf(Sender(queue = 4)), seconds = 8)
+            assertTrue(trial.sent.single() > 0)
+            assertTrue(trial.highWater <= 4, "peer allowed four requests, got ${trial.highWater}")
+        }
+
     private suspend fun TestScope.replay(
         seed: Int,
         dials: Int = SetLimits.RECOMMENDED_MAX_DIALS,
