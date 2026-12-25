@@ -216,7 +216,8 @@ The products pass the client limits through `SetOptions` and per-torrent choices
 connections including up to 96 simultaneous outgoing attempts shared across downloads. With a
 positive dial limit the set also paces starts with a 30-token bucket refilling at 30 per second.
 Retries and completed torrents can start dials only while fewer than 20 attempts are in flight
-across the client. Explicitly choosing zero leaves the corresponding cap off.
+across the client. Explicitly choosing zero leaves the corresponding cap off. The desktop can set
+`autoPortMapping=false` to skip automatic NAT-PMP and UPnP requests for TCP and UDP.
 
 ## 8. Quirks
 
@@ -554,8 +555,8 @@ across the client. Explicitly choosing zero leaves the corresponding cap off.
   secret rotated every five minutes; announced peers are held 30 minutes, 100 per torrent, 1000
   torrents. A node that queries this one is not added to the table — only one that has answered
   ([B-142](../backlog/B-142-the-dht-answers.md)).
-* **The DHT listens on the listener's port, and the router is asked to forward it for UDP.** An
-  ephemeral port changed at every start and was forwarded nowhere, so only nodes this client had
+* **The DHT shares the listener's port.** With automatic mapping enabled the client also asks
+  the router for a UDP lease. An ephemeral port used to change at every start, so only nodes it had
   just written to could reach it. A taken port falls back to an ephemeral one and is reported
   ([B-143](../backlog/B-143-the-dht-port-is-the-listeners-and-forwarded.md)).
 * **A µTP dial is refused on that same port.** libtorrent tries µTP before TCP, and silence cost it three

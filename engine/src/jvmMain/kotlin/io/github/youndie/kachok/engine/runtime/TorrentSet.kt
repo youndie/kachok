@@ -79,6 +79,8 @@ public class SetOptions(
      * A test names a small one; the products leave it to `-XX:MaxDirectMemorySize`.
      */
     public val directMemoryBytes: Long? = null,
+    /** Allow automatic router leases for the listener and DHT, independently of local sockets. */
+    public val autoPortMapping: Boolean = true,
 )
 
 /**
@@ -265,7 +267,7 @@ public class TorrentSet(
             if (dhtMapping is PortMapping.Mapped && port != null) {
                 // Off the caller's thread: a release is a request to a router, and turning the DHT
                 // off is a click.
-                scope.launch(dispatchers.io) { mapper.release(port, tcp = false) }
+                scope.launch(dispatchers.io) { mapper?.release(port, tcp = false) }
             }
             dhtMapping = PortMapping.NotTried
             dhtTransport?.close()
@@ -320,7 +322,7 @@ public class TorrentSet(
     public val mappedExternalPort: Int?
         get() = (mapping as? PortMapping.Mapped)?.externalPort
 
-    private val mapper = PortMapper()
+    private val mapper = if (options.autoPortMapping) PortMapper() else null
 
     @Volatile
     private var mapping: PortMapping = PortMapping.NotTried
@@ -350,8 +352,12 @@ public class TorrentSet(
         port: Int,
         tcp: Boolean,
         record: (PortMapping) -> Unit,
-    ): Job =
-        scope.launch(dispatchers.io) {
+    ): Job? {
+        if (mapper == null) {
+            record(PortMapping.NotMapped("disabled"))
+            return null
+        }
+        return scope.launch(dispatchers.io) {
             while (isActive) {
                 val result = mapper.map(port, tcp)
                 record(result)
@@ -362,6 +368,7 @@ public class TorrentSet(
                 delay(next)
             }
         }
+    }
 
     /**
      * The DHT's socket, on the listener's port when it is free (B-143).
@@ -901,8 +908,8 @@ public class TorrentSet(
         // cannot re-map what this is dropping.
         mappingJob?.cancel()
         dhtMappingJob?.cancel()
-        if (mapping is PortMapping.Mapped) listener?.let { mapper.release(it.port) }
-        if (dhtMapping is PortMapping.Mapped) dhtTransport?.let { mapper.release(it.port, tcp = false) }
+        if (mapping is PortMapping.Mapped) listener?.let { mapper?.release(it.port) }
+        if (dhtMapping is PortMapping.Mapped) dhtTransport?.let { mapper?.release(it.port, tcp = false) }
         lsd.close()
         listener?.close()
         dhtTransport?.close()

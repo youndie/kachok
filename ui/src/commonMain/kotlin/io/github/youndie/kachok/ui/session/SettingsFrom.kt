@@ -51,6 +51,8 @@ internal data class Preferences(
      * the product deciding for the person who installed it.
      */
     val dht: Boolean = true,
+    /** Advanced startup preference. Outbound connections and DHT work without router leases. */
+    val autoPortMapping: Boolean = true,
     /** Ask every tracker the torrent names rather than only the first that answers (BEP 12). */
     val announceToAllTrackers: Boolean = false,
     val autostart: Boolean = false,

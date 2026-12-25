@@ -312,6 +312,10 @@ Everything else the client remembers is in the platform's own configuration dire
 | each torrent's own choices | `torrents/<info hash>.properties` — name, directory, paused, unwanted files, sequential | added, paused, resumed |
 | which pieces are verified | `resume/<info hash>.resume` — here, and not beside the data since [B-150](../backlog/B-150-resume-records-live-with-the-client.md) | the engine's own rule ([B-23](../backlog/B-23-atomic-resume-file.md)) |
 
+To keep local TCP and DHT sockets without requesting any router leases, quit the desktop client,
+set `autoPortMapping=false` in `settings.properties` and relaunch. This file-only preference
+defaults to true and applies to both NAT-PMP and UPnP. DHT has its own independent switch.
+
 Every one of these is written to a neighbour and moved into place: a file half-written by a process
 that was killed reads as nonsense on the next start, and the move is the one operation the
 filesystem will not do halfway.

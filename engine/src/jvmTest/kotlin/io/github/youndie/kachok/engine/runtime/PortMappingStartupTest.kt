@@ -6,6 +6,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlin.test.AfterTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
@@ -26,6 +27,20 @@ class PortMappingStartupTest {
         set?.close()
         scope.cancel()
         dispatchers.close()
+    }
+
+    @Test
+    fun automaticMappingCanBeDisabledForBothTransports() {
+        val options = SetOptions(dht = true, autoPortMapping = false)
+        val open = TorrentSet(dispatchers = dispatchers, scope = scope, options = options)
+        set = open
+        assertTrue(open.listenPort > 0)
+        assertEquals("not mapped: disabled", open.portMapping)
+        assertEquals("not mapped: disabled", open.dhtPortMapping)
+        open.useDht(false)
+        assertEquals(null, open.dhtPortMapping)
+        open.useDht(true)
+        assertEquals("not mapped: disabled", open.dhtPortMapping)
     }
 
     @Test
