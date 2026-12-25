@@ -1,0 +1,341 @@
+package io.github.youndie.kachok.engine.runtime
+
+import io.github.youndie.kachok.engine.PeerId
+import io.github.youndie.kachok.engine.PieceIndex
+import io.github.youndie.kachok.engine.io.SocketPeerConnection
+import io.github.youndie.kachok.engine.metainfo.Metainfo
+import io.github.youndie.kachok.engine.peer.PeerAddress
+import io.github.youndie.kachok.engine.peer.PeerConnection
+import io.github.youndie.kachok.engine.peer.PeerDialer
+import io.github.youndie.kachok.engine.peer.PeerEvent
+import io.github.youndie.kachok.engine.picker.Bitfield
+import io.github.youndie.kachok.engine.session.AgreeableHasher
+import io.github.youndie.kachok.engine.session.Command
+import io.github.youndie.kachok.engine.session.FakeBlock
+import io.github.youndie.kachok.engine.session.FakeStorage
+import io.github.youndie.kachok.engine.session.FakeTracker
+import io.github.youndie.kachok.engine.session.Session
+import io.github.youndie.kachok.engine.session.SessionConfig
+import io.github.youndie.kachok.engine.session.torrent
+import io.github.youndie.kachok.engine.wire.ExtensionHandshake
+import io.github.youndie.kachok.engine.wire.Handshake
+import io.github.youndie.kachok.engine.wire.Message
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
+import java.net.SocketTimeoutException
+import kotlin.random.Random
+import kotlin.test.assertEquals
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+
+/**
+ * A real session and picker on a virtual clock. Only the network, disk and digest are fakes.
+ * Similar to a public transfer with 8 MiB pieces: most addresses time out, some refuse, others
+ * take minutes to unchoke us. The delays and rates are synthetic, in milliseconds per 16 KiB block.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+class SwarmRampTest {
+    private suspend fun TestScope.replay(
+        seed: Int,
+        dials: Int = SetLimits.RECOMMENDED_MAX_DIALS,
+        pipeline: Int = RuntimeOptions.DEFAULT_PIPELINE,
+    ): Result {
+        val profiles =
+            buildList {
+                repeat(680) { add(Timeout) }
+                repeat(170) { add(Refusal) }
+                repeat(100) { add(Closed) }
+                repeat(30) { add(Sender(unchokeAfter = 120_000)) }
+                repeat(10) { add(Sender(blockMillis = 200, roundTrip = 120)) }
+                repeat(5) { add(Sender(blockMillis = 40, roundTrip = 80)) }
+                repeat(3) { add(Sender(unchokeAfter = 30_000, roundTrip = 60)) }
+                add(Sender(roundTrip = 100))
+                add(Sender(blockMillis = 6, roundTrip = 140))
+            }
+        return runSwarm(
+            "shuffle-$seed",
+            profiles.shuffled(Random(seed)),
+            seconds = 60,
+            initial = 80,
+            dials = dials,
+            pipeline = pipeline,
+        )
+    }
+
+    private sealed interface Behaviour
+
+    private object Timeout : Behaviour
+
+    private object Refusal : Behaviour
+
+    private object Closed : Behaviour
+
+    private class Sender(
+        val blockMillis: Long = 3,
+        val roundTrip: Long = 40,
+        val unchokeAfter: Long = 0,
+        val hasPieces: Boolean = true,
+        val queue: Int = 250,
+        val dialDelay: Long = roundTrip,
+        val bands: List<Long> = emptyList(),
+        val disconnectAfter: Long? = null,
+    ) : Behaviour
+
+    private class Result(
+        val mib: List<Long>,
+        val sent: List<Int>,
+        val highWater: Int,
+        val firstPieceFinished: Boolean,
+        val dialling: List<Int>,
+    ) {
+        fun mibAt(second: Int) = mib[second - 1]
+
+        val summary get() =
+            "MiB per 5s checkpoint: ${mib.filterIndexed { i, _ -> (i + 1) % 5 == 0 }}, " +
+                "blocks by sender: ${sent.filter { it > 0 }}"
+    }
+
+    private suspend fun TestScope.runSwarm(
+        name: String,
+        peers: List<Behaviour>,
+        seconds: Int,
+        connections: Int = SetLimits.RECOMMENDED_MAX_CONNECTIONS,
+        dials: Int = SetLimits.RECOMMENDED_MAX_DIALS,
+        pipeline: Int = RuntimeOptions.DEFAULT_PIPELINE,
+        initial: Int = peers.size,
+        pauseAt: Int? = null,
+    ): Result {
+        val meta = torrent(pieces = 256, pieceLength = 8 * MIB)
+        val addresses = peers.indices.map { PeerAddress("192.0.2.1", 10_000 + it) }
+        val network = SimulatedNetwork(this, meta, addresses.zip(peers).toMap())
+        val budget = SharedConnectionBudget(connections, dials)
+        val storage = FakeStorage()
+        val capacity = SharedBlockBudget.split(192L * MIB, connections).second
+        val blockBudget = SharedBlockBudget(capacity, testScheduler.timeSource).holder()
+        val session =
+            Session(
+                metainfo = meta,
+                peerId = PeerId("-KA0001-0123456789AB".encodeToByteArray()),
+                listenPort = 6881,
+                dialer = network,
+                trackerClient = FakeTracker(addresses.take(initial)),
+                storage = storage,
+                hasher = AgreeableHasher(meta),
+                config =
+                    SessionConfig(
+                        maxPeers = RuntimeOptions.DEFAULT_MAX_PEERS,
+                        pipelineDepth = pipeline,
+                        maxStartedPieces =
+                            TorrentRuntime
+                                .startedPieces(meta, RuntimeOptions.DEFAULT_MAX_PEERS, pipeline),
+                        connections = budget,
+                        pieceBudget = blockBudget,
+                    ),
+                random = Random(21),
+                timeSource = testScheduler.timeSource,
+            )
+        val job = session.start(this)
+        val progress = mutableListOf<Long>()
+        val dialling = mutableListOf<Int>()
+        try {
+            session.send(Command.Share(connections, dials))
+            repeat(seconds) { index ->
+                if (index == pauseAt) session.send(Command.Pause)
+                if (pauseAt != null && index == pauseAt + 2) session.send(Command.Resume)
+                if (index == 10 && initial < peers.size) session.send(Command.AddPeers(addresses.drop(initial)))
+                testScheduler.advanceTimeBy(1.seconds)
+                testScheduler.runCurrent()
+                val state = session.state.value
+                check(state.sessionError == null) { state.sessionError ?: "failed session" }
+                check(state.hashFailures == 0)
+                if (state.paused) assertEquals(0, budget.connections - budget.dialling, "active peer while paused")
+                check(budget.dialling <= dials && budget.connections <= connections)
+                check(blockBudget.blocks <= capacity)
+                progress += state.downloaded / MIB
+                dialling += budget.dialling
+                if ((index + 1) % 5 == 0) {
+                    val sent = if (peers.size <= 10) addresses.map { network.sent[it] ?: 0 } else emptyList()
+                    println(
+                        "swarm=$name t=${index + 1}s MiB=${progress.last()} attempts=${state.dialsAttempted} " +
+                            "connected=${state.connectedPeers} unchoked=${state.unchokedPeers} " +
+                            "pending=${state.outstandingRequests} " +
+                            "rotations=${state.disconnectReasons["rotated"] ?: 0}" +
+                            if (sent.isEmpty()) "" else " blocks=$sent",
+                    )
+                }
+            }
+        } finally {
+            job.cancelAndJoin()
+            blockBudget.close()
+        }
+        assertEquals(0, budget.connections)
+        assertEquals(0, budget.dialling)
+        return Result(
+            progress,
+            addresses.map { network.sent[it] ?: 0 },
+            network.highWater,
+            network.firstPiece in storage.written,
+            dialling,
+        )
+    }
+
+    private class SimulatedNetwork(
+        val clock: TestScope,
+        val meta: Metainfo,
+        val peers: Map<PeerAddress, Behaviour>,
+    ) : PeerDialer {
+        val sent = mutableMapOf<PeerAddress, Int>()
+        var highWater = 0
+        var firstPiece: PieceIndex? = null
+
+        override suspend fun connect(address: PeerAddress): PeerConnection =
+            connect(address, SocketPeerConnection.DEFAULT_CONNECT_TIMEOUT)
+
+        private suspend fun connect(
+            address: PeerAddress,
+            connectTimeout: Duration,
+        ): PeerConnection =
+            when (val behaviour = peers.getValue(address)) {
+                Timeout -> {
+                    delay(connectTimeout)
+                    throw SocketTimeoutException()
+                }
+
+                Refusal -> {
+                    delay(80)
+                    error("Connection refused")
+                }
+
+                Closed -> {
+                    delay(600)
+                    error("peer closed during the handshake")
+                }
+
+                is Sender -> {
+                    if (behaviour.dialDelay > connectTimeout.inWholeMilliseconds) {
+                        delay(connectTimeout)
+                        throw SocketTimeoutException()
+                    }
+                    delay(behaviour.dialDelay)
+                    Link(address, behaviour)
+                }
+            }
+
+        private inner class Link(
+            override val address: PeerAddress,
+            val profile: Sender,
+        ) : PeerConnection {
+            override val events = Channel<PeerEvent>(Channel.UNLIMITED)
+            override val uploaded = 0L
+            override val handshake =
+                Handshake(
+                    meta.infoHash,
+                    PeerId(
+                        address.port
+                            .toString()
+                            .padStart(20, '0')
+                            .encodeToByteArray(),
+                    ),
+                    Handshake.reservedBits(extensionProtocol = true),
+                )
+            private val pending = mutableMapOf<Pair<PieceIndex, Int>, Job>()
+            private var available = 0L
+            private val started = clock.testScheduler.currentTime
+            private val greetings =
+                clock.backgroundScope.launch {
+                    val extensions = ExtensionHandshake(requestQueueLength = profile.queue)
+                    events
+                        .send(
+                            PeerEvent.Received(Message.Extended(ExtensionHandshake.HANDSHAKE_ID, extensions.encode())),
+                        )
+                    val pieces = Bitfield(meta.pieceCount)
+                    if (profile.hasPieces) repeat(meta.pieceCount) { pieces.set(it) }
+                    events.send(PeerEvent.Received(Message.Bitfield(pieces.toBytes())))
+                    delay(profile.unchokeAfter)
+                    events.send(PeerEvent.Received(Message.Unchoke))
+                    profile.disconnectAfter?.let { lifetime ->
+                        delay(lifetime)
+                        events.close()
+                    }
+                }
+
+            override suspend fun send(message: Message) {
+                when (message) {
+                    is Message.Request -> {
+                        if (firstPiece == null) firstPiece = message.piece
+                        val key = message.piece to message.begin
+                        val now = clock.testScheduler.currentTime
+                        // Requests can overlap their round trips, but share one serial uplink.
+                        val band = ((now - started) / 5_000).toInt()
+                        val pace = profile.bands.getOrNull(band) ?: profile.blockMillis
+                        available = maxOf(available, now + profile.roundTrip) + pace
+                        val wait = available - now
+                        pending[key] =
+                            clock.backgroundScope.launch {
+                                delay(wait)
+                                pending.remove(key)
+                                sent[address] = (sent[address] ?: 0) + 1
+                                val block = FakeBlock(message.piece, message.begin, message.length)
+                                events.send(PeerEvent.BlockReceived(block))
+                            }
+                        highWater = maxOf(highWater, pending.size)
+                    }
+
+                    is Message.Cancel -> {
+                        pending.remove(message.piece to message.begin)?.cancel()
+                    }
+
+                    else -> {
+                        return
+                    }
+                }
+            }
+
+            override suspend fun sendBlock(
+                piece: PieceIndex,
+                begin: Int,
+                length: Int,
+            ) = error("no upload requested")
+
+            override fun close() {
+                greetings.cancel()
+                pending.values.forEach { it.cancel() }
+                events.close()
+            }
+        }
+    }
+
+    private companion object {
+        const val MIB = 1024 * 1024
+
+        @JvmStatic
+        fun main(args: Array<String>) {
+            val test = SwarmRampTest()
+            val first = args.getOrNull(0)?.toInt() ?: 1
+            val last = args.getOrNull(1)?.toInt() ?: 24
+            val dials = args.getOrNull(2)?.toInt() ?: SetLimits.RECOMMENDED_MAX_DIALS
+            val pipeline = args.getOrNull(3)?.toInt() ?: RuntimeOptions.DEFAULT_PIPELINE
+            require(args.size <= 4 && first <= last && dials > 0 && pipeline > 0) {
+                "Expected firstSeed lastSeed [dials [pipeline]]"
+            }
+            println("seed=$first..$last dials=$dials pipeline=$pipeline")
+            val results = mutableListOf<Long>()
+            for (seed in first..last) {
+                runTest {
+                    val trial = with(test) { replay(seed, dials, pipeline) }
+                    results += trial.mib.last()
+                    println("trial,$seed," + trial.mib.joinToString(","))
+                }
+            }
+            results.sort()
+            val median = (results[(results.size - 1) / 2] + results[results.size / 2]) / 2.0
+            println("median at 60s: $median MiB, reached 32 MiB: ${results.count { it >= 32 }}/${results.size}")
+        }
+    }
+}

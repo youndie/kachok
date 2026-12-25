@@ -191,6 +191,24 @@ Nothing else has to be running: `commonTest` is pure Kotlin, and the JVM impleme
 tested against fakes and local sockets. `./gradlew build` runs the same plus ktlint; the check that
 every declared `@Test` actually executed comes from `sborka.test`.
 
+### Replaying download startup
+
+```bash
+./gradlew :engine:jvmTest --tests '*SwarmRampTest' --info
+./gradlew :engine:swarmBench -PbenchArgs="101 164"
+./gradlew :engine:swarmBench -PbenchArgs="101 164 64 32"
+```
+
+The benchmark takes the first and last random seeds, then optional limits for simultaneous dials
+and requests per peer. It uses no sockets. The real session, connection and piece budgets, picker
+and writer run on a virtual clock. Disk, digest, tracker and the remote endpoints are test doubles.
+The simulated link charges each request a round trip and serialises arriving blocks at its own rate.
+For each shuffled 1,000-address swarm the tracker returns 80 addresses immediately and the rest
+arrive ten seconds later. Each `trial` row contains the seed and cumulative completed MiB for
+seconds 1 through 60. The intervening rows report connection and queue counts every five seconds.
+Compare the same seeds and the same simulated times. Changing limits on the same binary isolates
+those limits. A historical comparison requires the historical engine as well.
+
 ## 7. Configuration
 
 There is no configuration surface yet. The knobs the research names — buffer pool cap, pipeline

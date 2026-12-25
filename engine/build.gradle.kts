@@ -46,6 +46,25 @@ tasks.withType<Test>().configureEach {
     systemProperty("jbr.java.io.use.nio", "false")
 }
 
+// Offline, on the coroutine test clock. -PbenchArgs="firstSeed lastSeed [dials [pipeline]]"
+tasks.register<JavaExec>("swarmBench") {
+    group = "verification"
+    description = "Replays shuffled simulated peers and prints verified MiB per simulated second"
+    mainClass.set("io.github.youndie.kachok.engine.runtime.SwarmRampTest")
+    val testCompilation =
+        kotlin.targets
+            .getByName("jvm")
+            .compilations
+            .getByName("test")
+    classpath = files(testCompilation.runtimeDependencyFiles, testCompilation.output.allOutputs)
+    javaLauncher.set(
+        javaToolchains.launcherFor {
+            languageVersion.set(java.toolchain.languageVersion.get())
+        },
+    )
+    args = (project.findProperty("benchArgs") as String?)?.split(" ") ?: emptyList()
+}
+
 // The upload read path comparison of B-30. Not part of `build`: it takes minutes and it measures
 // this machine's page cache as much as this code.
 tasks.register<JavaExec>("uploadPathBench") {
