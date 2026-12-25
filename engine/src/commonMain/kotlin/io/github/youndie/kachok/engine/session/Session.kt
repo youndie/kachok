@@ -40,6 +40,7 @@ import io.github.youndie.kachok.engine.wire.PexMessage
 import io.github.youndie.kachok.engine.wire.WireException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
@@ -232,9 +233,7 @@ public class Session(
      * neither, so it was dialled again by every caller of [connectMore] that happened along. See
      * that function for what the duplicate costs.
      *
-     * An address leaves here when the dial ends, either way. The one path that does not clear it is
-     * a coroutine cancelled before [runPeer] runs at all, which happens when the session is being
-     * torn down and there is nothing left to dial.
+     * An address leaves here when the dial ends, even when cancellation races its launch.
      */
     private val dialling = HashSet<PeerAddress>()
 
@@ -574,7 +573,7 @@ public class Session(
                         command.connection.close()
                     } else {
                         known += address
-                        scope.launch {
+                        scope.launchReserved {
                             try {
                                 serve(scope, command.connection, dialled = false)
                             } finally {
@@ -1124,8 +1123,17 @@ public class Session(
                 // run before the first one's children have started and would see an empty set.
                 dialling += address
                 dialsAttempted++
-                scope.launch { runPeer(scope, address) }
+                scope.launchReserved { runPeer(scope, address) }
             }
+    }
+
+    /**
+     * A slot was taken before launch. Even if Stop is ahead of this coroutine in the
+     * dispatcher queue, it must start to give the slot back to the remaining torrents.
+     */
+    @OptIn(kotlinx.coroutines.DelicateCoroutinesApi::class)
+    private fun CoroutineScope.launchReserved(block: suspend () -> Unit) {
+        launch(start = CoroutineStart.ATOMIC) { block() }
     }
 
     /** One coroutine per peer, from the dial to the last event. */
@@ -1133,6 +1141,11 @@ public class Session(
         scope: CoroutineScope,
         address: PeerAddress,
     ) {
+        if (stopping || paused || !scope.isActive) {
+            dialling -= address
+            config.connections?.dialEnded(connected = false)
+            return
+        }
         // **Held outside the dial, because a dial that finishes into a cancelled session loses
         // its connection otherwise.** `withContext` discards the value of a block that completed
         // and throws instead, so the socket, its reader and its writer were made and then nobody
@@ -1304,6 +1317,12 @@ public class Session(
         connection: PeerConnection,
         dialled: Boolean,
     ) {
+        // A dial or an accepted socket may finish after a pause, recheck or limit change.
+        if (paused || stopping || !scope.isActive || connected.size >= maxPeers) {
+            connection.close()
+            releaseUnread(connection)
+            return
+        }
         val address = connection.address
         // **One connection per peer, by peer id and not by address** — the address is exactly what
         // differs: the same client reached through loopback and through the LAN, or dialled off

@@ -1918,6 +1918,26 @@ class SessionTest {
         }
     }
 
+    @Test
+    fun aStopBeforeDialCoroutinesStartReturnsTheClientsSlots(): Unit =
+        runTest {
+            val meta = torrent(2)
+            val budget = CountedConnections(max = 2)
+            val session =
+                session(
+                    meta,
+                    FakeDialer(meta.infoHash),
+                    FakeTracker(listOf(peerA, peerB)),
+                    FakeStorage(),
+                    AgreeableHasher(meta),
+                    config = SessionConfig(connections = budget),
+                )
+            val job = session.start(this)
+            session.send(Command.Stop)
+            job.join()
+            assertEquals(0, budget.held, "another torrent cannot use the abandoned slots")
+        }
+
     /**
      * B-152: the client's cap on connections stops this session's dials, and a slot given back by a
      * connection that ended is taken again on the next tick.

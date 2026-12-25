@@ -30,6 +30,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import java.net.SocketTimeoutException
 import kotlin.random.Random
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -41,6 +42,13 @@ import kotlin.time.Duration.Companion.seconds
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SwarmRampTest {
+    @Test
+    fun aPauseDoesNotLetAPendingHandshakeReopenTheTransfer(): Unit =
+        runTest {
+            val trial = runSwarm("pause", listOf(Sender(dialDelay = 1_500)), seconds = 3, pauseAt = 1)
+            assertEquals(0, trial.sent.single())
+        }
+
     private suspend fun TestScope.replay(
         seed: Int,
         dials: Int = SetLimits.RECOMMENDED_MAX_DIALS,
