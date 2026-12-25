@@ -9,7 +9,7 @@ import kotlinx.coroutines.launch
 
 /**
  * The browser's *back* closes what is open, as a phone's does. The history has one entry more while there is something to
- * close, and loses it when that is closed on the page, so that the next *back* leaves.
+ * close, and loses it when that is closed on the page, so that the next *back* leaves. *Escape* closes the same, and never leaves.
  */
 internal class BrowserBack(
     private val model: RemoteModel,
@@ -22,6 +22,7 @@ internal class BrowserBack(
 
     init {
         whenGoneBack(::gone)
+        whenEscaped { if (model.state.value.goesBack) model.act(RemoteAction.Back) }
         scope.launch {
             model.state.map { it.goesBack }.distinctUntilChanged().collect { goesBack ->
                 if (goesBack && !isEntryThere) add()
@@ -61,3 +62,14 @@ private external fun goBack()
 
 @JsFun("(gone) => window.addEventListener('popstate', () => gone())")
 private external fun whenGoneBack(gone: () -> Unit)
+
+/**
+ * Not for each repeat of a key that is held, nor for the *Escape* that ends an input method's word. Before Compose, which uses the
+ * key up where a button has the focus.
+ */
+@JsFun(
+    """(escaped) => window.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !event.repeat && !event.isComposing) escaped();
+    }, true)""",
+)
+private external fun whenEscaped(escaped: () -> Unit)

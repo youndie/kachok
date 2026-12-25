@@ -9,6 +9,7 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.MouseButton
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
@@ -30,8 +31,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.rightClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -186,10 +189,29 @@ class RemoteAppTest {
             }
             assertEquals(
                 listOf("Open one", "OpenActions one", "OpenActions $MAGNET", "OpenActions $MAGNET"),
-                pressed.map {
-                    "${it.inWords()} ${(it as? RemoteAction.Open)?.infoHash ?: (it as RemoteAction.OpenActions).infoHash}"
-                },
+                pressed.map { it.ofATorrent() },
             )
+        }
+
+    /** Nobody holds a mouse's button down on a row to see what comes. */
+    @Test
+    fun theRightButtonOpensWhatCanBeDoneAndNothingElse(): Unit =
+        app {
+            show(client(list = LISTED))
+            onNodeWithText("one.iso").performMouseInput { rightClick() }
+            waitForIdle()
+            // Held as long as a long press and moved, it is still one press.
+            onNodeWithText("ab12…cd34").performMouseInput {
+                moveTo(center)
+                press(MouseButton.Secondary)
+                advanceEventTime(2_000)
+                moveBy(Offset(4f, 0f))
+                release(MouseButton.Secondary)
+            }
+            waitForIdle()
+            onNodeWithText("one.iso").performMouseInput { click() }
+            waitForIdle()
+            assertEquals(listOf("OpenActions one", "OpenActions $MAGNET", "Open one"), pressed.map { it.ofATorrent() })
         }
 
     /** Nothing is asked for that cannot be sent, and nothing twice. */
@@ -650,6 +672,9 @@ class RemoteAppTest {
 
     private fun ComposeUiTest.field(name: String): SemanticsNodeInteraction =
         onNode(hasSetTextAction() and hasContentDescription(name))
+
+    private fun RemoteAction.ofATorrent(): String =
+        "${inWords()} ${(this as? RemoteAction.Open)?.infoHash ?: (this as RemoteAction.OpenActions).infoHash}"
 
     private fun RemoteAction.inWords(): String =
         listOfNotNull(
