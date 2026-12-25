@@ -942,6 +942,22 @@ class PiecePickerTest {
     }
 
     @Test
+    fun onlyOneEarlyBackupForTheLastBlockEvenWithSpaceForMorePieces() {
+        val meta = torrent(pieces = 5, pieceLength = 16 * PeerWire.BLOCK_SIZE)
+        val picker = PiecePicker(meta, maxStartedPieces = 4, random = Random(5))
+        listOf(a, b, c).forEach { picker.peerWithIn(it, 5, 0, 1, 2, 3, 4) }
+        val blocks = picker.next(a, 16, nowMillis = 0)
+        val last = blocks.last()
+        blocks.dropLast(1).forEach { picker.blockReceived(a, it.piece, it.begin) }
+        assertFalse(picker.next(b, 1, nowMillis = 2_900).single().piece == last.piece)
+        val backup = picker.next(b, 1, nowMillis = 3_100).single()
+        assertEquals(last.piece, backup.piece)
+        assertEquals(last.begin, backup.begin)
+        assertFalse(picker.next(c, 1, nowMillis = 6_200).single().piece == last.piece)
+        assertEquals(listOf(a), picker.blockReceived(b, backup.piece, backup.begin))
+    }
+
+    @Test
     fun aBlockLeftOnASlowPeerIsAskedOfAnIdleOne() {
         // B-175, the 2026-10-31 shape in small: the window is full, eight pieces are still to
         // begin, so this is not endgame — and every block of the open pieces is on a's queue.
