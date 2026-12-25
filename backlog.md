@@ -53,13 +53,12 @@ which is also the order of work.
 
 <!-- BEGIN INDEX -->
 
-## Open (18)
+## Open (17)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
 | [B-175](docs/backlog/B-175-a-piece-waits-on-its-slowest-peer-outside-the-endgame.md) `[~]` | An idle peer takes over a block a slow peer has sat on, before the endgame | P1 | S | B-174 |
 | [B-213](docs/backlog/B-213-the-study-s-verdicts.md) `[ ]` | The pipeline study's verdicts | P1 | S | B-194, B-211 |
-| [B-254](docs/backlog/B-254-the-switch-for-the-remote-in-a-browser.md) `[ ]` | The switch for the remote in a browser, and its link | P1 | M | B-252, B-253 |
 | [B-255](docs/backlog/B-255-the-walk-through-the-remote-in-a-browser.md) `[ ]` | The walk through the remote in a browser | P1 | S | B-254 |
 | [B-189](docs/backlog/B-189-the-readme-says-what-an-unsigned-installer-looks-like.md) `[ ]` | The README says what an unsigned installer looks like on first start, platform by platform | P2 | S | B-187 |
 | [B-220](docs/backlog/B-220-a-silent-tracker-holds-up-a-stop.md) `[ ]` | A tracker that never answers holds a stop back, and the record waits behind it | P2 | S | - |
@@ -76,7 +75,7 @@ which is also the order of work.
 | [B-41](docs/backlog/B-41-android-and-ios-targets.md) `[ ]` | Phase 3: Android and iOS targets on the engine | P3 | XL | B-39 |
 | [B-87](docs/backlog/B-87-a-server-with-a-web-face.md) `[ ]` | Phase 3: a headless server with a web face, installable on a box that is always on | P3 | XL | B-80 |
 
-## Closed (238)
+## Closed (239)
 
 **M0 — The build and its gates**
 
@@ -369,6 +368,7 @@ which is also the order of work.
 
 - [B-252](docs/backlog/B-252-the-listener-serves-a-page.md) `[x]` - The listener serves a page, and lets that page connect
 - [B-253](docs/backlog/B-253-the-remote-is-built-for-a-browser.md) `[x]` - The remote is built for a browser, and a link lets it in
+- [B-254](docs/backlog/B-254-the-switch-for-the-remote-in-a-browser.md) `[x]` - The switch for the remote in a browser, and its link
 
 <!-- END INDEX -->
 

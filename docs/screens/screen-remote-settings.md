@@ -34,7 +34,8 @@ whichever kit the window has.
 | The question before a phone is thrown out | `ui/src/commonMain/kotlin/io/github/youndie/kachok/ui/remove/RevokeDevice.kt` |
 | What decides all of it: the port, the code, the devices | `ui/src/desktopMain/kotlin/io/github/youndie/kachok/ui/session/RemoteControl.kt` |
 | The switch's row, among the other settings | `ui/src/commonMain/kotlin/io/github/youndie/kachok/ui/session/SettingsFrom.kt` |
-| Where the switch is remembered | `ui/src/desktopMain/kotlin/io/github/youndie/kachok/ui/session/StoredPreferences.kt` |
+| Where the page lies that a browser is given | `ui/src/desktopMain/kotlin/io/github/youndie/kachok/ui/PackagedPage.kt` |
+| Where the switches are remembered | `ui/src/desktopMain/kotlin/io/github/youndie/kachok/ui/session/StoredPreferences.kt` |
 | Each promise below, asked by a phone at the port | `ui/src/desktopTest/kotlin/io/github/youndie/kachok/ui/session/RemoteControlTest.kt` |
 | Each press, what is in sight, and the code read back from the picture | `ui/src/desktopTest/kotlin/io/github/youndie/kachok/ui/settings/RemoteSectionTest.kt` |
 | The states below as fixtures | `ui/src/desktopTest/kotlin/io/github/youndie/kachok/ui/settings/RemoteSettingsSheet.kt` |
@@ -55,6 +56,9 @@ A fixture and its golden are `RemoteSettings_<State>`, 744×912, in the Material
 - [x] **Pairing:** the switch on; every address of this computer with the port, a line each; a QR code, the same code
   as text, how long it has left, *Show a new code*, and what to do when the phone gets no answer; "none yet", or the
   phones there already
+- [x] **PairingBrowser**, which no artboard has: both switches on. The QR code is the page's link, and beside *Show a new code* are
+  *Copy the link* and *Open it here*
+- [x] **NoPage**, which no artboard has: a build without the page. The second row says so and cannot be pressed
 - [x] **Devices:** the switch on, the addresses, and a row for each phone: its name, the day it was paired, "connected
   now" or when it last was, *Revoke*; *Pair another device* above them. Of two with one
   name that were paired on one day, each has the time beside the day, and the beginning of its id too when the minute is
@@ -84,6 +88,10 @@ comes into sight a code is made.
 - **The switch on** opens the port and leads to *Pairing* when no phone is paired, to *Devices* when one is. **Off**
   closes it, hangs up on every phone and keeps them all. They stay listed, so that one that was lost is thrown out
   before anything can connect again.
+- ***Open the remote in a browser too***, the second row, is there while the first switch is on. On, the port serves
+  [the page](../features/feature-remote-web.md), and the QR code changes to its link; the code stays the same. Off, the browsers are hung up on
+  and the phones are not.
+- ***Copy the link*** and ***Open it here*** take the link with the code in it: whoever opens it is let in, once.
 - **What the switch brings is scrolled into sight**, once, the section from its switch down. Turned off, the settings keep
   their length until somebody scrolls up, so off and on again are two presses at one place.
 - **A code lives while it can be seen:** while the settings are open, the window is neither minimised nor in the
@@ -115,4 +123,5 @@ What the artboards and the fixtures show, so that the two can be compared.
 | Code | `K7Q2-M4XD`, 1 min 40 s left |
 | Devices | `Pixel 8`, paired 2026-12-20, connected now; `iPhone 15`, paired 2026-12-22, last connected 2026-12-22 21:40 |
 | Dialog's subject | `iPhone 15` |
+| The page's link | `http://192.168.0.20:6890/#code=K7Q2M4XD` |
 | Bind error | `Address already in use: bind` |

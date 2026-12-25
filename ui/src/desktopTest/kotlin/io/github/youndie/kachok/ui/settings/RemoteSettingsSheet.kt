@@ -52,6 +52,11 @@ internal fun RemoteSettingsPairingBrowser(): Unit = Sheet(RemoteSample.pairingBr
 @Composable
 internal fun RemoteSettingsPairingBrowserOldge(): Unit = Sheet(RemoteSample.pairingBrowser, OldgeKit.Default)
 
+/** Built by somebody without the page: the row says so and cannot be pressed. */
+@ViddikScreenshot(name = "NoPage", group = "RemoteSettings", width = 744, height = 912)
+@Composable
+internal fun RemoteSettingsNoPage(): Unit = Sheet(RemoteSample.noPage)
+
 /** What the canvas describes and does not draw: several addresses, phones there already, a record that stayed. */
 @ViddikScreenshot(name = "PairingAnother", group = "RemoteSettings", width = 744, height = 912)
 @Composable
@@ -119,6 +124,7 @@ internal object RemoteSample {
             ),
         )
     val pairing = RemoteSettings(RemoteBody.Pairing(address, code, emptyList()))
+    val noPage = RemoteSettings(pairing.body, hasPage = false)
     val pairingBrowser =
         RemoteSettings(
             RemoteBody.Pairing(address, RemoteCode("K7Q2-M4XD", "1 min 40 s left", modulesOf(PAGE), PAGE), emptyList()),

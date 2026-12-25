@@ -500,17 +500,24 @@ internal fun remoteSectionOf(
                 value = "",
                 toggle = preferences.remoteControl,
             ),
-            // Of no use while the one above it is off, and in a build that was made without the page.
-            Setting(
-                key = SettingKey.RemotePage,
-                label = "Open the remote in a browser too",
-                note =
-                    "Any browser on your network finds it at the address below, with nothing installed. " +
-                        "It is let in with a link or a code, and listed with the phones.",
-                default = "off",
-                value = "",
-                toggle = preferences.remotePage,
-            ).takeIf { preferences.remoteControl && remote.hasPage },
+            // Of no use while the one above it is off.
+            remote.hasPage?.takeIf { preferences.remoteControl }?.let { hasPage ->
+                Setting(
+                    key = SettingKey.RemotePage,
+                    label = "Open the remote in a browser too",
+                    note =
+                        if (hasPage) {
+                            "Any browser on your network finds it at the address below, with nothing installed. " +
+                                "It is let in with a link or a code, and listed with the phones."
+                        } else {
+                            "This build of kachok was made without the page that a browser needs."
+                        },
+                    default = "off",
+                    value = "",
+                    toggle = preferences.remotePage && hasPage,
+                    enabled = hasPage,
+                )
+            },
         ),
         remote = remote,
     )

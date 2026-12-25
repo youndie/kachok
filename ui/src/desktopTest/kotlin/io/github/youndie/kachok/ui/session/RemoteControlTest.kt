@@ -565,13 +565,13 @@ class RemoteControlTest {
 
     @Test
     fun aBuildWithoutThePageOffersNone() {
-        await("it says that it has one") { remote.settings.value.hasPage }
+        await("it says that it has one") { remote.settings.value.hasPage == true }
         runBlocking { running.cancelAndJoin() }
         root.resolve("page/index.html").deleteExisting()
         restart()
         remote.turnPage(true)
         assertNull(codeOnTheScreen().link)
-        assertFalse(remote.settings.value.hasPage)
+        assertEquals(false, remote.settings.value.hasPage)
         assertEquals(426, askForThePage().first)
     }
 

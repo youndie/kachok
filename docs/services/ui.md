@@ -52,6 +52,8 @@ listener of [control](control.md) §2 on this window's engine, for as long as th
 window is there: one that starts with the computer, hidden in the tray, answers a paired phone at once. What the
 section shows is [screen-remote-settings](../screens/screen-remote-settings.md). The window also answers
 `kachok remote`, and with the switch off only `revoke` does something. A torrent a phone adds goes to the folder the settings name at that moment.
+A second switch gives [the same to a browser](../features/feature-remote-web.md) ([B-254](../backlog/B-254-the-switch-for-the-remote-in-a-browser.md)):
+the page is [remote](remote.md)'s, and lies among the application's files and not in a jar, which would be read through the heap.
 
 ## 2a. Code anchors
 
@@ -74,6 +76,7 @@ section shows is [screen-remote-settings](../screens/screen-remote-settings.md).
 | `.../ui/session/SettingsFrom.kt` | those defaults, read out of `SessionConfig` rather than repeated |
 | `.../ui/settings/RemoteControlSection.kt` | the section REMOTE CONTROL: the code and its picture, the paired phones, what went wrong (B-202) |
 | `ui/src/desktopMain/.../session/RemoteControl.kt` | what is behind it: one coroutine that opens the port, keeps a code while it can be seen, and says what to draw |
+| `ui/src/desktopMain/.../ui/PackagedPage.kt` | the page for a browser, where the launcher says the application's files are |
 | `.../ui/main/EmptyState.kt` | what a new install looks like: three ways in, all of them named |
 | `.../ui/session/Sorting.kt` | the column header's order, taken on the values and never on the cells |
 | `.../ui/theme/PathText.kt` | a directory cut from the front, measured rather than guessed |
@@ -189,6 +192,8 @@ The colour rule lives outside the composables (`RowColors.kt`) so that "is this 
   anything about the shipped application: the distribution carries a `jlink` runtime cut down to the
   modules `nativeDistributions` names, and a module missing from it is a `NoClassDefFoundError` on
   somebody else's machine ([B-78](../backlog/B-78-nothing-runs-the-packaged-application.md)).
+* **`:ui:run` and the packaging build the remote's page too**, a WebAssembly build of its own (`:remote:packPage`, minutes the first
+  time). The tests do not. The preflight fails when a file of the page is missing.
 * The JVM flags are the CLI's three, pinned in `ui/build.gradle.kts` for the same reason: a UI does
   not get to run a different VM from the one every measurement was taken on.
 
@@ -301,7 +306,7 @@ Everything else the client remembers is in the platform's own configuration dire
 |---|---|---|
 | the settings | `settings.properties` | half a second after the last keystroke in the settings screen |
 | the client's limits | `limits.properties` — download and upload bytes a second, downloads at once, connections and connection attempts at once; shared with the CLI's engine | on every change, from the settings screen or an agent ([B-151](../backlog/B-151-one-limit-for-the-whole-client.md), [B-152](../backlog/B-152-one-cap-on-connections-for-the-whole-client.md)) |
-| the switch *Remote control* | `settings.properties`, `remoteControl` | with the other settings |
+| the switches of *Remote control* | `settings.properties`, `remoteControl` and `remotePage` | with the other settings |
 | the paired phones, and what they know this client by | `remote/`, [control](control.md) §2 | a phone is paired, connects or is revoked |
 | the list of torrents | `torrents/<info hash>.torrent` — a **copy**, not a pointer | a torrent is added |
 | each torrent's own choices | `torrents/<info hash>.properties` — name, directory, paused, unwanted files, sequential | added, paused, resumed |

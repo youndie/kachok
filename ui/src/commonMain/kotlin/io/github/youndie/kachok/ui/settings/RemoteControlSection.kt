@@ -50,8 +50,8 @@ internal class RemoteSettings(
     val body: RemoteBody = RemoteBody.Nothing,
     /** The device a person is being asked about. */
     val revoking: RemoteDeviceRow? = null,
-    /** Whether this build has the page that a browser is given. */
-    val hasPage: Boolean = false,
+    /** Whether this build has the page that a browser is given; null until somebody has looked. */
+    val hasPage: Boolean? = null,
 )
 
 internal sealed interface RemoteBody {

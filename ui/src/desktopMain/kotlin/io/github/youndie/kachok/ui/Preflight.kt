@@ -88,7 +88,7 @@ private val checks: List<Pair<String, () -> String>> =
         "sun.misc.Unsafe, which jdk.unsupported carries" to ::unsafeIsLoadable,
         "sha-1, every piece the client verifies" to ::sha1OfAKnownVector,
         "the launcher knows where it is" to ::theLauncherKnowsItsOwnPath,
-        "the remote's page, asked for by a browser" to ::thePageIsThere,
+        "the page of the remote, with every file it names" to ::thePageIsThere,
     )
 
 /**
