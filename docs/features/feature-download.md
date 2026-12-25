@@ -50,8 +50,10 @@ happens in.
   higher tier, because the swarm serves pieces and not files.
 * **A request nobody answers comes back.** An outstanding request older than the timeout is freed
   for another peer, and the peer that never answered keeps its connection and loses the claim.
-* **Endgame, and only at the end.** When every block is either had or already asked for, the same
-  block is asked of several peers and the losers are cancelled. Availability is part of the
+* **An almost complete piece can get one early backup per missing block.** After three
+  seconds another peer can help with at most eight blocks and at most one sixteenth of the piece.
+* **Endgame covers the whole torrent.** When every block is either had or already asked for,
+  the same block is asked of several peers and the losers are cancelled. Availability is part of the
   condition: what endgame waits for is the last *reachable* blocks.
 * **Encryption is offered, not demanded.** By default this client opens with MSE and dials again in
   the clear if the peer will not have it; `required` refuses a peer that cannot, `plaintext` is the
@@ -59,7 +61,9 @@ happens in.
 * **A peer is a connection, not an address.** A second connection from a peer already held is closed;
   which of the two survives is decided by comparing peer ids, so both ends drop the same one.
 * **An address that never answers is dialled less and less often**, and earns its place back the
-  moment it answers.
+  moment it answers. Untried addresses go first. A full table can trade one outgoing slot
+  at a time, keeping the only source of a missing piece
+  ([B-263](../backlog/B-263-the-first-minute-of-a-download.md)).
 * **The rate limits are applied at the two ends they belong to**: an upload limit is what the
   unchoked peers share between them, and a download limit is applied by *not asking* rather than by
   reading slowly, because a request already sent is bytes already on their way.
@@ -141,6 +145,13 @@ keep-alives, the `force()`, the request expiry, the choke pass, the peer exchang
   block is not offered to it again.
 * **Automated:** `PiecePickerTest#aRequestNobodyAnsweredIsOfferedToSomebodyElse`,
   `PiecePickerTest#anExpiredRequestIsNotOfferedTwiceToTheSamePeer`
+
+### Scenario: A full table still gives a new sender a chance
+* **Given:** twenty connections that have yet to send a block and one more address to try.
+* **When:** the table stays silent through the first sampling window.
+* **Then:** one slot goes to the next peer and another seed can still start sending after 95 seconds.
+* **Automated:** `SwarmRampTest#twentySilentSeatsStillProbeAndKeepTheDelayedSeed`,
+  `SwarmRampTest#twentyStalledUnchokedSendersCannotHoldTheWholeTable`
 
 ### Scenario: A piece that does not hash is thrown away rather than written
 * **Given:** a session downloading from one peer, and a hasher that disagrees with the torrent.
