@@ -403,7 +403,8 @@ class WebSocketServerTest {
             .getNetworkInterfaces()
             .toList()
             .asSequence()
-            .filter { it.isUp && !it.isLoopback }
+            // A VPN's may take any connection there is before it knows whether somebody answers.
+            .filter { it.isUp && !it.isLoopback && !it.isPointToPoint }
             .flatMap { it.inetAddresses.toList().asSequence() }
             .firstOrNull { it is java.net.Inet4Address }
             ?: java.net.InetAddress.getLoopbackAddress()

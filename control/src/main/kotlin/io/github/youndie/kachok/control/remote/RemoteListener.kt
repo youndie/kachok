@@ -1,6 +1,7 @@
 package io.github.youndie.kachok.control.remote
 
 import io.github.youndie.kachok.control.socket.Backend
+import io.github.youndie.kachok.control.socket.WebPage
 import io.github.youndie.kachok.control.socket.WebSocketServer
 import io.github.youndie.kachok.wire.Refusal
 import io.github.youndie.kachok.wire.Reply
@@ -52,7 +53,7 @@ public class RemoteListener internal constructor(
             encodeDefaults = true
         }
     private val socket =
-        WebSocketServer(server = server, allowedOrigins = emptySet(), guard = guard) { stranger ->
+        WebSocketServer(server, allowedOrigins = emptySet(), guard = guard, page = { page }) { stranger ->
             stranger.onMessage = { text -> greet(stranger, text) }
         }
     private val letIn = MutableStateFlow<Map<String, WebSocketServer.Connection>>(emptyMap())
@@ -60,6 +61,18 @@ public class RemoteListener internal constructor(
     private val watching: Job
 
     public val port: Int get() = socket.port
+
+    /**
+     * What a browser finds at this port, and the only page whose socket is let in, to be asked who it is like any
+     * other. Taken away, the browsers that are connected are told goodbye and the phones are not
+     * ([B-252](../../../../../../../../../../docs/backlog/B-252-the-listener-serves-a-page.md)).
+     */
+    @Volatile
+    public var page: WebPage? = null
+        set(value) {
+            field = value
+            if (value == null) letIn.value.values.forEach(::closeIfOfPage)
+        }
 
     /** The devices that are connected now. */
     public val connected: StateFlow<Set<String>> = ids.asStateFlow()
@@ -130,6 +143,12 @@ public class RemoteListener internal constructor(
         ids.value = letIn.value.keys
         // One each: a phone that lost its network comes back before this side has noticed.
         older?.finish(REPLACED, "this device connected again")
+        // Taken away while it was saying hello.
+        if (page == null) closeIfOfPage(connection)
+    }
+
+    private fun closeIfOfPage(connection: WebSocketServer.Connection) {
+        if (connection.isOfPage) connection.finish(NOT_ALLOWED, "the remote in a browser was turned off")
     }
 
     private fun left(

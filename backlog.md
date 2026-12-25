@@ -53,13 +53,12 @@ which is also the order of work.
 
 <!-- BEGIN INDEX -->
 
-## Open (19)
+## Open (18)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
 | [B-175](docs/backlog/B-175-a-piece-waits-on-its-slowest-peer-outside-the-endgame.md) `[~]` | An idle peer takes over a block a slow peer has sat on, before the endgame | P1 | S | B-174 |
 | [B-213](docs/backlog/B-213-the-study-s-verdicts.md) `[ ]` | The pipeline study's verdicts | P1 | S | B-194, B-211 |
-| [B-252](docs/backlog/B-252-the-listener-serves-a-page.md) `[ ]` | The listener serves a page, and lets that page connect | P1 | M | - |
 | [B-253](docs/backlog/B-253-the-remote-is-built-for-a-browser.md) `[ ]` | The remote is built for a browser, and a link lets it in | P1 | L | B-252 |
 | [B-254](docs/backlog/B-254-the-switch-for-the-remote-in-a-browser.md) `[ ]` | The switch for the remote in a browser, and its link | P1 | M | B-252, B-253 |
 | [B-255](docs/backlog/B-255-the-walk-through-the-remote-in-a-browser.md) `[ ]` | The walk through the remote in a browser | P1 | S | B-254 |
@@ -77,7 +76,7 @@ which is also the order of work.
 | [B-41](docs/backlog/B-41-android-and-ios-targets.md) `[ ]` | Phase 3: Android and iOS targets on the engine | P3 | XL | B-39 |
 | [B-87](docs/backlog/B-87-a-server-with-a-web-face.md) `[ ]` | Phase 3: a headless server with a web face, installable on a box that is always on | P3 | XL | B-80 |
 
-## Closed (236)
+## Closed (237)
 
 **M0 — The build and its gates**
 
@@ -365,6 +364,10 @@ which is also the order of work.
 **Remote 3 — Out of the repository**
 
 - [B-212](docs/backlog/B-212-an-apk-a-person-can-install.md) `[-]` - An APK a person can install
+
+**Remote 4 — The remote in a browser**
+
+- [B-252](docs/backlog/B-252-the-listener-serves-a-page.md) `[x]` - The listener serves a page, and lets that page connect
 
 <!-- END INDEX -->
 

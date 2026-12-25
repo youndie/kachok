@@ -46,11 +46,24 @@ internal class RawClient(
         output.flush()
     }
 
-    fun shake(): RawClient {
-        raw("GET / HTTP/1.1\r\nHost: x\r\nUpgrade: websocket\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n")
+    fun shake(
+        host: String = "x",
+        origin: String? = null,
+    ): RawClient {
+        ask(host, origin)
         val head = generateSequence { line() }.takeWhile { it.isNotEmpty() }.toList()
         assertEquals("HTTP/1.1 101 Switching Protocols", head.first())
         return this
+    }
+
+    fun ask(
+        host: String,
+        origin: String?,
+    ) {
+        val from = origin?.let { "Origin: $it\r\n" }.orEmpty()
+        raw(
+            "GET / HTTP/1.1\r\nHost: $host\r\n${from}Upgrade: websocket\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n",
+        )
     }
 
     /** The first line of an answer that is not a WebSocket's. */

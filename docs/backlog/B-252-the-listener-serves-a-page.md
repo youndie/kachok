@@ -1,7 +1,7 @@
 ---
 id: B-252
 title: "The listener serves a page, and lets that page connect"
-status: open
+status: done
 priority: P1
 size: M
 stage: remote-4-web
@@ -35,3 +35,20 @@ refused, because `RemoteListener` allows no `Origin` at all. Both are right with
 - AC: without a directory everything on that port is as before.
 - Anchors: `control/src/main/kotlin/io/github/youndie/kachok/control/socket/WebSocketServer.kt`,
   `control/src/main/kotlin/io/github/youndie/kachok/control/remote/RemoteListener.kt`
+
+## What was done
+
+`WebPage` is the files and the answers, a class of its own beside the socket; `WebSocketServer` asks for it at each request, so that it can come
+and go while phones are connected. Each criterion is a test of `ListenersPageTest`, asked over a plain socket.
+
+- **The place among the strangers is held until the request was read**, so a page of six files can, for a moment, take a phone's that is
+  connecting. The phone asks again a second later.
+- **A request head has 4 KiB**, as before. A browser sends the cookies of an address to every port of it, so at `localhost`, where many
+  programs set them, it may be longer, and is hung up on.
+- **Outside the item:** `WebSocketServerTest` asked the first interface that is up whether somebody listens there. A VPN's answers yes at
+  any port, so the test failed wherever one is on; it asks another interface now.
+
+**Mutants** of the changed lines of `:control`: 192, of which 177 are killed, 2 run into the time limit and 13 live. The first run left 31; one of
+them was a file that was sent and kept its place, for which there is a test now. What lives changes nothing that can be seen: a `flush` before
+the socket is closed (3), the size of a buffer and when its reading ends (6), how many bytes of the hash are in a tag (2), a limit that
+no text of digits reaches, and a field that is written before it is read.
