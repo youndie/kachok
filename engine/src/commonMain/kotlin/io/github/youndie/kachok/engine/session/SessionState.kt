@@ -69,7 +69,7 @@ public class SessionState(
      * Zero until a re-check has run, because nothing else can know.
      */
     public val claimedNotOnDisk: Int = 0,
-    /** Pieces checked so far by the start-up pass, and of how many. Equal when it is finished. */
+    /** Pieces checked in the current or last pass, at start-up or on re-check. Equal when finished. */
     public val verifiedPieces: Int = 0,
     public val verifyingOf: Int = 0,
     /** The last tracker complaint, in the tracker's own words, or null. */

@@ -715,7 +715,14 @@ public class Session(
         publish {
             // A held torrent stays queued through the pass rather than turning paused for good: the
             // pass ends by leaving a torrent that was not transferring as it was.
-            it.copy(paused = !queued, connectedPeers = 0, unchokedPeers = 0, outstandingRequests = 0)
+            it.copy(
+                paused = !queued,
+                verifiedPieces = 0,
+                verifyingOf = metainfo.pieceCount,
+                connectedPeers = 0,
+                unchokedPeers = 0,
+                outstandingRequests = 0,
+            )
         }
         closedByUs += connected.keys
         connected.snapshot().forEach { it.connection.close() }

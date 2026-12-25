@@ -2415,12 +2415,21 @@ class SessionTest {
     fun aRecheckLeavesAPausedTorrentPaused() =
         runTest {
             val metainfo = torrent(pieces = 2)
+            val disk = FakeStorage()
+            val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+            val storage =
+                object : Storage by disk {
+                    override suspend fun flush() {
+                        if (disk.flushes > 0) gate.await()
+                        disk.flush()
+                    }
+                }
             val session =
                 session(
                     metainfo,
                     FakeDialer(metainfo.infoHash),
                     FakeTracker(listOf(peerA)),
-                    FakeStorage(),
+                    storage,
                     AgreeableHasher(metainfo),
                 )
             val job = session.start(kotlinx.coroutines.CoroutineScope(coroutineContext + handler))
@@ -2430,7 +2439,12 @@ class SessionTest {
 
             session.send(Command.Recheck)
             testScheduler.runCurrent()
+            assertEquals(0, session.state.value.verifiedPieces)
+            assertEquals(metainfo.pieceCount, session.state.value.verifyingOf)
+            gate.complete(Unit)
+            testScheduler.runCurrent()
 
+            assertEquals(metainfo.pieceCount, session.state.value.verifiedPieces)
             assertTrue(session.state.value.paused, "the re-check started a torrent somebody had paused")
             job.cancelAndJoin()
         }
