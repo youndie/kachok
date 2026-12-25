@@ -142,6 +142,10 @@ internal class ToolbarState(
                         ToolbarAction(Icons.PAUSE, "Pause", disabledBecause = NO_TORRENT_TO_PAUSE)
                     }
 
+                    selected == TorrentState.Checking -> {
+                        ToolbarAction(Icons.PAUSE, "Pause", disabledBecause = ALREADY_CHECKING)
+                    }
+
                     selected == TorrentState.Paused -> {
                         ToolbarAction(Icons.PAUSE, "Pause", disabledBecause = ALREADY_PAUSED)
                     }
@@ -152,9 +156,21 @@ internal class ToolbarState(
                 },
             resume =
                 when (selected) {
-                    null -> ToolbarAction(Icons.PLAY_ARROW, "Resume", disabledBecause = NOTHING_SELECTED)
-                    TorrentState.Paused -> ToolbarAction(Icons.PLAY_ARROW, "Resume", ToolbarCommand.Resume)
-                    else -> ToolbarAction(Icons.PLAY_ARROW, "Resume", disabledBecause = NOT_PAUSED)
+                    null -> {
+                        ToolbarAction(Icons.PLAY_ARROW, "Resume", disabledBecause = NOTHING_SELECTED)
+                    }
+
+                    TorrentState.Paused -> {
+                        ToolbarAction(Icons.PLAY_ARROW, "Resume", ToolbarCommand.Resume)
+                    }
+
+                    TorrentState.Checking -> {
+                        ToolbarAction(Icons.PLAY_ARROW, "Resume", disabledBecause = ALREADY_CHECKING)
+                    }
+
+                    else -> {
+                        ToolbarAction(Icons.PLAY_ARROW, "Resume", disabledBecause = NOT_PAUSED)
+                    }
                 },
             remove =
                 if (selected == null) {

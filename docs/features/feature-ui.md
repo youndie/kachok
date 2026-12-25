@@ -43,8 +43,9 @@ waiting for.
 * **The two rates are the surface's own arithmetic.** `SessionState` counts up and has nothing
   per-second; `RateMeter` divides two samples by the time between them, against an injected
   `TimeSource`.
-* **There is no paused torrent**, and the design says so on the row. Nothing the engine can report
-  maps to *Paused*.
+* **A disk check takes precedence over a pause or the download queue.** The row says *Checking*
+  and its bar and percentage count pieces checked. When the pass ends, the row shows the
+  transfer state again ([B-264](../backlog/B-264-show-the-disk-check.md)).
 * **A magnet is shown as what it carries**: a hash, a display name if it has one, and a sentence
   saying the metainfo comes from the swarm first. Never blanks where a size would be. Once said yes
   to it is a *Metadata* row until `fetchMetainfo` returns, and a real torrent after.
@@ -224,6 +225,16 @@ toolbar ── Add torrent ──▶ file chooser ──▶ MetainfoParser ─�
   and every reason names the backlog item that would enable it.
 * **Automated:** `ui ToolbarStateTest#everyControlEitherDoesSomethingOrSaysWhyItDoesNot`,
   `#everyDisabledControlNamesTheItemThatWouldEnableIt`
+
+### Scenario: The row shows a disk check even while transfers are paused
+* **Given:** a paused torrent with 41% of its data on disk.
+* **When:** *Force re-check* has examined 27 of 100 pieces.
+* **Then:** the row says *Checking* and both the bar and the percentage show 27%. The toolbar
+  explains why *Pause*, *Resume* and *Force re-check* are disabled. The row returns to *Paused*
+  when the pass finishes.
+* **Automated:** `ui SessionRowTest#aCheckingRowCountsPiecesAndNotBytes`,
+  `#aPausedTorrentReturnsToPausedWhenTheCheckFinishes`,
+  `ToolbarStateTest#theCheckExplainsWhyTheTransportButtonsAreDisabled`
 
 ### Scenario: Resting the pointer on an icon button says what it does
 * **Given:** the toolbar, with a running torrent or a paused one selected.

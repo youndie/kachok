@@ -43,7 +43,7 @@ class DetailsFromTest {
         assertEquals("19", value("Extended (BEP 10)").value)
         assertEquals("214", value("DHT nodes").value)
         assertEquals("2", value("Hash failures").value)
-        assertEquals("1 772 / 1 772", value("Verified on start-up").value)
+        assertEquals("1 772 / 1 772", value("Pieces checked").value)
     }
 
     /**

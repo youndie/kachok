@@ -75,15 +75,14 @@ internal fun stateOf(
 
         lifecycle == Lifecycle.Stopping -> TorrentState.Stopping
 
-        // Above *Checking* and *Seeding*: a paused torrent is paused whatever else it was doing,
-        // and a complete one that is paused is still not uploading.
+        // A re-check suspends transfers. Show the pass until it finishes, then the state it left.
+        state.verifyingOf > 0 && state.verifiedPieces < state.verifyingOf -> TorrentState.Checking
+
         state.paused -> TorrentState.Paused
 
         // Not transferring either, and not because anybody asked: a turn under the client's limit
         // on downloads at once (B-151).
         state.queued -> TorrentState.Queued
-
-        state.verifyingOf > 0 && state.verifiedPieces < state.verifyingOf -> TorrentState.Checking
 
         state.isComplete -> TorrentState.Seeding
 
@@ -169,26 +168,14 @@ internal fun rowOf(
 ): TorrentRowModel {
     val torrentState = stateOf(state, lifecycle)
     val metadata = torrentState == TorrentState.Metadata
+    val checking = torrentState == TorrentState.Checking
+    val part = if (checking) state.verifiedPieces.toLong() else state.downloaded
+    val whole = if (checking) state.verifyingOf.toLong() else state.totalLength
     return TorrentRowModel(
         name = state.name,
         size = if (metadata) Figures.DASH else Figures.bytes(state.totalLength),
-        progress = if (metadata) null else Figures.fraction(state.downloaded, state.totalLength),
-        percent =
-            when {
-                metadata -> {
-                    Figures.DASH
-                }
-
-                // Checking shows its own progress, which is a different fraction of a different
-                // whole: pieces verified, not bytes downloaded.
-                torrentState == TorrentState.Checking -> {
-                    Figures.percent(state.verifiedPieces.toLong(), state.verifyingOf.toLong())
-                }
-
-                else -> {
-                    Figures.percent(state.downloaded, state.totalLength)
-                }
-            },
+        progress = if (metadata) null else Figures.fraction(part, whole),
+        percent = if (metadata) Figures.DASH else Figures.percent(part, whole),
         down = Figures.speed(rates.down),
         up = Figures.speed(rates.up),
         connected = state.connectedPeers,

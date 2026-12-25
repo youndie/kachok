@@ -127,8 +127,8 @@ private fun TopRow(
     onAction: (RemoteAction) -> Unit,
 ) {
     val sent = state.sent(row)
-    val canAsk = state.takesCommands && sent == null
-    val isPaused = row.state == RowState.PAUSED
+    val canAsk = state.takesCommands && sent == null && row.state != RowState.CHECKING
+    val isPaused = row.state == RowState.PAUSED || (row.state == RowState.CHECKING && row.torrent?.paused == true)
     val ink = if (canAsk) RemoteColours.primary else Ink.hint
     Row(
         Modifier.fillMaxWidth().padding(start = 12.dp, top = 8.dp, end = 12.dp),

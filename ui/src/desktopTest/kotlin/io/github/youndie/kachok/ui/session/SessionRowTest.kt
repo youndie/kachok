@@ -71,9 +71,18 @@ class SessionRowTest {
     /** *Checking* shows its own progress: pieces verified, not bytes downloaded. */
     @Test
     fun aCheckingRowCountsPiecesAndNotBytes() {
-        val row = rowOf(state(downloaded = 0, verifiedPieces = 27, verifyingOf = 100), Rates())
-        assertEquals(TorrentState.Checking, row.state)
-        assertEquals("27%", row.percent)
+        val samples =
+            listOf(
+                state(downloaded = 41 * mib, verifiedPieces = 27, verifyingOf = 100),
+                state(downloaded = 41 * mib, verifiedPieces = 27, verifyingOf = 100, paused = true),
+                state(downloaded = 41 * mib, verifiedPieces = 27, verifyingOf = 100, queued = true),
+            )
+        for (sample in samples) {
+            val row = rowOf(sample, Rates())
+            assertEquals(TorrentState.Checking, row.state)
+            assertEquals("27%", row.percent)
+            assertEquals(0.27f, row.progress)
+        }
     }
 
     @Test
@@ -150,16 +159,9 @@ class SessionRowTest {
         assertEquals(TorrentState.Queued, stateOf(state(queued = true), Lifecycle.Running))
     }
 
-    /**
-     * *Paused* is a state the engine reports now, and this is what used to assert it could not be.
-     *
-     * The replacement asserts the ordering rather than the existence, because that is where the
-     * mistake is: a complete torrent that is paused is still not uploading, and a *Seeding* row on
-     * it would be the window claiming a swarm this client has hung up on. *Error* is the one thing
-     * that outranks it — a session that failed needs looking at whether or not somebody paused it.
-     */
+    /** A finished check gives the row back to the pause, even on a complete torrent. */
     @Test
-    fun aPausedTorrentIsPausedWhateverElseItWasDoing() {
+    fun aPausedTorrentReturnsToPausedWhenTheCheckFinishes() {
         assertEquals(TorrentState.Paused, stateOf(state(paused = true), Lifecycle.Running))
         assertEquals(
             TorrentState.Paused,
@@ -168,7 +170,7 @@ class SessionRowTest {
         )
         assertEquals(
             TorrentState.Paused,
-            stateOf(state(paused = true, verifiedPieces = 1, verifyingOf = 2), Lifecycle.Running),
+            stateOf(state(paused = true, verifiedPieces = 2, verifyingOf = 2), Lifecycle.Running),
         )
         assertEquals(
             TorrentState.Error,

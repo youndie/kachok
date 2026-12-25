@@ -110,7 +110,7 @@ internal fun detailsOf(
                         // purpose — and a number that climbs is bandwidth paid for twice (B-129).
                         DetailsField("Duplicate blocks", grouped(state.duplicateBlocks)),
                         DetailsField(
-                            "Verified on start-up",
+                            "Pieces checked",
                             "${grouped(state.verifiedPieces)} / ${grouped(state.verifyingOf)}",
                         ),
                         // Zero until a re-check has run, and after one it is the answer to the only
