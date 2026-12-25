@@ -6,14 +6,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import io.github.youndie.kachok.remote.adding.AddScreen
 import io.github.youndie.kachok.remote.client.ClientScreen
 import io.github.youndie.kachok.remote.details.DetailsScreen
 import io.github.youndie.kachok.remote.list.ListScreen
+import io.github.youndie.kachok.remote.pairing.CodeScreen
 import io.github.youndie.kachok.remote.pairing.ConnectingScreen
 import io.github.youndie.kachok.remote.pairing.ManualScreen
 import io.github.youndie.kachok.remote.pairing.RefusedScreen
@@ -22,12 +26,18 @@ import io.github.youndie.kachok.remote.pairing.WelcomeScreen
 import io.github.youndie.kachok.remote.theme.RemoteColours
 import io.github.youndie.kachok.remote.theme.RemoteTheme
 
-/** The phone's app: whichever page [model] is on. */
+/** The phone's app: whichever page [model] is on. [device] is what it calls the thing it runs on. */
 @Composable
-public fun RemoteApp(model: RemoteModel) {
+public fun RemoteApp(
+    model: RemoteModel,
+    device: String = "phone",
+) {
     val state by model.state.collectAsState()
-    RemoteApp(state, model::act)
+    CompositionLocalProvider(LocalDevice provides device) { RemoteApp(state, model::act) }
 }
+
+/** "This phone will have to be paired again": the remote is in a browser too. */
+internal val LocalDevice: ProvidableCompositionLocal<String> = staticCompositionLocalOf { "phone" }
 
 @Composable
 internal fun RemoteApp(
@@ -50,6 +60,10 @@ internal fun RemoteApp(
 
             is RemoteState.Manual -> {
                 ManualScreen(state, address, code, onAction)
+            }
+
+            is RemoteState.Code -> {
+                CodeScreen(state, code, onAction)
             }
 
             is RemoteState.Connecting -> {

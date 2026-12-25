@@ -19,6 +19,17 @@ kotlin {
     // `desktop` for the reason in `ui/build.gradle.kts`.
     jvm("desktop")
 
+    // The page that the computer serves (B-253, research D22). It is not run in a test: what is common is tested on
+    // the desk, and a browser has to be a real one.
+    @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
+    wasmJs {
+        browser {
+            commonWebpackConfig { outputFileName = "remote.js" }
+            testTask { enabled = false }
+        }
+        binaries.executable()
+    }
+
     android {
         namespace = "io.github.youndie.kachok.remote"
         compileSdk {
@@ -60,6 +71,9 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.ktor.client.okhttp)
             implementation(libs.play.services.codeScanner)
+        }
+        getByName("wasmJsMain").dependencies {
+            implementation(libs.ktor.client.js)
         }
         getByName("desktopMain").dependencies {
             implementation(libs.ktor.client.okhttp)

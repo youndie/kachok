@@ -2,10 +2,11 @@
 id: screen-pairing
 title: "Pairing, on the phone"
 type: client_screen
-platform: [android]
+platform: [android, web]
 status: active
 entry:
   android: "the start destination when there is no pairing"
+  web: "the page at the computer's address, opened by a browser that is not let in"
 parent_feature: feature-remote-pairing
 calls_api: []
 source: remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/pairing/PairingScreens.kt
@@ -59,6 +60,12 @@ A fixture and its golden are `Pairing_<State>`, 390×844. The app is dark only, 
   again*. When it is the phone that does not let the app ask, it says that instead and *Open the phone's settings*
   leads there. Android's own word for it is *Nearby devices*, so the sentence has that too
 
+In a browser there is one more, in the place of the first two:
+
+- [x] **Code:** what this page is, the three steps, the code alone, *Pair*. When the computer let the browser go, its sentence stands above the
+  steps; with a pairing still there, *Keep the old pairing* is under the button. The fixtures are `Pairing_Code`, `Pairing_CodeAgain` and
+  `Pairing_CodeOldKept`; no canvas draws it
+
 ## 2. API integration
 
 `pair`, and `hello` straight after it on the same connection. The messages are [control](../services/control.md) §2;
@@ -90,6 +97,9 @@ again, and what was typed is gone: a code is good for minutes.
   computer says does: a version it does not speak leads to *Refused*, and the pairing is there afterwards.
 - **The sliders on the list** ask whether to forget the computer. *Forget* deletes the pairing from the phone; the computer still lists it until it is
   revoked there.
+
+- **In a browser** a link with a code goes to *Connecting* by itself, and *Code* is where *Welcome* and *Manual* are above
+  ([remote](../services/remote.md) §2, "The page").
 
 ## 5. Quirks
 

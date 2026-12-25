@@ -10,9 +10,16 @@ plugins {
 }
 
 kotlin {
-    // The JVM because the backend is a JVM process. `wasmJs` joins when the UI does (B-80); nothing here is JVM-specific, which is the point of the module existing
-    // separately from `:engine` — the engine has sockets in it and a browser has none.
+    // The JVM because the backend is a JVM process. Nothing here is JVM-specific, which is the point of the module
+    // existing separately from `:engine` — the engine has sockets in it and a browser has none.
     jvm()
+
+    // The remote in a browser (B-253). The common tests run here too, in Node.
+    @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
+    wasmJs {
+        browser { testTask { enabled = false } }
+        nodejs()
+    }
 
     // The phone's app (B-203). The common tests run a second time here, on this machine's JVM,
     // against the classes Android gets.

@@ -29,6 +29,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import io.github.youndie.kachok.remote.LocalDevice
 import io.github.youndie.kachok.remote.RemoteAction
 import io.github.youndie.kachok.remote.RemoteState
 import io.github.youndie.kachok.remote.theme.Body
@@ -71,26 +72,73 @@ internal fun WelcomeScreen(
             Modifier.padding(top = 24.dp),
         )
         state.said?.let { Said(it, Modifier.padding(top = 24.dp)) }
-        BasicText(
-            "The code is on the computer",
-            Modifier.padding(top = 32.dp, bottom = 12.dp),
-            LocalRemoteType.current.strong.copy(color = RemoteColours.onSurface),
-        )
-        WHERE_THE_CODE_IS.forEachIndexed { index, step ->
-            Ruled(isLast = index == WHERE_THE_CODE_IS.lastIndex) {
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    BasicText(
-                        "${index + 1}",
-                        style = LocalRemoteType.current.number.copy(color = RemoteColours.primary),
-                    )
-                    Body(named(step), Modifier.weight(1f))
-                }
-            }
-        }
+        WhereTheCodeIs()
         // `kachok serve --remote` has no settings, and the code it printed is over after two minutes (B-230).
         Body(named("No window there? Run *kachok\u00A0remote\u00A0code*."), Modifier.padding(top = 16.dp))
     }
 }
+
+@Composable
+private fun WhereTheCodeIs() {
+    BasicText(
+        "The code is on the computer",
+        Modifier.padding(top = 32.dp, bottom = 12.dp),
+        LocalRemoteType.current.strong.copy(color = RemoteColours.onSurface),
+    )
+    WHERE_THE_CODE_IS.forEachIndexed { index, step ->
+        Ruled(isLast = index == WHERE_THE_CODE_IS.lastIndex) {
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                BasicText(
+                    "${index + 1}",
+                    style = LocalRemoteType.current.number.copy(color = RemoteColours.primary),
+                )
+                Body(named(step), Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+/** What a page is when it is not let in. Whoever has a link never sees it. */
+@Composable
+internal fun CodeScreen(
+    state: RemoteState.Code,
+    code: TextFieldState,
+    onAction: (RemoteAction) -> Unit,
+) {
+    val pair = { onAction(RemoteAction.Pair(address = "", code.text.toString())) }
+    Page(
+        buttons = {
+            PhoneButton("Pair", pair)
+            if (state.goesBack) PhoneButton("Keep the old pairing", { onAction(RemoteAction.Back) }, press = Press.TEXT)
+        },
+    ) {
+        Mark(Modifier.size(64.dp))
+        Headline(
+            "This page is a remote for kachok, the torrent client it came from.",
+            Modifier.padding(top = 24.dp),
+        )
+        state.said?.let { Said(it, Modifier.padding(top = 24.dp)) }
+        WhereTheCodeIs()
+        Column(Modifier.padding(top = 24.dp)) { CodeField(code, pair) }
+    }
+}
+
+@Composable
+private fun CodeField(
+    code: TextFieldState,
+    onDone: () -> Unit,
+): Unit =
+    Field(
+        "Code",
+        code,
+        KeyboardOptions(
+            KeyboardCapitalization.Characters,
+            autoCorrectEnabled = false,
+            KeyboardType.Ascii,
+            ImeAction.Go,
+        ),
+        onDone = { onDone() },
+    ) { Hint("Capitals and the dash do not matter.") }
 
 // The name of the section does not break in two.
 private val WHERE_THE_CODE_IS =
@@ -140,17 +188,7 @@ internal fun ManualScreen(
                         imeAction = ImeAction.Next,
                     ),
                 ) { Hint("Without a port, the usual one is tried.") }
-                Field(
-                    "Code",
-                    code,
-                    KeyboardOptions(
-                        KeyboardCapitalization.Characters,
-                        autoCorrectEnabled = false,
-                        KeyboardType.Ascii,
-                        ImeAction.Go,
-                    ),
-                    onDone = { pair() },
-                ) { Hint("Capitals and the dash do not matter.") }
+                CodeField(code, pair)
                 PhoneButton("Pair", pair)
             }
         }
@@ -209,7 +247,7 @@ internal fun UnreachableScreen(
                 Ruled(isLast = index == WHAT_TO_LOOK_AT.lastIndex) {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         BasicText(what, style = LocalRemoteType.current.strong.copy(color = RemoteColours.onSurface))
-                        Body(why)
+                        Body(why.replace("The phone", "The ${LocalDevice.current}"))
                     }
                 }
             }

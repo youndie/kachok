@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.youndie.kachok.remote.LocalDevice
 import io.github.youndie.kachok.remote.RemoteAction
 import io.github.youndie.kachok.remote.RemoteState
 import io.github.youndie.kachok.remote.RemoteState.Over
@@ -273,7 +274,7 @@ private fun Forgetting(
         onRefuse = { onAction(RemoteAction.Back) },
     ) {
         Body(
-            "This phone will have to be paired with $name again. The computer still lists it, until it is revoked there.",
+            "This ${LocalDevice.current} will have to be paired with $name again. The computer still lists it, until it is revoked there.",
             Modifier.padding(top = 16.dp),
         )
     }
