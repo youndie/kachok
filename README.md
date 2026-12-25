@@ -105,9 +105,9 @@ this project quotes, with where it was taken.
 
 ## What it does not do
 
-* **µTP.** Every connection is TCP, and 65 % of dials on a public swarm time out because the peer
-  is behind a NAT that only µTP would reach. Deferred with the reasoning in research D14, not
-  forgotten.
+* **µTP.** Every connection is TCP. 65 % of dials on a public swarm time out, and µTP would reach
+  about one in thirty of those: measured on two swarms, 4 to 11 % more peers. Not built, with the
+  numbers and the shape it would take in research D23.
 * **Version 2 torrents** (BEP 52), which is still an open question rather than a plan.
 * **Android, iOS, and the browser.** The engine is written to be lifted onto them — that is why
   its I/O is behind interfaces — but only the desktop is built. What there is for them is a remote: an

@@ -1,0 +1,47 @@
+{
+  "torrent": "debian-13.8.0-amd64-netinst.iso.torrent",
+  "at": "2026-12-25T15:57:15+0100",
+  "seconds": 151,
+  "dht_nodes_asked": 364,
+  "addresses": 680,
+  "tcp": 315,
+  "utp": 102,
+  "both": 90,
+  "tcp_only": 225,
+  "utp_only": 12,
+  "neither": 353,
+  "gain_percent": 3.8,
+  "tcp_timed_out": 312,
+  "tcp_timed_out_and_utp_open": 8,
+  "table_tcp_utp": {
+    "open/hung up": 2,
+    "open/open": 88,
+    "open/reset": 139,
+    "open/timeout": 86,
+    "other/timeout": 2,
+    "refused/hung up": 2,
+    "refused/open": 2,
+    "refused/timeout": 47,
+    "timeout/open": 8,
+    "timeout/reset": 1,
+    "timeout/timeout": 303
+  },
+  "punch": {
+    "held": 300,
+    "handshaked": 115,
+    "offer_ut_holepunch": 91,
+    "sent_pex": 36,
+    "listed_by_pex": 183,
+    "listed_with_utp_flag": 132,
+    "listed_with_holepunch_flag": 33,
+    "introduced_by_a_peer_that_punches": 9,
+    "punchable": 2,
+    "introduced_answers": {
+      "open/open": 6,
+      "open/timeout": 1,
+      "refused/timeout": 1,
+      "timeout/timeout": 1
+    },
+    "punch_gain_percent": 0.7
+  }
+}

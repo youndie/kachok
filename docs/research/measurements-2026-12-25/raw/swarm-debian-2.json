@@ -1,0 +1,28 @@
+{
+  "torrent": "debian-13.8.0-amd64-netinst.iso.torrent",
+  "at": "2026-12-25T15:55:14+0100",
+  "seconds": 72,
+  "dht_nodes_asked": 337,
+  "addresses": 740,
+  "tcp": 329,
+  "utp": 110,
+  "both": 97,
+  "tcp_only": 232,
+  "utp_only": 13,
+  "neither": 398,
+  "gain_percent": 4.0,
+  "tcp_timed_out": 356,
+  "tcp_timed_out_and_utp_open": 10,
+  "table_tcp_utp": {
+    "open/hung up": 1,
+    "open/open": 96,
+    "open/reset": 140,
+    "open/timeout": 92,
+    "other/timeout": 1,
+    "refused/hung up": 1,
+    "refused/open": 2,
+    "refused/timeout": 51,
+    "timeout/open": 10,
+    "timeout/timeout": 346
+  }
+}

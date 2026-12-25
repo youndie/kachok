@@ -1,0 +1,10 @@
+datagram probe: Linux amd64, JDK 25.0.5.1, 20 cores, 1400-byte datagrams over loopback, 3 counted rounds of 3s
+
+| Arm | Datagrams a second, each round | MB/s, the slowest round | Bytes allocated each |
+|---|---|---|---|
+| receive, DatagramChannel, one peer | 82493 / 76444 / 76306 | 107 | 12.6 |
+| receive, DatagramChannel, 64 peers in turn | 118820 / 136109 / 111676 | 156 | 129.7 |
+| receive, DatagramSocket, 64 peers in turn | 158406 / 82469 / 91018 | 115 | 170.0 |
+| send, DatagramChannel, one peer | 75849 / 91719 / 68140 | 95 | 2.2 |
+| send, DatagramChannel, 64 peers in turn | 171579 / 165006 / 178706 | 231 | 0.5 |
+

@@ -1251,6 +1251,98 @@ And outside this repository, read the same day:
 - A denied permission on the phone and a computer that is switched off look the same to a socket. The
   app has to ask the system which one it is.
 
+### 1.8 µTP: what the specification, two implementations and this JDK say, and what a swarm answers
+
+*Read and measured on 2026-12-25 by [B-261](../backlog/B-261-what-utp-would-reach.md), for
+[D23](#d23-µtp-stays-unbuilt-its-refusal-does-not-and-this-is-its-shape-if-it-is-built). The BEPs are read in
+`bittorrent/bittorrent.org@7b7b41f`; the rest names its commit where it is quoted. The raw runs are in
+`docs/research/measurements-2026-12-25/raw/`; no address of any peer is in them.*
+
+**What is read:**
+
+| Fact | Where verified |
+|---|---|
+| A packet is a 20-byte header — type and version, extension, connection id, two microsecond clocks, window in bytes, `seq_nr`, `ack_nr` — and its payload. Sequence numbers count packets, so a lost packet is sent again as it was and never re-cut | BEP 29, *header format*, *overview* |
+| Loss halves the window; the delay target is 100 ms over the lowest delay of the last two minutes; `timeout = max(rtt + 4 × var, 500 ms)` | BEP 29, *congestion control*, *packet loss*, *timeouts* |
+| **The text and the implementations disagree in three places.** It says the window shrinks when `off_target` is above zero, and its own formula says the opposite, which is what libutp does. It starts `seq_nr` at 1; both implementations start at random, and libutp keeps the 1 in a comment about compatibility with 1.8.1. The floor of the timeout is 500 ms in the text and in libtorrent's settings, 1 000 in libutp | `bittorrent/libutp@2b364cbb0650bdab64a5de2abb4518f9f228ec44!/utp_internal.cpp:1652-1689`, and `:1380` and the comment in `utp_connect` of the same file; `arvidn/libtorrent@a9acf0e678eb6f292cb6bad57e899ef9c5232a5e!/src/settings_pack.cpp:319` |
+| **And in a fourth that breaks a connection.** The diagram has the accepting side send its `ST_STATE` with `seq_nr++`, so its first data would be one further on. Both implementations take the number in that `ST_STATE` as the number of the first *data* packet: `ack_nr = seq_nr - 1` | `bittorrent/libutp@2b364cbb0650bdab64a5de2abb4518f9f228ec44!/utp_internal.cpp:1874`; `arvidn/libtorrent@a9acf0e678eb6f292cb6bad57e899ef9c5232a5e!/src/utp_stream.cpp:2992-2996` |
+| µTP, KRPC and the UDP tracker share one socket and are told apart by the first byte: `0x01` to `0x41` ending in 1, `d`, and 0 | `transmission/transmission@4c99ee734cd91797f003b66efc371c7e5915ece2!/libtransmission/tr-udp.cc:118-124`; `arvidn/libtorrent@a9acf0e678eb6f292cb6bad57e899ef9c5232a5e!/src/session_impl.cpp:3078-3096` |
+| **libtorrent assumes every peer has µTP and dials it first**; TCP comes after µTP failed, and that peer is then remembered as having none. Transmission falls back the same way | `arvidn/libtorrent@a9acf0e678eb6f292cb6bad57e899ef9c5232a5e!/src/torrent_peer.cpp:158`, `arvidn/libtorrent@a9acf0e678eb6f292cb6bad57e899ef9c5232a5e!/src/torrent.cpp:8441-8447`, `arvidn/libtorrent@a9acf0e678eb6f292cb6bad57e899ef9c5232a5e!/src/peer_connection.cpp:4376-4403`; `transmission/transmission@4c99ee734cd91797f003b66efc371c7e5915ece2!/libtransmission/handshake.cc:660-684` |
+| Hole punching (BEP 55) is one message through a peer connected to both ends, then µTP from both sides at once. libtorrent tries it when TCP has failed and PEX flagged the address `0x08`; Transmission has had it since 2026-08-23 | BEP 55; `arvidn/libtorrent@a9acf0e678eb6f292cb6bad57e899ef9c5232a5e!/src/peer_connection.cpp:4412-4424`, `arvidn/libtorrent@a9acf0e678eb6f292cb6bad57e899ef9c5232a5e!/include/libtorrent/pex_flags.hpp`; the history of `bep55-holepunch.h` |
+| `DatagramChannel.receive` into a direct buffer copies nothing in the JVM, parks a virtual thread, and keeps only the **last** sender's address: the next datagram from somebody else builds a new `InetSocketAddress` | `jdk-25.0.4.1!/lib/src.zip!/java.base/sun/nio/ch/DatagramChannelImpl.java`, `receive`, `sourceSocketAddress` |
+| The JDK sends one datagram a call: no `sendmmsg`, no segmentation offload. "Do not fragment" exists as `IP_DONTFRAGMENT` in the module `jdk.net`, which the run-time image does not carry | `DatagramChannelImpl.sendFromNativeBuffer`; `jdk-25.0.4.1!/lib/src.zip!/jdk.net/jdk/net/ExtendedSocketOptions.java:226`; `kachokModules` in `cli/build.gradle.kts` |
+| On the JVM there is `utp4j`, which calls itself experimental, last pushed in March 2024 | `Tribler/utp4j` |
+
+**What a swarm answers.** `scripts/utp_reach.py` asks the DHT for a torrent's peers and tries each
+address over TCP and over µTP at the same moment, to the same depth: the connection opens and nothing
+is said over it. *Gain* is the peers only µTP reached over the peers TCP reached. One host, a home line
+behind a NAT, within half an hour: the rows can be compared.
+
+| Swarm | Run | Addresses | TCP | µTP | Only µTP | Gain | TCP timed out | …and answered µTP |
+|---|---|---|---|---|---|---|---|---|
+| Ubuntu 26.04.1 desktop | 1 † | 1 534 | 337 | 195 | 27 | 8.0 % | 888 | 20 (2.3 %) |
+| | 2 | 727 | 194 | 113 | 21 | 10.8 % | 421 | 18 (4.3 %) |
+| | 3 | 889 | 264 | 179 | 24 | 9.1 % | 541 | 20 (3.7 %) |
+| Debian 13.8.0 netinst | 1 † | 730 | 324 | 112 | 11 | 3.4 % | 348 | 9 (2.6 %) |
+| | 2 | 740 | 329 | 110 | 13 | 4.0 % | 356 | 10 (2.8 %) |
+| | 3 | 680 | 315 | 102 | 12 | 3.8 % | 312 | 8 (2.6 %) |
+
+† Counted by a rule that missed a peer which accepts and at once hangs up. The control found it, the
+rule was widened, and no threshold moved; the item says how.
+
+**Who could be hole-punched**, in the third run of each: addresses a held peer lists over PEX with the
+holepunch flag, that answer neither transport.
+
+| Swarm | Peers held 75 s | Handshaked | Offer `ut_holepunch` | Punchable | Over the peers TCP reached |
+|---|---|---|---|---|---|
+| Ubuntu | 264 | 160 | 150 | 27 | 10.2 % |
+| Debian | 300 | 115 | 91 | 2 | 0.7 % |
+
+It is a rough number in both directions: a listed address may have left or have a NAT that cannot be
+punched, and a client that stays connected for hours hears far more PEX than seventy-five seconds of it.
+
+**What our silence costs a peer that dials us.** libtorrent 2.1.3 dials a TCP listener over loopback
+whose UDP port of the same number is in one of three states; the time is from `connect_peer` to
+`accept`, the median of five interleaved rounds (`scripts/utp_refusal.py`).
+
+| The UDP port | libtorrent as it ships | with its outgoing µTP off |
+|---|---|---|
+| closed: the DHT off | 4.50 s | 1.09 s |
+| open and silent: the DHT on, since B-143 | 4.50 s | 1.01 s |
+| answers the SYN with `ST_RESET` | **1.50 s** | 0.51 s |
+
+The right-hand column is the control. It should be flat, and it is only within libtorrent's own timer:
+single rounds are anywhere from 0.07 to 1.1 s in every arm. The three seconds are outside that, and the
+rounds of the last two rows do not overlap in the left column (4.50–5.06 against 1.07–2.02).
+
+**What the JVM does with it.** `./gradlew :engine:datagramProbe` on the Linux build machine, 1 400-byte
+datagrams over loopback, one virtual thread, three counted rounds of three seconds:
+
+| Arm | MB/s, the slowest round | Allocated for each datagram |
+|---|---|---|
+| receive, `DatagramChannel`, one peer | 107 | 13 B |
+| receive, `DatagramChannel`, 64 peers in turn | 156 | **130 B** |
+| receive, `DatagramSocket`, 64 peers in turn: what the DHT does today | 115 | 170 B |
+| send, one peer | 95 | 2 B |
+| send, 64 peers in turn | 231 | 1 B |
+
+The rates are floors: the other side shares the machine and is as likely to be the limit, which is why
+sixty-four peers come out faster than one. No packet was parsed, acknowledged or timed.
+
+**Consequence 1 — both sentences this project had about reach were wrong.** D14 said µTP does not cross
+a NAT. It does for a few: a client whose DHT and µTP share a port keeps the port's mapping open by
+itself, and 2.3 to 4.3 % of the addresses that let a TCP dial time out answered µTP in the same ten
+seconds. The README said 65 % of dials time out because only µTP would reach those peers. It would
+reach about one in thirty of them.
+
+**Consequence 2 — the absence has a price nobody had looked for, and it is paid by the peers that dial
+us.** B-103 saw it in passing, "small, and real". It is three seconds on every first connection from the
+most common library there is. A silent port is not cheaper than a closed one, so B-143 did not make it worse.
+
+**Consequence 3 — the socket is not the bottleneck; the rule about allocation is the casualty.** At the
+20 MB/s of D16 a swarm is about 15 000 datagrams a second and so about 2 MB/s of short-lived addresses.
+That is harmless to this heap (§1.2d) and it is still not "the hot path allocates nothing".
+
 ---
 
 ## 2. Decisions
@@ -1746,6 +1838,14 @@ consumer router with a NAT table of one to four thousand entries it is about con
 instead. A client that holds 726 sockets while transferring nothing is the case LEDBAT would not
 have helped with either.
 
+**Amended 2026-12-25 by [B-261](../backlog/B-261-what-utp-would-reach.md), at "µTP does not traverse a
+NAT either".** It used to be the whole argument, and it is too strong: a client that runs the DHT and µTP on
+one port holds its own mapping open, and 2.3 to 4.3 % of the addresses that let a TCP dial time out answered
+a µTP one (§1.8). The conclusion survives on a number instead: that is 9 to 11 % more peers on one swarm and
+4 % on the other, and hole punching adds about as much on the first and nothing on the second. What does not
+survive is "deferred, so nothing to do" — see
+[D23](#d23-µtp-stays-unbuilt-its-refusal-does-not-and-this-is-its-shape-if-it-is-built).
+
 ### D16. The download rate against the reference client, and what was between them
 
 *Opened 2026-09-18 by [B-114](../backlog/B-114-a-peer-that-stops-reading-stops-the-whole-session.md).
@@ -2009,6 +2109,81 @@ who is let in, the owner chose a link with a key over letting in the whole home 
 | a page from a cleartext address can do what the remote needs. It is no secure context, so there is no clipboard interface for it | *verified* ([B-253](../backlog/B-253-the-remote-is-built-for-a-browser.md), [B-255](../backlog/B-255-the-walk-through-the-remote-in-a-browser.md)): it pastes by the keys and by the phone's keyboard |
 | how large the page is, and how long it takes to open on a home network | *measured*: 5.3 MB, 1.3–1.5 s to the list with nothing kept and 0.9 s after that, in Chrome on a computer (B-255). Not measured on a phone |
 
+### D23. µTP stays unbuilt, its refusal does not, and this is its shape if it is built
+
+*Decided 2026-12-25 by [B-261](../backlog/B-261-what-utp-would-reach.md) on the measurements of
+[§1.8](#18-µtp-what-the-specification-two-implementations-and-this-jdk-say-and-what-a-swarm-answers). It
+amends [D14](#d14-µtp-is-deferred-and-the-number-that-would-change-that-is-not-the-obvious-one).*
+
+| Question, with its threshold written before the run | Verdict | The number |
+|---|---|---|
+| Does µTP reach peers TCP does not? Green from 25 % on both swarms, red to 5 % on both | **grey** | 9–11 % on one, 4 % on the other |
+| Would hole punching? The same lines | **grey** | 10 % and 0.7 % |
+| Is it worth answering a µTP SYN with a refusal? Green from 1 s saved | **green** | 3.0 s |
+| Can one virtual thread and one socket carry it? Green from 40 MB/s and nothing allocated | **grey** | the rate is green, over 100 MB/s; 130 B a datagram is not nothing |
+
+**Decision, in two halves.**
+
+1. **Refuse µTP out loud now** ([B-262](../backlog/B-262-a-utp-syn-is-refused-and-not-ignored.md)). A
+   twenty-byte `ST_RESET` turns 4.5 s into 1.5 s for every libtorrent that dials us. In the same swarms 29 to
+   140 addresses of each run already answer that way.
+2. **Do not build the transport for reach.** On the better swarm µTP and hole punching together are worth
+   about a fifth more peers dialled, on the other a twentieth, against the largest single piece of work in
+   the engine and the loss of two properties it is built around (below).
+
+**What would change it**, since D14's own condition — a run with a forwarded port set beside a reference
+client — is still not met:
+
+- that run, showing incoming peers short of the reference client's. Nothing here measured the incoming side;
+- politeness measured rather than argued: the round trip on the owner's line while this client seeds flat
+  out, against the same with a µTP client. A cap on upload (B-151) is the cheap answer to the same problem and
+  is the arm to beat. It is [Open question 11](#3-risks-and-open-questions);
+- a swarm the owner cares about where the first number is not a tenth but a quarter. The probe takes any
+  `.torrent`.
+
+**The shape, so that it does not have to be found again.** *Everything from here is design and not
+measurement; nothing of it exists.*
+
+- **The protocol is a state machine in common code, without a socket and without a clock** — a packet and a
+  time in, packets and a next deadline out — as `UdpTrackerProtocol` is. Loss, reordering and a queue that
+  fills are then a simulated link in `commonTest` under virtual time, and LEDBAT can be asserted.
+- **One socket and one reader for the process, owned by `TorrentSet`**, shared with the DHT and told apart by
+  the first byte. The socket stops being the DHT's: it is open when the DHT is off. The reader never
+  suspends, because it reads for every peer: what D1 says about one reader parking on a full pool would stop
+  them all.
+- **To the connection above, a stream is a blocking channel.** `SocketPeerConnection` needs of its socket a
+  read, a write, a read with a deadline, an end of output, a close and a remote address. Behind an interface
+  of those six, framing, MSE, the queues and every rule about buffers (B-147) stay as they are. That
+  interface is the first step and changes no behaviour.
+- **Back-pressure becomes ours.** With TCP the kernel's window closes when a connection stops reading for want
+  of a pooled buffer (D3). Here the advertised `wnd_size` has to say it, from a bounded buffer per stream that
+  is counted in B-174's budget; outside it, a hundred streams with a megabyte each is a hundred megabytes nobody
+  reserved.
+- **One timer for the socket**, not one per stream, holding the nearest deadline.
+- **What is lost.** A block arrives as a dozen datagrams and is copied once into its pooled buffer. A block sent
+  cannot use `transferTo` (D5): it is read, cut and kept until it is acknowledged. An encrypted connection
+  already pays the second (D15).
+- **The packet size is fixed at first**, with fragmentation allowed. Discovering it needs `IP_DONTFRAGMENT`,
+  and so `jdk.net` in the image. That a fixed size is good enough is a *hypothesis*.
+- **Dialling: TCP and µTP together, the first to open wins**, rather than libtorrent's µTP first, which is the
+  very cost measured above. Neither the double count in B-152's budget of dials nor its effect on a small
+  router's table (B-118) has been looked at.
+- **The order**: the interface; the state machine with its simulated link; the socket and both directions
+  against libtorrent; then `ut_holepunch`. Dialling without accepting stays rejected (B-101).
+- **It is accepted against libtorrent and not against itself.** D15 paid six iterations for that lesson, and
+  §1.8 has the trap laid: a client that follows the BEP's diagram and numbers its first data packet one past its
+  `ST_STATE` agrees with itself perfectly and never delivers a byte to anybody else.
+
+**Rejected:**
+
+- *A connected `DatagramChannel` per peer on the same port* (`SO_REUSEPORT`), which would give back one
+  thread per peer and drop the 130 B. Windows has no such option, and Windows is where the owner's client runs.
+- *`utp4j`, or libutp through the foreign memory API.* The first by B-101's reasoning, which its repository
+  still bears out. The second puts a native library for each platform into a distribution that has none of its own, for
+  the half of the work that common code can test best.
+
+---
+
 ## 3. Risks and open questions
 
 **Risk 1 — measured, and it did not happen.** Carrier pinning and compensation hiding a thread
@@ -2139,6 +2314,10 @@ module both can depend on, or its own? The brief made it depend on whether that 
 engine. It does not (§1.7). It does import a desktop UI kit and a palette library, so sharing means
 taking the Material half apart from them. Settled by [B-203](../backlog/B-203-the-module-the-phone-s-app-is.md),
 with the minimum Android version.
+
+**Open question 11.** What does this client's upload do to the rest of its owner's line, beside a µTP
+client's and beside its own upload cap? It is the reason µTP was invented and nothing here has measured it
+(D14, D23). It needs a line that can be saturated and somebody who agrees to have it saturated.
 
 ---
 

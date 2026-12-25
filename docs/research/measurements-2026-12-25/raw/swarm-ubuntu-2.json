@@ -1,0 +1,29 @@
+{
+  "torrent": "ubuntu-26.04.1-desktop-amd64.iso.torrent",
+  "at": "2026-12-25T15:54:53+0100",
+  "seconds": 80,
+  "dht_nodes_asked": 107,
+  "addresses": 727,
+  "tcp": 194,
+  "utp": 113,
+  "both": 92,
+  "tcp_only": 102,
+  "utp_only": 21,
+  "neither": 512,
+  "gain_percent": 10.8,
+  "tcp_timed_out": 421,
+  "tcp_timed_out_and_utp_open": 18,
+  "table_tcp_utp": {
+    "open/hung up": 10,
+    "open/open": 82,
+    "open/reset": 36,
+    "open/timeout": 66,
+    "other/hung up": 1,
+    "other/timeout": 3,
+    "refused/open": 2,
+    "refused/timeout": 106,
+    "timeout/hung up": 8,
+    "timeout/open": 10,
+    "timeout/timeout": 403
+  }
+}
