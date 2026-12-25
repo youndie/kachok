@@ -691,10 +691,15 @@ public class Session(
      *
      * A torrent that was paused before is still paused after: a re-check is a question, not a
      * decision to start.
+     *
+     * **A pass that fails is over**, and the counters go back to the pass before it. A row reads
+     * *Checking* off them alone once the error has been cleared by something else
+     * ([B-265](../../../../../../../../docs/backlog/B-265-a-failed-re-check-stays-checking.md)).
      */
     private suspend fun recheck(scope: CoroutineScope) {
         if (stopping) return
         val wasPaused = paused
+        val before = mutableState.value
         paused = true
         publish {
             // A held torrent stays queued through the pass rather than turning paused for good: the
@@ -709,20 +714,28 @@ public class Session(
             )
         }
         closeForRestart()
-        storage.flush()
-        // What this client believed a moment ago, kept across the pass that is about to disprove
-        // some of it. The re-check is the only thing that can tell "the picker was wrong" from
-        // "the bytes are wrong", and without this it threw the answer away as it found it (B-122).
-        val claimed = Bitfield.fromBytes(picker.completed.toBytes(), metainfo.pieceCount)
-        // The picker refuses to be restored into while it is in use, and rightly: at start-up that
-        // guard catches a check running after the first request went out. A re-check is the one
-        // caller that legitimately empties it first — every peer is closed by the lines above, so
-        // there is nothing in flight to hand out twice.
-        picker.forget()
-        if (blocking != null) {
-            kotlinx.coroutines.withContext(blocking) { verify(record = null, hasher = hasher) }
-        } else {
-            verify(record = null, hasher = hasher)
+        val claimed: Bitfield
+        try {
+            storage.flush()
+            // What this client believed a moment ago, kept across the pass that is about to disprove
+            // some of it. The re-check is the only thing that can tell "the picker was wrong" from
+            // "the bytes are wrong", and without this it threw the answer away as it found it (B-122).
+            claimed = Bitfield.fromBytes(picker.completed.toBytes(), metainfo.pieceCount)
+            // The picker refuses to be restored into while it is in use, and rightly: at start-up that
+            // guard catches a check running after the first request went out. A re-check is the one
+            // caller that legitimately empties it first — every peer is closed by the lines above, so
+            // there is nothing in flight to hand out twice.
+            picker.forget()
+            if (blocking != null) {
+                kotlinx.coroutines.withContext(blocking) { verify(record = null, hasher = hasher) }
+            } else {
+                verify(record = null, hasher = hasher)
+            }
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            publish { it.copy(verifiedPieces = before.verifiedPieces, verifyingOf = before.verifyingOf) }
+            throw failure
         }
         val lost = (0 until metainfo.pieceCount).count { claimed[it] && !picker.completed[it] }
         publish { it.copy(claimedNotOnDisk = lost) }
