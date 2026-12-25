@@ -2162,7 +2162,8 @@ public class Session(
                 minOf(room.toLong(), download.available / PeerWire.BLOCK_SIZE).toInt()
             }
         if (affordable <= 0) return
-        picker.next(link.connection.address, affordable, elapsedMillis()).forEach { request ->
+        val now = elapsedMillis()
+        picker.next(link.connection.address, affordable, now, link.recent.pace(now)).forEach { request ->
             download.take(request.length.toLong())
             if (!link.send(Message.Request(request.piece, request.begin, request.length))) return
             link.outstanding++

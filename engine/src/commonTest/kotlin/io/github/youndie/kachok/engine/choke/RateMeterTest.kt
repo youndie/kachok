@@ -14,6 +14,14 @@ class RateMeterTest {
     }
 
     @Test
+    fun thePaceDoesNotDipWhileASecondFills() {
+        val meter = RateMeter(windowSeconds = 2)
+        (0..30).forEach { tenth -> meter.add(100, tenth * 100L) }
+        assertEquals(550, meter.bytesPerSecond(3_099), "half the window has only begun")
+        assertEquals(1_000, meter.pace(3_099))
+    }
+
+    @Test
     fun aPeerThatStopsDecaysToNothing() {
         // The whole reason for a window: a peer that was fast an hour ago should lose its slot.
         val meter = RateMeter(windowSeconds = 10)

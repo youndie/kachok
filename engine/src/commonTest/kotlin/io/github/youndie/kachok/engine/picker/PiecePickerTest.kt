@@ -1007,4 +1007,78 @@ class PiecePickerTest {
         picker.next(a, 1, nowMillis = 0)
         assertTrue(picker.next(b, 1, nowMillis = 3 * PiecePicker.STRAGGLER_MILLIS).isEmpty())
     }
+
+    /** One open piece of sixteen blocks, and nothing else may begin. */
+    private fun fullWindow(): PiecePicker =
+        PiecePicker(
+            torrent(pieces = 2, pieceLength = 16 * PeerWire.BLOCK_SIZE),
+            maxStartedPieces = 1,
+            random = Random(5),
+        ).also { picker -> listOf(a, b, c).forEach { picker.peerWithIn(it, 2, 0, 1) } }
+
+    @Test
+    fun aFasterPeerStealsTheTailOfASlowPeersQueue() {
+        // B-268: a owes sixteen blocks at one a second, b gives a hundred a second.
+        val picker = fullWindow()
+        assertEquals(16, picker.next(a, 16, nowMillis = 0, bytesPerSecond = BLOCK_RATE).size)
+
+        val stolen = picker.next(b, 4, nowMillis = 10, bytesPerSecond = 100 * BLOCK_RATE)
+        assertFalse(picker.isEndgame)
+        assertEquals(listOf(15, 14, 13, 12), stolen.map { it.begin / PeerWire.BLOCK_SIZE })
+        assertEquals(listOf(a), picker.blockReceived(b, stolen.first().piece, stolen.first().begin))
+    }
+
+    @Test
+    fun aBlockAboutToArriveIsNotStolen() {
+        val picker = fullWindow()
+        picker.next(a, 16, nowMillis = 0, bytesPerSecond = BLOCK_RATE)
+        // The first is a second away, which is the margin; the second is two.
+        val stolen = picker.next(b, 16, nowMillis = 900, bytesPerSecond = 100 * BLOCK_RATE)
+        assertEquals((15 downTo 1).toList(), stolen.map { it.begin / PeerWire.BLOCK_SIZE })
+    }
+
+    @Test
+    fun peersOfOneSpeedShareAQueueAndDoNotTradeIt() {
+        // Ten blocks a second each. a's last is 1.6 s away; every block b takes puts its own next
+        // one 100 ms further, so it stops as soon as it would not be clearly sooner.
+        val picker = fullWindow()
+        picker.next(a, 16, nowMillis = 0, bytesPerSecond = 10 * BLOCK_RATE)
+        val stolen = picker.next(b, 16, nowMillis = 10, bytesPerSecond = 10 * BLOCK_RATE)
+        assertEquals(listOf(15, 14), stolen.map { it.begin / PeerWire.BLOCK_SIZE })
+        val back = picker.next(a, 16, nowMillis = 20, bytesPerSecond = 10 * BLOCK_RATE)
+        assertTrue(back.isEmpty(), "nor are they stolen back")
+    }
+
+    @Test
+    fun aBlockMovesUpWhenTheOnesAheadOfItArrive() {
+        val picker = fullWindow()
+        val owed = picker.next(a, 16, nowMillis = 0, bytesPerSecond = 10 * BLOCK_RATE)
+        owed.take(8).forEach { picker.blockReceived(a, it.piece, it.begin) }
+        // Eight left at ten a second: the last is 800 ms away, however late it was due when asked.
+        assertTrue(picker.next(b, 16, nowMillis = 800, bytesPerSecond = 100 * BLOCK_RATE).isEmpty())
+    }
+
+    @Test
+    fun aStolenBlockIsNotStolenAgain() {
+        val picker = fullWindow()
+        picker.next(a, 16, nowMillis = 0, bytesPerSecond = BLOCK_RATE)
+        val byB = picker.next(b, 1, nowMillis = 10, bytesPerSecond = 2 * BLOCK_RATE).single()
+        val byC = picker.next(c, 1, nowMillis = 20, bytesPerSecond = 100 * BLOCK_RATE).single()
+        assertEquals(byB.begin - PeerWire.BLOCK_SIZE, byC.begin, "one block has one thief")
+    }
+
+    @Test
+    fun anUnmeasuredPeerNeitherStealsNorIsRobbedAtOnce() {
+        val picker = fullWindow()
+        picker.next(a, 16, nowMillis = 0)
+        assertTrue(picker.next(b, 1, nowMillis = 5_000).isEmpty(), "nobody knows that b is faster")
+        val early = picker.next(b, 1, nowMillis = 3_000, bytesPerSecond = 100 * BLOCK_RATE)
+        assertTrue(early.isEmpty(), "a has its chance")
+        assertEquals(1, picker.next(b, 1, nowMillis = 4_100, bytesPerSecond = 100 * BLOCK_RATE).size)
+    }
+
+    private companion object {
+        /** One block a second. */
+        const val BLOCK_RATE = PeerWire.BLOCK_SIZE.toLong()
+    }
 }

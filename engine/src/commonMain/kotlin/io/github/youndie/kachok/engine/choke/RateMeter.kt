@@ -30,6 +30,19 @@ public class RateMeter(
         return buckets.sum() / windowSeconds
     }
 
+    /**
+     * The same total over the time it was really counted in: the second still filling counts for
+     * the part of it that has passed.
+     *
+     * [bytesPerSecond] reads low while that second fills, by up to half over a window of two, which
+     * a choker ranking peers against each other does not mind. A date worked out from it does: a
+     * block due in one second looks two away (B-268).
+     */
+    public fun pace(nowMillis: Long): Long {
+        advance(nowMillis)
+        return buckets.sum() * MILLIS / ((windowSeconds - 1) * MILLIS + nowMillis % MILLIS + 1)
+    }
+
     private fun index(nowMillis: Long): Int = ((nowMillis / MILLIS) % windowSeconds).toInt()
 
     /** Zeroes the buckets time has moved past, so a silent peer's rate decays to nothing. */

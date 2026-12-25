@@ -1903,6 +1903,51 @@ class SessionTest {
             job.cancelAndJoin()
         }
 
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    @Test
+    fun aPeerThatIsDeliveringStealsFromOneThatIsNot(): Unit =
+        runTest {
+            val metainfo = torrent(pieces = 40)
+            val dialer = FakeDialer(metainfo.infoHash)
+            val session =
+                session(
+                    metainfo,
+                    dialer,
+                    FakeTracker(listOf(peerA, peerB)),
+                    FakeStorage(),
+                    AgreeableHasher(metainfo),
+                    config = SessionConfig(maxStartedPieces = 2, pipelineDepth = 2, maxPeers = 10),
+                    timeSource = testScheduler.timeSource,
+                )
+
+            val job = session.start(kotlinx.coroutines.CoroutineScope(coroutineContext + handler))
+            testScheduler.runCurrent()
+            val silent = dialer.connections.getValue(peerA)
+            val fast = dialer.connections.getValue(peerB)
+            silent.incoming.send(PeerEvent.Received(Message.Bitfield(onlyPiece(metainfo.pieceCount, 0))))
+            silent.incoming.send(PeerEvent.Received(Message.Unchoke))
+            testScheduler.runCurrent()
+            fast.incoming.send(PeerEvent.Received(Message.Bitfield(allOf(metainfo.pieceCount))))
+            fast.incoming.send(PeerEvent.Received(Message.Unchoke))
+            testScheduler.runCurrent()
+
+            // Two blocks a second from one peer, nothing from the other, and room for two pieces of
+            // which the silent one holds the first. Stopped well before a straggler is one.
+            val answered = mutableSetOf<Int>()
+            repeat(16) {
+                fast.asked().firstOrNull { it.value !in answered }?.let { piece ->
+                    answered += piece.value
+                    fast.incoming.send(PeerEvent.BlockReceived(FakeBlock(piece, 0, PeerWire.BLOCK_SIZE)))
+                }
+                testScheduler.advanceTimeBy(500)
+                testScheduler.runCurrent()
+            }
+            assertTrue(PieceIndex(0) in fast.asked(), "the silent peer kept its block: ${fast.sent}")
+            job.cancelAndJoin()
+        }
+
+    private fun FakeConnection.asked(): List<PieceIndex> = sent.filterIsInstance<Message.Request>().map { it.piece }
+
     /** The client's block budget as a number of one-block pieces the test makes room for. */
     private class RoomForPieces(
         var free: Int,

@@ -288,6 +288,19 @@ sum of their caps — 36 buffers, 576 KiB, for the two above.
 > connected with nothing asked of them, because the endgame waits for the torrent's last reachable
 > block. An idle peer now takes over a block that has sat on another for ten seconds — a guess, not
 > a measurement — and the loser is cancelled, as in the endgame.
+>
+> **Amended again 2026-12-25 ([B-268](../backlog/B-268-a-fast-peer-steals-from-slow-ones.md)).**
+> Ten seconds saves a torrent whose peers are all slow; it does nothing for one fast peer among
+> them, which drains what is free in a moment and waits. A user saw a neighbour on their own network
+> give no more than anybody else in the swarm. Simulated, 180 peers of 16 to 530 KiB/s and pieces of
+> 8 MiB: a peer good for 15.6 MiB/s gave 1.7. The size of the request queue, the obvious suspect, was
+> not it: beside 40 slow peers, with room in the window, the same queue let a real peer give
+> 34 to 75 MiB/s. What replaces the wait is an estimate: the picker knows how many
+> blocks each peer owes and how fast it gives, so a faster peer takes at once what is more than a
+> second further off than it needs to be. The same peer then gives 13.2 MiB/s, the slow ones lose
+> nothing and 1.4 % of the blocks come twice. The second is measured: at 0.6 s the speed is the same
+> and the waste half as much again or more, because a peer has about half a second of its sending
+> past recall.
 
 **What is shared instead:** the listener, because there is one port and it is announced to every
 tracker; the DHT, because there is one routing table and BEP 5's `implied_port` needs one stable
