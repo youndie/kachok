@@ -82,13 +82,13 @@ class WordsTest {
     /** The lines are where a text would have them, and what is around them takes no place. */
     @Test
     fun whatWasDrawnStandsWhereTheTextWould() {
-        assertEquals(Color.Red to Color.White, endsOf(isRightToLeft = false))
-        assertEquals(Color.White to Color.Red, endsOf(isRightToLeft = true))
+        assertEquals((0..19).toList(), columnsOf(isRightToLeft = false))
+        assertEquals((40..59).toList(), columnsOf(isRightToLeft = true))
     }
 
-    /** The first pixel of a box of 60 and the last. */
-    private fun endsOf(isRightToLeft: Boolean): Pair<Color, Color> {
-        var ends = Color.Unspecified to Color.Unspecified
+    /** Where in a box of 60 the lines are, in its first row of pixels and in its last. */
+    private fun columnsOf(isRightToLeft: Boolean): List<Int> {
+        var columns = emptyList<Int>()
         runComposeUiTest {
             setContent {
                 RemoteTheme {
@@ -101,13 +101,16 @@ class WordsTest {
             }
             onNodeWithTag("box").assertHeightIsEqualTo(10.dp)
             val pixels = onNodeWithTag("box").captureToImage().toPixelMap()
-            ends = pixels[0, 0] to pixels[pixels.width - 1, pixels.height - 1]
+            val rows =
+                listOf(0, pixels.height - 1).map { y -> (0..<pixels.width).filter { pixels[it, y] == Color.Red } }
+            assertEquals(rows.first(), rows.last())
+            columns = rows.first()
             // It is asked again when what it read has changed.
             lines = 2
             waitForIdle()
             onNodeWithTag("box").assertHeightIsEqualTo(20.dp)
             lines = 1
         }
-        return ends
+        return columns
     }
 }
