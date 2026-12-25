@@ -438,6 +438,7 @@ class RemoteModelTest {
             typed("192.168.0.21", "K7Q2-M4XD")
             assertEquals("phone-1", backend.asked.single().deviceId)
             backend.answers(PairingAnswer.Refused("wrong"))
+            shows<RemoteState.Refused>()
             assertEquals("192.168.0.20", store.read()?.hosts?.single())
             press(RemoteAction.Back)
             press(RemoteAction.Back)

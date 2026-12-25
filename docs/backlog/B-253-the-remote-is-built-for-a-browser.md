@@ -52,6 +52,10 @@ with the page switched on by hand:
 
 Not tried here: a phone's browser, Safari and Firefox ([B-255](B-255-the-walk-through-the-remote-in-a-browser.md)).
 
+**Mutants** of the changed lines: 36 of `:wire`, all killed; 65 of `:remote`, 61 killed. Of the four that lived one was a missing assertion: that somebody
+who typed a wrong code is told so though the old pairing is there. The others are defaults: one that no code uses and the word "phone", which
+the pictures hold.
+
 - **Where the app says "this phone" the page says "this browser".** The settings' row still says *phones*
   ([B-254](B-254-the-switch-for-the-remote-in-a-browser.md)).
 - **Found:** a name in another script is boxes, [B-256](B-256-the-page-draws-latin-and-cyrillic-only.md).
