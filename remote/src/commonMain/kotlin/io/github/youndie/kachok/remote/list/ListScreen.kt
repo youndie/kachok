@@ -47,6 +47,7 @@ import io.github.youndie.kachok.remote.theme.PhoneButton
 import io.github.youndie.kachok.remote.theme.RemoteColours
 import io.github.youndie.kachok.remote.theme.Ring
 import io.github.youndie.kachok.remote.theme.Travelling
+import io.github.youndie.kachok.remote.theme.Words
 import io.github.youndie.kachok.remote.theme.inBothScripts
 
 /** The computer's torrents, and what stands over them. */
@@ -103,11 +104,10 @@ private fun Header(
     val figure = LocalRemoteType.current.figure
     Column(Modifier.heightIn(min = 88.dp).padding(start = 24.dp, top = 8.dp, end = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            BasicText(
+            Words(
                 state.name,
                 Modifier.weight(1f).semantics { heading() },
                 LocalRemoteType.current.headline.copy(color = RemoteColours.onSurface),
-                overflow = TextOverflow.Ellipsis,
                 maxLines = 1,
             )
             GlyphButton(Glyphs.Settings, Ink.body, "${state.name}: its limits, and forgetting it") {
@@ -192,7 +192,7 @@ internal fun StandingBand(
                             "Not connected — trying again",
                             style = type.body.copy(color = RemoteColours.onSurface),
                         )
-                        state.said?.let { BasicText(it, style = type.figure.copy(color = Ink.body)) }
+                        state.said?.let { Words(it, style = type.figure.copy(color = Ink.body)) }
                     }
                 }
                 Hairline(Ink.rule)
@@ -210,8 +210,8 @@ private fun Band(
     Column(Modifier.fillMaxWidth().background(Ink.errorBand).semantics { liveRegion = LiveRegionMode.Polite }) {
         Row(Modifier.padding(horizontal = 24.dp, vertical = 16.dp), Arrangement.spacedBy(12.dp)) {
             Glyph(Glyphs.Unlinked, RemoteColours.error, Modifier.padding(top = 2.dp).size(20.dp))
-            BasicText(
-                inBothScripts(sentence),
+            Words(
+                sentence,
                 Modifier.weight(1f),
                 LocalRemoteType.current.body.copy(color = RemoteColours.error),
             )
@@ -233,7 +233,7 @@ internal fun AnswerBand(
                 Glyph(Glyphs.Failed, RemoteColours.error, Modifier.padding(top = 6.dp).size(20.dp))
                 val type = LocalRemoteType.current
                 // The face says whose words they are: that there was no answer is the app's own.
-                BasicText(
+                Words(
                     answer.why,
                     Modifier.weight(1f).padding(vertical = 4.dp),
                     (if (answer.isNone) type.body else type.figure).copy(color = RemoteColours.error),

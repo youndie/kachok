@@ -51,6 +51,7 @@ import io.github.youndie.kachok.remote.theme.PhoneButton
 import io.github.youndie.kachok.remote.theme.Press
 import io.github.youndie.kachok.remote.theme.RemoteColours
 import io.github.youndie.kachok.remote.theme.Said
+import io.github.youndie.kachok.remote.theme.Words
 import io.github.youndie.kachok.remote.theme.inBothScripts
 import io.github.youndie.kachok.wire.Request
 import androidx.compose.foundation.layout.Row as Across
@@ -120,8 +121,8 @@ private fun Actions(
     val canAsk = state.takesCommands && sent == null
     Sheet(row.name) {
         Column(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 15.dp)) {
-            BasicText(
-                if (row.isNamed) inBothScripts(row.name) else inBothScripts(row.infoHash),
+            Words(
+                if (row.isNamed) row.name else row.infoHash,
                 Modifier.semantics { heading() },
                 (if (row.isNamed) type.strong else type.hash).copy(color = RemoteColours.onSurface),
             )
@@ -171,7 +172,7 @@ private fun Standing(
         Glyph(look.glyph, look.ink, Modifier.padding(top = 2.dp).size(16.dp))
         // The computer's own words where there are any; a magnet's are in a box of their own.
         val why = row.why.takeIf { sent == null && row.torrent != null }
-        BasicText(
+        Words(
             why ?: sent ?: look.words,
             Modifier.weight(1f, fill = false),
             (if (why == null) type.hint else type.figure).copy(color = ink),
@@ -236,8 +237,8 @@ private fun Removing(
                 .border(1.dp, Ink.outline, Corner)
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
-            BasicText(
-                if (row.isNamed) inBothScripts(row.name) else inBothScripts(row.infoHash),
+            Words(
+                if (row.isNamed) row.name else row.infoHash,
                 style = (if (row.isNamed) type.body else type.hash).copy(color = RemoteColours.onSurface),
             )
             row.torrent?.let {

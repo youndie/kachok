@@ -22,6 +22,8 @@ import io.github.youndie.kachok.remote.pairing.BrowserPairingStore
 import io.github.youndie.kachok.remote.pairing.Scanner
 import io.github.youndie.kachok.remote.pairing.ServedFrom
 import io.github.youndie.kachok.remote.pairing.browserName
+import io.github.youndie.kachok.remote.theme.BrowserWords
+import io.github.youndie.kachok.remote.theme.LocalForeignWords
 import io.github.youndie.kachok.remote.theme.LocalLineInput
 import io.github.youndie.kachok.remote.theme.RemoteColours
 import kotlinx.coroutines.MainScope
@@ -51,10 +53,13 @@ private fun start() {
         )
     whenSeen { model.setInSight(it) }
     BrowserBack(model, scope)
+    val words = BrowserWords()
     ComposeViewport {
         Box(Modifier.fillMaxSize().background(RemoteColours.surface).withoutTextMenu(), Alignment.TopCenter) {
             Box(Modifier.widthIn(max = WIDEST).fillMaxHeight()) {
-                CompositionLocalProvider(LocalLineInput provides BrowserLine) { RemoteApp(model, device = "browser") }
+                CompositionLocalProvider(LocalLineInput provides BrowserLine, LocalForeignWords provides words) {
+                    RemoteApp(model, device = "browser")
+                }
             }
         }
     }

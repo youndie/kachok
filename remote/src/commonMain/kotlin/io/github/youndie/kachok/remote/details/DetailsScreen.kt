@@ -63,6 +63,7 @@ import io.github.youndie.kachok.remote.theme.Page
 import io.github.youndie.kachok.remote.theme.PhoneButton
 import io.github.youndie.kachok.remote.theme.RemoteColours
 import io.github.youndie.kachok.remote.theme.Ring
+import io.github.youndie.kachok.remote.theme.Words
 import io.github.youndie.kachok.remote.theme.inBothScripts
 import io.github.youndie.kachok.wire.Request
 import io.github.youndie.kachok.wire.TorrentState
@@ -164,8 +165,8 @@ private fun Head(
     val look = row.state.look
     val isError = row.state == RowState.ERROR
     Column(Modifier.fillMaxWidth().padding(start = 24.dp, top = top, end = 24.dp, bottom = 16.dp)) {
-        BasicText(
-            inBothScripts(row.name),
+        Words(
+            row.name,
             Modifier.semantics { heading() },
             type.title.copy(color = if (isError) RemoteColours.error else RemoteColours.onSurface),
         )
@@ -184,7 +185,7 @@ private fun Head(
         }
         Bar(row, look, Modifier.padding(top = 8.dp))
         row.why?.let {
-            BasicText(it, Modifier.padding(top = 10.dp), type.refusal.copy(color = RemoteColours.error))
+            Words(it, Modifier.padding(top = 10.dp), type.refusal.copy(color = RemoteColours.error))
         }
         BasicText(
             row.howMuch(torrent),

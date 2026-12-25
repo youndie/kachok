@@ -36,6 +36,7 @@ import io.github.youndie.kachok.remote.theme.LocalRemoteType
 import io.github.youndie.kachok.remote.theme.RemoteColours
 import io.github.youndie.kachok.remote.theme.Travelling
 import io.github.youndie.kachok.remote.theme.Warning
+import io.github.youndie.kachok.remote.theme.Words
 import io.github.youndie.kachok.remote.theme.inBothScripts
 import io.github.youndie.kachok.wire.Request
 import androidx.compose.foundation.layout.Row as Across
@@ -121,11 +122,10 @@ internal fun TorrentRow(
         Glyph(look.glyph, look.ink, Modifier.padding(top = 2.dp).size(20.dp), if (isError) look.words else null)
         Column(Modifier.weight(1f)) {
             Across(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                BasicText(
-                    inBothScripts(row.name),
+                Words(
+                    row.name,
                     Modifier.weight(1f),
                     (if (row.isNamed) type.body else type.hash).copy(color = look.nameInk),
-                    overflow = TextOverflow.Ellipsis,
                     maxLines = 1,
                 )
                 row.percent?.let {
@@ -140,11 +140,10 @@ internal fun TorrentRow(
             val isBarless = isError && row.torrent == null
             if (!isBarless) Bar(row, look, Modifier.padding(top = 6.dp))
             if (isError && sent == null) {
-                BasicText(
+                Words(
                     row.why.orEmpty(),
                     Modifier.padding(top = if (isBarless) 2.dp else 6.dp),
                     (if (isBarless) type.rowErrorOnTwoLines else type.rowError).copy(color = Ink.errorDetail),
-                    overflow = TextOverflow.Ellipsis,
                     maxLines = if (isBarless) 2 else 1,
                 )
             } else {

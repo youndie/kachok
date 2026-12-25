@@ -22,6 +22,7 @@ import io.github.youndie.kachok.remote.list.percent
 import io.github.youndie.kachok.remote.theme.Ink
 import io.github.youndie.kachok.remote.theme.LocalRemoteType
 import io.github.youndie.kachok.remote.theme.RemoteColours
+import io.github.youndie.kachok.remote.theme.Words
 import io.github.youndie.kachok.remote.theme.inBothScripts
 import io.github.youndie.kachok.wire.FileState
 import io.github.youndie.kachok.wire.PeerState
@@ -39,8 +40,8 @@ internal fun Files(
         items(files) { file ->
             val ink = if (file.wanted) Ink.body else Ink.hint
             Line {
-                BasicText(
-                    inBothScripts(file.path),
+                Words(
+                    file.path,
                     style = type.body.copy(color = if (file.wanted) RemoteColours.onSurface else Ink.hint),
                 )
                 Row(Modifier.fillMaxWidth().padding(top = 2.dp), Arrangement.SpaceBetween) {
@@ -74,11 +75,10 @@ internal fun Peers(
                     maxLines = 1,
                 )
                 Row(Modifier.fillMaxWidth().padding(top = 6.dp), Arrangement.spacedBy(12.dp)) {
-                    BasicText(
+                    Words(
                         peer.client.ifBlank { "—" },
                         Modifier.weight(1f),
                         type.hint.copy(color = if (peer.client.isBlank()) Ink.hint else Ink.body),
-                        overflow = TextOverflow.Ellipsis,
                         maxLines = 1,
                     )
                     if (hasRates) {
@@ -134,7 +134,7 @@ internal fun Trackers(
         items(trackers) { tracker ->
             val isFailed = tracker.status == "Failed"
             Line {
-                BasicText(tracker.url, style = type.figure.copy(color = RemoteColours.onSurface))
+                Words(tracker.url, style = type.figure.copy(color = RemoteColours.onSurface))
                 BasicText(
                     tracker.words,
                     Modifier.padding(top = 4.dp),
@@ -148,7 +148,7 @@ internal fun Trackers(
                     ),
                 )
                 tracker.message?.let {
-                    BasicText(
+                    Words(
                         it,
                         Modifier.padding(top = 4.dp),
                         type.figure.copy(color = if (isFailed) Ink.errorDetail else Ink.body),
