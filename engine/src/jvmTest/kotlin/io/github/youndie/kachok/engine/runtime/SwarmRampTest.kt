@@ -43,6 +43,14 @@ import kotlin.time.Duration.Companion.seconds
 @OptIn(ExperimentalCoroutinesApi::class)
 class SwarmRampTest {
     @Test
+    fun resumingTriesTheProductivePeerBeforeRepeatingTheDeadPrefix(): Unit =
+        runTest {
+            val peers = listOf(Timeout, Sender())
+            val trial = runSwarm("resume", peers, seconds = 22, dials = 1, pauseAt = 15)
+            assertTrue(trial.mibAt(22) - trial.mibAt(15) >= 16, trial.summary)
+        }
+
+    @Test
     fun aPauseDoesNotLetAPendingHandshakeReopenTheTransfer(): Unit =
         runTest {
             val trial = runSwarm("pause", listOf(Sender(dialDelay = 1_500)), seconds = 3, pauseAt = 1)

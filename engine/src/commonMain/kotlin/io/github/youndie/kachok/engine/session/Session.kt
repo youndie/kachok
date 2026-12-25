@@ -179,7 +179,7 @@ public class Session(
     public val state: StateFlow<SessionState> = mutableState.asStateFlow()
 
     private val connected = LinkedHashMap<PeerAddress, PeerLink>()
-    private val known = LinkedHashSet<PeerAddress>()
+    private var known = LinkedHashSet<PeerAddress>()
     private val failed = LinkedHashMap<PeerAddress, Failure>()
 
     /**
@@ -249,22 +249,6 @@ public class Session(
 
     /** B-112: what came of each interested peer, counted at its teardown. */
     private val interestOutcomes = HashMap<String, Int>()
-
-    /**
-     * Peers this client hung up on deliberately — for a pause or a re-check.
-     *
-     * [serve]'s `finally` records every disconnection in [failed] so that a peer which accepts and
-     * immediately hangs up is not redialled in a tight loop. A peer *we* closed is not that, and
-     * treating it as one is a race with a visible cost: `resume` and `recheck` clear [failed] and
-     * dial, and the `finally` blocks of the peers they just closed are still draining and put every
-     * address back — after which nothing dials until the reconnect delay expires.
-     *
-     * `resume` worked around it by clearing after the announce, which is a bet on how long a
-     * `finally` takes. This is the same fix without the bet, and it covers `recheck` too, where the
-     * bet was losing: a re-check that found a bad piece then sat there with a connected peer and no
-     * requests until the delay ran out.
-     */
-    private val closedByUs = HashSet<PeerAddress>()
 
     /**
      * How many peers to keep up, which [Command.Reconfigure] may change.
@@ -717,9 +701,7 @@ public class Session(
             // pass ends by leaving a torrent that was not transferring as it was.
             it.copy(paused = !queued, connectedPeers = 0, unchokedPeers = 0, outstandingRequests = 0)
         }
-        closedByUs += connected.keys
-        connected.snapshot().forEach { it.connection.close() }
-        connected.clear()
+        closeForRestart()
         storage.flush()
         // What this client believed a moment ago, kept across the pass that is about to disprove
         // some of it. The re-check is the only thing that can tell "the picker was wrong" from
@@ -785,40 +767,51 @@ public class Session(
             )
         }
         announce(AnnounceEvent.STOPPED)
-        closedByUs += connected.keys
-        connected.snapshot().forEach { it.connection.close() }
-        connected.clear()
+        closeForRestart()
         storage.flush()
         // Same order as the stop, and for the same reason: the record vouches for what is on the
         // disk, so it is written after the flush and never before.
         saveResume()
     }
 
-    /**
-     * Back on: `started`, and dial.
-     *
-     * [failed] is cleared because pausing filled it — every peer this session hung up on was
-     * recorded as a failure by [serve]'s `finally`, and without this a resume would sit through the
-     * reconnect delay before touching a swarm it was talking to a moment ago.
-     *
-     * It used to matter that this happened *after* the announce: the `finally` blocks were still
-     * draining and would undo a clear made at the top. [closedByUs] removes that bet — a peer this
-     * client hung up on is never recorded as a failure in the first place — and the ordering here
-     * is now only about announcing before dialling.
+    /** The next dial should go to a proven sender before the original tracker order.
+     * Keep this preference in memory only. An incoming socket's source port is not a
+     * listening address. Detach the old picker entries before any new link can take over.
      */
+    private fun closeForRestart() {
+        val now = elapsedMillis()
+        val links = connected.snapshot()
+        val senders =
+            links
+                .asSequence()
+                .filter { it.dialled && it.download.bytesPerSecond(now) > 0 }
+                .sortedByDescending { it.download.bytesPerSecond(now) }
+                .mapTo(LinkedHashSet()) { it.connection.address }
+        if (senders.isNotEmpty()) {
+            senders.addAll(known)
+            known = senders
+        }
+        connected.clear()
+        for (link in links) {
+            picker.removePeer(link.connection.address)
+            departedUploaded += link.connection.uploaded
+            link.connection.close()
+        }
+    }
+
+    /** Give a known sender a head start while the tracker looks for more peers. */
     private suspend fun resume(scope: CoroutineScope) {
         if (!paused || stopping) return
         paused = false
         queued = false
         publish { it.copy(paused = false, queued = false) }
+        failed.clear()
+        connectMore(scope)
         val peers = announce(AnnounceEvent.STARTED)
         if (peers.isNotEmpty()) {
             known += peers
             publish { it.copy(knownPeers = known.size) }
         }
-        // Everything this pause closed is exempt through [closedByUs]; this is for peers that had
-        // genuinely failed before it, which a person pressing *Resume* is entitled to have retried.
-        failed.clear()
         connectMore(scope)
         dhtWake.trySend(Unit)
     }
@@ -1247,7 +1240,7 @@ public class Session(
             .sortedWith(compareBy<PeerLink>({ !it.choked }, { it.download.bytesPerSecond(now) }))
             .take(excess)
             .forEach { link ->
-                closedByUs += link.connection.address
+                link.closedByUs = true
                 link.connection.close()
             }
     }
@@ -1458,7 +1451,7 @@ public class Session(
                 // which is a busy wait against somebody else's machine as well as our own. A peer
                 // this client hung up on for a pause or a re-check is not that, and must not be
                 // made to serve the delay.
-                val ours = closedByUs.remove(address)
+                val ours = link.closedByUs
                 if (!ours) peerLeft(address)
                 // Counted here and not at every `close()`: this is the one place that knows the
                 // connection was the registered one and is really over. A peer this client hung up
@@ -2323,6 +2316,8 @@ public class Session(
     private class PeerLink(
         val connection: PeerConnection,
     ) {
+        var closedByUs = false
+
         /** What ended this connection, or null when the peer simply closed it (B-105). */
         var endedBy: Exception? = null
 
