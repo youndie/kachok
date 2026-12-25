@@ -48,4 +48,7 @@ and go while phones are connected. Each criterion is a test of `ListenersPageTes
 - **Outside the item:** `WebSocketServerTest` asked the first interface that is up whether somebody listens there. A VPN's answers yes at
   any port, so the test failed wherever one is on; it asks another interface now.
 
-@@MUT@@
+**Mutants** of the changed lines of `:control`: 192, of which 177 are killed, 2 run into the time limit and 13 live. The first run left 31; one of
+them was a file that was sent and kept its place, for which there is a test now. What lives changes nothing that can be seen: a `flush` before
+the socket is closed (3), the size of a buffer and when its reading ends (6), how many bytes of the hash are in a tag (2), a limit that
+no text of digits reaches, and a field that is written before it is read.
