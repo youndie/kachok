@@ -1,0 +1,20 @@
+6950860d5a6d8fb780fbc3f5df8c8362d5dcfb8d9149564dcf7e82adb6a5ff5f  engine-jvm-0.1.0-SNAPSHOT.jar
+== before
+kachok: peers on port 6881, saving to /tmp/out
+libtorrent 2.1.3.0
+  port 6881 4.502 s
+  port 6881 4.502 s
+  port 6881 4.513 s
+  port 6881 4.505 s
+  port 6881 4.506 s
+against 6881 median 4.505 s (5 of 5), DHT answered 5 of 5
+88bd8f35fb71b05a0bdd6451de913969cdc0c7889cabbf3b0bc6e1c21db69699  engine-jvm-0.1.0-SNAPSHOT.jar
+== after
+kachok: peers on port 6881, saving to /tmp/out
+libtorrent 2.1.3.0
+  port 6881 1.506 s
+  port 6881 1.503 s
+  port 6881 1.503 s
+  port 6881 1.509 s
+  port 6881 1.520 s
+against 6881 median 1.506 s (5 of 5), DHT answered 5 of 5

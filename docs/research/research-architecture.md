@@ -2126,7 +2126,9 @@ amends [D14](#d14-µtp-is-deferred-and-the-number-that-would-change-that-is-not-
 
 1. **Refuse µTP out loud now** ([B-262](../backlog/B-262-a-utp-syn-is-refused-and-not-ignored.md)). A
    twenty-byte `ST_RESET` turns 4.5 s into 1.5 s for every libtorrent that dials us. In the same swarms 29 to
-   140 addresses of each run already answer that way.
+   140 addresses of each run already answer that way. **Built the same day**, and a running client gives the same
+   numbers as the stand-in did: 4.505 s before, 1.506 s after. Only where the DHT is on, which is the default;
+   with it off the UDP port stays closed.
 2. **Do not build the transport for reach.** On the better swarm µTP and hole punching together are worth
    about a fifth more peers dialled, on the other a twentieth, against the largest single piece of work in
    the engine and the loss of two properties it is built around (below).

@@ -16,6 +16,7 @@ import java.io.IOException
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
+import java.net.InetSocketAddress
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -232,4 +233,45 @@ class DatagramKrpcTransportTest {
                 asker.close()
             }
         }
+
+    /**
+     * A peer that dials µTP is refused on the DHT's own socket, and the DHT goes on answering
+     * there (B-262).
+     */
+    @Test
+    fun aUtpSynIsRefusedAndTheNextQueryIsAnswered(): Unit =
+        runBlocking {
+            val client = transport()
+            client.onQuery = { query, _ -> KrpcMessage.Response(query.transactionId, BDictionary(emptyMap())) }
+            client.start(reader)
+            DatagramSocket(0, InetAddress.getLoopbackAddress()).use { peer ->
+                peer.soTimeout = 2_000
+                val syn = ByteArray(20) { (0xA0 + it).toByte() }
+                syn[0] = 0x41
+                syn[1] = 0
+                val reset = syn.copyOf()
+                reset[0] = 0x31
+
+                // The reset gets no answer, so the first thing back is the refusal of the SYN.
+                listOf(reset, syn).forEach { peer.send(DatagramPacket(it, it.size, client.socketAddress())) }
+                val refusal = peer.receiveBytes()
+
+                assertEquals(0x31, refusal[0].toInt(), "not an ST_RESET")
+                assertEquals(syn.slice(2..3), refusal.slice(2..3), "the connection id")
+                assertEquals(syn.slice(16..17), refusal.slice(18..19), "ack_nr is not the SYN's seq_nr")
+
+                val ping = Krpc.encode(KrpcMessage.Query(byteArrayOf(1, 2), Krpc.PING, Krpc.ping(self)))
+                peer.send(DatagramPacket(ping, ping.size, client.socketAddress()))
+                val answer = peer.receiveBytes()
+                assertTrue(Krpc.decode(answer, answer.size) is KrpcMessage.Response, "the DHT went quiet")
+            }
+        }
+
+    private fun DatagramKrpcTransport.socketAddress() = InetSocketAddress(InetAddress.getLoopbackAddress(), port)
+
+    private fun DatagramSocket.receiveBytes(): ByteArray {
+        val datagram = DatagramPacket(ByteArray(4096), 4096)
+        receive(datagram)
+        return datagram.data.copyOf(datagram.length)
+    }
 }

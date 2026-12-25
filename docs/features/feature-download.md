@@ -196,6 +196,15 @@ keep-alives, the `force()`, the request expiry, the choke pass, the peer exchang
 * **Automated:** `EncryptedPeerTest#aPeerThatWillNotSpeakMseIsDialledAgainInTheClear`,
   `EncryptedPeerTest#aClientThatRequiresEncryptionTurnsAPlaintextPeerAway`
 
+### Scenario: A peer that dials µTP is sent to TCP
+* **Given:** a client with the DHT on, so that something reads the UDP port of its listener's number.
+* **When:** a peer opens a µTP connection to it.
+* **Then:** it is refused at once, with a reset that peer will believe, and the DHT goes on answering on
+  the same port. A µTP packet that opens nothing gets no answer.
+* **Automated:** `UtpRefuserTest#aSynIsAnsweredWithItsOwnIdAndItsNumberAcknowledged`,
+  `UtpRefuserTest#nothingButASynIsAnswered`,
+  `DatagramKrpcTransportTest#aUtpSynIsRefusedAndTheNextQueryIsAnswered`
+
 ### Scenario: A finished download serves the next client
 * **Given:** a client that has the torrent and was started with `--seed`.
 * **When:** a second client asks it for the whole torrent.
