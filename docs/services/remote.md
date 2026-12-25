@@ -124,8 +124,9 @@ It is the app with another way in, for the one computer it came from (`ServedFro
   bring the browser's menu with *Paste* ([B-258](../backlog/B-258-paste-with-the-mouse.md)). The fields for a code and a limit are Compose's, and are typed into.
 - **What a cleartext address may not do** and this page goes without: `navigator.clipboard`, so the page never reads what was copied, the
   browser puts it into the field; being installed; opening `magnet:` links.
-- **Names in Latin and Cyrillic only.** A page has no fonts of the system's, and other scripts are drawn as boxes
-  ([B-256](../backlog/B-256-the-page-draws-latin-and-cyrillic-only.md)).
+- **A text with a letter that the app's own faces have not** is written by the browser, with the system's faces, into a picture that Compose draws in the
+  text's place (`Words`, `BrowserWords`; [B-256](../backlog/B-256-the-page-draws-latin-and-cyrillic-only.md)). Nothing is fetched for it but the page's own faces, once more and only then. Whatever
+  comes from outside, a name above all, has to be drawn with `Words` and not with `BasicText`, or it is boxes in a browser.
 
 ## 2a. Code anchors
 

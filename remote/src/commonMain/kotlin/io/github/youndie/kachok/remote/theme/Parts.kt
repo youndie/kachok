@@ -101,7 +101,7 @@ internal fun Headline(
     text: String,
     modifier: Modifier = Modifier,
 ) {
-    BasicText(
+    Words(
         text,
         modifier.semantics { heading() },
         LocalRemoteType.current.headline.copy(color = RemoteColours.onSurface),
@@ -113,7 +113,7 @@ internal fun Body(
     text: AnnotatedString,
     modifier: Modifier = Modifier,
 ) {
-    BasicText(text, modifier, LocalRemoteType.current.body.copy(color = Ink.body))
+    Words(text, modifier, LocalRemoteType.current.body.copy(color = Ink.body))
 }
 
 @Composable
@@ -176,7 +176,7 @@ private fun Boxed(
     style: TextStyle,
     modifier: Modifier,
 ) {
-    BasicText(
+    Words(
         sentence,
         modifier
             .fillMaxWidth()

@@ -52,6 +52,7 @@ import io.github.youndie.kachok.remote.theme.PhoneButton
 import io.github.youndie.kachok.remote.theme.Press
 import io.github.youndie.kachok.remote.theme.RemoteColours
 import io.github.youndie.kachok.remote.theme.Said
+import io.github.youndie.kachok.remote.theme.Words
 import io.github.youndie.kachok.remote.theme.inBothScripts
 import io.github.youndie.kachok.wire.MagnetCheck
 import kotlinx.coroutines.flow.drop
@@ -178,10 +179,9 @@ private fun Card(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            BasicText(
-                inBothScripts(file.name),
+            Words(
+                file.name,
                 style = type.label.copy(color = RemoteColours.onSurface),
-                overflow = TextOverflow.Ellipsis,
                 maxLines = 4,
             )
             file.size?.let {

@@ -2005,7 +2005,7 @@ who is let in, the owner chose a link with a key over letting in the whole home 
 
 | Claim it rests on | State |
 |---|---|
-| Compose Multiplatform 1.13 draws `:remote` in a browser as on the phone | *verified* in Chrome 149 and 159 and in the Safari of iOS 27, **except for the scripts** it has no face for: Latin and Cyrillic only ([B-256](../backlog/B-256-the-page-draws-latin-and-cyrillic-only.md)) |
+| Compose Multiplatform 1.13 draws `:remote` in a browser as on the phone | *verified* in Chrome 149 and 159 and in the Safari of iOS 27, **except for the scripts** it has no face for: Latin and Cyrillic only ([B-256](../backlog/B-256-the-page-draws-latin-and-cyrillic-only.md)), which the browser itself has written since |
 | a page from a cleartext address can do what the remote needs. It is no secure context, so there is no clipboard interface for it | *verified* ([B-253](../backlog/B-253-the-remote-is-built-for-a-browser.md), [B-255](../backlog/B-255-the-walk-through-the-remote-in-a-browser.md)): it pastes by the keys and by the phone's keyboard |
 | how large the page is, and how long it takes to open on a home network | *measured*: 5.3 MB, 1.3–1.5 s to the list with nothing kept and 0.9 s after that, in Chrome on a computer (B-255). Not measured on a phone |
 

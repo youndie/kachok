@@ -108,7 +108,7 @@ same network, 2026-12-25 ([B-254](../backlog/B-254-the-switch-for-the-remote-in-
 
 * **The computer's address changes**: to the browser that is another site, with nothing kept, and it has to be let in again. The app knows several
   addresses; a page knows its own.
-* **Names in other scripts than Latin and Cyrillic** are drawn as boxes ([B-256](../backlog/B-256-the-page-draws-latin-and-cyrillic-only.md)).
+* **A name in a script that the device itself has no font for** is drawn as boxes, as everywhere on that device.
 * **A code cannot be pasted with a mouse alone**: only the field for a link has the browser's menu. The keys paste, and the link from the computer has the code in it.
 
 ## 6. Out of scope

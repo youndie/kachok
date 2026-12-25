@@ -53,7 +53,7 @@ which is also the order of work.
 
 <!-- BEGIN INDEX -->
 
-## Open (16)
+## Open (15)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -62,7 +62,6 @@ which is also the order of work.
 | [B-189](docs/backlog/B-189-the-readme-says-what-an-unsigned-installer-looks-like.md) `[ ]` | The README says what an unsigned installer looks like on first start, platform by platform | P2 | S | B-187 |
 | [B-220](docs/backlog/B-220-a-silent-tracker-holds-up-a-stop.md) `[ ]` | A tracker that never answers holds a stop back, and the record waits behind it | P2 | S | - |
 | [B-235](docs/backlog/B-235-a-torrent-that-cannot-be-opened-cannot-be-removed.md) `[ ]` | A remembered torrent that cannot be opened cannot be removed | P2 | S | - |
-| [B-256](docs/backlog/B-256-the-page-draws-latin-and-cyrillic-only.md) `[ ]` | The page draws a Japanese name as boxes | P2 | M | - |
 | [B-80](docs/backlog/B-80-the-ui-moves-to-commonmain.md) `[~]` | The UI moves to commonMain | P2 | L | B-79 |
 | [B-193](docs/backlog/B-193-the-fixes-edges-that-no-test-pins.md) `[ ]` | The edges of four recent fixes that no test pins down | P3 | M | - |
 | [B-214](docs/backlog/B-214-the-app-on-ios.md) `[ ]` | iOS: targets for `:wire` and `remote`, the app on a simulator, a walk | P3 | L | B-211 |
@@ -74,7 +73,7 @@ which is also the order of work.
 | [B-41](docs/backlog/B-41-android-and-ios-targets.md) `[ ]` | Phase 3: Android and iOS targets on the engine | P3 | XL | B-39 |
 | [B-87](docs/backlog/B-87-a-server-with-a-web-face.md) `[ ]` | Phase 3: a headless server with a web face, installable on a box that is always on | P3 | XL | B-80 |
 
-## Closed (242)
+## Closed (243)
 
 **M0 — The build and its gates**
 
@@ -369,6 +368,7 @@ which is also the order of work.
 - [B-253](docs/backlog/B-253-the-remote-is-built-for-a-browser.md) `[x]` - The remote is built for a browser, and a link lets it in
 - [B-254](docs/backlog/B-254-the-switch-for-the-remote-in-a-browser.md) `[x]` - The switch for the remote in a browser, and its link
 - [B-255](docs/backlog/B-255-the-walk-through-the-remote-in-a-browser.md) `[x]` - The walk through the remote in a browser
+- [B-256](docs/backlog/B-256-the-page-draws-latin-and-cyrillic-only.md) `[x]` - The page draws a Japanese name as boxes
 - [B-257](docs/backlog/B-257-the-page-knows-a-finger-and-not-a-mouse.md) `[x]` - On a computer the page answers a right click and Escape
 - [B-258](docs/backlog/B-258-paste-with-the-mouse.md) `[x]` - A link can be pasted into the page with the mouse
 
