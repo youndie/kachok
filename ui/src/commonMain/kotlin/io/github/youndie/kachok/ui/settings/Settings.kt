@@ -107,7 +107,7 @@ internal enum class SettingKey(
 internal class Setting(
     val key: SettingKey,
     val label: String,
-    /** The design's own rule: the default is printed, not hidden in a blank field. */
+    /** The design's own rule: the default is printed, not hidden in a blank field — but see [folder]. */
     val default: String,
     val value: String,
     val note: String? = null,
@@ -126,7 +126,10 @@ internal class Setting(
      * move the row under the person's hands.
      */
     val absentAs: String? = null,
-    /** A directory rather than a number: a wider field with a folder in it, and a Browse button. */
+    /**
+     * A directory rather than a number: a wider field with a folder in it, and a Browse button. Its
+     * default is printed only while it is the one in use (B-259).
+     */
     val folder: Boolean = false,
     /**
      * Whether this row can be changed *on this machine*, as opposed to ever.
@@ -313,7 +316,10 @@ private fun SettingRow(
                 horizontalArrangement = Arrangement.spacedBy(if (setting.unit == null) 10.dp else 8.dp),
             ) {
                 if (setting.folder) {
-                    DefaultPath(setting.default)
+                    // Not beside a folder somebody chose (B-259): two paths side by side, each cut to
+                    // its end, do not say which of them is used, and the default's hint answered with
+                    // the one that is not. A number's default is a measurement; this one advises nothing.
+                    if (setting.value == setting.default) DefaultPath(setting.default)
                 } else {
                     Text("default ${setting.default}", style = DEFAULT, color = scheme.textFaint)
                 }

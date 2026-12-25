@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -74,6 +75,17 @@ class LongDefaultTest {
             mainClock.advanceTimeBy(HINT_DELAY_MILLIS + 200L)
 
             onNodeWithText(LONG_DEFAULT).assertExists("the hover did not show the whole default")
+        }
+
+    /** Beside a folder somebody chose there is no second path to take for it, and no hint of one (B-259). */
+    @Test
+    fun aChosenFolderStandsAlone(): Unit =
+        runComposeUiTest {
+            setContent { KachokTheme { SettingsScreen(settingsOf(Preferences(directory = "/srv/films"))) } }
+            onNodeWithText("/srv/films").assertExists()
+            // Both words: a row of the limits is called *Downloads at once*.
+            val default = hasText("default ", substring = true) and hasText("Downloads", substring = true)
+            assertEquals(0, onAllNodes(default).fetchSemanticsNodes().size)
         }
 
     @Test

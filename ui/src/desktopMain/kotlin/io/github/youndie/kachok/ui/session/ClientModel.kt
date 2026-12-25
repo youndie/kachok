@@ -345,7 +345,8 @@ internal class ClientModel(
                         report = { System.err.println("kachok: $it") },
                     )
                 }
-                initial?.let { torrentAt(it, preferences.value.directory) }?.let { named ->
+                val setting = preferences.value.directory
+                initial?.let { torrentAt(it, saveTo = setting, defaultDirectory = setting) }?.let { named ->
                     if (set.torrents.none { it.metainfo.infoHash == named.metainfo?.infoHash }) {
                         open(set, named, scope, torrents)?.let { returned.send(it) }
                     }
