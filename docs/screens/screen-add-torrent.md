@@ -32,6 +32,7 @@ A magnet link or a `.torrent`, for the computer to download into its own directo
 | The link or the file, never both, and what *Add* sends | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/adding/Adding.kt` |
 | A file, and what is wrong with it | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/adding/TorrentFile.kt` |
 | How Android reads one | `remote/src/androidMain/kotlin/io/github/youndie/kachok/remote/adding/ReadTorrentFile.kt` |
+| The field, where a browser edits it | `remote/src/wasmJsMain/kotlin/io/github/youndie/kachok/remote/adding/BrowserLine.kt` |
 | Whether a link can be sent | `wire/src/commonMain/kotlin/io/github/youndie/kachok/wire/MagnetCheck.kt` |
 | When the page opens and closes | `remote/src/commonMain/kotlin/io/github/youndie/kachok/remote/RemoteModel.kt` |
 | Which links and files Android offers it for | `remote-android/src/main/AndroidManifest.xml` |

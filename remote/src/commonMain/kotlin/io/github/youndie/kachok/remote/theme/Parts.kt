@@ -38,8 +38,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -291,11 +293,15 @@ internal fun Field(
     focus: FocusRequester = remember { FocusRequester() },
     /** It had the keyboard and has not any more. */
     onLeave: () -> Unit = {},
+    /** Any text and nothing said about it, so that [LocalLineInput] can have it. */
+    isPlain: Boolean = false,
     under: @Composable () -> Unit,
 ) {
     val type = LocalRemoteType.current
     val touches = remember { MutableInteractionSource() }
-    val isFocused by touches.collectIsFocusedAsState()
+    val hasFocus by touches.collectIsFocusedAsState()
+    var isTyping by remember { mutableStateOf(false) }
+    val isFocused = hasFocus || isTyping
     val leave by rememberUpdatedState(onLeave)
     if (isFocused) DisposableEffect(Unit) { onDispose { leave() } }
     val rule =
@@ -313,37 +319,56 @@ internal fun Field(
                 type.label.copy(color = Ink.body),
             )
         }
-        BasicTextField(
-            state,
-            Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = name },
-            readOnly = isReadOnly,
-            inputTransformation = only,
-            textStyle = type.field.copy(color = RemoteColours.onSurface),
-            keyboardOptions = keyboard,
-            onKeyboardAction = onDone,
-            lineLimits = TextFieldLineLimits.SingleLine,
-            interactionSource = touches,
-            cursorBrush = SolidColor(RemoteColours.primary),
-            decorator = { typed ->
-                Row(
-                    Modifier
-                        .heightIn(min = 52.dp)
-                        .border(1.dp, rule, Corner)
-                        .padding(horizontal = 15.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    val beside = Modifier.clearAndSetSemantics {}
-                    Box(Modifier.weight(1f), Alignment.CenterStart) {
-                        if (state.text.isEmpty()) BasicText(placeholder, beside, type.field.copy(color = Ink.hint))
-                        typed()
-                    }
-                    if (unit.isNotEmpty()) {
-                        BasicText(unit, beside.padding(start = 12.dp), type.field.copy(color = Ink.hint))
-                    }
-                }
-            },
-        )
+        val theirs = if (isPlain) LocalLineInput.current else null
+        if (theirs != null) {
+            FieldFrame(rule, if (state.text.isEmpty()) placeholder else "", unit) {
+                val line = LineInput.Line(name, state, isReadOnly, { isTyping = it }) { onDone?.onKeyboardAction {} }
+                theirs.Line(line, Modifier.fillMaxWidth().height(LINE))
+            }
+        } else {
+            BasicTextField(
+                state,
+                Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = name },
+                readOnly = isReadOnly,
+                inputTransformation = only,
+                textStyle = type.field.copy(color = RemoteColours.onSurface),
+                keyboardOptions = keyboard,
+                onKeyboardAction = onDone,
+                lineLimits = TextFieldLineLimits.SingleLine,
+                interactionSource = touches,
+                cursorBrush = SolidColor(RemoteColours.primary),
+                decorator = { FieldFrame(rule, if (state.text.isEmpty()) placeholder else "", unit, it) },
+            )
+        }
         under()
+    }
+}
+
+/** All that is inside the frame, so that a press beside the letters is one on the field. */
+private val LINE = 50.dp
+
+/** The line round a field, with what stands in it beside what is typed. */
+@Composable
+private fun FieldFrame(
+    rule: Color,
+    placeholder: String,
+    unit: String,
+    typed: @Composable () -> Unit,
+) {
+    val hint = LocalRemoteType.current.field.copy(color = Ink.hint)
+    val beside = Modifier.clearAndSetSemantics {}
+    Row(
+        Modifier
+            .heightIn(min = 52.dp)
+            .border(1.dp, rule, Corner)
+            .padding(horizontal = 15.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.weight(1f), Alignment.CenterStart) {
+            if (placeholder.isNotEmpty()) BasicText(placeholder, beside, hint)
+            typed()
+        }
+        if (unit.isNotEmpty()) BasicText(unit, beside.padding(start = 12.dp), hint)
     }
 }
 

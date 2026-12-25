@@ -1,10 +1,14 @@
 package io.github.youndie.kachok.remote
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
@@ -13,6 +17,7 @@ import androidx.compose.ui.test.MouseButton
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -27,6 +32,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -50,6 +56,8 @@ import io.github.youndie.kachok.remote.list.Row
 import io.github.youndie.kachok.remote.list.RowState
 import io.github.youndie.kachok.remote.list.TorrentList
 import io.github.youndie.kachok.remote.list.list
+import io.github.youndie.kachok.remote.theme.LineInput
+import io.github.youndie.kachok.remote.theme.LocalLineInput
 import io.github.youndie.kachok.wire.FetchState
 import io.github.youndie.kachok.wire.FileState
 import io.github.youndie.kachok.wire.PeerState
@@ -64,6 +72,7 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class RemoteAppTest {
     private var state: RemoteState by mutableStateOf(RemoteState.Starting)
+    private var theirs: LineInput? by mutableStateOf(null)
     private val pressed = mutableListOf<RemoteAction>()
 
     @Test
@@ -585,6 +594,35 @@ class RemoteAppTest {
             assertEquals(listOf(RemoteAction.LinkTyped, RemoteAction.LinkLeft), pressed.toList())
         }
 
+    /** As in a browser, whose own field is in the place of Compose's: the page hears the same of it. */
+    @Test
+    fun aFieldThatSomebodyElseEditsSaysTheSame(): Unit =
+        app {
+            val adding = Adding()
+            var given: LineInput.Line? = null
+            theirs =
+                LineInput { line, modifier ->
+                    given = line
+                    Box(modifier.testTag("theirs"))
+                }
+            show(client(adding = adding))
+            pressed.clear()
+            val line = given!!
+            assertEquals("Magnet link", line.name)
+            // All that is inside the frame of 52.
+            onNodeWithTag("theirs").assertHeightIsEqualTo(50.dp)
+
+            line.onFocus(true)
+            waitForIdle()
+            line.state.setTextAndPlaceCursorAtEnd("magnet")
+            waitForIdle()
+            assertEquals("magnet", "${adding.link.text}")
+            assertEquals(listOf<RemoteAction>(RemoteAction.LinkTyped), pressed.toList())
+            line.onFocus(false)
+            waitForIdle()
+            assertEquals(listOf(RemoteAction.LinkTyped, RemoteAction.LinkLeft), pressed.toList())
+        }
+
     @Test
     fun whileItIsSentNothingOfItCanBeChanged(): Unit =
         app {
@@ -650,7 +688,9 @@ class RemoteAppTest {
 
     private fun app(body: suspend ComposeUiTest.() -> Unit): Unit =
         runComposeUiTest {
-            setContent { RemoteApp(state) { pressed += it } }
+            setContent {
+                CompositionLocalProvider(LocalLineInput provides theirs) { RemoteApp(state) { pressed += it } }
+            }
             body()
         }
 
