@@ -45,3 +45,8 @@ where the launcher says.
   file taken out, it failed.
 - **A build without the page has the row, with a sentence, and it cannot be pressed.** Without a row somebody who reads the documentation would look for it.
 - **The heap** of the window was at 18 of 64 MiB with the page being sent.
+- **Broken by hand** (`:ui` has no mutation run): the page not given at the switch, not given when the port opens, a link while the page is off, the row with
+  the first switch off, a row that says on without a page, the switch not written down, not read again at a start, and the buttons in one line, where the
+  wider face of the Classic skin pushed *Open it here* out. Eight, each caught; two of the tests were written for it.
+- **Not pressed in the real window:** *Copy the link* and *Open it here*, which would have changed the clipboard and the browser of whoever uses that
+  computer. That a press asks for them is a test.

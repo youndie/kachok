@@ -102,7 +102,7 @@ same network, 2026-12-25 ([B-254](../backlog/B-254-the-switch-for-the-remote-in-
 * **Given:** the switch on.
 * **When:** kachok is quit and started.
 * **Then:** the page is there.
-* **Automated:** that it is remembered, by `ui StoredPreferencesTest#whatWasChangedComesBack`. The rest is by hand.
+* **Automated:** `ui StoredPreferencesTest#whatWasChangedComesBack` and `ui RemoteClientTest#startedAgainItGivesBrowsersThePageAsItDidBefore`
 
 ## 5. Known gaps
 
