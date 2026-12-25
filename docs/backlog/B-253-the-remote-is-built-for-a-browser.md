@@ -56,6 +56,8 @@ Not tried here: a phone's browser, Safari and Firefox ([B-255](B-255-the-walk-th
 who typed a wrong code is told so though the old pairing is there. The others are defaults: one that no code uses and the word "phone", which
 the pictures hold.
 
+- **Found in Safari on an iPhone (the simulator's), and mended here:** its first start asks about the search engine over the page. The page ran behind the
+  question, spent the code, was frozen and loaded again without one. Nothing begins now before the page is seen.
 - **Where the app says "this phone" the page says "this browser".** The settings' row still says *phones*
   ([B-254](B-254-the-switch-for-the-remote-in-a-browser.md)).
 - **Found:** a name in another script is boxes, [B-256](B-256-the-page-draws-latin-and-cyrillic-only.md).
