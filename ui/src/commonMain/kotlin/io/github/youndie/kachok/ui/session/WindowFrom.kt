@@ -104,8 +104,6 @@ internal fun windowOf(
     filter: String = "",
     /** Files hovering over the window right now, by name. Empty means nothing is being dragged. */
     dropping: List<String> = emptyList(),
-    /** A magnet noticed on the clipboard when the window came back into focus. */
-    clipboardMagnet: String? = null,
     detailsWidth: Dp = Details.width,
     sort: SortOrder = SortOrder(),
     /**
@@ -132,7 +130,6 @@ internal fun windowOf(
         removing = removing,
         hiddenByFilter = allRows.size - rows.size,
         dropping = dropping,
-        clipboardMagnet = clipboardMagnet,
         detailsWidth = detailsWidth,
         status =
             statusOf(

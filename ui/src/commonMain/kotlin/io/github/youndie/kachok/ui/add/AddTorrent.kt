@@ -390,76 +390,12 @@ internal fun DropOverlay(
     }
 }
 
-/**
- * A magnet is on the clipboard, and the window noticed when it came back into focus.
- *
- * An offer rather than an action: reading the clipboard is not consent to download what is in it,
- * so the prompt shows the link and waits. It is dismissible, and dismissing it is remembered for
- * that link — otherwise it is a prompt that reappears every time the window is focused.
- */
-@Composable
-internal fun ClipboardMagnetPrompt(
-    link: String,
-    modifier: Modifier = Modifier,
-    onAdd: () -> Unit = {},
-    onDismiss: () -> Unit = {},
-) {
-    val scheme = KachokTheme.colors
-    Row(
-        modifier
-            .fillMaxWidth()
-            .background(scheme.raisedHighest, RoundedCornerShape(4.dp))
-            .border(HAIRLINE, scheme.dialogBorder, RoundedCornerShape(4.dp))
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(11.dp),
-    ) {
-        Glyph(Icons.LINK, size = CONTROL_GLYPH, tint = scheme.accentText)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("A magnet link is on the clipboard.", style = ChromeText, color = scheme.text)
-            Text(
-                link,
-                style = MonoSmall.copy(fontSize = 10.5.sp),
-                color = scheme.textFaint,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        Box(
-            Modifier
-                .height(PROMPT_BUTTON)
-                .background(scheme.accentContainer, RoundedCornerShape(4.dp))
-                .clickable(role = Role.Button, onClick = onAdd)
-                .padding(horizontal = 13.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                "Add it",
-                style = ChromeText.copy(fontWeight = FontWeight.Medium),
-                color = KachokTheme.colors.accentBright,
-            )
-        }
-        Box(
-            Modifier
-                .height(PROMPT_BUTTON)
-                .width(PROMPT_BUTTON)
-                .clickable(role = Role.Button, onClick = onDismiss)
-                .semantics { contentDescription = "Dismiss" },
-            contentAlignment = Alignment.Center,
-        ) {
-            Glyph(Icons.CLOSE, size = CONTROL_GLYPH, tint = scheme.textFaint)
-        }
-    }
-}
-
 private val DIALOG_WIDTH = 520.dp
 
 /** Above the dialog's buttons: the design's 20, whatever the kit's side margin is. */
 private val ACTIONS_TOP = 20.dp
 
 private val HAIRLINE = 1.dp
-
-private val PROMPT_BUTTON = 28.dp
 
 private val FILE_ROW = 24.dp
 

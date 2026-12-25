@@ -24,7 +24,6 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import io.github.youndie.kachok.ui.add.AddTorrentDialog
 import io.github.youndie.kachok.ui.add.AddTorrentState
-import io.github.youndie.kachok.ui.add.ClipboardMagnetPrompt
 import io.github.youndie.kachok.ui.add.designTorrentToAdd
 import io.github.youndie.kachok.ui.details.DetailsPanel
 import io.github.youndie.kachok.ui.details.DetailsTab
@@ -189,11 +188,6 @@ class ControlRolesTest {
                 designTorrentToAdd.files.forEach {
                     checkbox(kit, it.name, if (it.wanted) ToggleableState.On else ToggleableState.Off)
                 }
-            }
-            runComposeUiTest {
-                setContent { KachokTheme(kit = kit.kit) { ClipboardMagnetPrompt("magnet:?xt=urn:btih:e4f2") } }
-                onNodeWithText("Add it").assertRole(kit, Role.Button)
-                button(kit, "Dismiss")
             }
         }
     }

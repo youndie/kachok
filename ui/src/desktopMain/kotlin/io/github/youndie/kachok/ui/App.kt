@@ -27,7 +27,6 @@ import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Notification
@@ -561,10 +560,6 @@ internal fun Client(
     var removing by model.removing
     var filter by model.filter
     var dropping by model.dropping
-    var clipboardMagnet by model.clipboardMagnet
-    // The last magnet this window offered, so returning to it ten times does not offer the same one
-    // ten times. Cleared by dismissing, which is a person saying no to *this* link.
-    var offeredMagnet by model.offeredMagnet
 
     // Remembered torrents the client could not open. Not a session and not a magnet, so it is not
     // in `EngineSnapshot`; it is decided once, when the list is read, and never changes after.
@@ -765,7 +760,6 @@ internal fun Client(
             // and the folder is the one thing the dialog lets somebody change.
             adding = pending?.let { refusedIfOccupied(it, snapshot.occupied) },
             dropping = dropping,
-            clipboardMagnet = clipboardMagnet,
             detailsWidth = preferences.detailsWidth.dp,
             removing = removing,
             settings =
@@ -780,20 +774,6 @@ internal fun Client(
                 },
             sort = sort,
         )
-    // The clipboard is read when the window comes back into focus, and only then: a poll is what
-    // puts an application in the system's clipboard-access indicator once a second.
-    val focused = LocalWindowInfo.current.isWindowFocused
-    LaunchedEffect(focused) {
-        if (!focused) return@LaunchedEffect
-        val magnet = magnetOnClipboard() ?: return@LaunchedEffect
-        // Offered once per link. Returning to the window ten times with the same magnet on the
-        // clipboard is one offer, and dismissing it is a person saying no to *this* link.
-        if (magnet != offeredMagnet) {
-            clipboardMagnet = magnet
-            offeredMagnet = magnet
-        }
-    }
-
     // The status bar's own figures, sent to whatever is drawn outside this composition — the tray's
     // tooltip. Keyed on the figures rather than on the tick, so a second of no change is no work.
     // Through a state: the caller swaps it for a no-op when the tray goes, and back when it comes.
@@ -910,11 +890,6 @@ internal fun Client(
         onAddFile = { index, wanted -> pending = pending?.withFile(index, wanted) },
         onSequential = { on -> pending = pending?.sequentially(on) },
         onResizeDetails = { width -> preferences = preferences.withDetailsWidth(width.value) },
-        onClipboardAdd = {
-            clipboardMagnet?.let { pending = magnetFromClipboard(preferences) }
-            clipboardMagnet = null
-        },
-        onClipboardDismiss = { clipboardMagnet = null },
         onAnnounce = {
             rowKeys.getOrNull(index)?.let {
                 commanded.trySend(TorrentCommand(it, TorrentCommand.Kind.Announce))
@@ -1263,29 +1238,6 @@ internal fun torrentAt(
         null
     }
 
-/**
- * A magnet on the clipboard, or null — read without deciding anything about it.
- *
- * Separate from [magnetFromClipboard], which parses and builds a dialog: this only answers "is there
- * a link here", which is what the prompt needs and all it should cost to answer.
- */
-private fun magnetOnClipboard(): String? =
-    try {
-        (Toolkit.getDefaultToolkit().systemClipboard.getData(DataFlavor.stringFlavor) as? String)
-            ?.trim()
-            ?.takeIf { it.startsWith("magnet:") }
-    } catch (unavailable: UnsupportedFlavorException) {
-        null
-    } catch (unreadable: IOException) {
-        null
-    } catch (busy: IllegalStateException) {
-        null
-    } catch (headless: java.awt.HeadlessException) {
-        // There is no clipboard on a machine with no display. Not hypothetical: the window's own
-        // end-to-end test runs headless, and this threw out of the focus effect the first time.
-        null
-    }
-
 /** Off the thread that draws: a browser that has to be started is waited for. */
 private fun openInBrowser(link: String) {
     thread(isDaemon = true, name = "open-a-browser") {
@@ -1324,6 +1276,9 @@ private fun copyToClipboard(text: String) {
 /**
  * Reading the clipboard is not consent to download what is in it.
  *
+ * And it is read only when somebody pastes. The window used to read it by itself whenever it came back
+ * into focus, and to offer the magnet it found (B-260).
+ *
  * The link is shown in the dialog and waits there; nothing is dialled until somebody says so — and
  * in this build nothing is dialled at all, because the window has no `MetadataFetcher` in front of
  * a session yet. The dialog says that where the file list would be.
@@ -1335,6 +1290,9 @@ private fun magnetFromClipboard(preferences: Preferences): Pending? {
         } catch (unavailable: UnsupportedFlavorException) {
             null
         } catch (unreadable: IOException) {
+            null
+        } catch (busy: IllegalStateException) {
+            // Another process holds it, which passes. It must not take the window down over a paste.
             null
         } catch (headless: java.awt.HeadlessException) {
             null

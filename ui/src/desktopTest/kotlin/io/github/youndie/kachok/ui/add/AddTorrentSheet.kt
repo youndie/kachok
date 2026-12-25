@@ -83,8 +83,8 @@ internal fun AddFailedSheet() {
     }
 }
 
-/** The two ways in that are not a dialog: a drag over the window, and a link already copied. */
-@ViddikScreenshot(name = "gestures", group = "add", width = 912, height = 432)
+/** The way in that is not a dialog: a drag over the window. */
+@ViddikScreenshot(name = "gestures", group = "add", width = 912, height = 182)
 @Composable
 internal fun AddGesturesSheet() {
     KachokTheme {
@@ -95,11 +95,6 @@ internal fun AddGesturesSheet() {
             Box(Modifier.width(728.dp).height(150.dp)) {
                 DropOverlay(
                     listOf("debian-13.1.0…torrent", "archlinux-2026.09…torrent"),
-                )
-            }
-            Row(Modifier.width(728.dp)) {
-                ClipboardMagnetPrompt(
-                    "magnet:?xt=urn:btih:e4f2c1a9d3b7…&dn=archlinux-2026.09.01",
                 )
             }
         }

@@ -24,8 +24,8 @@ screenshot suite compares against, degraded banner and all.*
 * **Lets you choose what arrives and when**: files skipped or raised to the front of the queue,
   sequential download, upload and download limits for the whole client, a cap on downloads at once
   with the rest queued, pause and re-check.
-* **Stays out of the way**: a tray icon, file associations for `.torrent`, a clipboard offer when
-  a magnet is on it, and installers for macOS, Windows and Linux.
+* **Stays out of the way**: a tray icon, file associations for `.torrent`, and installers for macOS,
+  Windows and Linux.
 
 ## Install
 
