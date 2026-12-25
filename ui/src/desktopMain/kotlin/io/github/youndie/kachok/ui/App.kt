@@ -628,7 +628,7 @@ internal fun Client(
     // already in flight, and this effect has `preferences` to hand.
     LaunchedEffect(pendingDrop) {
         pendingDrop?.let { path ->
-            pending = torrentAt(path, preferences.addFrom)
+            pending = torrentAt(path, saveTo = preferences.addFrom, defaultDirectory = preferences.directory)
             pendingDrop = null
         }
     }
@@ -638,8 +638,8 @@ internal fun Client(
     LaunchedEffect(shortcut) {
         when (shortcut?.what) {
             null -> Unit
-            Shortcut.Kind.OpenFile -> pending = chooseTorrent(preferences.addFrom)
-            Shortcut.Kind.PasteMagnet -> pending = magnetFromClipboard(preferences.addFrom)
+            Shortcut.Kind.OpenFile -> pending = chooseTorrent(preferences)
+            Shortcut.Kind.PasteMagnet -> pending = magnetFromClipboard(preferences)
         }
     }
     var sort by model.sort
@@ -844,11 +844,11 @@ internal fun Client(
                 }
 
                 ToolbarCommand.AddTorrent -> {
-                    pending = chooseTorrent(preferences.addFrom)
+                    pending = chooseTorrent(preferences)
                 }
 
                 ToolbarCommand.PasteMagnet -> {
-                    pending = magnetFromClipboard(preferences.addFrom)
+                    pending = magnetFromClipboard(preferences)
                 }
 
                 // `rowKeys[index]`, not `selected`: nothing selected means the first row is the
@@ -911,7 +911,7 @@ internal fun Client(
         onSequential = { on -> pending = pending?.sequentially(on) },
         onResizeDetails = { width -> preferences = preferences.withDetailsWidth(width.value) },
         onClipboardAdd = {
-            clipboardMagnet?.let { pending = magnetFromClipboard(preferences.addFrom) }
+            clipboardMagnet?.let { pending = magnetFromClipboard(preferences) }
             clipboardMagnet = null
         },
         onClipboardDismiss = { clipboardMagnet = null },
@@ -922,7 +922,7 @@ internal fun Client(
         },
         onTab = { chosenTab -> tab = chosenTab },
         onSelect = { row -> rowKeys.getOrNull(row)?.let { selected = it } },
-        onAddTorrent = { pending = chooseTorrent(preferences.addFrom) },
+        onAddTorrent = { pending = chooseTorrent(preferences) },
         onBrowse = {
             // Opens where the dialog is currently pointing, not at the setting: browsing twice in
             // one dialog should start from where the first browse landed.
@@ -1220,13 +1220,17 @@ internal suspend fun allStopped(set: TorrentSet): Boolean =
     withTimeoutOrNull(TICK) { set.torrents.forEach { it.awaitStopped() } } != null
 
 /** The file chooser is the platform's, because a file chooser drawn by hand is always worse. */
-private fun chooseTorrent(directory: String): Pending? {
+private fun chooseTorrent(preferences: Preferences): Pending? {
     val dialog = FileDialog(null as Frame?, "Add torrent", FileDialog.LOAD)
     dialog.setFilenameFilter { _, name -> name.endsWith(".torrent") }
-    dialog.directory = directory
+    dialog.directory = preferences.addFrom
     dialog.isVisible = true
     val file = dialog.file ?: return null
-    return torrentAt(Path.of(dialog.directory, file), directory)
+    return torrentAt(
+        Path.of(dialog.directory, file),
+        saveTo = preferences.addFrom,
+        defaultDirectory = preferences.directory,
+    )
 }
 
 /**
@@ -1234,17 +1238,22 @@ private fun chooseTorrent(directory: String): Pending? {
  *
  * Shared by the file chooser, the drop target and `⌘O`: three gestures that arrive at one path, and
  * three copies of this would be three places for the error handling to differ.
+ *
+ * [saveTo] is where the dialog opens, which is where the last one ended; [defaultDirectory] is the
+ * setting, which the dialog names under it. They were one parameter, and the note called the last
+ * folder *the folder from Settings* (B-259).
  */
 internal fun torrentAt(
     path: Path,
-    directory: String,
+    saveTo: String,
+    defaultDirectory: String,
 ): Pending? =
     try {
         val metainfo = MetainfoParser.parse(Files.readAllBytes(path))
         Pending(
             metainfo,
             null,
-            addFrom(metainfo, path.fileName.toString(), saveTo = directory, defaultDirectory = directory),
+            addFrom(metainfo, path.fileName.toString(), saveTo = saveTo, defaultDirectory = defaultDirectory),
         )
     } catch (unreadable: IOException) {
         System.err.println("kachok: cannot read $path: ${unreadable.message}")
@@ -1319,7 +1328,7 @@ private fun copyToClipboard(text: String) {
  * in this build nothing is dialled at all, because the window has no `MetadataFetcher` in front of
  * a session yet. The dialog says that where the file list would be.
  */
-private fun magnetFromClipboard(directory: String): Pending? {
+private fun magnetFromClipboard(preferences: Preferences): Pending? {
     val text =
         try {
             Toolkit.getDefaultToolkit().systemClipboard.getData(DataFlavor.stringFlavor) as? String
@@ -1331,10 +1340,13 @@ private fun magnetFromClipboard(directory: String): Pending? {
             null
         } ?: return null
     if (!text.trim().startsWith("magnet:")) return null
-    val here = directory
     return try {
         val link = MagnetParser.parse(text.trim())
-        Pending(metainfo = null, magnet = link, shown = addFrom(link, saveTo = here, defaultDirectory = here))
+        Pending(
+            metainfo = null,
+            magnet = link,
+            shown = addFrom(link, saveTo = preferences.addFrom, defaultDirectory = preferences.directory),
+        )
     } catch (malformed: IllegalArgumentException) {
         System.err.println("kachok: not a usable magnet link: ${malformed.message}")
         null

@@ -48,7 +48,7 @@ class AnAddThatIsRefusedTest {
         root.deleteRecursively()
     }
 
-    private fun asked(): Pending = assertNotNull(torrentAt(file, downloads.toString()))
+    private fun asked(): Pending = assertNotNull(torrentAt(file, downloads.toString(), downloads.toString()))
 
     private fun ComposeUiTest.client(initial: Path? = null) {
         setContent {

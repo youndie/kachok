@@ -76,6 +76,15 @@ class LongDefaultTest {
             onNodeWithText(LONG_DEFAULT).assertExists("the hover did not show the whole default")
         }
 
+    /** Beside a folder somebody chose there is no second path to take for it, and no hint of one (B-259). */
+    @Test
+    fun aChosenFolderStandsAlone(): Unit =
+        runComposeUiTest {
+            setContent { KachokTheme { SettingsScreen(settingsOf(Preferences(directory = "/srv/films"))) } }
+            onNodeWithText("/srv/films").assertExists()
+            assertEquals(0, onAllNodesWithText("Downloads", substring = true).fetchSemanticsNodes().size)
+        }
+
     @Test
     fun theLongDefaultIsExactlyAsLongAsTheItemSays() {
         assertEquals(120, LONG_DEFAULT.length)

@@ -49,7 +49,8 @@ waiting for.
   saying the metainfo comes from the swarm first. Never blanks where a size would be. Once said yes
   to it is a *Metadata* row until `fetchMetainfo` returns, and a real torrent after.
 * **Settings prints the measured default beside every field**, read out of `SessionConfig` rather
-  than repeated. `no limit` is the words, not a zero.
+  than repeated. `no limit` is the words, not a zero. The folder is the exception: its default is
+  drawn only while it is the one in use, because two paths side by side do not say which one is.
 * **A control either does something or says why it does not.** Nothing on the toolbar is drawn
   available and inert; the four that cannot work yet are greyed and each names the item that would
   enable it.
@@ -128,6 +129,14 @@ toolbar ── Add torrent ──▶ file chooser ──▶ MetainfoParser ─�
   number in it at all; a magnet with no `dn` is named by its own hash.
 * **Automated:** `ui AddFromTest#aMagnetSaysWhatItCannotSayYet` and
   `#aMagnetWithoutADisplayNameIsNamedByItsHash`
+
+### Scenario: A torrent is saved where its dialog said
+* **Given:** a folder in the settings, and another one chosen with *Browse…* in the add dialog.
+* **When:** *Add* is pressed, for a `.torrent` and for a magnet whose metainfo comes later.
+* **Then:** the files are in the chosen folder and nothing is in the one from the settings; the list remembers the chosen one,
+  the next dialog opens there, and its note still names the folder from the settings as the default.
+* **Automated:** `ui SaveToTest#aFileGoesWhereItsDialogSaid`, `#aMagnetGoesWhereItsDialogSaid`,
+  `#theNoteNamesTheSettingAndNotTheLastFolder`
 
 ### Scenario: A torrent that cannot be saved comes back to its dialog
 * **Given:** a folder with the name of the torrent's file in the place the dialog saves to.
