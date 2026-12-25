@@ -2975,6 +2975,140 @@ class SessionTest {
             job.cancelAndJoin()
         }
 
+    /**
+     * A torrent that was transferring goes on after a pass that failed, and one that waited for its turn waits.
+     *
+     * It stayed paused, and nobody had paused it
+     * ([B-267](../../../../../../../../docs/backlog/B-267-what-a-failed-re-check-leaves.md)).
+     */
+    @Test
+    fun aRunningTorrentGoesOnAfterARecheckThatFailed(): Unit =
+        runTest {
+            val metainfo = torrent(pieces = 2)
+            val dialer = FakeDialer(metainfo.infoHash)
+            val tracker = FakeTracker(listOf(peerA, peerB))
+            val storage = FailingFlushStorage()
+            val session = session(metainfo, dialer, tracker, storage, AgreeableHasher(metainfo))
+            val job = session.start(kotlinx.coroutines.CoroutineScope(coroutineContext + handler))
+            testScheduler.runCurrent()
+            val dialledBefore = dialer.dialled.size
+            val announcesBefore = tracker.events.size
+
+            storage.failFlush = true
+            session.send(Command.Recheck)
+            testScheduler.runCurrent()
+
+            assertEquals("check: the disk went away", session.state.value.sessionError)
+            assertEquals(false, session.state.value.paused, "a check that failed paused the torrent")
+            assertEquals(
+                setOf(peerA, peerB),
+                dialer.dialled.drop(dialledBefore).toSet(),
+                "the peers the check closed were not dialled again",
+            )
+            assertEquals(announcesBefore, tracker.events.size, "a disk check announced itself to the swarm")
+
+            storage.failFlush = false
+            session.send(Command.Queue(held = true))
+            testScheduler.runCurrent()
+            storage.failFlush = true
+            session.send(Command.Recheck)
+            testScheduler.runCurrent()
+            assertTrue(session.state.value.queued, "a check that failed took the torrent out of its queue")
+            assertEquals(false, session.state.value.paused)
+
+            storage.failFlush = false
+            session.send(Command.Recheck)
+            testScheduler.runCurrent()
+            assertEquals(null, session.state.value.sessionError)
+            job.cancelAndJoin()
+        }
+
+    /**
+     * A pass that stops at a read keeps what the client had, less what it had already found missing.
+     *
+     * The picker was left empty and the state still counted the pieces: a resume fetched them all again.
+     */
+    @Test
+    fun aRecheckThatStopsHalfwayKeepsWhatItDidNotDisprove(): Unit =
+        runTest {
+            val metainfo = torrent(pieces = 4)
+            val disk = FakeStorage().apply { present += listOf(0, 1, 2) }
+            var failRead = false
+            val storage =
+                object : Storage by disk {
+                    override suspend fun readPiece(piece: PieceIndex): List<Block>? {
+                        if (failRead && piece.value == 2) throw IllegalStateException("the disk went away")
+                        return disk.readPiece(piece)
+                    }
+                }
+            var recorded = emptyList<Int>()
+            val resume =
+                object : io.github.youndie.kachok.engine.resume.ResumeStore {
+                    override suspend fun load(): io.github.youndie.kachok.engine.resume.ResumeRecord? = null
+
+                    override suspend fun save(record: io.github.youndie.kachok.engine.resume.ResumeRecord) {
+                        recorded = (0..3).filter { record.verified[it] }
+                    }
+                }
+            val hasher = AgreeableHasher(metainfo)
+            val tracker = FakeTracker(emptyList())
+            val session = session(metainfo, FakeDialer(metainfo.infoHash), tracker, storage, hasher, resume = resume)
+            session.restore(hasher)
+            val job = session.start(kotlinx.coroutines.CoroutineScope(coroutineContext + handler))
+            testScheduler.runCurrent()
+            session.send(Command.Pause)
+            testScheduler.runCurrent()
+            assertEquals(listOf(0, 1, 2), recorded)
+
+            // The first is gone, the second is sound, and the third cannot be read at all.
+            disk.present -= 0
+            failRead = true
+            session.send(Command.Recheck)
+            testScheduler.runCurrent()
+
+            val held = listOf(1, 2).sumOf { metainfo.pieceLengthAt(PieceIndex(it)).toLong() }
+            val state = session.state.value
+            assertEquals("check: the disk went away", state.sessionError)
+            assertEquals(2, state.completedPieces)
+            assertEquals(held, state.downloaded)
+            assertEquals(metainfo.totalLength - held, state.left)
+            assertEquals(false, state.isComplete)
+            assertEquals(1, state.claimedNotOnDisk)
+            assertEquals(listOf(1, 2), recorded, "the record vouches for something else")
+
+            // A pause writes the record again, and this one is what the picker still believes.
+            recorded = emptyList()
+            session.send(Command.Resume)
+            session.send(Command.Pause)
+            testScheduler.runCurrent()
+            assertEquals(listOf(1, 2), recorded, "the picker lost the pieces")
+
+            failRead = false
+            session.send(Command.Recheck)
+            testScheduler.runCurrent()
+            assertEquals(null, session.state.value.sessionError)
+            assertEquals(2, session.state.value.completedPieces)
+            job.cancelAndJoin()
+        }
+
+    /** A pause pressed while the files are looked at for the first time is carried out when the session begins. */
+    @Test
+    fun aPauseBeforeTheStartIsCarriedOutAtTheStart(): Unit =
+        runTest {
+            val metainfo = torrent(pieces = 2)
+            val hasher = AgreeableHasher(metainfo)
+            val session =
+                session(metainfo, FakeDialer(metainfo.infoHash), FakeTracker(listOf(peerA)), FakeStorage(), hasher)
+            session.send(Command.Pause)
+            session.restore(hasher)
+            assertEquals(false, session.state.value.paused, "a surface tells this check from a re-check by it")
+
+            val job = session.start(kotlinx.coroutines.CoroutineScope(coroutineContext + handler))
+            testScheduler.runCurrent()
+            assertTrue(session.state.value.paused, "nobody read the pause")
+            job.cancelAndJoin()
+        }
+
     /** A session cancelled in the middle of a pass ends, and does not call it a failure. */
     @Test
     fun aRecheckThatIsCancelledIsNotAFailure(): Unit =

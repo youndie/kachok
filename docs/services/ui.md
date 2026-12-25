@@ -355,6 +355,8 @@ it a different torrent for every `.torrent` whose keys are not sorted, and those
   *Paused* and *Queued*. The desktop's *Pieces checked* field covers both start-up and
   *Force re-check* ([B-264](../backlog/B-264-show-the-disk-check.md)). A pass that fails puts back
   the counters of the one before ([B-265](../backlog/B-265-a-failed-re-check-stays-checking.md)).
+  The check at start-up has no transfers to suspend, and *Pause* pressed during it is carried out
+  when it ends ([B-267](../backlog/B-267-what-a-failed-re-check-leaves.md)).
 * **A window holds several torrents; a `Session` still holds one.** `TorrentSet` owns the listener,
   the DHT and the dispatcher, and there is a `BufferPool` per torrent because the cap is the
   back-pressure and back-pressure that is global lets a fast torrent starve a slow one (research

@@ -49,6 +49,7 @@ import io.github.youndie.kachok.remote.list.Rate
 import io.github.youndie.kachok.remote.list.Rates
 import io.github.youndie.kachok.remote.list.RowState
 import io.github.youndie.kachok.remote.list.StandingBand
+import io.github.youndie.kachok.remote.list.isRecheck
 import io.github.youndie.kachok.remote.list.isToldOf
 import io.github.youndie.kachok.remote.list.look
 import io.github.youndie.kachok.remote.list.sent
@@ -127,7 +128,7 @@ private fun TopRow(
     onAction: (RemoteAction) -> Unit,
 ) {
     val sent = state.sent(row)
-    val canAsk = state.takesCommands && sent == null && row.state != RowState.CHECKING
+    val canAsk = state.takesCommands && sent == null && !row.isRecheck
     val isPaused = row.state == RowState.PAUSED || (row.state == RowState.CHECKING && row.torrent?.paused == true)
     val ink = if (canAsk) RemoteColours.primary else Ink.hint
     Row(

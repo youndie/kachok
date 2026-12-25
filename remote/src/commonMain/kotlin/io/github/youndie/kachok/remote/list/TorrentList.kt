@@ -118,6 +118,13 @@ private fun TorrentState.rowState(): RowState =
         else -> RowState.DOWNLOADING
     }
 
+/**
+ * A check somebody asked for, which holds the transfers itself. The one at start-up does not, and a pause pressed then
+ * is carried out when it ends.
+ */
+internal val Row.isRecheck: Boolean
+    get() = state == RowState.CHECKING && torrent != null && (torrent.paused || torrent.queued)
+
 internal fun percent(
     part: Long,
     whole: Long,

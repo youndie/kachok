@@ -29,9 +29,13 @@ public class StartupVerifier(
      * [onProgress] is called with the pieces checked so far and the total, because a full check of
      * a large torrent takes minutes and a client that appears frozen during it is a client
      * somebody kills.
+     *
+     * [onMissing] is told of a piece that was read and is not there, when it is found: a pass that throws returns
+     * nothing, and what it had disproved by then is still so.
      */
     public suspend fun verify(
         record: ResumeRecord?,
+        onMissing: (piece: PieceIndex) -> Unit = {},
         onProgress: (checked: Int, total: Int) -> Unit = { _, _ -> },
     ): Bitfield {
         val verified = Bitfield(metainfo.pieceCount)
@@ -45,6 +49,8 @@ public class StartupVerifier(
                 verified.set(index)
             } else if (hashMatches(piece)) {
                 verified.set(index)
+            } else {
+                onMissing(piece)
             }
             checked++
             onProgress(checked, metainfo.pieceCount)

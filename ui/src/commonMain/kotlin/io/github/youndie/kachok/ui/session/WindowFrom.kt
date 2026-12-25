@@ -147,7 +147,11 @@ internal fun windowOf(
         toolbar =
             ToolbarState(filter = filter).let { bar ->
                 val row = rows.firstOrNull { it.selected }
-                bar.forSelection(row?.state, isTorrent = row?.isTorrent != false)
+                bar.forSelection(
+                    row?.state,
+                    isTorrent = row?.isTorrent != false,
+                    isRecheck = row?.isRecheck == true,
+                )
             },
         // A live session that has gone wrong comes first: it is the one still costing bandwidth.
         degradedSummary =

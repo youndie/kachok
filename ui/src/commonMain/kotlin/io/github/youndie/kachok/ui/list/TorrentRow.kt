@@ -107,6 +107,8 @@ public data class TorrentRowModel(
     public val selected: Boolean = false,
     /** False for a magnet and for one that could not be opened: there is nothing to pause or to check. */
     public val isTorrent: Boolean = true,
+    /** A check somebody asked for, which holds the transfers itself; not the one at start-up, before there are any. */
+    public val isRecheck: Boolean = false,
 )
 
 /**

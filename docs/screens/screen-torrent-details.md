@@ -72,7 +72,8 @@ It opens on *Files*, from the snapshot that is there. A new opening does not rem
 - **A torrent's share can be above its only file's**, by a per cent or two while it downloads: the header counts what has arrived, and a
   file what has been verified. The window has both numbers too.
 - **The header scrolls by itself** when a long name or sentence would take more than six tenths of the page.
-- **A torrent that is being checked** has pieces in the place of its sizes, as its row has.
+- **A torrent that is being checked** has pieces in the place of its sizes, as its row has. It can be paused
+  while that is the check at start-up, and not during a re-check, which holds the transfers itself.
 - **`Peers` differs from its artboard by 5.24 %**, over viddik's 5: the canvas draws the peers of no rate in no order, and here they are by
   address. Drawn in the canvas's order it is 4.51 %.
 
