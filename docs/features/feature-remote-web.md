@@ -109,6 +109,8 @@ same network, 2026-12-25 ([B-254](../backlog/B-254-the-switch-for-the-remote-in-
 * **The computer's address changes**: to the browser that is another site, with nothing kept, and it has to be let in again. The app knows several
   addresses; a page knows its own.
 * **Names in other scripts than Latin and Cyrillic** are drawn as boxes ([B-256](../backlog/B-256-the-page-draws-latin-and-cyrillic-only.md)).
+* **With a mouse** the actions of a torrent open by holding the button down on its row, and *Escape* closes nothing
+  ([B-257](../backlog/B-257-the-page-knows-a-finger-and-not-a-mouse.md)).
 
 ## 6. Out of scope
 
