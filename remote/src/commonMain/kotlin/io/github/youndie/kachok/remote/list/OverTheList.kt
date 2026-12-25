@@ -140,7 +140,7 @@ private fun Actions(
         }
         Hairline(Ink.raisedRule)
         Column(Modifier.padding(top = 8.dp)) {
-            if (row.torrent != null) {
+            if (row.torrent != null && row.state != RowState.CHECKING) {
                 if (row.torrent.paused) {
                     Action(Glyphs.Resume, "Resume", canAsk) { onAction(RemoteAction.Ask(Request.Resume(row.infoHash))) }
                 } else {

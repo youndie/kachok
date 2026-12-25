@@ -111,9 +111,9 @@ private fun FetchState.row(): Row =
 private fun TorrentState.rowState(): RowState =
     when {
         sessionError != null -> RowState.ERROR
+        verifiedPieces < verifyingOf -> RowState.CHECKING
         paused -> RowState.PAUSED
         queued -> RowState.QUEUED
-        verifiedPieces < verifyingOf -> RowState.CHECKING
         isComplete -> RowState.SEEDING
         else -> RowState.DOWNLOADING
     }

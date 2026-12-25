@@ -10,10 +10,13 @@ no	no	no	0/9	yes	100/100	checking	0
 no	no	no	9/9	no	10/100	downloading	10
 no	no	no	9/9	yes	100/100	seeding	100
 no	no	yes	0/0	no	10/100	queued	10
-no	no	yes	7/9	no	10/100	queued	10
+no	no	yes	7/9	no	10/100	checking	77
+no	no	yes	9/9	no	10/100	queued	10
 no	no	yes	0/0	yes	100/100	queued	100
 no	yes	no	0/0	no	10/100	paused	10
-no	yes	no	7/9	no	10/100	paused	10
+no	yes	no	7/9	no	10/100	checking	77
+no	yes	no	0/9	no	10/100	checking	0
+no	yes	no	9/9	no	10/100	paused	10
 no	yes	no	0/0	yes	100/100	paused	100
 no	yes	yes	0/0	no	10/100	paused	10
 yes	no	no	0/0	no	10/100	error	10

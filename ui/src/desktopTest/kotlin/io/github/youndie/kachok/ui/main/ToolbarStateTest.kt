@@ -95,6 +95,16 @@ class ToolbarStateTest {
         )
     }
 
+    @Test
+    fun theCheckExplainsWhyTheTransportButtonsAreDisabled() {
+        val bar = toolbar.forSelection(TorrentState.Checking)
+        for (action in listOf(bar.pause, bar.resume, bar.recheck)) {
+            assertEquals(null, action.command)
+            assertTrue(action.hint.contains("being checked"))
+        }
+        assertEquals(ToolbarCommand.Remove, bar.remove.command)
+    }
+
     /** Pausing a paused torrent, and resuming a running one, are the two nonsense cases. */
     @Test
     fun neitherTransportButtonOffersWhatTheTorrentIsAlreadyDoing() {

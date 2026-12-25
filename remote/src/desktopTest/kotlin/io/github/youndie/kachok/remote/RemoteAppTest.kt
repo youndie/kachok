@@ -553,9 +553,11 @@ class RemoteAppTest {
     @Test
     fun ofATorrentThatIsBeingCheckedItSaysThePieces(): Unit =
         app {
-            val checking = TorrentState("one", "one.iso", 10, 100, verifiedPieces = 31, verifyingOf = 100)
+            val checking =
+                TorrentState("one", "one.iso", 10, 100, paused = true, verifiedPieces = 31, verifyingOf = 100)
             show(page("one", list = Snapshot(listOf(checking)).list(isCurrent = true)))
             onNodeWithText("31 of 100 pieces").assertIsDisplayed()
+            onNodeWithText("Resume").assertIsNotEnabled()
             show(page("one"))
             onNodeWithText("0 B of 10 B").assertIsDisplayed()
         }
