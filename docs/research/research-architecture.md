@@ -1783,6 +1783,61 @@ client. The working replacement is the measurement re-run with the client servin
 recorded in B-110 with an `uploaded` column beside the old ones; what does *not* change is D13's
 method, which was sound, or B-105's finding, which was a real second cause.
 
+**Cold starts, 2026-12-25.** The number of peers held in D13 can rise while useful work
+falls. For a cold start the question here is how soon the client verifies 32 MiB, and how
+much it has verified after one minute. One peer in the first pair illustrates why time since
+connect is a poor reason to hang up. It appeared at second 6, sent its first data at second 36
+and went on to lead that run at 5.48 MiB/s over the twenty-second window.
+
+Five pairs of outgoing TCP starts used one public swarm with 8 MiB pieces on the same Mac,
+the DHT on, no port mapping and a fresh directory per run. Each pair used the same heap size
+on both arms, 512 MiB for the first two pairs and 64 MiB for the last three. The direct memory
+budget was 192 MiB throughout. The [one-second samples](measurements-2026-12-25/raw/peer-starts.json)
+are in run order. Each trial stopped at 60 seconds or 512 MiB, whichever came first. All ten
+reached the last sample. Two baseline runs missed 32 MiB and count as later than 60 seconds.
+
+| Median across five runs | Baseline at `1ca8667` | Candidate |
+|---|---:|---:|
+| Time to 32 MiB | 44 s | 6 s |
+| Verified at 10 s | 0 MiB | 40 MiB |
+| Verified at 60 s | 40 MiB | 353.44 MiB |
+| Dials / successful handshakes | 154 / 9 | 1,625 / 111 |
+| TCP connect timeouts | 97 | 1,173 |
+
+[All five pairs and their median curves](measurements-2026-12-25/peer-starts.png).
+The candidate moved more data in each pair. The peers changed between runs and the experiment
+cannot separate the effects of earlier discovery, wider search and queue depth. The last two
+guards, on retries and on a full table with no traffic, came after these trials. Three further
+pairs used the packaged engine with a 64 MiB heap. At 25 seconds the baseline had verified
+16, 0 and 0 MiB and the new engine 192, 72 and 112 MiB in the same pair order.
+
+[The replay](measurements-2026-12-25/peer-replay.png) fixes the order and behaviour of 1,000
+simulated addresses for each random seed. It runs the session, picker, writer and shared budgets
+with a virtual clock. The disk, digest and network are test doubles. At a 48-request ceiling
+the median verified volume at 60 seconds on seeds 1 through 24 was 440 MiB with 80 concurrent
+dials and 476 MiB with either 96 or 128. This is the reason to stop at 96. The profiles model
+delays, refusals, timeouts and individual upload rates. They impose no shared last-mile limit.
+
+On the 256 held-out orders (`./gradlew :engine:swarmBench -PbenchArgs="501 756"`) the
+baseline reached 32 MiB within one minute 111 times. The final engine reached it 256 times
+with a median of 24 seconds. These runs test sensitivity to discovery order in one model.
+They do not estimate the probability of a fast start on an arbitrary swarm.
+
+Comparing at equal limits separates the change in policy from the change in defaults.
+Add the last two numbers to the command above on both revisions, for example
+`-PbenchArgs="501 756 20 16"`. On the same 256 orders the old engine and the new one gave
+these medians. A time over 60 s means fewer than half of the runs reached 32 MiB.
+
+| Concurrent dials / requests per peer | Time to 32 MiB, old → new | MiB at 60 s, old → new | Attempts at 60 s, old → new |
+|---|---:|---:|---:|
+| 20 / 16 | >60 s → 41 s | 16 → 112 | 173 → 404 |
+| 20 / 48 | >60 s → 40.5 s | 16 → 152 | 173 → 404 |
+| 96 / 16 | 31 s → 26 s | 200 → 328 | 773 → 1,046 |
+| 96 / 48 | 35 s → 24 s | 216 → 488 | 773 → 1,046 |
+
+At 96 / 48 the new engine completed more data on every order. The shorter deadline lets
+it try more addresses even at the same concurrency. The difference includes that extra work.
+
 ### D14. µTP is deferred, and the number that would change that is not the obvious one
 
 *Decided 2026-09-17 by [B-101](../backlog/B-101-utp-transport.md).*
