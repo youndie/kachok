@@ -200,11 +200,12 @@ class RemoteAppTest {
             show(client(list = LISTED))
             onNodeWithText("one.iso").performMouseInput { rightClick() }
             waitForIdle()
-            // Held as long as a long press, it is still one press.
+            // Held as long as a long press and moved, it is still one press.
             onNodeWithText("ab12…cd34").performMouseInput {
                 moveTo(center)
                 press(MouseButton.Secondary)
                 advanceEventTime(2_000)
+                moveBy(Offset(4f, 0f))
                 release(MouseButton.Secondary)
             }
             waitForIdle()

@@ -36,3 +36,4 @@ one thing; with nothing open it leaves the address and the history as they are; 
 - **Found and mended here:** a change in the page's JavaScript did not reach the application that was built next, because neither the step that optimises
   the module nor the packaging looked at it. A build from nothing was right. Both have it among their inputs now, and a change of that kind alone was seen to arrive.
 - The right click is held by `remote RemoteAppTest#theRightButtonOpensWhatCanBeDoneAndNothingElse`. *Escape* has no test: none runs in a browser.
+- No mutant falls on the changed lines. By hand: listening to any button, and to more than the press, each fails that test.
