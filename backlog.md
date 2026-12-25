@@ -194,6 +194,7 @@ which is also the order of work.
 - [B-251](docs/backlog/B-251-a-test-waits-for-a-moment-of-a-download.md) `[x]` - A test waits for a moment in the middle of a download
 - [B-261](docs/backlog/B-261-what-utp-would-reach.md) `[x]` - What µTP would reach, what its absence costs, and whether this JVM can carry it
 - [B-262](docs/backlog/B-262-a-utp-syn-is-refused-and-not-ignored.md) `[x]` - A µTP SYN is refused and not ignored: three seconds for every libtorrent that dials us
+- [B-263](docs/backlog/B-263-the-first-minute-of-a-download.md) `[x]` - The first minute of a download on a swarm with many silent peers
 - [B-95](docs/backlog/B-95-the-dial-loop-only-runs-when-something-else-happens.md) `[x]` - The client stops dialling: there is no periodic top-up, and a dial in flight is dialled again
 - [B-96](docs/backlog/B-96-the-handshake-read-has-no-deadline.md) `[x]` - A peer that accepts the connection and then says nothing is never given up on
 - [B-97](docs/backlog/B-97-the-announce-never-says-how-many-peers-it-wants.md) `[x]` - The announce never says how many peers it wants, and only one tracker is ever asked

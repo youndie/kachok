@@ -7,6 +7,8 @@ import io.github.youndie.kachok.engine.io.BufferPool
 import io.github.youndie.kachok.engine.io.PooledBlock
 import io.github.youndie.kachok.engine.peer.Block
 import io.github.youndie.kachok.engine.wire.PeerWire
+import java.io.EOFException
+import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.channels.WritableByteChannel
 
@@ -173,7 +175,7 @@ public class FileStorage(
     }
 
     /**
-     * Serves one block to a socket, without the bytes entering this process.
+     * Serves one block to a socket, normally without the bytes entering this process.
      *
      * A block can straddle a file boundary exactly as a written one can, so this walks the same
      * spans the writer does — one `transferTo` per span, the read-side mirror of the gathering
@@ -191,7 +193,18 @@ public class FileStorage(
             var at = span.position
             while (remaining > 0) {
                 val moved = sink.transferSpan(span.file, at, remaining, target)
-                check(moved > 0) { "the file for span ${span.file} transferred nothing" }
+                if (moved == 0L) {
+                    // A blocking transferTo can still return zero on macOS. Fall back only
+                    // for the unsent suffix; another zero is a failed connection, not a spin.
+                    val buffer = ByteBuffer.allocate(remaining)
+                    if (sink.readSpan(span.file, at, buffer) != remaining) throw EOFException("short upload read")
+                    buffer.flip()
+                    while (buffer.hasRemaining()) {
+                        if (target.write(buffer) <= 0) throw IOException("peer stopped reading an upload")
+                    }
+                    sent += remaining
+                    break
+                }
                 remaining -= moved.toInt()
                 at += moved
                 sent += moved

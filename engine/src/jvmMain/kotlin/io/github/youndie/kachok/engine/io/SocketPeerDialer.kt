@@ -8,6 +8,7 @@ import io.github.youndie.kachok.engine.peer.PeerConnection
 import io.github.youndie.kachok.engine.peer.PeerDialer
 import io.github.youndie.kachok.engine.wire.Handshake
 import kotlinx.coroutines.CoroutineScope
+import kotlin.time.Duration
 
 /**
  * The JVM's answer to "connect me to this peer": a blocking `SocketChannel` and a virtual thread.
@@ -28,6 +29,12 @@ public class SocketPeerDialer(
     private val encryption: Encryption = Encryption.PREFERRED,
 ) : PeerDialer {
     override suspend fun connect(address: PeerAddress): PeerConnection =
+        connect(address, PeerDialer.DEFAULT_CONNECT_TIMEOUT)
+
+    override suspend fun connect(
+        address: PeerAddress,
+        connectTimeout: Duration,
+    ): PeerConnection =
         SocketPeerConnection.connect(
             scope,
             address,
@@ -36,6 +43,7 @@ public class SocketPeerDialer(
             pool,
             blocks,
             reserved,
+            connectTimeout = connectTimeout,
             encryption = encryption,
         )
 }

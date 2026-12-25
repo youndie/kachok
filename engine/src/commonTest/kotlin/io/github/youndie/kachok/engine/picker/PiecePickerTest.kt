@@ -256,6 +256,17 @@ class PiecePickerTest {
     }
 
     @Test
+    fun rotationProtectsTheOnlySourceUntilItsPieceIsComplete() {
+        val picker = PiecePicker(tenPieces, maxStartedPieces = 2, random = Random(5))
+        picker.peerWith(a, 0, 1)
+        picker.peerWith(b, 0)
+        assertTrue(picker.isSoleSource(a))
+        assertFalse(picker.isSoleSource(b))
+        picker.pieceVerified(PieceIndex(1))
+        assertFalse(picker.isSoleSource(a))
+    }
+
+    @Test
     fun aPeerThatLeavesTakesItsAvailabilityWithIt() {
         val picker = PiecePicker(tenPieces)
         picker.peerWith(a, 3)
@@ -939,6 +950,22 @@ class PiecePickerTest {
         picker.peerWith(a, *(0..9).toList().toIntArray())
         assertTrue(picker.nextFrom(a, PieceIndex(4), 1).isEmpty(), "no room is no room, allowed fast or not")
         assertEquals(0, budget.reserved)
+    }
+
+    @Test
+    fun onlyOneEarlyBackupForTheLastBlockEvenWithSpaceForMorePieces() {
+        val meta = torrent(pieces = 5, pieceLength = 16 * PeerWire.BLOCK_SIZE)
+        val picker = PiecePicker(meta, maxStartedPieces = 4, random = Random(5))
+        listOf(a, b, c).forEach { picker.peerWithIn(it, 5, 0, 1, 2, 3, 4) }
+        val blocks = picker.next(a, 16, nowMillis = 0)
+        val last = blocks.last()
+        blocks.dropLast(1).forEach { picker.blockReceived(a, it.piece, it.begin) }
+        assertFalse(picker.next(b, 1, nowMillis = 2_900).single().piece == last.piece)
+        val backup = picker.next(b, 1, nowMillis = 3_100).single()
+        assertEquals(last.piece, backup.piece)
+        assertEquals(last.begin, backup.begin)
+        assertFalse(picker.next(c, 1, nowMillis = 6_200).single().piece == last.piece)
+        assertEquals(listOf(a), picker.blockReceived(b, backup.piece, backup.begin))
     }
 
     @Test

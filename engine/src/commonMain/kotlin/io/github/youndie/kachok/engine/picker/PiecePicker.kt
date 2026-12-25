@@ -261,6 +261,12 @@ public class PiecePicker(
     /** Whether this peer claims the whole torrent — BEP 11's `added.f` seed flag. */
     public fun isSeed(peer: PeerAddress): Boolean = peers[peer]?.isComplete == true
 
+    /** Would rotating this peer leave any missing piece without a source? */
+    internal fun isSoleSource(peer: PeerAddress): Boolean {
+        val bits = peers[peer] ?: return false
+        return (0 until metainfo.pieceCount).any { availability[it] == 1 && bits[it] && !have[it] }
+    }
+
     /** True if there is anything this peer could give us. Drives `interested`/`not interested`. */
     public fun isInteresting(peer: PeerAddress): Boolean {
         val bitfield = peers[peer] ?: return false
@@ -535,9 +541,18 @@ public class PiecePicker(
         into: MutableList<BlockRequest>,
         count: Int,
     ) {
-        started.keys.toList().forEach { index ->
+        started.forEach { (index, progress) ->
             if (into.size >= count) return
-            if (bitfield[index] && !have[index]) fillFrom(peer, index, into, count)
+            if (!bitfield[index] || have[index]) return@forEach
+            fillFrom(peer, index, into, count)
+            // Finishing an almost complete piece releases all its buffers. A fast peer can
+            // help before it opens another piece, even if the whole window is not yet full.
+            if (progress.nearlyDone && now > TAIL_MILLIS) {
+                while (into.size < count) {
+                    val block = progress.takeStraggler(peer, now - TAIL_MILLIS, now, oneBackup = true) ?: break
+                    into += request(index, block)
+                }
+            }
         }
     }
 
@@ -718,6 +733,10 @@ public class PiecePicker(
         /** Per block: which peers were asked, and when. The time is what makes expiry possible. */
         private val askedOf = arrayOfNulls<MutableMap<PeerAddress, Long>>(blocks)
         private val received = BooleanArray(blocks)
+        private var remaining = blocks
+
+        // Cap speculative traffic both as a fraction of a piece and in absolute blocks.
+        val nearlyDone: Boolean get() = remaining in 1..minOf(blocks / 16, 8)
 
         fun hasUnrequested(): Boolean = (0 until blocks).any { !received[it] && askedOf[it].isNullOrEmpty() }
 
@@ -758,10 +777,12 @@ public class PiecePicker(
             peer: PeerAddress,
             before: Long,
             at: Long,
+            oneBackup: Boolean = false,
         ): Int? {
             for (block in 0 until blocks) {
                 if (received[block]) continue
                 val asked = askedOf[block] ?: continue
+                if (oneBackup && asked.size > 1) continue
                 if (peer in asked || asked.values.any { it >= before }) continue
                 asked[peer] = at
                 return block
@@ -776,6 +797,7 @@ public class PiecePicker(
         ): List<PeerAddress> {
             if (block !in 0 until blocks || received[block]) return emptyList()
             received[block] = true
+            remaining--
             val others = askedOf[block].orEmpty().keys.filter { it != from }
             askedOf[block] = null
             return others
@@ -835,6 +857,7 @@ public class PiecePicker(
          * before the timeout would have freed it.
          */
         public const val STRAGGLER_MILLIS: Long = 10_000L
+        private const val TAIL_MILLIS = 3_000L
 
         /**
          * The pieces covering a piece-length of bytes at each end of each file, once, in order.

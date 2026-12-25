@@ -191,12 +191,33 @@ Nothing else has to be running: `commonTest` is pure Kotlin, and the JVM impleme
 tested against fakes and local sockets. `./gradlew build` runs the same plus ktlint; the check that
 every declared `@Test` actually executed comes from `sborka.test`.
 
+### Replaying download startup
+
+```bash
+./gradlew :engine:jvmTest --tests '*SwarmRampTest' --info
+./gradlew :engine:swarmBench -PbenchArgs="101 164"
+./gradlew :engine:swarmBench -PbenchArgs="101 164 64 32"
+```
+
+The benchmark takes the first and last random seeds, then optional limits for simultaneous dials
+and requests per peer. It uses no sockets. The real session, connection and piece budgets, picker
+and writer run on a virtual clock. Disk, digest, tracker and the remote endpoints are test doubles.
+The simulated link charges each request a round trip and serialises arriving blocks at its own rate.
+For each shuffled 1,000-address swarm the tracker returns 80 addresses immediately and the rest
+arrive ten seconds later. Each `trial` row contains the seed and cumulative completed MiB for
+seconds 1 through 60. The intervening rows report connection and queue counts every five seconds.
+Compare the same seeds and the same simulated times. Changing limits on the same binary isolates
+those limits. A historical comparison requires the historical engine as well.
+
 ## 7. Configuration
 
-There is no configuration surface yet. The knobs the research names — buffer pool cap, pipeline
-depth, listening port range, `force()` interval, resume interval — arrive with their backlog items
-as fields of a `SessionConfig` in `session/`, with the measured defaults from M7 written next to
-them. Nothing is read from the environment by this module; that is [cli](cli.md)'s job.
+The products pass the client limits through `SetOptions` and per-torrent choices through
+`RuntimeOptions`. `SessionConfig` holds the session defaults. The recommended limits are 200
+connections including up to 96 simultaneous outgoing attempts shared across downloads. With a
+positive dial limit the set also paces starts with a 30-token bucket refilling at 30 per second.
+Retries and completed torrents can start dials only while fewer than 20 attempts are in flight
+across the client. Explicitly choosing zero leaves the corresponding cap off. The desktop can set
+`autoPortMapping=false` to skip automatic NAT-PMP and UPnP requests for TCP and UDP.
 
 ## 8. Quirks
 
@@ -213,9 +234,10 @@ them. Nothing is read from the environment by this module; that is [cli](cli.md)
   Closing the socket leaves the writer inside it; closing the file channel or interrupting the
   writer hangs the *caller*. Measured the same on macOS and Linux (research §1.3d), which is why
   `SocketPeerConnection.close` shuts the output down first and why the order is not cosmetic.
-* **An uploaded byte never enters this process.** `FileChannel.transferTo` moves it from the page
-  cache to the socket inside the kernel; the storage interface therefore has no `read` returning
-  bytes, because one would make the copy compulsory.
+* **Plaintext uploads normally use `FileChannel.transferTo`.** A zero return on a blocking
+  channel switches to a buffered copy for just the unsent part of that span. A short read or
+  a socket that makes no progress terminates the upload. The zero-return test checks both the
+  offset and that the writer cannot spin.
 * **The session confines its own state to one thread, and must.** The peer table, the picker and
   every `PeerLink` are plain mutable structures; the engine's dispatcher runs coroutines on as many
   carriers as the machine has. `Session.start` takes `limitedParallelism(1)` of the caller's
@@ -265,6 +287,18 @@ them. Nothing is read from the environment by this module; that is [cli](cli.md)
   share of the cap is sent to it as `Command.Share`; the session keeps the smaller of that and its own
   `maxPeers` and closes the excess at once, choking and slowest peers first. The dials in flight are
   shared out the same way (B-154): the client's cap alone went to whichever session asked first.
+* **New senders start with four requests.** With unlimited download speed, the useful rate
+  over the last two seconds buys another half second of work. Both the configured ceiling
+  (48 by default) and the peer's advertised positive `reqq` apply. Rate-limited downloads use
+  the existing token budget. A nearly finished piece can get one early backup per missing block
+  after three seconds, for at most eight blocks and at most one sixteenth of that piece.
+* **A full table can still try a new address.** Once per optimistic pass the session can trade
+  one idle or consistently slow outgoing connection for an untried address. A choked seed gets
+  three minutes unless the whole table has been silent over the rate window with no download
+  limit. In that case the session can try one replacement after 30 seconds. A sender gets at
+  least 30 seconds from its first request and must be slow in both rate windows. The session
+  protects the sole source of any missing piece and peers receiving uploads. A pause keeps
+  recent productive outgoing addresses in memory for the next resume.
 * **The block memory is one budget for the client** (B-174). Each torrent's window is still derived
   from its own peers, but every piece is reserved whole from the set's `SharedBlockBudget` before it
   begins, and every torrent's pool lends from the set's one pool of direct buffers. Both are split
@@ -303,7 +337,10 @@ them. Nothing is read from the environment by this module; that is [cli](cli.md)
   them. Before [B-95](../backlog/B-95-the-dial-loop-only-runs-when-something-else-happens.md) a
   client that lost forty-five of its first fifty dials stayed on the five that answered until the
   next announce, half an hour later, with hundreds of untried addresses in `known`.
-* **What the timer dials is decided by a backoff, or it would dial the unreachable 65 % for ever.**
+* **Untried addresses precede repeat failures.** With more than 20 addresses the first TCP
+  connect gets four seconds. A small swarm or a retry gets ten. The handshake keeps its own
+  timeout. DHT lookups use up to three concurrent queries, refill each slot independently
+  and feed new addresses to the session on each answer.
   An address that fails waits `reconnectDelay`, and each consecutive failed dial doubles that wait
   up to `maxReconnectDelay`; a handshake clears the streak, so a peer that answered and hung up
   keeps the flat delay. Without it the top-up above is a treadmill — measured at 726 sockets, 342
@@ -518,8 +555,8 @@ them. Nothing is read from the environment by this module; that is [cli](cli.md)
   secret rotated every five minutes; announced peers are held 30 minutes, 100 per torrent, 1000
   torrents. A node that queries this one is not added to the table — only one that has answered
   ([B-142](../backlog/B-142-the-dht-answers.md)).
-* **The DHT listens on the listener's port, and the router is asked to forward it for UDP.** An
-  ephemeral port changed at every start and was forwarded nowhere, so only nodes this client had
+* **The DHT shares the listener's port.** With automatic mapping enabled the client also asks
+  the router for a UDP lease. An ephemeral port used to change at every start, so only nodes it had
   just written to could reach it. A taken port falls back to an ephemeral one and is reported
   ([B-143](../backlog/B-143-the-dht-port-is-the-listeners-and-forwarded.md)).
 * **A µTP dial is refused on that same port.** libtorrent tries µTP before TCP, and silence cost it three

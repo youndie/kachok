@@ -40,6 +40,7 @@ import io.github.youndie.kachok.engine.wire.PexMessage
 import io.github.youndie.kachok.engine.wire.WireException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
@@ -52,6 +53,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.ContinuationInterceptor
 import kotlin.random.Random
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 
 /**
@@ -177,8 +179,8 @@ public class Session(
     public val state: StateFlow<SessionState> = mutableState.asStateFlow()
 
     private val connected = LinkedHashMap<PeerAddress, PeerLink>()
-    private val known = LinkedHashSet<PeerAddress>()
-    private val failed = HashMap<PeerAddress, Failure>()
+    private var known = LinkedHashSet<PeerAddress>()
+    private val failed = LinkedHashMap<PeerAddress, Failure>()
 
     /**
      * When an address last failed, and how many dials in a row have failed on it.
@@ -232,9 +234,7 @@ public class Session(
      * neither, so it was dialled again by every caller of [connectMore] that happened along. See
      * that function for what the duplicate costs.
      *
-     * An address leaves here when the dial ends, either way. The one path that does not clear it is
-     * a coroutine cancelled before [runPeer] runs at all, which happens when the session is being
-     * torn down and there is nothing left to dial.
+     * An address leaves here when the dial ends, even when cancellation races its launch.
      */
     private val dialling = HashSet<PeerAddress>()
 
@@ -249,22 +249,6 @@ public class Session(
 
     /** B-112: what came of each interested peer, counted at its teardown. */
     private val interestOutcomes = HashMap<String, Int>()
-
-    /**
-     * Peers this client hung up on deliberately — for a pause or a re-check.
-     *
-     * [serve]'s `finally` records every disconnection in [failed] so that a peer which accepts and
-     * immediately hangs up is not redialled in a tight loop. A peer *we* closed is not that, and
-     * treating it as one is a race with a visible cost: `resume` and `recheck` clear [failed] and
-     * dial, and the `finally` blocks of the peers they just closed are still draining and put every
-     * address back — after which nothing dials until the reconnect delay expires.
-     *
-     * `resume` worked around it by clearing after the announce, which is a bet on how long a
-     * `finally` takes. This is the same fix without the bet, and it covers `recheck` too, where the
-     * bet was losing: a re-check that found a bad piece then sat there with a connected peer and no
-     * requests until the delay ran out.
-     */
-    private val closedByUs = HashSet<PeerAddress>()
 
     /**
      * How many peers to keep up, which [Command.Reconfigure] may change.
@@ -574,7 +558,7 @@ public class Session(
                         command.connection.close()
                     } else {
                         known += address
-                        scope.launch {
+                        scope.launchReserved {
                             try {
                                 serve(scope, command.connection, dialled = false)
                             } finally {
@@ -724,9 +708,7 @@ public class Session(
                 outstandingRequests = 0,
             )
         }
-        closedByUs += connected.keys
-        connected.snapshot().forEach { it.connection.close() }
-        connected.clear()
+        closeForRestart()
         storage.flush()
         // What this client believed a moment ago, kept across the pass that is about to disprove
         // some of it. The re-check is the only thing that can tell "the picker was wrong" from
@@ -792,40 +774,51 @@ public class Session(
             )
         }
         announce(AnnounceEvent.STOPPED)
-        closedByUs += connected.keys
-        connected.snapshot().forEach { it.connection.close() }
-        connected.clear()
+        closeForRestart()
         storage.flush()
         // Same order as the stop, and for the same reason: the record vouches for what is on the
         // disk, so it is written after the flush and never before.
         saveResume()
     }
 
-    /**
-     * Back on: `started`, and dial.
-     *
-     * [failed] is cleared because pausing filled it — every peer this session hung up on was
-     * recorded as a failure by [serve]'s `finally`, and without this a resume would sit through the
-     * reconnect delay before touching a swarm it was talking to a moment ago.
-     *
-     * It used to matter that this happened *after* the announce: the `finally` blocks were still
-     * draining and would undo a clear made at the top. [closedByUs] removes that bet — a peer this
-     * client hung up on is never recorded as a failure in the first place — and the ordering here
-     * is now only about announcing before dialling.
+    /** The next dial should go to a proven sender before the original tracker order.
+     * Keep this preference in memory only. An incoming socket's source port is not a
+     * listening address. Detach the old picker entries before any new link can take over.
      */
+    private fun closeForRestart() {
+        val now = elapsedMillis()
+        val links = connected.snapshot()
+        val senders =
+            links
+                .asSequence()
+                .filter { it.dialled && it.download.bytesPerSecond(now) > 0 }
+                .sortedByDescending { it.download.bytesPerSecond(now) }
+                .mapTo(LinkedHashSet()) { it.connection.address }
+        if (senders.isNotEmpty()) {
+            senders.addAll(known)
+            known = senders
+        }
+        connected.clear()
+        for (link in links) {
+            picker.removePeer(link.connection.address)
+            departedUploaded += link.connection.uploaded
+            link.connection.close()
+        }
+    }
+
+    /** Give a known sender a head start while the tracker looks for more peers. */
     private suspend fun resume(scope: CoroutineScope) {
         if (!paused || stopping) return
         paused = false
         queued = false
         publish { it.copy(paused = false, queued = false) }
+        failed.clear()
+        connectMore(scope)
         val peers = announce(AnnounceEvent.STARTED)
         if (peers.isNotEmpty()) {
             known += peers
             publish { it.copy(knownPeers = known.size) }
         }
-        // Everything this pause closed is exempt through [closedByUs]; this is for peers that had
-        // genuinely failed before it, which a person pressing *Resume* is entitled to have retried.
-        failed.clear()
         connectMore(scope)
         dhtWake.trySend(Unit)
     }
@@ -934,19 +927,17 @@ public class Session(
             tick("dht lookup") {
                 // The set's one table, refreshed by whichever torrent finds it stale first.
                 scope.launchGuarded("dht refresh") { node.refreshIfStale(scope) }
-                val found = node.lookup(scope, metainfo.infoHash)
-                if (found.peers.isNotEmpty()) {
-                    val before = known.size
-                    found.peers.forEach { known += it }
-                    if (known.size != before) {
-                        publish { it.copy(knownPeers = known.size) }
-                        connectMore(scope)
+                val found =
+                    node.lookup(scope, metainfo.infoHash) { peers ->
+                        if (known.addAll(peers)) {
+                            publish { it.copy(knownPeers = known.size) }
+                            connectMore(scope)
+                        }
                     }
-                }
                 // The announce keeps its own clock: a starving client looks again in seconds, but
                 // saying "I have it" every thirty seconds to the same eight nodes is noise.
                 val announceDue = dhtAnnouncedAt?.let { it.elapsedNow() >= config.dhtInterval } ?: true
-                if (announceDue) {
+                if (announceDue && !paused && !stopping) {
                     node.announce(scope, metainfo.infoHash, listenPort, found.tokens)
                     dhtAnnouncedAt = timeSource.markNow()
                 }
@@ -1116,25 +1107,86 @@ public class Session(
         val dialRoom = shareOfDials?.let { it - dialling.size } ?: Int.MAX_VALUE
         val room = minOf(maxPeers - connected.size - dialling.size, dialRoom)
         if (room <= 0) return
-        known
-            .asSequence()
-            .filter { it !in connected && it !in dialling }
-            .filter { address ->
-                failed[address]?.let { it.at.elapsedNow() >= retryAfter(it) } ?: true
-            }.take(room)
+        candidates()
+            .take(room)
             .toList()
             .forEach { address ->
                 // The client's caps before this torrent's (B-152): one slot of the dials in flight
                 // and one of the connections, taken here so that two sessions cannot both see the
                 // last one free. The rest of the room waits for the next tick.
-                if (config.connections?.tryDial() == false) return
+                val exploring = !picker.isComplete && address !in failed
+                if (config.connections?.tryDial(exploring) == false) return
                 // Entered here and not inside the coroutine, because `launch` only schedules: the
                 // session's dispatcher runs one coroutine at a time, so a second `connectMore` can
                 // run before the first one's children have started and would see an empty set.
                 dialling += address
                 dialsAttempted++
-                scope.launch { runPeer(scope, address) }
+                scope.launchReserved { runPeer(scope, address) }
             }
+    }
+
+    /** A first try beats a repeat. Otherwise a prefix of timeouts is due again before the
+     * session reaches the rest of the tracker, DHT or PEX response. Read retries lazily.
+     */
+    private fun candidates(): Sequence<PeerAddress> {
+        val fresh = known.asSequence().filterNot { it in failed }
+        val retries =
+            failed
+                .asSequence()
+                .filter { (_, failure) -> failure.at.elapsedNow() >= retryAfter(failure) }
+                .map { it.key }
+        return (fresh + retries).filterNot { it in connected || it in dialling }
+    }
+
+    /**
+     * Trade at most one slot per optimistic pass, and only for a new address. Prefer
+     * an idle peer with no useful pieces. A choked seed may yet unchoke us. Judge a
+     * sender only after it has actually had a chance to serve us, on both rate windows.
+     */
+    private fun rotateSlowPeer() {
+        if (paused || stopping || picker.isComplete || connected.size < maxPeers) return
+        if (known.none { it !in connected && it !in dialling && it !in failed }) return
+        val now = elapsedMillis()
+        val best = connected.values.maxOfOrNull { it.download.bytesPerSecond(now) } ?: return
+        // If nobody has sent anything in the whole rate window, sample one alternative
+        // earlier. The rest of the table can still unchoke us while it is being tried.
+        val stalled = download.isUnlimited && best == 0L
+        val grace = if (stalled) SAMPLE_MILLIS else SEED_GRACE_MILLIS
+        val slow = minOf(best / 8, 4L * PeerWire.BLOCK_SIZE)
+        val replace =
+            connected.values
+                .asSequence()
+                .filter { it.dialled && !it.peerInterested && it.upload.bytesPerSecond(now) == 0L }
+                .filter { link ->
+                    val rate = link.download.bytesPerSecond(now)
+                    val age = now - link.connectedAt
+                    when {
+                        !link.interested -> {
+                            age >= IDLE_GRACE_MILLIS && rate == 0L
+                        }
+
+                        link.choked -> {
+                            age >= grace && rate == 0L && link.outstanding == 0
+                        }
+
+                        else -> {
+                            download.isUnlimited && now - (link.firstRequestAt ?: now) >= SAMPLE_MILLIS &&
+                                (stalled || (rate < slow && link.recent.bytesPerSecond(now) < slow))
+                        }
+                    }
+                }.sortedWith(compareBy({ it.interested }, { it.download.bytesPerSecond(now) }, { it.connectedAt }))
+                .firstOrNull { !picker.isSoleSource(it.connection.address) } ?: return
+        replace.rotated = true
+        replace.connection.close()
+    }
+
+    /**
+     * A slot was taken before launch. Even if Stop is ahead of this coroutine in the
+     * dispatcher queue, it must start to give the slot back to the remaining torrents.
+     */
+    @OptIn(kotlinx.coroutines.DelicateCoroutinesApi::class)
+    private fun CoroutineScope.launchReserved(block: suspend () -> Unit) {
+        launch(start = CoroutineStart.ATOMIC) { block() }
     }
 
     /** One coroutine per peer, from the dial to the last event. */
@@ -1142,12 +1194,27 @@ public class Session(
         scope: CoroutineScope,
         address: PeerAddress,
     ) {
+        if (stopping || paused || !scope.isActive) {
+            dialling -= address
+            config.connections?.dialEnded(connected = false)
+            return
+        }
         // **Held outside the dial, because a dial that finishes into a cancelled session loses
         // its connection otherwise.** `withContext` discards the value of a block that completed
         // and throws instead, so the socket, its reader and its writer were made and then nobody
         // held them: a client that stopped mid-dial left a virtual thread inside a blocking read
         // that no cancellation can reach, and did not exit. Rare while a dial was one round trip;
         // routine once the dial was an encrypted handshake with a fall-back behind it (B-100).
+        // Decide before leaving the confined dispatcher. A slow route still gets the full
+        // deadline on a retry, and on the first attempt when there are few alternatives.
+        val timeout =
+            if (known.size > SHORT_LIST &&
+                address !in failed
+            ) {
+                FIRST_CONNECT_TIMEOUT
+            } else {
+                PeerDialer.DEFAULT_CONNECT_TIMEOUT
+            }
         var made: PeerConnection? = null
         val connection =
             try {
@@ -1155,9 +1222,9 @@ public class Session(
                 // under confinement that would stop every other peer, the timer and the tracker
                 // along with it.
                 if (blocking != null) {
-                    kotlinx.coroutines.withContext(blocking) { dialer.connect(address).also { made = it } }
+                    kotlinx.coroutines.withContext(blocking) { dialer.connect(address, timeout).also { made = it } }
                 } else {
-                    dialer.connect(address).also { made = it }
+                    dialer.connect(address, timeout).also { made = it }
                 }
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 // A blanket `catch (Exception)` around a suspending call swallows cancellation as
@@ -1223,7 +1290,7 @@ public class Session(
             .sortedWith(compareBy<PeerLink>({ !it.choked }, { it.download.bytesPerSecond(now) }))
             .take(excess)
             .forEach { link ->
-                closedByUs += link.connection.address
+                link.closedByUs = true
                 link.connection.close()
             }
     }
@@ -1241,7 +1308,7 @@ public class Session(
         val failure = link.endedBy
         val name =
             failure?.let { it::class.simpleName }
-                ?: return if (link.everRequested) "peer closed" else "peer closed, never asked"
+                ?: return if (link.firstRequestAt != null) "peer closed" else "peer closed, never asked"
         val text = failure.message?.lowercase() ?: ""
         return when {
             name == "WireException" -> "protocol error"
@@ -1313,6 +1380,12 @@ public class Session(
         connection: PeerConnection,
         dialled: Boolean,
     ) {
+        // A dial or an accepted socket may finish after a pause, recheck or limit change.
+        if (paused || stopping || !scope.isActive || connected.size >= maxPeers) {
+            connection.close()
+            releaseUnread(connection)
+            return
+        }
         val address = connection.address
         // **One connection per peer, by peer id and not by address** — the address is exactly what
         // differs: the same client reached through loopback and through the LAN, or dialled off
@@ -1359,7 +1432,7 @@ public class Session(
             held.duplicate = true
             held.connection.close()
         }
-        val link = PeerLink(connection)
+        val link = PeerLink(connection, elapsedMillis())
         // Which side dialled decides what BEP 11 may say about this peer: the address an accepted
         // connection came from is an ephemeral port, not one anybody can dial back.
         link.dialled = dialled
@@ -1428,7 +1501,7 @@ public class Session(
                 // which is a busy wait against somebody else's machine as well as our own. A peer
                 // this client hung up on for a pause or a re-check is not that, and must not be
                 // made to serve the delay.
-                val ours = closedByUs.remove(address)
+                val ours = link.closedByUs
                 if (!ours) peerLeft(address)
                 // Counted here and not at every `close()`: this is the one place that knows the
                 // connection was the registered one and is really over. A peer this client hung up
@@ -1439,12 +1512,13 @@ public class Session(
                     when {
                         ours -> "closed by us"
                         link.duplicate -> "duplicate peer"
+                        link.rotated -> "rotated"
                         else -> disconnectReason(link)
                     }
                 disconnectReasons[reason] = (disconnectReasons[reason] ?: 0) + 1
                 // Only a peer that left on its own says anything about the choker; one this client
                 // hung up on at stop or pause was not given the chance to stay.
-                if (!ours) {
+                if (!ours && !link.rotated) {
                     interestOutcomeOf(link)?.let { outcome ->
                         interestOutcomes[outcome] = (interestOutcomes[outcome] ?: 0) + 1
                     }
@@ -1484,7 +1558,8 @@ public class Session(
                 }
                 // Counted before anything else: these bytes came off the wire whatever becomes of
                 // them, and the rate this peer is giving us is what the choker ranks it by.
-                link.download.add(block.length.toLong(), elapsedMillis())
+                val receivedAt = elapsedMillis()
+                link.download.add(block.length.toLong(), receivedAt)
                 // Or a second copy of a block of a piece still open: the writer may have completed
                 // that piece already and removed its entry, and a copy reaching it then starts a
                 // fresh one that nothing completes — a pool buffer gone for the life of the
@@ -1501,6 +1576,7 @@ public class Session(
                     block.release()
                     publish { it.copy(duplicateBlocks = it.duplicateBlocks + 1) }
                 } else {
+                    link.recent.add(block.length.toLong(), receivedAt)
                     picker.blockReceived(address, block.piece, block.begin).forEach { other ->
                         connected[other]?.let { loser ->
                             // Out of the loser's pipeline now, not when its copy comes: a peer
@@ -1754,7 +1830,7 @@ public class Session(
      * be asked for, not how many.
      */
     private suspend fun requestAllowedFast(link: PeerLink) {
-        val room = config.pipelineDepth - link.outstanding
+        val room = requestRoom(link)
         if (room <= 0) return
         var left = room
         for (index in link.allowedFast.toList()) {
@@ -1953,6 +2029,20 @@ public class Session(
         if (interesting) requestMore(link)
     }
 
+    /**
+     * Probe new senders with a few requests, then keep roughly half a second of useful data
+     * on the wire. The longer rate window used for choking takes too long to follow a new peer.
+     * With a download cap, the token bucket already paces requests and may refill in bursts.
+     */
+    private fun requestRoom(link: PeerLink): Int {
+        val advertised = link.extensions?.requestQueueLength?.takeIf { it > 0 } ?: config.pipelineDepth
+        val limit = minOf(config.pipelineDepth, advertised)
+        if (!download.isUnlimited) return limit - link.outstanding
+        val rate = link.recent.bytesPerSecond(elapsedMillis())
+        val target = PROBE_REQUESTS + (rate / (2 * PeerWire.BLOCK_SIZE)).toInt()
+        return minOf(limit, target) - link.outstanding
+    }
+
     private suspend fun requestMore(link: PeerLink) {
         if (stopping || paused) return
         // BEP 6: a choked peer will still serve the pieces it named as `allowed fast`, and asking
@@ -1962,7 +2052,7 @@ public class Session(
             return
         }
         if (!link.interested) return
-        val room = config.pipelineDepth - link.outstanding
+        val room = requestRoom(link)
         if (room <= 0) return
         // Asked of the budget *before* the picker, because `next` marks the blocks it hands back as
         // in flight. Taking more than the limit pays for and then not sending them would leave the
@@ -1978,7 +2068,6 @@ public class Session(
             download.take(request.length.toLong())
             if (!link.send(Message.Request(request.piece, request.begin, request.length))) return
             link.outstanding++
-            link.everRequested = true
         }
     }
 
@@ -2078,6 +2167,7 @@ public class Session(
                 val rotate = sinceOptimistic >= config.optimisticInterval
                 if (rotate) sinceOptimistic = kotlin.time.Duration.ZERO
                 tick("choking") { chokePass(rotate) }
+                if (rotate) tick("rotation") { rotateSlowPeer() }
             }
             publishPeerCounts()
         }
@@ -2150,6 +2240,7 @@ public class Session(
     private suspend fun PeerLink.send(message: Message): Boolean =
         try {
             connection.send(message)
+            if (message is Message.Request && firstRequestAt == null) firstRequestAt = elapsedMillis()
             true
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
             throw cancelled
@@ -2292,12 +2383,16 @@ public class Session(
     /** What the session tracks about one connection: the protocol's two flags and the pipeline. */
     private class PeerLink(
         val connection: PeerConnection,
+        val connectedAt: Long,
     ) {
+        var closedByUs = false
+        var rotated = false
+
         /** What ended this connection, or null when the peer simply closed it (B-105). */
         var endedBy: Exception? = null
 
-        /** Whether this client ever asked this peer for anything. A peer never asked has no reason to stay. */
-        var everRequested: Boolean = false
+        /** When our first request went out, in session milliseconds. */
+        var firstRequestAt: Long? = null
 
         /** This peer as a row: everything a reader is allowed to know, and nothing they can hold. */
         fun view(
@@ -2357,6 +2452,7 @@ public class Session(
         ): Long = (piece.toLong() shl Int.SIZE_BITS) or (begin.toLong() and 0xFFFF_FFFFL)
 
         /** What this peer is doing for us, and we for it, over the choker's window. */
+        val recent = RateMeter(windowSeconds = 2)
         val download: RateMeter = RateMeter()
         val upload: RateMeter = RateMeter()
 
@@ -2412,6 +2508,12 @@ public class Session(
             return size - other.size
         }
 
+        const val SHORT_LIST = 20
+        val FIRST_CONNECT_TIMEOUT = 4.seconds
+        const val SAMPLE_MILLIS = 30_000L
+        const val IDLE_GRACE_MILLIS = 60_000L
+        const val SEED_GRACE_MILLIS = 180_000L
+        const val PROBE_REQUESTS = 4
         const val DEFAULT_ANNOUNCE_SECONDS = 1800
         const val MIN_ANNOUNCE_SECONDS = 60
         const val MILLIS_PER_SECOND = 1000L

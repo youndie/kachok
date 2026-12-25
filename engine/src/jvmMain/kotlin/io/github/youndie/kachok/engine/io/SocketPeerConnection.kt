@@ -10,6 +10,7 @@ import io.github.youndie.kachok.engine.mse.MseResult
 import io.github.youndie.kachok.engine.peer.Encryption
 import io.github.youndie.kachok.engine.peer.PeerAddress
 import io.github.youndie.kachok.engine.peer.PeerConnection
+import io.github.youndie.kachok.engine.peer.PeerDialer
 import io.github.youndie.kachok.engine.peer.PeerEvent
 import io.github.youndie.kachok.engine.wire.Handshake
 import io.github.youndie.kachok.engine.wire.Message
@@ -355,7 +356,7 @@ public class SocketPeerConnection private constructor(
 
     public companion object {
         /** Long enough for a slow route, short enough that a dead peer is not a lost slot. */
-        public val DEFAULT_CONNECT_TIMEOUT: Duration = 10.seconds
+        public val DEFAULT_CONNECT_TIMEOUT: Duration = PeerDialer.DEFAULT_CONNECT_TIMEOUT
 
         /**
          * How long a peer has to send its sixty-eight bytes once the connection is up.

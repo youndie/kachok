@@ -251,6 +251,7 @@ internal class ClientModel(
                 options =
                     SetOptions(
                         dht = preferences.value.dht,
+                        autoPortMapping = preferences.value.autoPortMapping,
                         resumeDirectory = torrents.resolveSibling("resume"),
                         // The file the CLI's engine writes too, so a limit set there holds here; the
                         // screen's own figures only when nobody has set one yet (B-151).

@@ -4,8 +4,10 @@ import io.github.youndie.kachok.engine.InfoHash
 import io.github.youndie.kachok.engine.bencode.BString
 import io.github.youndie.kachok.engine.peer.PeerAddress
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.selects.select
 import kotlin.concurrent.Volatile
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -92,16 +94,20 @@ public class Dht(
         scope: CoroutineScope,
         nodes: List<PeerAddress>,
     ): Int {
-        nodes
-            .map { address ->
-                scope.async {
-                    val response = transport.query(address, Krpc.FIND_NODE, Krpc.findNode(self, self))
-                    if (response != null) {
-                        response.id?.let { table.seen(DhtNode(it, address)) }
-                        learn(response)
+        val pending =
+            nodes
+                .map { address ->
+                    scope.async {
+                        val response = transport.query(address, Krpc.FIND_NODE, Krpc.findNode(self, self))
+                        if (response != null) {
+                            response.id?.let { table.seen(DhtNode(it, address)) }
+                            learn(response)
+                        }
                     }
-                }
-            }.awaitAll()
+                }.toMutableList()
+        // Once a full shortlist is available a silent bootstrap host need not delay
+        // get_peers. Late replies still populate the shared table on the same scope.
+        while (pending.isNotEmpty() && table.size < RoutingTable.BUCKET_SIZE) pending.awaitOne()
         return table.size
     }
 
@@ -161,9 +167,11 @@ public class Dht(
     /**
      * Kademlia's iterative `get_peers`.
      *
-     * Each round asks the [alpha] closest nodes not yet asked. The loop ends when the
+     * Keep up to [alpha] queries open. A fast answer can lead straight to the next hop or
+     * deliver a new batch of peers to [onPeers] while another query waits out its timeout.
+     * Each address is reported once, on the caller's coroutine. The loop ends when the
      * [RoutingTable.BUCKET_SIZE] closest nodes known have all been asked — Kademlia's own rule,
-     * and the one that reaches the nodes an announce has to go to — or after [rounds]. That bound
+     * and the one that reaches the nodes an announce has to go to — or after [rounds] × [alpha] queries. That bound
      * is not the algorithm's, it is this client's patience, because a lookup against a hostile or
      * broken network can otherwise walk for ever.
      *
@@ -177,6 +185,7 @@ public class Dht(
     public suspend fun lookup(
         scope: CoroutineScope,
         infoHash: InfoHash,
+        onPeers: (List<PeerAddress>) -> Unit = {},
     ): LookupResult {
         val target = NodeId(infoHash.bytes)
         val order = closestTo(target)
@@ -185,32 +194,35 @@ public class Dht(
         val peers = LinkedHashSet<PeerAddress>()
         val tokens = mutableListOf<Pair<DhtNode, ByteArray>>()
 
-        var round = 0
-        while (round++ < rounds) {
-            val batch = nextBatch(known, order, asked)
-            if (batch.isEmpty()) break
-            batch.forEach { asked += it.address }
-
-            val answers =
-                batch
-                    .map { node ->
-                        scope.async {
-                            node to
-                                transport.query(node.address, Krpc.GET_PEERS, Krpc.getPeers(self, infoHash))
-                        }
-                    }.awaitAll()
-
-            answers.forEach { (node, response) ->
+        val pending = mutableListOf<Deferred<Pair<DhtNode, KrpcMessage.Response?>>>()
+        val limit = rounds * alpha
+        try {
+            while (true) {
+                val room = minOf(alpha - pending.size, limit - asked.size)
+                if (room > 0) {
+                    for (node in nextBatch(known, order, asked).take(room)) {
+                        if (!asked.add(node.address)) continue
+                        pending +=
+                            scope.async {
+                                node to transport.query(node.address, Krpc.GET_PEERS, Krpc.getPeers(self, infoHash))
+                            }
+                    }
+                }
+                if (pending.isEmpty()) break
+                val (node, response) = pending.awaitOne()
                 if (response == null) {
                     table.failed(node.id)
                     known.removeAll { it.id == node.id }
-                    return@forEach
+                    continue
                 }
                 table.seen(node)
-                peers += Krpc.decodeValues(response.values["values"])
+                val added = Krpc.decodeValues(response.values["values"]).filter { peers.add(it) }
+                if (added.isNotEmpty()) onPeers(added)
                 (response.values["token"] as? BString)?.let { tokens += node to it.bytes }
                 learn(response).forEach { learned -> if (known.none { it.id == learned.id }) known += learned }
             }
+        } finally {
+            pending.forEach { it.cancel() }
         }
 
         return LookupResult(
@@ -249,6 +261,17 @@ public class Dht(
                 }.awaitAll()
         return accepted.count { it }
     }
+
+    /** Consume the next completed query without blocking behind the first one sent. */
+    private suspend fun <T> MutableList<Deferred<T>>.awaitOne(): T =
+        select {
+            for (query in this@awaitOne) {
+                query.onAwait { result ->
+                    this@awaitOne.remove(query)
+                    result
+                }
+            }
+        }
 
     /**
      * The next [alpha] to ask: the closest not yet asked, from among the

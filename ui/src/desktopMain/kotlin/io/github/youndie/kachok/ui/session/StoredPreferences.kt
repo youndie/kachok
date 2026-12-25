@@ -69,6 +69,7 @@ internal fun loadPreferences(
         maxConnections = number(MAX_CONNECTIONS)?.toInt() ?: fallback.maxConnections,
         maxDials = number(MAX_DIALS)?.toInt() ?: fallback.maxDials,
         dht = text(DHT)?.toBooleanStrictOrNull() ?: fallback.dht,
+        autoPortMapping = text(AUTO_PORT_MAPPING)?.toBooleanStrictOrNull() ?: fallback.autoPortMapping,
         announceToAllTrackers =
             text(ALL_TRACKERS)?.toBooleanStrictOrNull() ?: fallback.announceToAllTrackers,
         // The file is what the settings screen shows; whether the entry is *really* there is asked
@@ -122,6 +123,7 @@ internal fun savePreferences(
             setProperty(DIRECTORY, preferences.directory)
             setProperty(START_WHEN_ADDED, preferences.startWhenAdded.toString())
             setProperty(DHT, preferences.dht.toString())
+            setProperty(AUTO_PORT_MAPPING, preferences.autoPortMapping.toString())
             setProperty(ALL_TRACKERS, preferences.announceToAllTrackers.toString())
             setProperty(AUTOSTART, preferences.autostart.toString())
             preferences.lastDirectory?.let { setProperty(LAST_DIRECTORY, it) }
@@ -164,6 +166,7 @@ private const val MAX_ACTIVE = "maxActiveDownloads"
 private const val MAX_CONNECTIONS = "maxConnections"
 private const val MAX_DIALS = "maxDials"
 private const val DHT = "dht"
+private const val AUTO_PORT_MAPPING = "autoPortMapping"
 private const val ALL_TRACKERS = "announceToAllTrackers"
 private const val AUTOSTART = "autostart"
 private const val LAST_DIRECTORY = "lastDirectory"

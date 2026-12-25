@@ -1,6 +1,7 @@
 package io.github.youndie.kachok.engine.runtime
 
 import io.github.youndie.kachok.engine.peer.ConnectionBudget
+import kotlin.time.TimeSource
 
 /**
  * The set's [ConnectionBudget]: two counters behind one lock, spent by every session at once (B-152).
@@ -12,7 +13,12 @@ import io.github.youndie.kachok.engine.peer.ConnectionBudget
 public class SharedConnectionBudget(
     maxConnections: Int,
     maxDials: Int,
+    timeSource: TimeSource.WithComparableMarks = TimeSource.Monotonic,
 ) : ConnectionBudget {
+    // One token per start across all torrents. A larger in-flight window can cover a long
+    // TCP timeout without opening the whole window at once on a tracker or PEX response.
+    private val starts = SharedRateLimit(30, timeSource)
+
     @Volatile
     public var maxConnections: Int = maxConnections
         private set
@@ -30,10 +36,14 @@ public class SharedConnectionBudget(
     public var dialling: Int = 0
         private set
 
+    override fun tryDial(): Boolean = tryDial(exploring = true)
+
     @Synchronized
-    override fun tryDial(): Boolean {
+    override fun tryDial(exploring: Boolean): Boolean {
+        if (!exploring && maxDials > 0 && dialling >= BACKGROUND_DIALS) return false
         if (maxDials in 1..dialling) return false
         if (maxConnections in 1..connections) return false
+        if (maxDials > 0 && !starts.take(1)) return false
         dialling++
         connections++
         return true
@@ -64,5 +74,10 @@ public class SharedConnectionBudget(
     ) {
         this.maxConnections = maxConnections
         this.maxDials = maxDials
+    }
+
+    private companion object {
+        // Keep the previous client-wide ceiling for retries and completed torrents.
+        const val BACKGROUND_DIALS = 20
     }
 }

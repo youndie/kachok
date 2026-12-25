@@ -38,6 +38,7 @@ class StoredPreferencesTest {
     fun whatWasChangedComesBack() {
         val changed =
             defaults
+                .copy(autoPortMapping = false)
                 .withDirectory("/srv/torrents")
                 .toggled(SettingKey.Dht, true)
                 .toggled(SettingKey.StartWhenAdded, false)
@@ -50,6 +51,7 @@ class StoredPreferencesTest {
 
         assertEquals("/srv/torrents", read.directory)
         assertEquals(true, read.dht)
+        assertEquals(false, read.autoPortMapping)
         assertEquals(false, read.startWhenAdded)
         assertEquals(true, read.remoteControl)
         assertEquals(true, read.remotePage)

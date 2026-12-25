@@ -16,6 +16,9 @@ public interface ConnectionBudget {
     /** Takes a dial slot and a connection slot if both are free, and says whether it did. */
     public fun tryDial(): Boolean
 
+    /** A first attempt while downloading may use a wider window than retries and seeding. */
+    public fun tryDial(exploring: Boolean): Boolean = tryDial()
+
     /** A dial [tryDial] allowed has ended: its dial slot goes back, and its connection slot too unless it [connected]. */
     public fun dialEnded(connected: Boolean)
 

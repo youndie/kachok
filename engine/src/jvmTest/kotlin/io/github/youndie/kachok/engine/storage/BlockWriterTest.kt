@@ -11,12 +11,16 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.nio.ByteBuffer
+import java.nio.channels.WritableByteChannel
 import java.security.MessageDigest
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 /**
@@ -311,6 +315,38 @@ class BlockWriterTest {
             loop.join()
             assertEquals(0, pool.outstanding)
         }
+
+    @Test
+    fun aZeroTransferFallsBackAtTheRightOffsetAndCannotSpin() {
+        val sink = CountingSink()
+        val contents = ByteArray(512) { it.toByte() }
+        sink.files[0] = contents
+        val storage = FileStorage(PieceLayout(metainfo()), sink)
+        val received = ByteArrayOutputStream()
+        val target =
+            object : WritableByteChannel {
+                var writes = 0
+
+                override fun write(src: ByteBuffer): Int {
+                    if (++writes == 2) return 0
+                    val count = minOf(src.remaining(), 71)
+                    repeat(count) { received.write(src.get().toInt()) }
+                    return count
+                }
+
+                override fun close() = Unit
+
+                override fun isOpen() = true
+            }
+        assertEquals(512L, storage.transferBlock(PieceIndex(0), 0, 512, target))
+        assertContentEquals(contents, received.toByteArray())
+
+        val stuck =
+            object : WritableByteChannel by target {
+                override fun write(src: ByteBuffer) = 0
+            }
+        assertFailsWith<IOException> { storage.transferBlock(PieceIndex(0), 0, 512, stuck) }
+    }
 
     @Test
     fun aBlockIsServedByTransferringSpansRatherThanReadingBytes(): Unit =

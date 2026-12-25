@@ -4,6 +4,8 @@ import io.github.youndie.kachok.engine.PieceIndex
 import io.github.youndie.kachok.engine.wire.Handshake
 import io.github.youndie.kachok.engine.wire.Message
 import kotlinx.coroutines.channels.ReceiveChannel
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 /** Where a peer is. A host as the tracker gave it: an address most of the time, a name sometimes. */
 public class PeerAddress(
@@ -119,4 +121,14 @@ public interface PeerConnection {
  */
 public interface PeerDialer {
     public suspend fun connect(address: PeerAddress): PeerConnection
+
+    /** A budget for opening the transport. The protocol handshake keeps its own deadline. */
+    public suspend fun connect(
+        address: PeerAddress,
+        connectTimeout: Duration,
+    ): PeerConnection = connect(address)
+
+    public companion object {
+        public val DEFAULT_CONNECT_TIMEOUT: Duration = 10.seconds
+    }
 }

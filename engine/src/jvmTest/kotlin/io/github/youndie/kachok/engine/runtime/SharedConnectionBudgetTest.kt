@@ -4,6 +4,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TestTimeSource
 
 /** B-152: one count of connections and of dials in flight for the whole client. */
 class SharedConnectionBudgetTest {
@@ -33,6 +35,30 @@ class SharedConnectionBudgetTest {
         budget.dialEnded(connected = true)
         assertTrue(budget.tryDial(), "a dial that ended did not give its slot back")
         assertTrue(budget.tryAccept(), "no connection cap, and an incoming peer was refused")
+    }
+
+    @Test
+    fun aLargeDialWindowOpensInBatchesEvenIfPeersRefuseImmediately() {
+        val clock = TestTimeSource()
+        val budget = SharedConnectionBudget(200, SetLimits.RECOMMENDED_MAX_DIALS, clock)
+        repeat(30) {
+            assertTrue(budget.tryDial())
+            budget.dialEnded(connected = false)
+        }
+        assertFalse(budget.tryDial())
+        assertTrue(budget.tryAccept(), "pacing outgoing attempts must not block an incoming peer")
+        clock += 1.seconds
+        assertTrue(budget.tryDial())
+    }
+
+    @Test
+    fun retriesLeaveRoomForAddressesNewToAnotherTorrent() {
+        val budget = SharedConnectionBudget(200, SetLimits.RECOMMENDED_MAX_DIALS, TestTimeSource())
+        repeat(20) { assertTrue(budget.tryDial(exploring = false)) }
+        assertFalse(budget.tryDial(exploring = false))
+        assertTrue(budget.tryDial(exploring = true))
+        budget.retune(maxConnections = 200, maxDials = 0)
+        assertTrue(budget.tryDial(exploring = false))
     }
 
     @Test
