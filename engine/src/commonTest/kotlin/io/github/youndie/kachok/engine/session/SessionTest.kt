@@ -142,30 +142,6 @@ class SessionTest {
         )
     }
 
-    /** [pieces] pieces of exactly one block each. */
-    private fun torrent(
-        pieces: Int,
-        private: Boolean = false,
-    ): Metainfo {
-        val fields =
-            mutableMapOf<BString, io.github.youndie.kachok.engine.bencode.BValue>(
-                BString("length") to BInteger(pieces.toLong() * PeerWire.BLOCK_SIZE),
-                BString("name") to BString("fixture"),
-                BString("piece length") to BInteger(PeerWire.BLOCK_SIZE.toLong()),
-                BString("pieces") to BString(ByteArray(pieces * Metainfo.HASH_SIZE) { it.toByte() }),
-            )
-        if (private) fields[BString("private")] = BInteger(1)
-        val info = BDictionary(fields)
-        val root =
-            BDictionary(
-                mapOf(
-                    BString("announce") to BString("http://tracker.example/annc"),
-                    BString("info") to info,
-                ),
-            )
-        return MetainfoParser.parse(Bencode.encode(root))
-    }
-
     private class FakeConnection(
         override val address: PeerAddress,
         infoHash: io.github.youndie.kachok.engine.InfoHash,
@@ -234,44 +210,6 @@ class SessionTest {
         }
     }
 
-    private class FakeTracker(
-        private val peers: List<PeerAddress>,
-        private val failWith: String? = null,
-    ) : TrackerClient {
-        val events = mutableListOf<AnnounceEvent?>()
-
-        override suspend fun announce(
-            tracker: String,
-            request: AnnounceRequest,
-        ): AnnounceResponse {
-            events += request.event
-            if (failWith != null) throw TrackerException(failWith)
-            return AnnounceResponse(interval = 1800, peers = peers)
-        }
-    }
-
-    private class FakeStorage : Storage {
-        val written = mutableListOf<PieceIndex>()
-        var flushes = 0
-
-        override suspend fun write(
-            piece: PieceIndex,
-            blocks: List<Block>,
-        ) {
-            written += piece
-        }
-
-        /** Pieces this fake claims to hold, so a restore test can put data on the "disk". */
-        val present = mutableSetOf<Int>()
-
-        override suspend fun readPiece(piece: PieceIndex): List<Block>? =
-            if (piece.value in present) listOf(FakeBlock(piece, 0, PeerWire.BLOCK_SIZE)) else null
-
-        override suspend fun flush() {
-            flushes++
-        }
-    }
-
     /**
      * A disk whose flush can be made to fail and then to work again.
      *
@@ -291,20 +229,6 @@ class SessionTest {
 
         override suspend fun flush() {
             if (failFlush) throw IllegalStateException("the disk went away")
-        }
-    }
-
-    /** Returns the torrent's own hash for the piece, so every piece verifies. */
-    private class AgreeableHasher(
-        private val metainfo: Metainfo,
-    ) : PieceHasher {
-        /** Counted, so a test can assert that a resume did *not* re-verify. */
-        var hashed: Int = 0
-            private set
-
-        override suspend fun hash(blocks: List<Block>): ByteArray {
-            hashed++
-            return metainfo.pieceHash(blocks.first().piece)
         }
     }
 
@@ -329,18 +253,6 @@ class SessionTest {
     /** Returns something the torrent never claimed, so every piece fails. */
     private class DisagreeableHasher : PieceHasher {
         override suspend fun hash(blocks: List<Block>): ByteArray = ByteArray(Metainfo.HASH_SIZE) { 0xFF.toByte() }
-    }
-
-    private class FakeBlock(
-        override val piece: PieceIndex,
-        override val begin: Int,
-        override val length: Int,
-    ) : Block {
-        var released = false
-
-        override fun release() {
-            released = true
-        }
     }
 
     @Test
