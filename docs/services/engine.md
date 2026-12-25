@@ -231,9 +231,10 @@ them. Nothing is read from the environment by this module; that is [cli](cli.md)
   Closing the socket leaves the writer inside it; closing the file channel or interrupting the
   writer hangs the *caller*. Measured the same on macOS and Linux (research §1.3d), which is why
   `SocketPeerConnection.close` shuts the output down first and why the order is not cosmetic.
-* **An uploaded byte never enters this process.** `FileChannel.transferTo` moves it from the page
-  cache to the socket inside the kernel; the storage interface therefore has no `read` returning
-  bytes, because one would make the copy compulsory.
+* **Plaintext uploads normally use `FileChannel.transferTo`.** A zero return on a blocking
+  channel switches to a buffered copy for just the unsent part of that span. A short read or
+  a socket that makes no progress terminates the upload. The zero-return test checks both the
+  offset and that the writer cannot spin.
 * **The session confines its own state to one thread, and must.** The peer table, the picker and
   every `PeerLink` are plain mutable structures; the engine's dispatcher runs coroutines on as many
   carriers as the machine has. `Session.start` takes `limitedParallelism(1)` of the caller's
