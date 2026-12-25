@@ -166,7 +166,7 @@ class SwarmRampTest {
         val meta = torrent(pieces = 256, pieceLength = 8 * MIB)
         val addresses = peers.indices.map { PeerAddress("192.0.2.1", 10_000 + it) }
         val network = SimulatedNetwork(this, meta, addresses.zip(peers).toMap())
-        val budget = SharedConnectionBudget(connections, dials)
+        val budget = SharedConnectionBudget(connections, dials, testScheduler.timeSource)
         val storage = FakeStorage()
         val capacity = SharedBlockBudget.split(192L * MIB, connections).second
         val blockBudget = SharedBlockBudget(capacity, testScheduler.timeSource).holder()

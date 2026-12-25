@@ -1107,7 +1107,8 @@ public class Session(
                 // The client's caps before this torrent's (B-152): one slot of the dials in flight
                 // and one of the connections, taken here so that two sessions cannot both see the
                 // last one free. The rest of the room waits for the next tick.
-                if (config.connections?.tryDial() == false) return
+                val exploring = !picker.isComplete && address !in failed
+                if (config.connections?.tryDial(exploring) == false) return
                 // Entered here and not inside the coroutine, because `launch` only schedules: the
                 // session's dispatcher runs one coroutine at a time, so a second `connectMore` can
                 // run before the first one's children have started and would see an empty set.
