@@ -4,6 +4,7 @@ import io.github.youndie.kachok.cli.serve.McpOptions
 import io.github.youndie.kachok.cli.serve.ServeOptions
 import io.github.youndie.kachok.control.remote.RemoteQuestion
 import io.github.youndie.kachok.engine.peer.Encryption
+import io.github.youndie.kachok.engine.runtime.RuntimeOptions
 import java.nio.file.Path
 
 /** Where the torrent comes from: a file on this machine, or an identifier and a swarm. */
@@ -110,8 +111,8 @@ object Arguments {
 
   --dir <path>        where to write (default: the working directory)
   --port <n>          listening port (default: the first free of 6881-6889)
-  --peers <n>         connections to keep up (default: 50)
-  --pipeline <n>      requests outstanding per peer (default: 16)
+  --peers <n>         connections to keep up (default: ${RuntimeOptions.DEFAULT_MAX_PEERS})
+  --pipeline <n>      maximum requests per peer (default: ${RuntimeOptions.DEFAULT_PIPELINE})
   --seed              keep seeding after the download completes
   --up <KiB/s>        upload limit across all peers (default: no limit)
   --down <KiB/s>      download limit across all peers (default: no limit)
@@ -302,8 +303,8 @@ kachok mcp [options]
         var source: TorrentSource? = null
         var directory = Path.of(".")
         var port: Int? = null
-        var maxPeers = DEFAULT_PEERS
-        var pipeline = DEFAULT_PIPELINE
+        var maxPeers = RuntimeOptions.DEFAULT_MAX_PEERS
+        var pipeline = RuntimeOptions.DEFAULT_PIPELINE
         var seed = false
         var upload = 0L
         var download = 0L
@@ -421,6 +422,4 @@ kachok mcp [options]
 
     private const val MAGNET_SCHEME = "magnet:"
     private const val BYTES_PER_KIB = 1024L
-    private const val DEFAULT_PEERS = 250
-    private const val DEFAULT_PIPELINE = 16
 }

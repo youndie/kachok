@@ -427,7 +427,7 @@ public class SessionConfig(
      */
     public val maxStartedPieces: Int = 8,
     /** Requests kept outstanding per peer. Too few idles the link; too many hold pool buffers. */
-    public val pipelineDepth: Int = 16,
+    public val pipelineDepth: Int = DEFAULT_PIPELINE,
     /**
      * Connections to keep up.
      *
@@ -578,4 +578,9 @@ public class SessionConfig(
      * is a second place for that fact to be wrong.
      */
     public val reserved: ByteArray = Handshake.reservedBits(),
-)
+) {
+    public companion object {
+        /** Maximum per-peer queue. New senders start with a small probe. */
+        public const val DEFAULT_PIPELINE: Int = 48
+    }
+}

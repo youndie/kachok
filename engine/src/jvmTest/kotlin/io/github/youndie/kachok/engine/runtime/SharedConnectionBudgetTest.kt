@@ -40,7 +40,7 @@ class SharedConnectionBudgetTest {
     @Test
     fun aLargeDialWindowOpensInBatchesEvenIfPeersRefuseImmediately() {
         val clock = TestTimeSource()
-        val budget = SharedConnectionBudget(200, 96, clock)
+        val budget = SharedConnectionBudget(200, SetLimits.RECOMMENDED_MAX_DIALS, clock)
         repeat(30) {
             assertTrue(budget.tryDial())
             budget.dialEnded(connected = false)
@@ -53,7 +53,7 @@ class SharedConnectionBudgetTest {
 
     @Test
     fun retriesLeaveRoomForAddressesNewToAnotherTorrent() {
-        val budget = SharedConnectionBudget(200, 96, TestTimeSource())
+        val budget = SharedConnectionBudget(200, SetLimits.RECOMMENDED_MAX_DIALS, TestTimeSource())
         repeat(20) { assertTrue(budget.tryDial(exploring = false)) }
         assertFalse(budget.tryDial(exploring = false))
         assertTrue(budget.tryDial(exploring = true))

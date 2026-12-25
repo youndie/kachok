@@ -43,6 +43,27 @@ import kotlin.time.Duration.Companion.seconds
 @OptIn(ExperimentalCoroutinesApi::class)
 class SwarmRampTest {
     @Test
+    fun aLongListOfDeadAddressesDoesNotHideTheFastPeers(): Unit =
+        runTest {
+            val peers =
+                MutableList<Behaviour>(1_000) { index ->
+                    when (index % 10) {
+                        0, 1 -> Refusal
+                        2 -> Closed
+                        else -> Timeout
+                    }
+                }
+            peers[8] = Sender(blockMillis = 100)
+            peers[23] = Sender(unchokeAfter = 45_000)
+            peers[73] = Sender(blockMillis = 40)
+            peers[142] = Sender(roundTrip = 120)
+            peers[226] = Sender(blockMillis = 6)
+            val trial = runSwarm("mixed", peers, seconds = 60)
+            assertTrue(trial.mibAt(30) >= 32, trial.summary)
+            assertTrue(trial.mibAt(60) >= 128, trial.summary)
+        }
+
+    @Test
     fun resumingTriesTheProductivePeerBeforeRepeatingTheDeadPrefix(): Unit =
         runTest {
             val peers = listOf(Timeout, Sender())
@@ -69,11 +90,26 @@ class SwarmRampTest {
         }
 
     @Test
+    fun aDistantSeedGetsEnoughRequestsToStayBusy(): Unit =
+        runTest {
+            val trial = runSwarm("distant", listOf(Sender(roundTrip = 160)), seconds = 20)
+            assertTrue(trial.mibAt(20) >= 64, trial.summary)
+        }
+
+    @Test
     fun newAddressesGetATurnBeforeAnotherBatchOfTimeouts(): Unit =
         runTest {
             val peers = List(4) { Timeout } + Sender()
             val trial = runSwarm("retry", peers, seconds = 55, dials = 1)
             assertTrue(trial.mibAt(55) >= 32, trial.summary)
+        }
+
+    @Test
+    fun retriesDoNotConsumeTheWholeExplorationBudget(): Unit =
+        runTest {
+            val result = runSwarm("retry rate", List(80) { Timeout }, seconds = 39)
+            assertTrue(result.dialling.take(5).max() >= 60, "slow first pass")
+            assertEquals(20, result.dialling.last(), "a second pass flooded the connection table")
         }
 
     @Test
@@ -91,6 +127,17 @@ class SwarmRampTest {
             val trial = runSwarm("small queue", listOf(Sender(queue = 4)), seconds = 8)
             assertTrue(trial.sent.single() > 0)
             assertTrue(trial.highWater <= 4, "peer allowed four requests, got ${trial.highWater}")
+        }
+
+    /** Multiple discovery orders, including addresses learned after the first tracker response. */
+    @Test
+    fun aShuffledSwarmReachesSpeedAcrossDifferentOrders(): Unit =
+        runTest {
+            val results = (1..5).map { seed -> replay(seed) }
+            val median = results.map { it.mibAt(60) }.sorted()[results.size / 2]
+            val quickStarts = results.count { it.mibAt(30) >= 32 }
+            assertTrue(quickStarts >= 4, "only $quickStarts of five swarms reached 32 MiB by 30 seconds")
+            assertTrue(median >= 320, "median at 60 seconds was $median MiB")
         }
 
     private suspend fun TestScope.replay(

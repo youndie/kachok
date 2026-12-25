@@ -193,7 +193,7 @@ opens the same list.
   | `set_file_priority` | one file to `skip`, `normal` or `high` on a running torrent (B-106) |
   | `set_sequential` | a running torrent in order or rarest first, both ways (B-89, B-133) |
   | `move_torrent` | the files and the resume record to another directory, progress, tiers and order kept; refused with nothing touched when the target holds its files or lacks room (B-134) |
-  | `set_limits` | the whole client's `download` and `upload` limits as text in bits or bytes, `max_active_downloads`, and `max_connections` / `max_dials` — peer connections and attempts in flight across every torrent, 200 and 20 on a first run; a field left out is kept, the result is read back in both units and kept in `limits.properties` beside the torrent list (B-151, B-152) |
+  | `set_limits` | the whole client's `download` and `upload` limits as text in bits or bytes, `max_active_downloads`, and `max_connections` / `max_dials` — peer connections and attempts in flight across every torrent, 200 and 96 on a first run; a field left out is kept, the result is read back in both units and kept in `limits.properties` beside the torrent list (B-151, B-152) |
 
   Both `sequential` descriptions say what the order is *not*: it follows the files as the torrent
   lists them, which is often by size or name, so "episode 1 before episode 2" is a job for
@@ -316,7 +316,7 @@ the code, which is why nothing in `build` calls it.
 ## 7. Configuration
 
 Flags only. There is no configuration file in phase 1 and nothing is read from the environment.
-`--peers` and `--pipeline` are the engine's `SessionConfig` fields under the same names; `--up`
+`--peers` defaults to 250 and `--pipeline` caps per-peer requests at 48 by default. `--up`
 and `--down` are its rate limits, given in kibibytes a second here and stored as bytes a second
 there, with no limit — not a limit of zero — as the default; `--port`
 defaults to the first of BEP 3's 6881–6889 (the probe itself arrives with

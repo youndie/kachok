@@ -211,10 +211,12 @@ those limits. A historical comparison requires the historical engine as well.
 
 ## 7. Configuration
 
-There is no configuration surface yet. The knobs the research names — buffer pool cap, pipeline
-depth, listening port range, `force()` interval, resume interval — arrive with their backlog items
-as fields of a `SessionConfig` in `session/`, with the measured defaults from M7 written next to
-them. Nothing is read from the environment by this module; that is [cli](cli.md)'s job.
+The products pass the client limits through `SetOptions` and per-torrent choices through
+`RuntimeOptions`. `SessionConfig` holds the session defaults. The recommended limits are 200
+connections including up to 96 simultaneous outgoing attempts shared across downloads. With a
+positive dial limit the set also paces starts with a 30-token bucket refilling at 30 per second.
+Retries and completed torrents can start dials only while fewer than 20 attempts are in flight
+across the client. Explicitly choosing zero leaves the corresponding cap off.
 
 ## 8. Quirks
 
@@ -284,6 +286,11 @@ them. Nothing is read from the environment by this module; that is [cli](cli.md)
   share of the cap is sent to it as `Command.Share`; the session keeps the smaller of that and its own
   `maxPeers` and closes the excess at once, choking and slowest peers first. The dials in flight are
   shared out the same way (B-154): the client's cap alone went to whichever session asked first.
+* **New senders start with four requests.** With unlimited download speed, the useful rate
+  over the last two seconds buys another half second of work. Both the configured ceiling
+  (48 by default) and the peer's advertised positive `reqq` apply. Rate-limited downloads use
+  the existing token budget. A nearly finished piece can get one early backup per missing block
+  after three seconds, for at most eight blocks and at most one sixteenth of that piece.
 * **The block memory is one budget for the client** (B-174). Each torrent's window is still derived
   from its own peers, but every piece is reserved whole from the set's `SharedBlockBudget` before it
   begins, and every torrent's pool lends from the set's one pool of direct buffers. Both are split

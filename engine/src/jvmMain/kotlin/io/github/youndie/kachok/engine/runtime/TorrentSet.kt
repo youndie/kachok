@@ -127,10 +127,10 @@ public data class SetLimits(
          * What a client a person runs starts with when nobody has chosen (B-152). Not the engine's
          * default, which is no cap at all, for the reason the DHT is off there: a library caps
          * nothing because it was constructed. 200 connections is a dozen torrents of useful peers;
-         * 20 dials is a swarm reached in a few seconds without a burst a router notices.
+         * most dials wait out a TCP timeout. Pace their starts separately in [SharedConnectionBudget].
          */
         public val RECOMMENDED_MAX_CONNECTIONS: Int = 200
-        public val RECOMMENDED_MAX_DIALS: Int = 20
+        public val RECOMMENDED_MAX_DIALS: Int = 96
     }
 }
 

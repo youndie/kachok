@@ -74,7 +74,7 @@ public class RuntimeOptions(
 ) {
     public companion object {
         public const val DEFAULT_MAX_PEERS: Int = 250
-        public const val DEFAULT_PIPELINE: Int = 16
+        public const val DEFAULT_PIPELINE: Int = SessionConfig.DEFAULT_PIPELINE
 
         /** What `SessionConfig` means by a rate limit of nothing. Not a limit of zero bytes. */
         public const val NO_LIMIT: Long = 0
