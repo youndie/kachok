@@ -20,7 +20,6 @@ import androidx.compose.ui.unit.dp
 import io.github.youndie.kachok.engine.session.FilePriority
 import io.github.youndie.kachok.ui.add.AddTorrentDialog
 import io.github.youndie.kachok.ui.add.AddTorrentState
-import io.github.youndie.kachok.ui.add.ClipboardMagnetPrompt
 import io.github.youndie.kachok.ui.add.DropOverlay
 import io.github.youndie.kachok.ui.details.Details
 import io.github.youndie.kachok.ui.details.DetailsPanel
@@ -57,8 +56,6 @@ internal class MainWindowState(
     val details: DetailsState? = null,
     /** What was just dropped, pasted or opened, and is waiting for a decision. */
     val adding: AddTorrentState? = null,
-    /** A magnet noticed on the clipboard when the window came back into focus. */
-    val clipboardMagnet: String? = null,
     /**
      * The files hovering over the window right now, by name — or `DroppedFiles.UNNAMED_DROP` alone
      * when the platform will not say the names before the drop. Empty means nothing is being dragged.
@@ -97,8 +94,6 @@ internal fun MainWindow(
     onSelect: (Int) -> Unit = {},
     onCancelAdd: () -> Unit = {},
     onConfirmAdd: () -> Unit = {},
-    onClipboardAdd: () -> Unit = {},
-    onClipboardDismiss: () -> Unit = {},
     onAddTorrent: () -> Unit = {},
     onBrowse: () -> Unit = {},
     onSetting: (SettingChange) -> Unit = {},
@@ -227,20 +222,8 @@ internal fun MainWindow(
             }
         }
         // Over everything, in the order a person meets them: a drag is happening now, a dialog is
-        // waiting for an answer, a clipboard offer is neither and sits at the bottom.
+        // waiting for an answer.
         if (state.dropping.isNotEmpty()) DropOverlay(state.dropping)
-        state.clipboardMagnet?.let { link ->
-            // Above the status bar, not over it. The prompt is anchored to the bottom of the window
-            // and the status bar is the bottom of the window; without the bar's own height in the
-            // padding it covered the rates and the port.
-            Box(
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = Chrome.statusHeight + 10.dp),
-            ) {
-                ClipboardMagnetPrompt(link, onAdd = onClipboardAdd, onDismiss = onClipboardDismiss)
-            }
-        }
         state.adding?.let { adding ->
             Box(
                 Modifier.fillMaxSize().background(SCRIM),

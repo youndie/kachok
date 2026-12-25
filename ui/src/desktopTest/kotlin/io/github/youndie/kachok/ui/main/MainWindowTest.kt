@@ -122,13 +122,11 @@ class MainWindowTest {
                             torrents = designTorrents,
                             status = designStatus,
                             dropping = listOf("a.torrent", "b.torrent"),
-                            clipboardMagnet = "magnet:?xt=urn:btih:e4f2c1a9d3b7",
                         ),
                     )
                 }
             }
             onNodeWithText("Drop to add 2 torrents").assertIsDisplayed()
-            onNodeWithText("A magnet link is on the clipboard.").assertIsDisplayed()
         }
 
     /**

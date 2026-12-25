@@ -41,6 +41,9 @@ dismissing is a person saying no to *that* link.
 **One `.torrent` per drop**, the first. The dialog asks about one torrent, and four would need a
 queue the window has not got.
 
+**Taken back on 2026-12-25** by [B-260](B-260-the-window-reads-the-clipboard-by-itself.md): the window does not read the clipboard on
+focus any more, and the offer is gone. Pasting stayed.
+
 ## What was found and fixed on the way
 
 - **`HeadlessException` is not `IllegalStateException`.** Reading the clipboard threw straight out of

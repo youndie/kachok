@@ -109,13 +109,6 @@ internal class ClientModel(
     val sort: MutableState<SortOrder> = mutableStateOf(SortOrder())
     val settingsOpen: MutableState<Boolean> = mutableStateOf(false)
     val dropping: MutableState<List<String>> = mutableStateOf(emptyList())
-    val clipboardMagnet: MutableState<String?> = mutableStateOf(null)
-
-    /**
-     * The last magnet this window offered, so returning to it ten times does not offer it ten
-     * times. Cleared by dismissing, which is a person saying no to *this* link.
-     */
-    val offeredMagnet: MutableState<String?> = mutableStateOf(null)
     val pendingDrop: MutableState<Path?> = mutableStateOf(null)
     val preferences: MutableState<Preferences> = mutableStateOf(initialPreferences)
     val autostartProblem: MutableState<String?> = mutableStateOf(autostartProblem)

@@ -73,7 +73,7 @@ which is also the order of work.
 | [B-41](docs/backlog/B-41-android-and-ios-targets.md) `[ ]` | Phase 3: Android and iOS targets on the engine | P3 | XL | B-39 |
 | [B-87](docs/backlog/B-87-a-server-with-a-web-face.md) `[ ]` | Phase 3: a headless server with a web face, installable on a box that is always on | P3 | XL | B-80 |
 
-## Closed (244)
+## Closed (245)
 
 **M0 — The build and its gates**
 
@@ -246,6 +246,7 @@ which is also the order of work.
 - [B-191](docs/backlog/B-191-remove-with-data-leaves-the-torrents-empty-folder.md) `[x]` - Removing a torrent with its data through MCP leaves its empty folder behind
 - [B-192](docs/backlog/B-192-a-window-taking-a-yielded-lock-renames-over-an-open-file.md) `[x]` - A window taking over from a yielding holder can come up with no single-instance lock
 - [B-259](docs/backlog/B-259-a-magnet-ignores-its-dialog-s-folder.md) `[x]` - A magnet is saved to the settings' folder, not to the one its dialog said
+- [B-260](docs/backlog/B-260-the-window-reads-the-clipboard-by-itself.md) `[x]` - The window does not read the clipboard by itself
 - [B-39](docs/backlog/B-39-compose-ui-desktop.md) `[x]` - Phase 2: a Compose Multiplatform desktop UI on the engine's StateFlow
 - [B-46](docs/backlog/B-46-ui-theme-and-calibration.md) `[x]` - The theme: colour roles, type, and the desktop calibration
 - [B-47](docs/backlog/B-47-torrent-row-and-states.md) `[x]` - The torrent row and its seven states

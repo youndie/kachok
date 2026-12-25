@@ -87,37 +87,13 @@ class WiringTest {
         }
 
     /**
-     * The clipboard prompt's two answers, and the overlay a drag draws.
+     * The overlay a drag draws.
      *
      * What a test can reach here is the state and the presses. Turning an AWT drop into that state
      * is decided in `DroppedFiles`, which has its own test on hand-built transferables (B-107); the
      * one line that unwraps `DragAndDropEvent` is still the line no test drives, because dragging a
      * file between two applications needs a second application.
      */
-    @Test
-    fun theClipboardPromptsAnswersLeaveTheWindow(): Unit =
-        runComposeUiTest {
-            var added = 0
-            var dismissed = 0
-            setContent {
-                KachokTheme {
-                    MainWindow(
-                        MainWindowState(
-                            torrents = window.torrents,
-                            status = window.status,
-                            clipboardMagnet = "magnet:?xt=urn:btih:2b3a91c4",
-                        ),
-                        onClipboardAdd = { added++ },
-                        onClipboardDismiss = { dismissed++ },
-                    )
-                }
-            }
-            onNodeWithText("Add it").performClick()
-            onNodeWithContentDescription("Dismiss").performClick()
-            assertEquals(1, added)
-            assertEquals(1, dismissed)
-        }
-
     @Test
     fun aDragOverTheWindowDrawsTheOverlayNamingWhatIsBeingDropped(): Unit =
         runComposeUiTest {

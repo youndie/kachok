@@ -70,7 +70,7 @@ the page is [remote](remote.md)'s, and lies among the application's files and no
 | `.../ui/main/` | the toolbar, the banner, the column header, the status bar, and the window that stacks them |
 | `.../ui/details/DetailsPanel.kt` | the right-hand panel, its four tabs, and what the three empty ones say instead of rows |
 | `.../ui/session/DetailsFrom.kt` | `SessionState` as those fields, including the one the design badges `planned` |
-| `.../ui/add/AddTorrent.kt` | the add dialog, the drop overlay and the clipboard prompt |
+| `.../ui/add/AddTorrent.kt` | the add dialog and the drop overlay |
 | `.../ui/session/AddFrom.kt` | a `Metainfo` or a `MagnetLink` as what the dialog is allowed to say |
 | `.../ui/settings/Settings.kt` | one screen in the window, with the measured default beside every field |
 | `.../ui/session/SettingsFrom.kt` | those defaults, read out of `SessionConfig` rather than repeated |
