@@ -53,7 +53,7 @@ which is also the order of work.
 
 <!-- BEGIN INDEX -->
 
-## Open (15)
+## Open (16)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -62,6 +62,7 @@ which is also the order of work.
 | [B-189](docs/backlog/B-189-the-readme-says-what-an-unsigned-installer-looks-like.md) `[ ]` | The README says what an unsigned installer looks like on first start, platform by platform | P2 | S | B-187 |
 | [B-220](docs/backlog/B-220-a-silent-tracker-holds-up-a-stop.md) `[ ]` | A tracker that never answers holds a stop back, and the record waits behind it | P2 | S | - |
 | [B-235](docs/backlog/B-235-a-torrent-that-cannot-be-opened-cannot-be-removed.md) `[ ]` | A remembered torrent that cannot be opened cannot be removed | P2 | S | - |
+| [B-262](docs/backlog/B-262-a-utp-syn-is-refused-and-not-ignored.md) `[ ]` | A µTP SYN is refused and not ignored: three seconds for every libtorrent that dials us | P2 | S | B-261 |
 | [B-80](docs/backlog/B-80-the-ui-moves-to-commonmain.md) `[~]` | The UI moves to commonMain | P2 | L | B-79 |
 | [B-193](docs/backlog/B-193-the-fixes-edges-that-no-test-pins.md) `[ ]` | The edges of four recent fixes that no test pins down | P3 | M | - |
 | [B-214](docs/backlog/B-214-the-app-on-ios.md) `[ ]` | iOS: targets for `:wire` and `remote`, the app on a simulator, a walk | P3 | L | B-211 |
@@ -192,6 +193,7 @@ which is also the order of work.
 - [B-248](docs/backlog/B-248-a-short-key-of-the-handshake-is-not-tested.md) `[x]` - A short key of the encrypted handshake is padded, and no test sees it
 - [B-250](docs/backlog/B-250-a-disk-that-is-not-mounted-is-downloaded-to-again.md) `[x]` - With its disk not mounted, a torrent is downloaded again into the empty mount point
 - [B-251](docs/backlog/B-251-a-test-waits-for-a-moment-of-a-download.md) `[x]` - A test waits for a moment in the middle of a download
+- [B-261](docs/backlog/B-261-what-utp-would-reach.md) `[x]` - What µTP would reach, what its absence costs, and whether this JVM can carry it
 - [B-95](docs/backlog/B-95-the-dial-loop-only-runs-when-something-else-happens.md) `[x]` - The client stops dialling: there is no periodic top-up, and a dial in flight is dialled again
 - [B-96](docs/backlog/B-96-the-handshake-read-has-no-deadline.md) `[x]` - A peer that accepts the connection and then says nothing is never given up on
 - [B-97](docs/backlog/B-97-the-announce-never-says-how-many-peers-it-wants.md) `[x]` - The announce never says how many peers it wants, and only one tracker is ever asked

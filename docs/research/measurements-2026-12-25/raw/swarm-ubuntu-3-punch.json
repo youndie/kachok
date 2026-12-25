@@ -1,0 +1,48 @@
+{
+  "torrent": "ubuntu-26.04.1-desktop-amd64.iso.torrent",
+  "at": "2026-12-25T15:56:51+0100",
+  "seconds": 178,
+  "dht_nodes_asked": 113,
+  "addresses": 889,
+  "tcp": 264,
+  "utp": 179,
+  "both": 155,
+  "tcp_only": 109,
+  "utp_only": 24,
+  "neither": 601,
+  "gain_percent": 9.1,
+  "tcp_timed_out": 541,
+  "tcp_timed_out_and_utp_open": 20,
+  "table_tcp_utp": {
+    "open/hung up": 12,
+    "open/open": 143,
+    "open/reset": 29,
+    "open/timeout": 80,
+    "other/hung up": 2,
+    "other/timeout": 4,
+    "refused/open": 2,
+    "refused/timeout": 76,
+    "timeout/hung up": 4,
+    "timeout/open": 16,
+    "timeout/timeout": 521
+  },
+  "punch": {
+    "held": 264,
+    "handshaked": 160,
+    "offer_ut_holepunch": 150,
+    "sent_pex": 125,
+    "listed_by_pex": 128,
+    "listed_with_utp_flag": 93,
+    "listed_with_holepunch_flag": 39,
+    "introduced_by_a_peer_that_punches": 39,
+    "punchable": 27,
+    "introduced_answers": {
+      "open/open": 7,
+      "open/timeout": 1,
+      "timeout/hung up": 1,
+      "timeout/open": 3,
+      "timeout/timeout": 27
+    },
+    "punch_gain_percent": 10.2
+  }
+}

@@ -1,0 +1,4 @@
+libtorrent 2.1.3.0: 7001 no torrents, 7003 closed port, 7004 one torrent
+127.0.0.1:7001 tcp=open utp=hung up
+127.0.0.1:7003 tcp=refused utp=timeout
+127.0.0.1:7004 tcp=open utp=open

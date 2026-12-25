@@ -105,3 +105,10 @@ Two smaller things that are true regardless and are worth having written down:
 Taking a µTP implementation as a dependency. There is no maintained JVM one this project would put
 on its hot path, and `:engine` keeps its transport behind an interface it owns precisely so that
 this stays a choice rather than a constraint.
+
+## 2026-12-25 — measured by [B-261](B-261-what-utp-would-reach.md)
+
+"µTP does not traverse a NAT any more than TCP does", above, is too strong: 2.3 to 4.3 % of the addresses that
+let a TCP dial time out answered a µTP one. The deferral stands, on numbers now, and
+[D23](../research/research-architecture.md#d23-µtp-stays-unbuilt-its-refusal-does-not-and-this-is-its-shape-if-it-is-built)
+has them, what would change it, and the shape it would take.

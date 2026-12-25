@@ -134,7 +134,7 @@ person — the machine only guards the membership.
 
 ### Research (3)
 
-- [x] [research-architecture](research/research-architecture.md) — what JDK 25 actually ships, the AOT cache measured, the protocol from the BEPs, twenty decisions and where they depart from their two briefs
+- [x] [research-architecture](research/research-architecture.md) — what JDK 25 actually ships, the AOT cache measured, the protocol from the BEPs, twenty-three decisions and where they depart from their two briefs
 - [x] [study-remote-pipeline](research/study-remote-pipeline.md) — a pre-registration, frozen: what an analysis sheet, a feature's walk, viddik's edit loop and surviving mutants are worth on the phone remote
 - [x] [study-remote-pipeline-record](research/study-remote-pipeline-record.md) — that study's freeze record, what it changed against its draft, its pins and its amendments
 

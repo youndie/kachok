@@ -1,0 +1,37 @@
+libtorrent 2.1.3.0
+  utp=True closed  5.109 s syns=0
+  utp=True silent  5.063 s syns=1
+  utp=True reset   1.065 s syns=1
+  utp=True closed  5.007 s syns=0
+  utp=True silent  4.503 s syns=1
+  utp=True reset   1.502 s syns=1
+  utp=True closed  4.504 s syns=0
+  utp=True silent  4.502 s syns=1
+  utp=True reset   1.502 s syns=1
+  utp=True closed  3.002 s syns=0
+  utp=True silent  4.505 s syns=1
+  utp=True reset   1.502 s syns=1
+  utp=True closed  4.503 s syns=0
+  utp=True silent  4.604 s syns=1
+  utp=True reset   2.019 s syns=1
+outgoing utp=True closed  median 4.504 s (5 of 5)
+outgoing utp=True silent  median 4.505 s (5 of 5)
+outgoing utp=True reset   median 1.502 s (5 of 5)
+  utp=False closed  0.067 s syns=0
+  utp=False silent  0.630 s syns=0
+  utp=False reset   0.107 s syns=0
+  utp=False closed  1.104 s syns=0
+  utp=False silent  1.053 s syns=0
+  utp=False reset   0.611 s syns=0
+  utp=False closed  1.115 s syns=0
+  utp=False silent  0.094 s syns=0
+  utp=False reset   1.051 s syns=0
+  utp=False closed  1.094 s syns=0
+  utp=False silent  1.100 s syns=0
+  utp=False reset   0.085 s syns=0
+  utp=False closed  0.543 s syns=0
+  utp=False silent  1.013 s syns=0
+  utp=False reset   0.508 s syns=0
+outgoing utp=False closed  median 1.094 s (5 of 5)
+outgoing utp=False silent  median 1.013 s (5 of 5)
+outgoing utp=False reset   median 0.508 s (5 of 5)

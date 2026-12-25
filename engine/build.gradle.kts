@@ -107,6 +107,25 @@ tasks.register<JavaExec>("mseInteropProbe") {
     )
 }
 
+// B-261's probe: what a µTP packet costs to receive and to send on this JVM. Not part of `build` —
+// it is a measurement, and its number belongs to the machine it ran on.
+tasks.register<JavaExec>("datagramProbe") {
+    group = "verification"
+    description = "Datagrams a second, and bytes allocated for each, on one virtual thread"
+    mainClass.set("io.github.youndie.kachok.engine.io.DatagramProbe")
+    val testCompilation =
+        kotlin.targets
+            .getByName("jvm")
+            .compilations
+            .getByName("test")
+    classpath = files(testCompilation.runtimeDependencyFiles, testCompilation.output.allOutputs)
+    javaLauncher.set(
+        javaToolchains.launcherFor {
+            languageVersion.set(java.toolchain.languageVersion.get())
+        },
+    )
+}
+
 // B-103's probe: ask the router on this network for a port. Not part of `build` — its subject is
 // somebody else's router, and there may not be one that answers.
 tasks.register<JavaExec>("portMapProbe") {
