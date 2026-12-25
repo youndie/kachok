@@ -25,9 +25,8 @@ error hid it until something else cleared the sentence, and then the row said *C
   failure is reported as it was, "check: …", and a cancellation is rethrown.
 - Rejected: counting the failed pass as finished in the UI. The window and the phone read the same two numbers, and
   both would need a third to tell a pass that failed from one that runs.
-- Not covered, and older than B-264: a torrent that was running when the pass failed stays paused, and *Resume* works.
-  A pass that failed at a read leaves the picker empty, so a resume after it may fetch pieces that are on the disk;
-  another *Force re-check* finds them.
+- Not covered here, and older than B-264: a torrent that was running when the pass failed stayed paused, and a pass that
+  failed at a read left the picker empty. Both are [B-267](B-267-what-a-failed-re-check-leaves.md).
 
 - AC: after either road above the torrent is paused, with no error and no unfinished check. **Automated:**
   `SessionTest#aRecheckThatCannotFlushIsNotStillChecking`, `SessionTest#aRecheckAfterAPauseThatFailedIsNotStillChecking`.

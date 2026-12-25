@@ -562,6 +562,41 @@ class RemoteAppTest {
             onNodeWithText("0 B of 10 B").assertIsDisplayed()
         }
 
+    /** The check at start-up holds no transfers yet: a pause pressed then waits for its end (B-267). */
+    @Test
+    fun aTorrentCheckedAtStartUpCanBePausedAndARecheckedOneCannot(): Unit =
+        app {
+            fun checking(
+                paused: Boolean = false,
+                queued: Boolean = false,
+            ): TorrentList {
+                val torrent =
+                    TorrentState(
+                        "one",
+                        "one.iso",
+                        10,
+                        100,
+                        paused = paused,
+                        queued = queued,
+                        verifiedPieces = 31,
+                        verifyingOf = 100,
+                    )
+                return Snapshot(listOf(torrent)).list(isCurrent = true)
+            }
+            show(page("one", list = checking()))
+            onNodeWithText("Pause").assertIsEnabled()
+            show(client(Over.Actions("one"), list = checking()))
+            onNodeWithText("Pause").assertIsEnabled()
+
+            for (held in listOf(checking(paused = true), checking(queued = true))) {
+                show(client(Over.Actions("one"), list = held))
+                onAllNodesWithText("Pause").assertCountEquals(0)
+                onAllNodesWithText("Resume").assertCountEquals(0)
+            }
+            show(page("one", list = checking(queued = true)))
+            onNodeWithText("Pause").assertIsNotEnabled()
+        }
+
     /** A torrent's own sentence is whole here, however long, and leaves something for what is under the tabs. */
     @Test
     fun aLongSentenceDoesNotTakeThePage(): Unit =

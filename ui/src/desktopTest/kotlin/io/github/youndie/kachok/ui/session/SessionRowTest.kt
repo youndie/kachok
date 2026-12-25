@@ -159,6 +159,26 @@ class SessionRowTest {
         assertEquals(TorrentState.Queued, stateOf(state(queued = true), Lifecycle.Running))
     }
 
+    /** The window offers *Pause* by it, and a re-check is the one that holds the transfers itself. */
+    @Test
+    fun aRowTellsARecheckFromTheCheckAtStartUp() {
+        fun isRecheck(
+            verified: Int,
+            paused: Boolean = false,
+            queued: Boolean = false,
+        ): Boolean {
+            val state = state(verifiedPieces = verified, verifyingOf = 100, paused = paused, queued = queued)
+            val row = rowOf(state, Rates(), selected = true)
+            val pause = windowOf(listOf(row), Rates(), 6881, null, null, 0, 0).toolbar.pause
+            assertEquals(row.isRecheck || row.state == TorrentState.Paused, pause.command == null)
+            return row.isRecheck
+        }
+        assertEquals(false, isRecheck(verified = 27))
+        assertEquals(true, isRecheck(verified = 27, paused = true))
+        assertEquals(true, isRecheck(verified = 27, queued = true))
+        assertEquals(false, isRecheck(verified = 100, paused = true))
+    }
+
     /** A finished check gives the row back to the pause, even on a complete torrent. */
     @Test
     fun aPausedTorrentReturnsToPausedWhenTheCheckFinishes() {

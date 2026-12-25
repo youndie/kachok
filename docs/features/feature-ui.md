@@ -236,6 +236,13 @@ toolbar ── Add torrent ──▶ file chooser ──▶ MetainfoParser ─�
   `#aPausedTorrentReturnsToPausedWhenTheCheckFinishes`,
   `ToolbarStateTest#theCheckExplainsWhyTheTransportButtonsAreDisabled`
 
+### Scenario: A torrent can be paused while it is checked at start-up
+* **Given:** a torrent whose files are looked at for the first time since the client started.
+* **When:** the person presses *Pause*.
+* **Then:** the press is taken. The row says *Checking* until the check ends, and *Paused* after it.
+* **Automated:** `ui ToolbarStateTest#aTorrentCheckedAtStartUpCanBePaused`,
+  `engine SessionTest#aPauseBeforeTheStartIsCarriedOutAtTheStart`
+
 ### Scenario: Resting the pointer on an icon button says what it does
 * **Given:** the toolbar, with a running torrent or a paused one selected.
 * **When:** the pointer rests on an icon button for half a second.

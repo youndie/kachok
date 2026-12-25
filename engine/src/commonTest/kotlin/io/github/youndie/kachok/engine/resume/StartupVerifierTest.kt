@@ -146,6 +146,18 @@ class StartupVerifierTest {
             assertEquals(listOf(1 to 4, 2 to 4, 3 to 4, 4 to 4), seen)
         }
 
+    /** Said at each piece and not at the end: a pass that throws has no end. */
+    @Test
+    fun theCheckNamesWhatItDidNotFind(): Unit =
+        runTest {
+            val metainfo = torrent(pieces = 4)
+            val seen = mutableListOf<Int>()
+            StartupVerifier(metainfo, FakeDisk(setOf(0, 2)), AgreeableHasher(metainfo))
+                .verify(record = null, onMissing = { seen += it.value })
+
+            assertEquals(listOf(1, 3), seen)
+        }
+
     @Test
     fun aRecordThatOverclaimsIsStillTrustedAndThatIsTheTradeOff() =
         runTest {

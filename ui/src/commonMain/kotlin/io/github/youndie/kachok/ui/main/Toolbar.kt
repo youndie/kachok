@@ -124,10 +124,14 @@ internal class ToolbarState(
      * A torrent that is already paused cannot be paused, and one that is running cannot be
      * resumed — and neither can be done to nothing. Each case says which it is, because "greyed"
      * with no reason is the state that had a person clicking four dead buttons.
+     *
+     * A torrent being checked at start-up can be paused: the session reads the press when it begins, which is when
+     * the check ends. [isRecheck] is the check that holds the transfers already.
      */
     fun forSelection(
         selected: TorrentState?,
         isTorrent: Boolean = true,
+        isRecheck: Boolean = false,
     ): ToolbarState =
         ToolbarState(
             addTorrent = addTorrent,
@@ -142,7 +146,7 @@ internal class ToolbarState(
                         ToolbarAction(Icons.PAUSE, "Pause", disabledBecause = NO_TORRENT_TO_PAUSE)
                     }
 
-                    selected == TorrentState.Checking -> {
+                    selected == TorrentState.Checking && isRecheck -> {
                         ToolbarAction(Icons.PAUSE, "Pause", disabledBecause = ALREADY_CHECKING)
                     }
 

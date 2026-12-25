@@ -422,6 +422,9 @@ across the client. Explicitly choosing zero leaves the corresponding cap off. Th
   diagnosis: a re-check used to learn which claimed pieces the disk could not show and then
   overwrite the claim without saying so, and it now counts them into `claimedNotOnDisk`
   ([B-119](../backlog/B-122-a-file-the-files-tab-calls-complete-is-not.md)).
+* **A re-check that fails changes only what it disproved.** A pass that throws puts the pieces back
+  into the picker, less those it had read and not found, and a torrent that was transferring goes on.
+  The failure is in `sessionError` ([B-267](../backlog/B-267-what-a-failed-re-check-leaves.md)).
 * **A file this client writes says where it came from, on Windows.** Every browser puts a
   `Zone.Identifier` alternate data stream on a download, and that is what makes Windows ask its
   "unknown publisher" question before running a binary — so a torrent client that writes an

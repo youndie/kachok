@@ -73,7 +73,7 @@ which is also the order of work.
 | [B-41](docs/backlog/B-41-android-and-ios-targets.md) `[ ]` | Phase 3: Android and iOS targets on the engine | P3 | XL | B-39 |
 | [B-87](docs/backlog/B-87-a-server-with-a-web-face.md) `[ ]` | Phase 3: a headless server with a web face, installable on a box that is always on | P3 | XL | B-80 |
 
-## Closed (251)
+## Closed (252)
 
 **M0 — The build and its gates**
 
@@ -253,6 +253,7 @@ which is also the order of work.
 - [B-260](docs/backlog/B-260-the-window-reads-the-clipboard-by-itself.md) `[x]` - The window does not read the clipboard by itself
 - [B-264](docs/backlog/B-264-show-the-disk-check.md) `[x]` - Show the disk check while transfers are paused
 - [B-265](docs/backlog/B-265-a-failed-re-check-stays-checking.md) `[x]` - A re-check that fails leaves the torrent checking for good
+- [B-267](docs/backlog/B-267-what-a-failed-re-check-leaves.md) `[x]` - A failed re-check stops the torrent and forgets its pieces, and the check at start-up cannot be paused
 - [B-39](docs/backlog/B-39-compose-ui-desktop.md) `[x]` - Phase 2: a Compose Multiplatform desktop UI on the engine's StateFlow
 - [B-46](docs/backlog/B-46-ui-theme-and-calibration.md) `[x]` - The theme: colour roles, type, and the desktop calibration
 - [B-47](docs/backlog/B-47-torrent-row-and-states.md) `[x]` - The torrent row and its seven states

@@ -389,38 +389,43 @@ public class Session(
     private suspend fun verify(
         record: ResumeRecord?,
         hasher: PieceHasher,
+        onMissing: (PieceIndex) -> Unit = {},
     ) {
         // Before the restore, and every time: `forget` has just emptied the picker, so a re-check
         // re-applies the same sets rather than losing them.
         applyPriorities()
         val verified =
-            StartupVerifier(metainfo, storage, hasher).verify(record) { checked, total ->
+            StartupVerifier(metainfo, storage, hasher).verify(record, onMissing) { checked, total ->
                 publish { it.copy(verifiedPieces = checked, verifyingOf = total) }
             }
         picker.restore(verified)
-        val bytes =
-            (0 until metainfo.pieceCount)
-                .filter { verified[it] }
-                .sumOf { metainfo.pieceLengthAt(PieceIndex(it)).toLong() }
         departedUploaded = record?.uploaded ?: 0
         publish {
-            it.copy(
-                completedPieces = verified.cardinality,
-                downloaded = bytes,
-                // BEP 3's `left` is what this client still needs, and it does not need the files
-                // it is skipping; the picker counts it in pieces, the unit it is paid off in.
-                left = picker.left,
+            it.withPickedPieces().copy(
                 uploaded = record?.uploaded ?: 0,
-                // The picker's too, for the same reason: done is having every wanted piece. The
-                // bitfield's own answer counts the skipped files, and a torrent that skips one
-                // then read `left 0 B` and *downloading* for good (B-149).
-                isComplete = picker.isComplete,
                 verifiedPieces = metainfo.pieceCount,
                 verifyingOf = metainfo.pieceCount,
                 sequential = sequential,
             )
         }
     }
+
+    /** The four figures that say what this client has, all from the picker. */
+    private fun SessionState.withPickedPieces(): SessionState =
+        copy(
+            completedPieces = picker.completed.cardinality,
+            downloaded =
+                (0 until metainfo.pieceCount)
+                    .filter { picker.completed[it] }
+                    .sumOf { metainfo.pieceLengthAt(PieceIndex(it)).toLong() },
+            // BEP 3's `left` is what this client still needs, and it does not need the files
+            // it is skipping; the picker counts it in pieces, the unit it is paid off in.
+            left = picker.left,
+            // The picker's too, for the same reason: done is having every wanted piece. The
+            // bitfield's own answer counts the skipped files, and a torrent that skips one
+            // then read `left 0 B` and *downloading* for good (B-149).
+            isComplete = picker.isComplete,
+        )
 
     /**
      * Starts every coroutine of this session as a child of [scope] and returns their parent.
@@ -689,12 +694,9 @@ public class Session(
      * under the session's `limitedParallelism(1)` that would stop the timer, the tracker and every
      * peer coroutine along with it. The same escape a dial uses.
      *
-     * A torrent that was paused before is still paused after: a re-check is a question, not a
-     * decision to start.
-     *
-     * **A pass that fails is over**, and the counters go back to the pass before it. A row reads
-     * *Checking* off them alone once the error has been cleared by something else
-     * ([B-265](../../../../../../../../docs/backlog/B-265-a-failed-re-check-stays-checking.md)).
+     * A torrent that was paused before is still paused after, and one that was transferring goes on: a re-check is a
+     * question, not a decision to start or to stop. That holds for a pass that fails too, which is reported when the
+     * transfers are back ([B-267](../../../../../../../../docs/backlog/B-267-what-a-failed-re-check-leaves.md)).
      */
     private suspend fun recheck(scope: CoroutineScope) {
         if (stopping) return
@@ -714,34 +716,15 @@ public class Session(
             )
         }
         closeForRestart()
-        val claimed: Bitfield
-        try {
-            storage.flush()
-            // What this client believed a moment ago, kept across the pass that is about to disprove
-            // some of it. The re-check is the only thing that can tell "the picker was wrong" from
-            // "the bytes are wrong", and without this it threw the answer away as it found it (B-122).
-            claimed = Bitfield.fromBytes(picker.completed.toBytes(), metainfo.pieceCount)
-            // The picker refuses to be restored into while it is in use, and rightly: at start-up that
-            // guard catches a check running after the first request went out. A re-check is the one
-            // caller that legitimately empties it first — every peer is closed by the lines above, so
-            // there is nothing in flight to hand out twice.
-            picker.forget()
-            if (blocking != null) {
-                kotlinx.coroutines.withContext(blocking) { verify(record = null, hasher = hasher) }
-            } else {
-                verify(record = null, hasher = hasher)
+        val failure =
+            try {
+                readAgain(before)
+                null
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (thrown: Exception) {
+                thrown
             }
-        } catch (cancelled: kotlinx.coroutines.CancellationException) {
-            throw cancelled
-        } catch (failure: Exception) {
-            publish { it.copy(verifiedPieces = before.verifiedPieces, verifyingOf = before.verifyingOf) }
-            throw failure
-        }
-        val lost = (0 until metainfo.pieceCount).count { claimed[it] && !picker.completed[it] }
-        publish { it.copy(claimedNotOnDisk = lost) }
-        // Recorded straight away: the pass just spent minutes learning what is on the disk, and
-        // losing that to a crash would mean spending them again.
-        saveResume()
         if (!wasPaused) {
             paused = false
             publish { it.copy(paused = false) }
@@ -760,6 +743,93 @@ public class Session(
                 updateInterest(link)
                 requestMore(link)
             }
+        }
+        failure?.let { throw it }
+    }
+
+    /**
+     * The pass of [recheck], and the record of what it found.
+     *
+     * **One that fails is over**, and the counters go back to [before]: a row reads *Checking* off them alone once the
+     * error has been cleared by something else
+     * ([B-265](../../../../../../../../docs/backlog/B-265-a-failed-re-check-stays-checking.md)).
+     */
+    private suspend fun readAgain(before: SessionState) {
+        try {
+            storage.flush()
+            readPieces()
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            publish { it.copy(verifiedPieces = before.verifiedPieces, verifyingOf = before.verifyingOf) }
+            throw failure
+        }
+        // Recorded straight away: the pass just spent minutes learning what is on the disk, and
+        // losing that to a crash would mean spending them again.
+        saveResume()
+    }
+
+    /**
+     * Every piece off the disk and into an empty picker.
+     *
+     * Where the reading stops, the pieces the client had go back, less those already read and not found. What the pass
+     * had not come to is neither proved nor disproved, and left out it would be fetched from the swarm again.
+     */
+    private suspend fun readPieces() {
+        // What this client believed a moment ago, kept across the pass that is about to disprove
+        // some of it. The re-check is the only thing that can tell "the picker was wrong" from
+        // "the bytes are wrong", and without this it threw the answer away as it found it (B-122).
+        val claimed = Bitfield.fromBytes(picker.completed.toBytes(), metainfo.pieceCount)
+        val missing = Bitfield(metainfo.pieceCount)
+        // The picker refuses to be restored into while it is in use, and rightly: at start-up that
+        // guard catches a check running after the first request went out. A re-check is the one
+        // caller that legitimately empties it first — every peer is closed by [recheck], so
+        // there is nothing in flight to hand out twice.
+        picker.forget()
+        try {
+            if (blocking != null) {
+                kotlinx.coroutines.withContext(blocking) { verify(null, hasher) { missing.set(it.value) } }
+            } else {
+                verify(null, hasher) { missing.set(it.value) }
+            }
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            putBack(claimed, missing)
+            recordAfter(failure)
+            throw failure
+        }
+        publish { it.copy(claimedNotOnDisk = lostOf(claimed)) }
+    }
+
+    /** [claimed] into the picker again, without [missing], and with what the writer has verified since. */
+    private fun putBack(
+        claimed: Bitfield,
+        missing: Bitfield,
+    ) {
+        val held = Bitfield(metainfo.pieceCount)
+        (0 until metainfo.pieceCount)
+            .filter { picker.completed[it] || (claimed[it] && !missing[it]) }
+            .forEach(held::set)
+        picker.forget()
+        picker.restore(held)
+        publish { it.withPickedPieces().copy(claimedNotOnDisk = lostOf(claimed)) }
+    }
+
+    private fun lostOf(claimed: Bitfield): Int =
+        (0 until metainfo.pieceCount).count { claimed[it] && !picker.completed[it] }
+
+    /**
+     * The record, after a pass that [failure] ended: the one on the disk may vouch for a piece just found missing. A
+     * disk that cannot be read may well refuse this too, and then the periodic save is the next to try.
+     */
+    private suspend fun recordAfter(failure: Exception) {
+        try {
+            saveResume()
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (refused: Exception) {
+            failure.addSuppressed(refused)
         }
     }
 

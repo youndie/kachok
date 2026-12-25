@@ -185,6 +185,9 @@ internal fun rowOf(
         eta = etaOf(state, rates, torrentState),
         state = torrentState,
         selected = selected,
+        // The session holds the transfers for a re-check and says so. At start-up it has not begun, whatever the
+        // torrent is about to be.
+        isRecheck = checking && (state.paused || state.queued),
     )
 }
 
