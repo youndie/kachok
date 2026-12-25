@@ -1380,8 +1380,8 @@ public class Session(
         connection: PeerConnection,
         dialled: Boolean,
     ) {
-        // A dial or an accepted socket may finish after a pause, recheck or limit change.
-        if (paused || stopping || !scope.isActive || connected.size >= maxPeers) {
+        // A dial or an accepted socket may finish after a pause or a recheck.
+        if (paused || stopping || !scope.isActive) {
             connection.close()
             releaseUnread(connection)
             return
@@ -1424,6 +1424,16 @@ public class Session(
             val reason = if (ourselves) "ourselves" else "duplicate peer"
             disconnectReasons[reason] = (disconnectReasons[reason] ?: 0) + 1
             publish { it.copy(disconnects = disconnects, disconnectReasons = disconnectReasons.toMap()) }
+            return
+        }
+        // Our own dial may also finish after the table filled up or the share went down. Only a dial:
+        // the share says how many peers to go looking for, while a peer that dialled us was let in by
+        // the client's cap (B-152), and a seed whose table is full of idle peers would otherwise turn
+        // away the ones that want something. And only here, after the tie: a connection that replaces
+        // one already held takes no new slot, and closing it leaves both sides with none (B-111).
+        if (dialled && held == null && connected.size >= maxPeers) {
+            connection.close()
+            releaseUnread(connection)
             return
         }
         if (held != null) {
@@ -2030,8 +2040,13 @@ public class Session(
     }
 
     /**
-     * Probe new senders with a few requests, then keep roughly half a second of useful data
-     * on the wire. The longer rate window used for choking takes too long to follow a new peer.
+     * Probe new senders with a few requests, then keep [QUEUE_SECONDS] of useful data on the
+     * wire. The longer rate window used for choking takes too long to follow a new peer.
+     *
+     * **The seconds have to outlast the round trip.** A peer waiting for requests gives one window
+     * per round trip, so the next window is this one times seconds over round trip: with half a
+     * second, a peer further away than that never left the probe. The rate also reads low while the
+     * current second is still filling, which asks for a margin on top.
      * With a download cap, the token bucket already paces requests and may refill in bursts.
      */
     private fun requestRoom(link: PeerLink): Int {
@@ -2039,7 +2054,7 @@ public class Session(
         val limit = minOf(config.pipelineDepth, advertised)
         if (!download.isUnlimited) return limit - link.outstanding
         val rate = link.recent.bytesPerSecond(elapsedMillis())
-        val target = PROBE_REQUESTS + (rate / (2 * PeerWire.BLOCK_SIZE)).toInt()
+        val target = PROBE_REQUESTS + (rate * QUEUE_SECONDS / PeerWire.BLOCK_SIZE).toInt()
         return minOf(limit, target) - link.outstanding
     }
 
@@ -2514,6 +2529,7 @@ public class Session(
         const val IDLE_GRACE_MILLIS = 60_000L
         const val SEED_GRACE_MILLIS = 180_000L
         const val PROBE_REQUESTS = 4
+        const val QUEUE_SECONDS = 2
         const val DEFAULT_ANNOUNCE_SECONDS = 1800
         const val MIN_ANNOUNCE_SECONDS = 60
         const val MILLIS_PER_SECOND = 1000L

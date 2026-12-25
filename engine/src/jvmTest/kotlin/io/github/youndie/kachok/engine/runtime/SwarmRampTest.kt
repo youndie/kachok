@@ -96,6 +96,14 @@ class SwarmRampTest {
             assertTrue(trial.mibAt(20) >= 64, trial.summary)
         }
 
+    /** A window worth less than the round trip never grows: half a second left this peer at 6 MiB. */
+    @Test
+    fun aSeedASecondAwayStillGetsAGrowingQueue(): Unit =
+        runTest {
+            val trial = runSwarm("a second away", listOf(Sender(blockMillis = 8, roundTrip = 1_000)), seconds = 60)
+            assertTrue(trial.sent.single() / BLOCKS_IN_MIB >= 32, trial.summary)
+        }
+
     @Test
     fun newAddressesGetATurnBeforeAnotherBatchOfTimeouts(): Unit =
         runTest {
@@ -419,6 +427,9 @@ class SwarmRampTest {
                     events.send(PeerEvent.Received(Message.Unchoke))
                     profile.disconnectAfter?.let { lifetime ->
                         delay(lifetime)
+                        // What was still on its way is lost with the connection. A block due in this
+                        // same millisecond would otherwise be sent into a closed channel.
+                        pending.values.forEach { it.cancel() }
                         events.close()
                     }
                 }
@@ -471,6 +482,7 @@ class SwarmRampTest {
 
     private companion object {
         const val MIB = 1024 * 1024
+        const val BLOCKS_IN_MIB = 64
 
         @JvmStatic
         fun main(args: Array<String>) {

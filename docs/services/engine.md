@@ -288,10 +288,15 @@ across the client. Explicitly choosing zero leaves the corresponding cap off. Th
   `maxPeers` and closes the excess at once, choking and slowest peers first. The dials in flight are
   shared out the same way (B-154): the client's cap alone went to whichever session asked first.
 * **New senders start with four requests.** With unlimited download speed, the useful rate
-  over the last two seconds buys another half second of work. Both the configured ceiling
+  over the last two seconds buys another two seconds of work. It has to be more than a round
+  trip, or the window of a distant peer never grows: at half a second a simulated seed one
+  second away gave 6 MiB in a minute, at two seconds 41. Both the configured ceiling
   (48 by default) and the peer's advertised positive `reqq` apply. Rate-limited downloads use
   the existing token budget. A nearly finished piece can get one early backup per missing block
   after three seconds, for at most eight blocks and at most one sixteenth of that piece.
+* **A torrent's share limits whom it looks for, not who finds it.** A peer that dials us is let in
+  by the client's cap alone. Our own dial that finishes into a full table is closed, unless it
+  replaces a connection to the same peer: that tie is decided first (B-111).
 * **A full table can still try a new address.** Once per optimistic pass the session can trade
   one idle or consistently slow outgoing connection for an untried address. A choked seed gets
   three minutes unless the whole table has been silent over the rate window with no download

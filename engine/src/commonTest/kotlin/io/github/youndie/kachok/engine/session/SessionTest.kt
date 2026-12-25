@@ -3628,6 +3628,109 @@ class SessionTest {
     }
 
     /**
+     * The share says how many peers a torrent goes looking for. One that dials us is let in by the
+     * client's cap (B-152), and that cap has room here: a seed that turned it away would be keeping
+     * the places for nobody.
+     */
+    @Test
+    fun aPeerThatDialsUsIsNotRefusedAtTheTorrentsShare() =
+        runTest {
+            val metainfo = torrent(pieces = 4)
+            val session =
+                session(
+                    metainfo,
+                    FakeDialer(metainfo.infoHash),
+                    FakeTracker(emptyList()),
+                    FakeStorage(),
+                    AgreeableHasher(metainfo),
+                    config = SessionConfig(maxPeers = 250, connections = CountedConnections(max = 200)),
+                )
+            val job = session.start(kotlinx.coroutines.CoroutineScope(coroutineContext + handler))
+            session.send(Command.Share(maxPeers = 10, dials = 1))
+            testScheduler.runCurrent()
+
+            val arriving = (1..15).map { FakeConnection(PeerAddress("10.0.0.$it", 7000 + it), metainfo.infoHash) }
+            arriving.forEach { session.send(Command.AcceptPeer(it)) }
+            testScheduler.runCurrent()
+
+            assertEquals(0, arriving.count { it.closes > 0 }, "a peer was turned away while the client had room")
+            assertEquals(15, session.state.value.connectedPeers)
+            job.cancelAndJoin()
+        }
+
+    /** The other half: our own dial that finishes after the table filled up is one peer too many. */
+    @Test
+    fun aDialThatFinishesIntoAFullTableIsClosed() =
+        runTest {
+            val metainfo = torrent(pieces = 4)
+            val budget = CountedConnections(max = 200)
+            val fakes = FakeDialer(metainfo.infoHash)
+            val answered = kotlinx.coroutines.CompletableDeferred<Unit>()
+            val dialer =
+                object : PeerDialer {
+                    override suspend fun connect(address: PeerAddress): PeerConnection {
+                        answered.await()
+                        return fakes.connect(address)
+                    }
+                }
+            val session =
+                session(
+                    metainfo,
+                    dialer,
+                    FakeTracker(listOf(peerA)),
+                    FakeStorage(),
+                    AgreeableHasher(metainfo),
+                    config = SessionConfig(maxPeers = 1, connections = budget),
+                )
+            val job = session.start(kotlinx.coroutines.CoroutineScope(coroutineContext + handler))
+            testScheduler.runCurrent()
+            val arrived = FakeConnection(peerB, metainfo.infoHash)
+            session.send(Command.AcceptPeer(arrived))
+            testScheduler.runCurrent()
+
+            answered.complete(Unit)
+            testScheduler.runCurrent()
+
+            assertTrue(fakes.connections.getValue(peerA).closes > 0, "the late dial went over the limit")
+            assertEquals(0, arrived.closes)
+            assertEquals(1, session.state.value.connectedPeers)
+            assertEquals(1, budget.held, "the late dial kept its slot")
+            job.cancelAndJoin()
+        }
+
+    /**
+     * The tie of B-111 is decided before the table is asked for room. The other side decides it the
+     * same way and closes the connection we dialled, so refusing the one that wins leaves nothing.
+     */
+    @Test
+    fun aTieIsDecidedTheSameWayWhenTheTableIsFull() =
+        runTest {
+            val metainfo = torrent(pieces = 4)
+            val dialer = FakeDialer(metainfo.infoHash)
+            val session =
+                session(
+                    metainfo,
+                    dialer,
+                    FakeTracker(listOf(peerA)),
+                    FakeStorage(),
+                    AgreeableHasher(metainfo),
+                    config = SessionConfig(maxPeers = 1),
+                )
+            val job = session.start(kotlinx.coroutines.CoroutineScope(coroutineContext + handler))
+            testScheduler.runCurrent()
+            val dialled = dialer.connections.getValue(peerA)
+
+            val accepted = FakeConnection(peerB, metainfo.infoHash, peerId = dialled.handshake.peerId)
+            session.send(Command.AcceptPeer(accepted))
+            testScheduler.runCurrent()
+
+            assertEquals(0, accepted.closes, "the connection that wins the tie was refused for want of room")
+            assertTrue(dialled.closes > 0)
+            assertEquals(1, session.state.value.connectedPeers)
+            job.cancelAndJoin()
+        }
+
+    /**
      * B-111: a second connection from a peer this session already holds is closed, by peer id.
      *
      * The address differs — that is the whole case: the same client dialled off the tracker and
