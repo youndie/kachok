@@ -299,11 +299,13 @@ private fun CodeRow(
                     modifier = Modifier.padding(top = 4.dp),
                     maxLines = 1,
                 )
-                Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.padding(top = 14.dp)) {
                     KachokTheme.kit.SettingButton("Show a new code", "Show a new code") {
                         onAction(RemoteAction.NewCode)
                     }
-                    link?.let {
+                }
+                link?.let {
+                    Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         KachokTheme.kit.SettingButton("Copy the link", "Copy the link") {
                             onAction(RemoteAction.CopyLink(it))
                         }
@@ -317,6 +319,7 @@ private fun CodeRow(
                     "If the phone gets no answer, allow kachok through this computer's firewall.",
                     style = NOTE,
                     color = scheme.textFaint,
+                    modifier = Modifier.padding(top = 10.dp),
                 )
             }
             QrPicture(code?.picture)
