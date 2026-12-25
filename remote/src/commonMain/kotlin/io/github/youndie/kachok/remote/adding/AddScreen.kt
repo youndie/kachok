@@ -96,6 +96,7 @@ internal fun AddScreen(
                 isWrong = adding.isJudged,
                 isReadOnly = isSending,
                 onLeave = { onAction(RemoteAction.LinkLeft) },
+                isPlain = true,
             ) { UnderTheLink(adding) }
             if (adding.file == null) {
                 PhoneButton(

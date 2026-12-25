@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -13,6 +14,7 @@ import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.ComposeViewport
+import io.github.youndie.kachok.remote.adding.BrowserLine
 import io.github.youndie.kachok.remote.adding.chooseFile
 import io.github.youndie.kachok.remote.net.BackendClient
 import io.github.youndie.kachok.remote.net.LocalNetwork
@@ -20,6 +22,7 @@ import io.github.youndie.kachok.remote.pairing.BrowserPairingStore
 import io.github.youndie.kachok.remote.pairing.Scanner
 import io.github.youndie.kachok.remote.pairing.ServedFrom
 import io.github.youndie.kachok.remote.pairing.browserName
+import io.github.youndie.kachok.remote.theme.LocalLineInput
 import io.github.youndie.kachok.remote.theme.RemoteColours
 import kotlinx.coroutines.MainScope
 
@@ -50,7 +53,9 @@ private fun start() {
     BrowserBack(model, scope)
     ComposeViewport {
         Box(Modifier.fillMaxSize().background(RemoteColours.surface).withoutTextMenu(), Alignment.TopCenter) {
-            Box(Modifier.widthIn(max = WIDEST).fillMaxHeight()) { RemoteApp(model, device = "browser") }
+            Box(Modifier.widthIn(max = WIDEST).fillMaxHeight()) {
+                CompositionLocalProvider(LocalLineInput provides BrowserLine) { RemoteApp(model, device = "browser") }
+            }
         }
     }
 }

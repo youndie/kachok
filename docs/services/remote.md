@@ -118,12 +118,12 @@ It is the app with another way in, for the one computer it came from (`ServedFro
 - **Seen means that the tab is the one in front**, and it is connected only then.
 - **The browser's *back*** closes what is open. There is an entry in the history while something is, and it goes when that is closed on the page.
   *Escape* closes the same, one thing for each press however long it is held, and never leaves the page.
-- **A right click on a torrent** opens its sheet, as a long press does. Anywhere else it does nothing: Compose keeps the browser's menu away from
-  all of the page, and its own menu on a text field is kept away here, because it had no *Paste*
-  ([B-258](../backlog/B-258-paste-with-the-mouse.md)).
-- **No wider than 640 dp**, in the middle: the screens are drawn for a phone.
-- **What a cleartext address may not do** and this page goes without: `navigator.clipboard`, so pasting is by the keys, or from what a
-  phone's keyboard offers; being installed; opening `magnet:` links.
+- **A right click on a torrent** opens its sheet, as a long press does. Elsewhere on what Compose draws it does nothing: Compose keeps the
+  browser's menu away, and its own on a text field is kept away here, because it had no *Paste*.
+- **The field for a magnet link is the browser's own**, inside the frame that Compose draws (`BrowserLine`), so a right click and a long press on it
+  bring the browser's menu with *Paste* ([B-258](../backlog/B-258-paste-with-the-mouse.md)). The fields for a code and a limit are Compose's, and are typed into.
+- **What a cleartext address may not do** and this page goes without: `navigator.clipboard`, so the page never reads what was copied, the
+  browser puts it into the field; being installed; opening `magnet:` links.
 - **Names in Latin and Cyrillic only.** A page has no fonts of the system's, and other scripts are drawn as boxes
   ([B-256](../backlog/B-256-the-page-draws-latin-and-cyrillic-only.md)).
 
