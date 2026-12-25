@@ -2,7 +2,6 @@ package io.github.youndie.kachok.engine.runtime
 
 import io.github.youndie.kachok.engine.PeerId
 import io.github.youndie.kachok.engine.PieceIndex
-import io.github.youndie.kachok.engine.io.SocketPeerConnection
 import io.github.youndie.kachok.engine.metainfo.Metainfo
 import io.github.youndie.kachok.engine.peer.PeerAddress
 import io.github.youndie.kachok.engine.peer.PeerConnection
@@ -32,6 +31,7 @@ import java.net.SocketTimeoutException
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -47,6 +47,25 @@ class SwarmRampTest {
         runTest {
             val trial = runSwarm("pause", listOf(Sender(dialDelay = 1_500)), seconds = 3, pauseAt = 1)
             assertEquals(0, trial.sent.single())
+        }
+
+    @Test
+    fun aSlowRouteGetsTheLongDeadlineOnRetryAndImmediatelyInASmallSwarm(): Unit =
+        runTest {
+            val seed = Sender(dialDelay = 6_000)
+            val only = runSwarm("only", listOf(seed), seconds = 12)
+            assertTrue(only.mibAt(12) >= 16, only.summary)
+            val retry = runSwarm("second chance", listOf(seed) + List(70) { Timeout }, seconds = 50)
+            assertEquals(0L, retry.mibAt(12))
+            assertTrue(retry.mibAt(50) >= 32, retry.summary)
+        }
+
+    @Test
+    fun newAddressesGetATurnBeforeAnotherBatchOfTimeouts(): Unit =
+        runTest {
+            val peers = List(4) { Timeout } + Sender()
+            val trial = runSwarm("retry", peers, seconds = 55, dials = 1)
+            assertTrue(trial.mibAt(55) >= 32, trial.summary)
         }
 
     private suspend fun TestScope.replay(
@@ -203,9 +222,9 @@ class SwarmRampTest {
         var firstPiece: PieceIndex? = null
 
         override suspend fun connect(address: PeerAddress): PeerConnection =
-            connect(address, SocketPeerConnection.DEFAULT_CONNECT_TIMEOUT)
+            connect(address, PeerDialer.DEFAULT_CONNECT_TIMEOUT)
 
-        private suspend fun connect(
+        override suspend fun connect(
             address: PeerAddress,
             connectTimeout: Duration,
         ): PeerConnection =

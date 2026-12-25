@@ -53,6 +53,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.ContinuationInterceptor
 import kotlin.random.Random
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 
 /**
@@ -179,7 +180,7 @@ public class Session(
 
     private val connected = LinkedHashMap<PeerAddress, PeerLink>()
     private val known = LinkedHashSet<PeerAddress>()
-    private val failed = HashMap<PeerAddress, Failure>()
+    private val failed = LinkedHashMap<PeerAddress, Failure>()
 
     /**
      * When an address last failed, and how many dials in a row have failed on it.
@@ -1106,12 +1107,8 @@ public class Session(
         val dialRoom = shareOfDials?.let { it - dialling.size } ?: Int.MAX_VALUE
         val room = minOf(maxPeers - connected.size - dialling.size, dialRoom)
         if (room <= 0) return
-        known
-            .asSequence()
-            .filter { it !in connected && it !in dialling }
-            .filter { address ->
-                failed[address]?.let { it.at.elapsedNow() >= retryAfter(it) } ?: true
-            }.take(room)
+        candidates()
+            .take(room)
             .toList()
             .forEach { address ->
                 // The client's caps before this torrent's (B-152): one slot of the dials in flight
@@ -1125,6 +1122,19 @@ public class Session(
                 dialsAttempted++
                 scope.launchReserved { runPeer(scope, address) }
             }
+    }
+
+    /** A first try beats a repeat. Otherwise a prefix of timeouts is due again before the
+     * session reaches the rest of the tracker, DHT or PEX response. Read retries lazily.
+     */
+    private fun candidates(): Sequence<PeerAddress> {
+        val fresh = known.asSequence().filterNot { it in failed }
+        val retries =
+            failed
+                .asSequence()
+                .filter { (_, failure) -> failure.at.elapsedNow() >= retryAfter(failure) }
+                .map { it.key }
+        return (fresh + retries).filterNot { it in connected || it in dialling }
     }
 
     /**
@@ -1152,6 +1162,16 @@ public class Session(
         // held them: a client that stopped mid-dial left a virtual thread inside a blocking read
         // that no cancellation can reach, and did not exit. Rare while a dial was one round trip;
         // routine once the dial was an encrypted handshake with a fall-back behind it (B-100).
+        // Decide before leaving the confined dispatcher. A slow route still gets the full
+        // deadline on a retry, and on the first attempt when there are few alternatives.
+        val timeout =
+            if (known.size > SHORT_LIST &&
+                address !in failed
+            ) {
+                FIRST_CONNECT_TIMEOUT
+            } else {
+                PeerDialer.DEFAULT_CONNECT_TIMEOUT
+            }
         var made: PeerConnection? = null
         val connection =
             try {
@@ -1159,9 +1179,9 @@ public class Session(
                 // under confinement that would stop every other peer, the timer and the tracker
                 // along with it.
                 if (blocking != null) {
-                    kotlinx.coroutines.withContext(blocking) { dialer.connect(address).also { made = it } }
+                    kotlinx.coroutines.withContext(blocking) { dialer.connect(address, timeout).also { made = it } }
                 } else {
-                    dialer.connect(address).also { made = it }
+                    dialer.connect(address, timeout).also { made = it }
                 }
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 // A blanket `catch (Exception)` around a suspending call swallows cancellation as
@@ -2422,6 +2442,8 @@ public class Session(
             return size - other.size
         }
 
+        const val SHORT_LIST = 20
+        val FIRST_CONNECT_TIMEOUT = 4.seconds
         const val DEFAULT_ANNOUNCE_SECONDS = 1800
         const val MIN_ANNOUNCE_SECONDS = 60
         const val MILLIS_PER_SECOND = 1000L
