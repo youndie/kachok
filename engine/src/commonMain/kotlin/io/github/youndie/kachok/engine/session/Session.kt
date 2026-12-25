@@ -927,19 +927,17 @@ public class Session(
             tick("dht lookup") {
                 // The set's one table, refreshed by whichever torrent finds it stale first.
                 scope.launchGuarded("dht refresh") { node.refreshIfStale(scope) }
-                val found = node.lookup(scope, metainfo.infoHash)
-                if (found.peers.isNotEmpty()) {
-                    val before = known.size
-                    found.peers.forEach { known += it }
-                    if (known.size != before) {
-                        publish { it.copy(knownPeers = known.size) }
-                        connectMore(scope)
+                val found =
+                    node.lookup(scope, metainfo.infoHash) { peers ->
+                        if (known.addAll(peers)) {
+                            publish { it.copy(knownPeers = known.size) }
+                            connectMore(scope)
+                        }
                     }
-                }
                 // The announce keeps its own clock: a starving client looks again in seconds, but
                 // saying "I have it" every thirty seconds to the same eight nodes is noise.
                 val announceDue = dhtAnnouncedAt?.let { it.elapsedNow() >= config.dhtInterval } ?: true
-                if (announceDue) {
+                if (announceDue && !paused && !stopping) {
                     node.announce(scope, metainfo.infoHash, listenPort, found.tokens)
                     dhtAnnouncedAt = timeSource.markNow()
                 }

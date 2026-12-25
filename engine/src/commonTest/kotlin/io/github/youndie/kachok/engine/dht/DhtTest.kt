@@ -4,6 +4,9 @@ import io.github.youndie.kachok.engine.InfoHash
 import io.github.youndie.kachok.engine.bencode.BDictionary
 import io.github.youndie.kachok.engine.bencode.BString
 import io.github.youndie.kachok.engine.peer.PeerAddress
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertContains
@@ -35,6 +38,7 @@ class DhtTest {
      */
     private class FakeNetwork(
         private val nodes: Map<PeerAddress, FakeNode>,
+        private val slow: PeerAddress? = null,
     ) : KrpcTransport {
         val asked: MutableList<Pair<PeerAddress, String>> = mutableListOf()
 
@@ -44,6 +48,7 @@ class DhtTest {
             arguments: BDictionary,
         ): KrpcMessage.Response? {
             asked += node to method
+            if (node == slow) delay(5_000)
             return nodes[node]?.answer(method, arguments)
         }
     }
@@ -120,6 +125,37 @@ class DhtTest {
                 "the lookup did not walk; it asked ${network.asked.map { it.first.port }}",
             )
             assertTrue(found.tokens.isNotEmpty(), "a lookup with no token cannot announce afterwards")
+        }
+
+    @Test
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun aSlowSiblingDoesNotDelayTheNextHop() =
+        runTest {
+            val slow = DhtNode(id(0xE0), PeerAddress("192.0.2.1", 1))
+            val fast = DhtNode(id(0xA0), PeerAddress("192.0.2.2", 2))
+            val next = DhtNode(id(0xF1), PeerAddress("192.0.2.3", 3))
+            val network =
+                FakeNetwork(
+                    mapOf(
+                        fast.address to FakeNode(fast.id, listOf(next)),
+                        next.address to FakeNode(next.id, emptyList(), listOf(holder)),
+                        slow.address to FakeNode(slow.id, emptyList(), listOf(holder)),
+                    ),
+                    slow = slow.address,
+                )
+            val dht = Dht(self = id(0x01), transport = network)
+            dht.table.seen(slow)
+            dht.table.seen(fast)
+            val received = mutableListOf<PeerAddress>()
+            val lookup = async { dht.lookup(this, infoHash) { received += it } }
+            testScheduler.runCurrent()
+            assertEquals(listOf(holder), received, "do not wait for the slow answer before dialling")
+            assertContains(network.asked, next.address to Krpc.GET_PEERS)
+            assertFalse(lookup.isCompleted)
+            val found = lookup.await()
+            assertEquals(listOf(holder), found.peers)
+            assertEquals(found.peers, received, "duplicate answers were published twice")
+            assertEquals(3, found.tokens.size, "late replies still count for an announce")
         }
 
     @Test
