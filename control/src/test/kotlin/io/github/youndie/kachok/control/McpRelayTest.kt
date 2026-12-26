@@ -8,6 +8,7 @@ import java.net.ServerSocket
 import java.net.Socket
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
@@ -19,6 +20,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /**
  * What an attached agent sees when the client it is attached to goes
@@ -38,10 +40,15 @@ class McpRelayTest {
         config.deleteRecursively()
     }
 
-    private inner class Client : AutoCloseable {
+    /** With [hasEngine] false it is a window still starting: it holds the lock and takes no agent yet. */
+    private inner class Client(
+        @Volatile var hasEngine: Boolean = true,
+    ) : AutoCloseable {
         private val server = ServerSocket(0, 4, InetAddress.getLoopbackAddress())
         private val sessions = LinkedBlockingQueue<Socket>()
         private val frames = LinkedBlockingQueue<String>()
+        private val attached = CountDownLatch(1)
+        private val turnedAway = CountDownLatch(1)
 
         init {
             open += this
@@ -60,8 +67,15 @@ class McpRelayTest {
                 try {
                     val reader = socket.getInputStream().bufferedReader()
                     check(reader.readLine() == SECRET && reader.readLine() == "mcp") { "not an agent" }
+                    if (!hasEngine) {
+                        socket.say("kachok\nkachok/no-engine")
+                        socket.close()
+                        turnedAway.countDown()
+                        return@thread
+                    }
                     sessions += socket
                     socket.say("kachok\nkachok/mcp")
+                    attached.countDown()
                     while (true) frames += reader.readLine() ?: break
                     socket.close()
                 } catch (closed: IOException) {
@@ -71,6 +85,15 @@ class McpRelayTest {
         }
 
         private fun Socket.say(line: String) = getOutputStream().write("$line\n".toByteArray())
+
+        /**
+         * The agent has come from the client before this one. Until it has, what it says may still go to a socket
+         * that nobody reads, and is then a call in flight.
+         */
+        fun awaitAgent() = assertTrue(attached.await(WAIT_SECONDS, TimeUnit.SECONDS), "the agent did not follow")
+
+        /** The agent has noticed that its client went, and has nobody to go to. */
+        fun awaitTurnedAway() = assertTrue(turnedAway.await(WAIT_SECONDS, TimeUnit.SECONDS), "the agent did not look")
 
         fun asked(): String = assertNotNull(frames.poll(WAIT_SECONDS, TimeUnit.SECONDS), "the client was asked nothing")
 
@@ -147,6 +170,7 @@ class McpRelayTest {
 
         first.close()
         val second = Client()
+        second.awaitAgent()
         agent.says(call(2))
         assertEquals(call(2), second.asked())
         second.answer(answer(2))
@@ -159,8 +183,10 @@ class McpRelayTest {
         val first = Client()
         val agent = Agent()
         first.close()
+        val second = Client(hasEngine = false)
+        second.awaitTurnedAway()
         (1..3).forEach { agent.says(call(it)) }
-        val second = Client()
+        second.hasEngine = true
         assertEquals((1..3).map(::call), List(3) { second.asked() })
     }
 

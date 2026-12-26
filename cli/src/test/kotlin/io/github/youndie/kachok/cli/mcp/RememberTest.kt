@@ -34,6 +34,7 @@ import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 /**
  * `kachok mcp` with no window running is the machine's engine, and it remembers
@@ -67,7 +68,7 @@ class RememberTest {
         // be written before the pipe existed and fail with "Pipe not connected".
         private val fromAgent = PipedInputStream(toServer)
         private val lines = LinkedBlockingQueue<String>()
-        private val diagnostics = StringBuilder()
+        private val diagnostics = StringBuffer()
         private val json = Json { ignoreUnknownKeys = true }
         private var next = 0
 
@@ -137,6 +138,14 @@ class RememberTest {
                 if (frame["id"]?.jsonPrimitive?.content == id.toString()) return frame
             }
             throw AssertionError("no reply to request $id within ${WAIT_SECONDS}s; stderr: $diagnostics")
+        }
+
+        fun awaitSaid(what: String) {
+            val deadline = System.nanoTime() + WAIT_SECONDS * 1_000_000_000
+            while (!diagnostics.contains(what)) {
+                assertTrue(System.nanoTime() < deadline, "it never said \"$what\": $diagnostics")
+                Thread.sleep(POLL_MILLIS)
+            }
         }
 
         /** Closes the pipe, which is how an agent says goodbye, and waits for the process to end. */
@@ -268,6 +277,7 @@ class RememberTest {
                 SingleInstance.McpSessions { write ->
                     McpServer(set, scope, root, Fetches.of(set, scope, dispatchers), write = write)
                 }
+            attached.awaitSaid("attached to the one in its place")
             // The window's own set, which holds nothing: the headless one would have listed the torrent.
             assertContains(attached.call("list_torrents"), "No torrents.")
             attached.stop()

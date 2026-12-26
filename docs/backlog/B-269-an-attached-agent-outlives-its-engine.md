@@ -31,6 +31,9 @@ still running the old version minutes later. Every update that replaces a runnin
   not known. Anything else in flight changes nothing in a client and is asked of the next one: an
   `initialize` answered with an error is an agent with no tools. With nobody to attach to for ten
   seconds, the process exits.
+- **A call sent before the loss is noticed counts as one in flight**, though nobody read it: the relay
+  cannot tell the two apart. The gap is the time a thread takes to wake. The first version of the tests
+  fell into it once on Windows, and in 3 runs of 300 on a Mac.
 - **The holder hangs up on its agents when it lets go of the lock**, after the lock's file and its port
   are gone. They used to learn of it from the end of its process.
 - **Rejected: only exiting at once.** It is smaller, and no process is left behind. But what a runtime
