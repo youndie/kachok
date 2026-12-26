@@ -1,11 +1,19 @@
 package io.github.youndie.kachok.cli.mcp
 
 import io.github.youndie.kachok.cli.serve.McpOptions
+import io.github.youndie.kachok.control.Fetches
 import io.github.youndie.kachok.control.SingleInstance
+import io.github.youndie.kachok.control.mcp.McpServer
 import io.github.youndie.kachok.control.store.loadStoredTorrents
 import io.github.youndie.kachok.engine.hex
+import io.github.youndie.kachok.engine.io.EngineDispatchers
 import io.github.youndie.kachok.engine.metainfo.MetainfoParser
+import io.github.youndie.kachok.engine.runtime.SetOptions
+import io.github.youndie.kachok.engine.runtime.TorrentSet
 import io.github.youndie.kachok.swarm.LocalSwarm
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -236,6 +244,39 @@ class RememberTest {
             )
         } finally {
             window?.close()
+        }
+    }
+
+    /**
+     * An agent attached to the headless engine goes on in the window that was given it, with no error and in the
+     * same process: it used to stay up, attached to nothing, and fail the next call (B-269).
+     */
+    @Test
+    fun anAttachedAgentFollowsTheEngineToTheWindow() {
+        val headless = Running()
+        assertContains(headless.call("add_torrent", addArguments()), hash)
+        val attached = Running()
+        assertContains(attached.call("list_torrents"), hash)
+
+        val window =
+            assertNotNull(SingleInstance.claimForWindow(config, emptyList()), "the window did not get the engine")
+        val dispatchers = EngineDispatchers()
+        val scope = CoroutineScope(dispatchers.io + SupervisorJob())
+        val set = TorrentSet(dispatchers, scope, SetOptions(dht = false))
+        try {
+            window.agents =
+                SingleInstance.McpSessions { write ->
+                    McpServer(set, scope, root, Fetches.of(set, scope, dispatchers), write = write)
+                }
+            // The window's own set, which holds nothing: the headless one would have listed the torrent.
+            assertContains(attached.call("list_torrents"), "No torrents.")
+            attached.stop()
+            headless.awaitExit()
+        } finally {
+            window.close()
+            set.close()
+            scope.cancel()
+            dispatchers.close()
         }
     }
 

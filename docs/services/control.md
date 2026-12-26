@@ -262,7 +262,9 @@ instead of building engines of their own — on the machine this was found on, e
 had started one, eight engines at once, each on its own port and DHT node. A window, when it
 starts, calls `claimForWindow`: it says `window` after the secret, and a headless holder (one with
 `onYield` set) answers `kachok/yielding`, stops its torrents so their records are written, lets go
-of the lock and exits; the window then takes the lock and opens the same list. A holder that is a
+of the lock, hangs up on the agents attached to it and exits; the window then takes the lock and opens the
+same list, and the agents attach to it
+([B-269](../backlog/B-269-an-attached-agent-outlives-its-engine.md)). A holder that is a
 window answers `kachok/stay`, and an older one hangs up on a word it does not know; either way the
 new window hands its paths over and exits, as before.
 
@@ -291,7 +293,8 @@ started before `D:` answered opened none of ten torrents.
 
 | File | What is there |
 |---|---|
-| `control/src/main/kotlin/io/github/youndie/kachok/control/SingleInstance.kt` | the lock, both halves of its handshake, `claimForWindow` and `onYield`, and `McpRelay` — the attached session a headless process pumps |
+| `control/src/main/kotlin/io/github/youndie/kachok/control/SingleInstance.kt` | the lock, both halves of its handshake, `claimForWindow` and `onYield` |
+| `control/src/main/kotlin/io/github/youndie/kachok/control/McpRelay.kt` | the attached session a headless process pumps, and how it follows the engine to the lock's next holder (B-269) |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/store/Reopen.kt` | `reopenStored`, the one loop both the window and `kachok mcp` reopen the list with: a failure is that torrent's, and an unreachable one is tried again (B-138) |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/store/StoredTorrents.kt` | the torrent list on the disk, and `StoredTorrentsKeeper`, which writes an agent's changes into it |
 | `control/src/main/kotlin/io/github/youndie/kachok/control/mcp/McpServer.kt` | JSON-RPC 2.0, the twelve tools, the one resource |

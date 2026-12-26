@@ -157,6 +157,12 @@ runtime used to lose every torrent; now the next process reopens them where they
 window starts it is given the engine — this process stops, lets go of the lock and exits — and
 opens the same list.
 
+**An attached process follows the engine**
+([B-269](../backlog/B-269-an-attached-agent-outlives-its-engine.md)). When the client it is attached to
+goes, it looks for the lock's new holder for ten seconds and carries on there, on the same pipe; what the
+agent asks meanwhile waits. A tool call that was in flight is answered with `isError` and a sentence saying
+that whether it was done is not known, and is not sent again. With nobody to attach to the process exits.
+
 * **Transport:** stdio, JSON-RPC 2.0, one message per line. Stdout carries frames and nothing
   else; every human-readable line goes to stderr. The process runs until stdin closes, which is how
   a client says goodbye — and then stops the engine the way `download` does, or, attached, drops

@@ -53,7 +53,7 @@ which is also the order of work.
 
 <!-- BEGIN INDEX -->
 
-## Open (16)
+## Open (15)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -62,7 +62,6 @@ which is also the order of work.
 | [B-189](docs/backlog/B-189-the-readme-says-what-an-unsigned-installer-looks-like.md) `[ ]` | The README says what an unsigned installer looks like on first start, platform by platform | P2 | S | B-187 |
 | [B-220](docs/backlog/B-220-a-silent-tracker-holds-up-a-stop.md) `[ ]` | A tracker that never answers holds a stop back, and the record waits behind it | P2 | S | - |
 | [B-235](docs/backlog/B-235-a-torrent-that-cannot-be-opened-cannot-be-removed.md) `[ ]` | A remembered torrent that cannot be opened cannot be removed | P2 | S | - |
-| [B-269](docs/backlog/B-269-an-attached-agent-outlives-its-engine.md) `[ ]` | An attached kachok mcp hangs when its engine goes, and fails the next call | P2 | S/M | - |
 | [B-80](docs/backlog/B-80-the-ui-moves-to-commonmain.md) `[~]` | The UI moves to commonMain | P2 | L | B-79 |
 | [B-193](docs/backlog/B-193-the-fixes-edges-that-no-test-pins.md) `[ ]` | The edges of four recent fixes that no test pins down | P3 | M | - |
 | [B-214](docs/backlog/B-214-the-app-on-ios.md) `[ ]` | iOS: targets for `:wire` and `remote`, the app on a simulator, a walk | P3 | L | B-211 |
@@ -74,7 +73,7 @@ which is also the order of work.
 | [B-41](docs/backlog/B-41-android-and-ios-targets.md) `[ ]` | Phase 3: Android and iOS targets on the engine | P3 | XL | B-39 |
 | [B-87](docs/backlog/B-87-a-server-with-a-web-face.md) `[ ]` | Phase 3: a headless server with a web face, installable on a box that is always on | P3 | XL | B-80 |
 
-## Closed (253)
+## Closed (254)
 
 **M0 — The build and its gates**
 
@@ -321,6 +320,7 @@ which is also the order of work.
 - [B-141](docs/backlog/B-141-the-dht-table-fills-and-a-resume-looks-at-once.md) `[x]` - The DHT table fills near its own id, a resumed torrent looks at once, and a lookup ends at the closest eight
 - [B-142](docs/backlog/B-142-the-dht-answers.md) `[x]` - The DHT answers the queries other nodes send it
 - [B-143](docs/backlog/B-143-the-dht-port-is-the-listeners-and-forwarded.md) `[x]` - The DHT listens on the listener's port, and the router is asked to forward it for UDP
+- [B-269](docs/backlog/B-269-an-attached-agent-outlives-its-engine.md) `[x]` - An attached kachok mcp hangs when its engine goes, and fails the next call
 
 **Remote 0 — The ground**
 
