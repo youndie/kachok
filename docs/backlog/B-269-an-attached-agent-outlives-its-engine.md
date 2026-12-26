@@ -1,7 +1,7 @@
 ---
 id: B-269
 title: "An attached kachok mcp hangs when its engine goes, and fails the next call"
-status: open
+status: done
 priority: P2
 size: S/M
 stage: phase-3-server
@@ -28,21 +28,37 @@ still running the old version minutes later. Every update that replaces a runnin
   on there, with the same pipe to the agent. `McpServer` keeps nothing from `initialize`, so there is
   no handshake to repeat. A call that was in flight is answered with an error that says the engine was
   replaced, and is not sent again: whether an `add_torrent` or a `remove_torrent` was carried out is
-  not known. With nobody to attach to, the process exits.
+  not known. Anything else in flight changes nothing in a client and is asked of the next one: an
+  `initialize` answered with an error is an agent with no tools. With nobody to attach to for ten
+  seconds, the process exits.
+- **A call sent before the loss is noticed counts as one in flight**, though nobody read it: the relay
+  cannot tell the two apart. The gap is the time a thread takes to wake. The first version of the tests
+  fell into it once on Windows, and in 3 runs of 300 on a Mac.
+- **The holder hangs up on its agents when it lets go of the lock**, after the lock's file and its port
+  are gone. They used to learn of it from the end of its process.
 - **Rejected: only exiting at once.** It is smaller, and no process is left behind. But what a runtime
   does about a server that exits is the runtime's to decide, and one that does not start it again
   leaves the agent without its tools.
 - **The old version stays in memory** in a relay that attaches again. It carries lines and reads none
   of them, so that is harmless until the lock's handshake changes; then it is refused, and exits.
-- Not this item: a relay becoming the engine itself when the holder went and no window came.
+- Not this item: a relay becoming the engine itself when the holder went and no window came; and the
+  agent whose process *was* the engine, which exits when it yields, as B-136 has it.
 
 - AC: an agent is attached to a headless engine, a window takes the engine, and the agent's next
   `list_torrents` is answered by the window, with no error and no new process.
-- AC: a `wait_for_completion` in flight when the engine goes is answered with a sentence saying so,
-  rather than with silence or a closed pipe.
+  **Automated:** `RememberTest.anAttachedAgentFollowsTheEngineToTheWindow`,
+  `McpRelayTest.theNextCallIsAnsweredByTheClientThatTookTheLock`,
+  `McpRelayTest.whatIsAskedWhileThereIsNoClientWaitsForTheNext`,
+  `McpRelayTest.aHandshakeInFlightIsAskedOfTheNextClient`.
+- AC: a tool call in flight when the engine goes is answered with a sentence saying so, rather than with
+  silence or a closed pipe. **Automated:** `McpRelayTest.aCallInFlightIsAnsweredWithASentenceAndNotAskedAgain`.
 - AC: an attached `kachok mcp` whose engine went, with no other to attach to, exits within seconds and
-  without waiting for a frame from its agent.
-- Anchors: `control/src/main/kotlin/io/github/youndie/kachok/control/SingleInstance.kt`,
+  without waiting for a frame from its agent. **Automated:**
+  `McpRelayTest.withNoClientToFollowItExitsByItself`, `McpRelayTest.withNoClientToFollowWhatWasAskedIsRefused`.
+- All seven tests fail on the code before this.
+- Anchors: `control/src/main/kotlin/io/github/youndie/kachok/control/McpRelay.kt`,
+  `control/src/main/kotlin/io/github/youndie/kachok/control/SingleInstance.kt`,
+  `control/src/test/kotlin/io/github/youndie/kachok/control/McpRelayTest.kt`,
   `cli/src/main/kotlin/io/github/youndie/kachok/cli/mcp/Mcp.kt`,
   `cli/src/test/kotlin/io/github/youndie/kachok/cli/mcp/RememberTest.kt`,
   `docs/services/cli.md`, `docs/services/control.md`

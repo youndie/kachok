@@ -8,7 +8,6 @@ import io.github.youndie.kachok.control.remote.RemoteQuestion
 import kotlinx.coroutines.channels.Channel
 import java.io.BufferedReader
 import java.io.IOException
-import java.io.InputStream
 import java.io.OutputStream
 import java.net.InetAddress
 import java.net.InetSocketAddress
@@ -17,6 +16,7 @@ import java.net.Socket
 import java.nio.file.Files
 import java.nio.file.Path
 import java.security.SecureRandom
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.concurrent.thread
 
 /**
@@ -88,6 +88,9 @@ public class SingleInstance private constructor(
      */
     @Volatile
     public var remotes: RemoteDesk? = null
+
+    /** The sockets of the agents attached now, for [close] to hang up on. */
+    private val attached: MutableSet<Socket> = ConcurrentHashMap.newKeySet()
 
     /** The surface's side of an MCP session: one server per connected agent. */
     public fun interface McpSessions {
@@ -207,11 +210,20 @@ public class SingleInstance private constructor(
             out.flush()
             return
         }
-        out.write("$READY\n".encodeToByteArray())
-        out.flush()
-        while (true) {
-            val line = reader.readLine() ?: break
-            if (line.isNotBlank()) server.receive(line)
+        attached += socket
+        try {
+            // Let go while this agent was being let in: [close] has been through the set already.
+            if (this.server.isClosed) return
+            out.write("$READY\n".encodeToByteArray())
+            out.flush()
+            while (true) {
+                val line = reader.readLine() ?: break
+                if (line.isNotBlank()) server.receive(line)
+            }
+        } catch (gone: IOException) {
+            // The agent's process died, or [close] hung up on it. Either way there is nobody to read for.
+        } finally {
+            attached -= socket
         }
         // The agent's end has gone, and a `tools/call` is answered from the engine's threads: what
         // it is still owed is written into the socket here, before this thread returns and `use`
@@ -239,6 +251,15 @@ public class SingleInstance private constructor(
             server.close()
         } catch (ignored: IOException) {
             // Closing a socket that is already shut is not news.
+        }
+        // Last, when nobody can find this client any more: an agent that is hung up on looks for the lock's
+        // new holder at once (B-269), and must not find this one.
+        attached.forEach {
+            try {
+                it.close()
+            } catch (ignored: IOException) {
+                // As above.
+            }
         }
     }
 
@@ -354,7 +375,10 @@ public class SingleInstance private constructor(
          * Null is not a failure: it is the headless case, and the caller answers it by building an
          * engine of its own — which is what `kachok mcp` did on every machine before B-117.
          */
-        public fun attach(configDirectory: Path): McpRelay? {
+        public fun attach(configDirectory: Path): McpRelay? =
+            dial(configDirectory)?.let { link -> McpRelay(link) { dial(configDirectory) } }
+
+        private fun dial(configDirectory: Path): McpLink? {
             val (port, secret) = readLock(configDirectory.resolve(LOCK_FILE)) ?: return null
             var socket: Socket? = null
             return try {
@@ -372,7 +396,7 @@ public class SingleInstance private constructor(
                 when (reader.readLine()) {
                     READY -> {
                         opened.soTimeout = 0
-                        McpRelay(opened, reader, out)
+                        McpLink(opened, reader, out)
                     }
 
                     // The client is up but has no engine yet, which is a window still starting.
@@ -387,7 +411,7 @@ public class SingleInstance private constructor(
             }
         }
 
-        private fun closing(socket: Socket): McpRelay? {
+        private fun closing(socket: Socket): McpLink? {
             try {
                 socket.close()
             } catch (ignored: IOException) {
@@ -517,93 +541,5 @@ public class SingleInstance private constructor(
         private const val SECRET_BYTES = 16
         private const val BYTE = 0xFF
         private const val HEX = 16
-    }
-}
-
-/**
- * An MCP session running in the client that was already up: the agent's frames go in, that
- * client's answers come back, and no engine is built in this process
- * ([B-117](../../../../../../../../../docs/backlog/B-117-one-client-for-the-window-and-the-agent.md)).
- */
-public class McpRelay internal constructor(
-    private val socket: Socket,
-    private val incoming: BufferedReader,
-    private val outgoing: OutputStream,
-) : AutoCloseable {
-    /**
-     * Carries frames both ways until either end stops, and returns when the agent's [input] closes
-     * or the client on the other side goes away.
-     *
-     * The answers are pumped on a thread of their own because both directions block: a tool call
-     * that takes an hour must not stop the agent from sending the next frame, and a client that
-     * closes mid-call must not leave this process reading a pipe nobody will write to.
-     */
-    public fun pump(
-        input: InputStream,
-        out: Appendable,
-    ) {
-        val answers =
-            thread(isDaemon = true, name = "kachok-mcp-relay") {
-                try {
-                    while (true) {
-                        val line = incoming.readLine() ?: break
-                        out.append(line).append('\n')
-                        (out as? java.io.Flushable)?.flush()
-                    }
-                } catch (gone: IOException) {
-                    // The client went away. The agent finds out when its own end closes below.
-                } finally {
-                    // Unblocks the read on the other thread rather than waiting for the agent to
-                    // notice: a relay whose far end died is over, and an agent left holding a pipe
-                    // that answers nothing is the failure this whole item exists to avoid.
-                    closeQuietly()
-                }
-            }
-        try {
-            input.bufferedReader().useLines { lines ->
-                lines.forEach { line ->
-                    if (line.isBlank()) return@forEach
-                    outgoing.write("$line\n".encodeToByteArray())
-                    outgoing.flush()
-                }
-            }
-            // **Half-closed, and not closed.** Stdin reaching EOF is the agent saying goodbye, and
-            // an agent that says it right after a request is still owed the answer. Dropping the
-            // socket here loses it: the client is mid-call on its own threads and finishes into a
-            // socket that is no longer there. Shutting down this direction alone is the EOF it
-            // needs to finish what it owes, and it closes the other direction when it has.
-            //
-            // The first run against a real window is how this was found — two frames from a file,
-            // stdin at EOF before either could be answered, and nothing on stdout at all.
-            shutdownOutputQuietly()
-        } catch (gone: IOException) {
-            // The far end closed while a frame was being written. Nothing to say and nowhere to
-            // say it.
-            closeQuietly()
-        }
-        // Bounded, because the wait is for politeness and not for correctness: a client that
-        // neither answers nor closes must not keep a process alive after its agent has gone.
-        answers.join(SingleInstance.GOODBYE_MILLIS)
-        closeQuietly()
-    }
-
-    private fun shutdownOutputQuietly() {
-        try {
-            if (!socket.isClosed) socket.shutdownOutput()
-        } catch (ignored: IOException) {
-            // Already gone, and the reader on the other thread ends on its own.
-        }
-    }
-
-    private fun closeQuietly() {
-        try {
-            socket.close()
-        } catch (ignored: IOException) {
-            // Closing a socket that is already shut is not news.
-        }
-    }
-
-    override fun close() {
-        closeQuietly()
     }
 }

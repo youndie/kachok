@@ -42,7 +42,8 @@ peer port and DHT node, none knowing about the others' torrents. Reported as
   question and splits one person's torrents between two lists that each surface sees half of —
   the problem B-117 solved for the window and the agent, reintroduced for the agent and itself.
 - Not covered: the agents attached to a headless engine that yields lose their session; their
-  runtime starts `kachok mcp` again, and that one attaches to the window.
+  runtime starts `kachok mcp` again, and that one attaches to the window. It did not: the attached
+  processes stayed up ([B-269](B-269-an-attached-agent-outlives-its-engine.md)).
 
 - AC: a torrent added through a headless `kachok mcp` is listed after the process is restarted; a
   second `kachok mcp` attaches to the first; a window started while a headless engine runs is given

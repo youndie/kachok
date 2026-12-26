@@ -40,6 +40,9 @@ import kotlin.concurrent.thread
  * list. If there is none, this process builds the engine itself and stops it when the pipe closes,
  * which is what a box with no desktop does and what this command did everywhere before B-117.
  * `--standalone` is that second path asked for by name.
+ *
+ * An engine that goes while this process is attached to it is followed to the one that took its place
+ * ([B-269](../../../../../../../../docs/backlog/B-269-an-attached-agent-outlives-its-engine.md)).
  */
 internal object Mcp {
     fun run(
@@ -69,7 +72,7 @@ internal object Mcp {
                         )
                     }
                     err.appendLine("kachok: mcp server on stdio, attached to the client already running")
-                    it.pump(input, out)
+                    it.pump(input, out) { said -> err.appendLine("kachok: $said") }
                 }
                 return EXIT_OK
             }
@@ -85,7 +88,7 @@ internal object Mcp {
             repeat(ATTACH_RETRIES) {
                 Thread.sleep(ATTACH_RETRY_MILLIS)
                 SingleInstance.attach(config)?.let { relay ->
-                    relay.use { it.pump(input, out) }
+                    relay.use { it.pump(input, out) { said -> err.appendLine("kachok: $said") } }
                     return EXIT_OK
                 }
             }
